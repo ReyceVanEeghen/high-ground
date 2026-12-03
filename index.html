@@ -873,7 +873,11 @@ function part(key,fn,sc){const m=new THREE.Mesh(partGeo(key,fn,sc),VM);m.castSha
 let curH=()=>0,curL=null,terrain=null,tCol=null,tCen=null,battle=null,screen='map';
 const hqVis={};
 function buildWorld(L){
-  clearG(world);if(terrain)terrain.geometry.dispose();
+  /* free what the last level owned (terrain, water, rings, instance buffers); shared model geometry and materials are kept */
+  world.traverse(o=>{if(!o.isMesh)return;if(o.isInstancedMesh&&o.dispose)o.dispose();
+    if(!Object.values(G).includes(o.geometry)&&!Object.values(geos).includes(o.geometry))o.geometry.dispose();
+    if(o.material!==VM&&!Object.values(mats).includes(o.material))o.material.dispose();});
+  clearG(world);
   FZ=L.fz||44;HQZ=L.hqz||35;curL=L;const P=PAL[L.pal],h=curH=heightFn(L);
   scene.background=new THREE.Color(P.sky);scene.fog=new THREE.Fog(P.sky,190,560);
   let g=new THREE.PlaneGeometry(340,300,150,132);g.rotateX(-Math.PI/2);g=g.toNonIndexed();
@@ -944,7 +948,15 @@ function buildWorld(L){
     ring.rotation.x=-Math.PI/2;ring.position.y=.3;gq.add(ring);
     gq.position.set(q.x,h(q.x,q.z),q.z);world.add(gq);hqVis[side]={flag:pv,ring};
   }
+  instanceWorld();
 }
+/* Scenery never moves after a level is built, so every repeated model (trees, rocks, props, peaks) is drawn as one instanced batch:
+   a level costs a few dozen draw calls, where one mesh per tree cost several hundred. */
+function instanceWorld(){const by=new Map();
+  for(const m of world.children){if(!m.isMesh||m===terrain||m.material.transparent)continue;const k=m.geometry.uuid+m.material.uuid+(m.castShadow?1:0);if(!by.has(k))by.set(k,[]);by.get(k).push(m);}
+  for(const list of by.values()){if(list.length<2)continue;const a=list[0],im=new THREE.InstancedMesh(a.geometry,a.material,list.length);
+    im.castShadow=a.castShadow;im.receiveShadow=a.receiveShadow;im.frustumCulled=false;
+    list.forEach((m,i)=>{m.updateMatrix();im.setMatrixAt(i,m.matrix);world.remove(m);});im.instanceMatrix.needsUpdate=true;world.add(im);}}
 function paintZone(type){
   if(!terrain)return;const col=terrain.geometry.attributes.color.array;col.set(tCol);
   if(type&&battle){for(let f=0;f<tCen.length/2;f++){if(!battle.inZone(type,tCen[f*2],tCen[f*2+1]))continue;
@@ -1039,7 +1051,13 @@ const vis=new Map(),US=1.12,trVis=new Map(),pitVis=new Map();
 function pitMesh(q){const g=part('pit'+q.side,()=>{bagParts(3.3,16,.55,5.73);bagParts(3.3,15,.6,5.68);Pm('cyl',0x6b4a2e,.07,2.6,.07,-2.6,1.3,-2);Pm('cyl',0x6b4a2e,.07,2.6,.07,2.6,1.3,-2);Pm('box',0x56603f,5.3,.06,2.2,0,2.55,-2.2,.12);Pm('box',0x6b5236,.8,.4,.6,-2,.2,-1.2);Pm('box',0x6b5236,.6,.35,.5,2.1,.18,-1.6);});
   g.rotation.y=q.side==='P'?Math.PI:0;g.position.set(q.x,curH(q.x,q.z),q.z);unitsG.add(g);return g;}
 const selGeo=new THREE.RingGeometry(2.25,2.6,36),selMat=new THREE.MeshBasicMaterial({color:0x8fd0ff,transparent:true,opacity:.95,depthTest:false,side:THREE.DoubleSide}),markGeo=new THREE.CircleGeometry(.95,3);
-function trenchMesh(t){
+/* A trench, wire or stake line never changes once dug, so its dozens of little boxes are baked into two meshes (one that casts shadow, one that does not). */
+function trenchMesh(t){const g=trenchParts(t),out=new THREE.Group();unitsG.remove(g);
+  for(const sh of[true,false]){const grp=new THREE.Group();g.children.filter(m=>m.isMesh&&m.castShadow===sh).forEach(m=>grp.add(m));
+    if(grp.children.length){const m=new THREE.Mesh(bake(grp),VM);m.castShadow=sh;m.own=1;out.add(m);}}
+  unitsG.add(out);return out;}
+function dropTrench(g){unitsG.remove(g);g.traverse(o=>{if(o.isMesh&&o.own)o.geometry.dispose();});}
+function trenchParts(t){
   if(t.stk){const g=new THREE.Group(),n=Math.max(3,Math.round(t.len/.9)),ang=Math.atan2(t.nx,t.nz);
     for(let i=0;i<=n;i++){const k=i/n,x=t.x1+(t.x2-t.x1)*k,z=t.z1+(t.z2-t.z1)*k,y=curH(x,z);
       const a=mk('cyl',0x7a5a3a,.09,2,.09,x+t.nx*.5,y+.6,z+t.nz*.5,g);a.rotation.set(1.05,ang,0,'YXZ');
@@ -1322,7 +1340,7 @@ function syncUnits(dt){
       if(v.bg){const f=clamp(u.hp/u.max,.02,1),on=f<.995;v.bg.visible=v.fill.visible=on;if(on){v.fill.scale.set(2.5*f,.22,1);v.fill.center.set(.5/f,.5);}}
     }}
   for(const[id,v]of vis)if(!ids.has(id)){unitsG.remove(v.g);vis.delete(id);}
-  for(const[id,g]of trVis)if(!tids.has(id)){unitsG.remove(g);trVis.delete(id);}
+  for(const[id,g]of trVis)if(!tids.has(id)){dropTrench(g);trVis.delete(id);}
   for(const[id,g]of pitVis)if(!tids.has(id)){unitsG.remove(g);pitVis.delete(id);}
   for(const k in pools)pools[k].instanceMatrix.needsUpdate=true;
 }
@@ -1616,7 +1634,7 @@ let paused=false,speed=1,resultShown=false,toastT=0,noTroops=false;
 function logMsg(m,bad){const l=$('log'),d=document.createElement('div');d.className='ln'+(bad?' bad':'');d.textContent=m;l.appendChild(d);while(l.children.length>3)l.removeChild(l.firstChild);setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d);},7000);}
 function toast(m,bad,ms){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},ms||1900);}
 function showMap(){
-  screen='map';$('log').innerHTML='';if(typeof tut!=='undefined'&&tut>=0)tutGo(-1);battle=null;sel=null;selU.clear();trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();clearFx();$('hud').hidden=true;$('brief').hidden=true;$('result').hidden=true;$('map').hidden=false;
+  screen='map';$('log').innerHTML='';if(typeof tut!=='undefined'&&tut>=0)tutGo(-1);battle=null;sel=null;selU.clear();trVis.forEach(dropTrench);trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();clearFx();$('hud').hidden=true;$('brief').hidden=true;$('result').hidden=true;$('map').hidden=false;
   const L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];buildWorld(L);cam.tx=0;cam.tz=0;cam.pitch=.7;cam.dist=defaultDist()*1.15;Object.assign(cs,cam);
   const tr=$('trail');tr.innerHTML='<svg aria-hidden="true"><path id="trailPath" fill="none" stroke="#2b5469" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/></svg>'+
     LEVELS.map((l,i)=>{const lock=l.id>prog.unlocked;return'<button class="node'+(lock?' locked':'')+'" data-i="'+i+'"'+(lock?' disabled':'')+'><span class="badge">'+l.id+'</span><span class="meta"><span class="nm">'+l.name+
@@ -1637,7 +1655,7 @@ function showBrief(i){
 }
 function startLevel(i){
   const L=LEVELS[i];$('brief').hidden=true;$('result').hidden=true;$('map').hidden=true;$('hud').hidden=false;
-  screen='game';clearFx();buildWorld(L);battle=new Battle(L,(Date.now()&0xffff)+1);battle.idx=i;sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
+  screen='game';clearFx();buildWorld(L);battle=new Battle(L,(Date.now()&0xffff)+1);battle.idx=i;sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(dropTrench);trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
   drone=false;resetCam();cam.yaw=0;Object.assign(cs,cam);paintZone('rifle');
   $('hudMode').className='pill '+L.mode;$('hudMode').textContent=L.mode;$('hudName').textContent=L.name;
   $('timeLbl').textContent=L.mode==='attack'?'Time left':'Hold for';$('spdV').textContent='1x';$('btnPause').classList.remove('on');$('pauseIc').setAttribute('d','M3 2h4v12H3zM9 2h4v12H9z');
