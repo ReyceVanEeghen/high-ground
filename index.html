@@ -32,6 +32,7 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;lett
 .btn:active{transform:translateY(2px);border-bottom-width:2px}
 .btn.ghost{background:var(--ink2);color:var(--text);border-bottom-color:#0a1a23}
 .btn.sm{font-size:14px;padding:7px 12px 6px;border-radius:11px}
+.btn:disabled{opacity:.55;cursor:default}.btn:disabled:active{transform:none;border-bottom-width:4px}
 
 /* Campaign map */
 #map{position:fixed;inset:0 auto 0 0;width:min(440px,100%);display:flex;flex-direction:column;gap:18px;
@@ -53,13 +54,17 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;lett
 .stars{letter-spacing:2px;color:#39596a;font-size:15px}.stars b{color:var(--brass);font-weight:400}
 .node.locked{opacity:.5;cursor:default}.node.locked .badge{background:var(--ink2);color:var(--muted);border-bottom-color:#0a1a23}
 .node.soon .badge{background:none;border:2px dashed var(--line);box-shadow:none;color:var(--muted);font-size:18px}
-#camps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.camp{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 12px 8px;border-radius:12px;background:var(--ink2);border:2px solid transparent;min-width:0}
-.camp.on{border-color:var(--brass);background:rgba(244,183,47,.12)}
-.camp .cs{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.camp .cn{font-family:var(--display);font-size:19px;line-height:1.1;text-transform:uppercase;letter-spacing:.03em}
-.camp .cp{font-size:12px;color:var(--muted)}.camp .cp b{color:var(--brass);font-weight:400}
-.node.next .badge{background:var(--ink2);color:var(--brass);border-bottom-color:#0a1a23}
+.cs{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.cn{font-family:var(--display);font-size:24px;line-height:1.1;text-transform:uppercase;letter-spacing:.03em}
+#campHead{display:flex;flex-direction:column;gap:10px;align-items:flex-start}#campHead .ch{display:flex;flex-direction:column;gap:2px}
+#fronts{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--line)}#fronts:empty{display:none}
+#fronts h2{font-size:22px;text-transform:uppercase;letter-spacing:.03em}#fronts .fl{color:var(--muted);font-size:13px;margin:-4px 0 2px}
+.front{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px 11px;border-radius:14px;background:var(--ink2);border:1px solid var(--line);min-width:0}
+.front .cn{font-size:21px}.front .fb{color:var(--muted);font-size:13px;line-height:1.4}
+.front .fs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:3px}.front .fs b{color:var(--brass);font-weight:400}
+.front.shut .cn{color:var(--muted)}.pill.paid{background:var(--brass);color:#3a2700}.pill.free{background:var(--ink);color:var(--muted);border:1px solid var(--line)}
+.front .cta{margin-left:auto;font-family:var(--display);color:var(--brass);font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+#brief ul{margin:0;padding-left:18px;line-height:1.5}
 #map .foot{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.5}
 
 /* HUD */
@@ -211,8 +216,9 @@ h1,h2,.btn,.ib,.num,#hudName,.card .ct,.card .cdn,.node .nm,.node .badge,.ord b{
     <h1>High Ground</h1>
     <p class="tag" id="mapTag">You are the general. Read the ground, set the line, give the order.</p>
   </header>
-  <div id="camps" role="group" aria-label="Campaigns"></div>
+  <div id="campHead"></div>
   <div id="trail"></div>
+  <div id="fronts"></div>
   <div><button class="btn ghost sm" id="btnIntro">Replay the intro</button></div>
   <p class="foot">Prototype build with placeholder art. Drag the ground to pan, scroll or pinch to zoom. Right-drag rotates and tilts. Keys: 1 to 9 pick a card, Tab selects your army, L re-forms the line, H holds, B regroups, Space pauses. On touch, twist two fingers to rotate and slide two fingers up or down to tilt.</p>
 </main>
@@ -478,7 +484,7 @@ const WC=[{t:6,type:'rifle',x:-34,n:3},{t:8,type:'rifle',x:34,n:3},{t:26,type:'t
 const WD=[{t:6,type:'acar',x:-12,n:2},{t:10,type:'rifle',x:8,n:3},{t:30,type:'tank',x:0,n:2},{t:32,type:'rocket',x:-16,n:2},{t:52,type:'stug',x:14,n:1},{t:54,type:'rifle',x:-10,n:4},{t:72,type:'htrack',x:20,n:2},{t:76,type:'cav',x:-54,n:3,route:[[-54,-2],[-40,24]]},
   {t:96,type:'tank',x:-8,n:2},{t:98,type:'mortar',x:10,n:2},{t:116,type:'adapt',x:0},{t:120,type:'stug',x:-14,n:1},{t:122,type:'rifle',x:16,n:4},{t:140,type:'tank',x:6,n:2},{t:142,type:'acar',x:-30,n:2}];
 const EXTRA=[
-{id:'west',name:'Iron Tide',sub:'Western Front',blurb:'Hedgerows, canals and a fortress coast. Dig trenches, string wire, and send sappers and flamethrowers against the wall.',levels:[
+{id:'west',name:'Iron Tide',sub:'Western Front',need:'home',blurb:'Hedgerows, canals and a fortress coast. Dig trenches, string wire, and send sappers and flamethrowers against the wall.',levels:[
  {...DF,name:'Hedgerow Lane',place:'Bocage country, morning haze',time:135,r:.68,pal:'bocage',trench:1,units:['rifle','gunner','cav','mortar'],callins:['barrage'],ecalls:[],etr:0,es0:0,tr:.35,
   terrain:[{t:'ridge',z:8,w:6,h:3},{t:'hill',x:-30,z:-18,rx:12,rz:9,h:3}],woods:[{x:-30,z:-4,r:6},{x:-10,z:-6,r:5},{x:14,z:-5,r:5},{x:34,z:-3,r:6}],roads:RD,waves:[WB,mirror(WB)],reserves:[{t:60,units:['rifle','cav']}],
   goal:'Hold the lane behind the hedgerows until the clock runs out. Keep them off your flag.',intel:'Infantry up the lane with a mortar team behind them, cavalry round one flank, then a half-track and a single tank.',
@@ -527,7 +533,7 @@ const EXTRA=[
   goal:'Hold the bridgehead against attacks from three sides. Destroy the Mammoth when it comes, or keep your flag until the clock runs out.',intel:'The main force must ford the river from the north while columns march in along both banks. Aircraft come overhead, and the Mammoth arrives about halfway through.',
   tip:'Anything in the river is slow and exposed, so cover the ford with guns and wire the near bank. Save bombers, mines and field guns for the Mammoth.',nw:'The final battle of the Western Front. Destroy the Mammoth and the enemy breaks.'}
 ]},
-{id:'east',name:'White Wolf',sub:'Eastern Front',blurb:'Birch forest, open steppe and deep winter. Sandbag your guns in pits and post escorts to keep cavalry off them.',levels:[
+{id:'east',name:'White Wolf',sub:'Eastern Front',paid:1,blurb:'Birch forest, open steppe and deep winter. Sandbag your guns in pits and post escorts to keep cavalry off them.',levels:[
  {...DF,name:'Birchwood Halt',place:'Birch forest, first frost',time:135,r:.68,pal:'birch',trench:1,units:['rifle','gunner','cav','mortar','escort'],callins:['barrage'],ecalls:[],etr:0,es0:0,tr:.35,
   terrain:[{t:'hill',x:-20,z:6,rx:16,rz:10,h:4},{t:'hill',x:22,z:10,rx:14,rz:10,h:3.5}],woods:[{x:-36,z:-10,r:10},{x:34,z:-14,r:9},{x:0,z:-22,r:7}],roads:[[[6,-44],[0,-10],[0,35]]],waves:[mirror(WB),WB],reserves:[{t:60,units:['rifle','cav']}],
   goal:'Hold the forest halt until the clock runs out. Do not let them take your flag.',intel:'Infantry through the birches with a mortar behind, cavalry round one flank, then a half-track and a tank down the track.',
@@ -575,7 +581,7 @@ const EXTRA=[
   goal:'Climb to the railhead and destroy Gustav, the giant railway gun, before time runs out.',intel:'Gustav sits on its rails behind two Fortress Cannons, a bunker, four nests and three trenches. Two AA guns guard it and tanks wait on both wings.',
   tip:'Gustav fires at your biggest cluster, so spread out and keep moving when the red ring appears. Kill the AA guns first: bombs are what hurt it most.',nw:'The final battle of the Eastern Front. Destroy Gustav to win.'}
 ]},
-{id:'asia',name:'Jade Monsoon',sub:'Asian Front',blurb:'Rice terraces, bamboo forest and a typhoon coast. Jungle hides both armies, and the rain hides everything else.',levels:[
+{id:'asia',name:'Jade Monsoon',sub:'Asian Front',paid:1,blurb:'Rice terraces, bamboo forest and a typhoon coast. Jungle hides both armies, and the rain hides everything else.',levels:[
  {...DF,name:'Paddy Terraces',place:'Rice terraces, morning mist',time:135,r:.82,pal:'paddy',wire:1,units:['rifle','gunner','cav','mortar','flame'],callins:['barrage'],ecalls:[],etr:0,es0:0,tr:.35,
   terrain:[{t:'slope',z0:-16,z1:8,h:5},{t:'hill',x:-34,z:14,rx:12,rz:10,h:3}],woods:[{x:36,z:-6,r:9},{x:-40,z:-20,r:7}],roads:[[[-6,-44],[0,-8],[0,35]]],waves:[WB,mirror(WB)],reserves:[{t:60,units:['rifle','cav']}],
   goal:'Hold the upper terraces until the clock runs out. Keep them off your flag.',intel:'Infantry climb the terraces with a mortar behind them, cavalry come round through the palms, then a half-track and a tank up the path.',
@@ -1841,9 +1847,22 @@ let prog={c:{},tut:0,cur:'home'};
 try{const s=JSON.parse(localStorage.getItem('high-ground-progress')||'null');if(s&&s.c)prog=s;else if(s&&s.unlocked)prog={c:{home:{unlocked:s.unlocked,stars:s.stars||{}}},tut:s.tut||0,cur:'home'};}catch(e){}
 for(const c of CAMPAIGNS){const p=prog.c[c.id]||(prog.c[c.id]={unlocked:1,stars:{}});p.stars=p.stars||{};p.unlocked=clamp(p.unlocked||1,1,c.levels.length);}
 let camp=CAMPAIGNS.find(c=>c.id===prog.cur)||CAMPAIGNS[0],LEVELS=camp.levels,pg=prog.c[camp.id];
-/* Paywall hook: every campaign is open for now. Return false here for a campaign the player does not own. */
-const owns=c=>true;
-function setCamp(id){const c=CAMPAIGNS.find(q=>q.id===id);if(!c||!owns(c))return;camp=c;LEVELS=c.levels;pg=prog.c[c.id];prog.cur=id;save();showMap();$('map').scrollTop=0;}
+/* Access. First Command is free. A front with need opens when that campaign's last battle is won. A paid front needs an entry in prog.own.
+   There is no payment provider yet: prog.own is only ever set by the ?own= address parameter (for testing), so this is a lock, not security. */
+prog.own=prog.own||{};
+{const q=new URLSearchParams(location.search).get('own');if(q!==null){prog.own={};for(const c of CAMPAIGNS)if(c.paid&&(q==='all'||q.split(',').includes(c.id)))prog.own[c.id]=1;try{localStorage.setItem('high-ground-progress',JSON.stringify(prog));}catch(e){}}}
+const owns=c=>!c.paid||!!prog.own[c.id];
+const beaten=c=>{const p=prog.c[c.id];return(p.stars[c.levels.length]||0)>0;};
+const earned=c=>!c.need||beaten(CAMPAIGNS.find(q=>q.id===c.need));
+const isOpen=c=>owns(c)&&earned(c);
+if(!isOpen(camp)){camp=CAMPAIGNS[0];LEVELS=camp.levels;pg=prog.c[camp.id];prog.cur=camp.id;}
+function showBuy(c){const b=$('brief');
+  b.innerHTML='<div class="sheet"><div><span class="pill paid">Paid expansion</span> <span class="sub">'+c.sub+'</span></div><h2>'+c.name+'</h2><p>'+c.blurb+'</p>'+
+    '<div><div class="k">In this front</div><ul><li>'+c.levels.length+' new battles on new ground</li><li>'+c.levels.filter(l=>l.boss).length+' boss fights</li><li>'+c.levels.filter(l=>l.grand).length+' grand battles</li></ul></div>'+
+    '<div><div class="k">Battles</div><p class="sub">'+c.levels.map(l=>l.name).join(', ')+'.</p></div>'+
+    '<div class="go"><button class="btn ghost" id="bBack">Back</button><button class="btn" id="bBuy" disabled aria-disabled="true">Coming soon</button></div></div>';
+  b.hidden=false;$('bBack').onclick=()=>{b.hidden=true;};}
+function setCamp(id){const c=CAMPAIGNS.find(q=>q.id===id);if(!c||!isOpen(c))return;camp=c;LEVELS=c.levels;pg=prog.c[c.id];prog.cur=id;save();showMap();$('map').scrollTop=0;}
 const save=()=>{try{localStorage.setItem('high-ground-progress',JSON.stringify(prog));}catch(e){}};
 const starStr=n=>'<span class="stars" aria-label="'+n+' of 3 stars">'+[0,1,2].map(i=>i<n?'<b>★</b>':'★').join('')+'</span>';
 
@@ -1854,13 +1873,18 @@ function toast(m,bad,ms){const t=$('toast');t.textContent=m;t.classList.toggle('
 function showMap(){
   screen='map';$('log').innerHTML='';if(typeof tut!=='undefined'&&tut>=0)tutGo(-1);battle=null;sel=null;selU.clear();trVis.forEach(dropTrench);trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();clearFx();$('hud').hidden=true;$('brief').hidden=true;$('result').hidden=true;$('map').hidden=false;
   const L=LEVELS[Math.min(pg.unlocked,LEVELS.length)-1];buildWorld(L);cam.tx=0;cam.tz=0;cam.pitch=.7;cam.dist=defaultDist()*1.15;Object.assign(cs,cam);
-  $('mapTag').textContent=camp.blurb;
-  $('camps').innerHTML=CAMPAIGNS.map(c=>{const p=prog.c[c.id],got=Object.values(p.stars).reduce((a,b)=>a+b,0);return'<button class="camp'+(c===camp?' on':'')+'" data-c="'+c.id+'" aria-pressed="'+(c===camp)+'"><span class="cs">'+c.sub+'</span><span class="cn">'+c.name+'</span><span class="cp"><b>★</b> '+got+' of '+c.levels.length*3+'</span></button>';}).join('');
-  $('camps').querySelectorAll('.camp').forEach(b=>b.onclick=()=>{if(b.dataset.c!==camp.id)setCamp(b.dataset.c);});
+  const home=camp===CAMPAIGNS[0],stars=c=>Object.values(prog.c[c.id].stars).reduce((a,b)=>a+b,0);
+  $('mapTag').textContent=home?'You are the general. Read the ground, set the line, give the order.':camp.blurb;
+  $('campHead').innerHTML=(home?'':'<button class="btn ghost sm" id="backHome">&lsaquo; '+CAMPAIGNS[0].name+'</button>')+'<div class="ch"><span class="cs">'+camp.sub+(home?', free campaign':'')+'</span><span class="cn">'+camp.name+'</span><span class="cs"><span class="stars"><b>★</b></span> '+stars(camp)+' of '+LEVELS.length*3+'</span></div>';
+  if(!home)$('backHome').onclick=()=>setCamp(CAMPAIGNS[0].id);
+  $('fronts').innerHTML=home?'<h2>More fronts</h2><p class="fl">New ground, new enemies and new tools once First Command is won.</p>'+CAMPAIGNS.slice(1).map(c=>{const need=c.need&&CAMPAIGNS.find(q=>q.id===c.need),op=isOpen(c);
+    const st=op?'<span class="stars"><b>★</b></span> '+stars(c)+' of '+c.levels.length*3+'<span class="cta">Open &rsaquo;</span>':!owns(c)?'<span class="pill paid">Paid expansion</span>'+c.levels.length+' battles<span class="cta">Unlock &rsaquo;</span>':'<span class="pill free">Free</span>Locked. Win '+need.name+' to open it.';
+    return'<button class="front'+(op?'':' shut')+'" data-c="'+c.id+'"><span class="cs">'+c.sub+'</span><span class="cn">'+c.name+'</span><span class="fb">'+c.blurb+'</span><span class="fs">'+st+'</span></button>';}).join(''):'';
+  $('fronts').querySelectorAll('.front').forEach(b=>b.onclick=()=>{const c=CAMPAIGNS.find(q=>q.id===b.dataset.c);if(isOpen(c))setCamp(c.id);else if(!owns(c))showBuy(c);else toast('Win the last battle of '+CAMPAIGNS.find(q=>q.id===c.need).name+' to open this front.',0,2600);});
   const tr=$('trail');tr.innerHTML='<svg aria-hidden="true"><path id="trailPath" fill="none" stroke="#2b5469" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/></svg>'+
     LEVELS.map((l,i)=>{const lock=l.id>pg.unlocked;return'<button class="node'+(lock?' locked':'')+'" data-i="'+i+'"'+(lock?' disabled':'')+'><span class="badge">'+l.id+'</span><span class="meta"><span class="nm">'+l.name+
       '</span><span class="pl">'+l.place+'</span><span class="row"><span class="pill '+l.mode+'">'+l.mode+'</span>'+(l.boss?'<span class="pill attack">Boss fight</span>':'')+(l.grand?'<span class="pill grand">Grand battle</span>':'')+(lock?'<span class="pl">Locked</span>':starStr(pg.stars[l.id]||0))+'</span></span></button>';}).join('')+
-    (()=>{const nx=CAMPAIGNS[CAMPAIGNS.indexOf(camp)+1];return nx?'<button class="node next" data-n="'+nx.id+'"><span class="badge">&rsaquo;</span><span class="meta"><span class="nm">Next: '+nx.name+'</span><span class="pl">'+nx.sub+', '+nx.levels.length+' battles</span></span></button>':'<div class="node soon"><span class="badge">+</span><span class="meta"><span class="nm">More fronts ahead</span><span class="pl">New terrain and new enemy tricks</span></span></div>';})();
+    '';
   tr.querySelectorAll('button.node').forEach(b=>b.onclick=()=>b.dataset.n?setCamp(b.dataset.n):showBrief(+b.dataset.i));
   requestAnimationFrame(drawTrail);
 }
