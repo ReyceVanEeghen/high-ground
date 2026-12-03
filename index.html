@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>html,body{margin:0}body{font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
+<meta name="description" content="High Ground: a 3D commander strategy game. Read the ground, set the line, give the order.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>High Ground</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Inter:wght@500;600;700&display=swap">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
 /* Layout: full-screen 3D battlefield; a campaign trail panel on the left, HUD pinned top and bottom during play. Single committed look. */
 :root{
@@ -17,6 +16,7 @@
   --text:#eef2f0; --muted:#a9bcc4;
   --brass:#f0c56a; --brass-d:#8a6516;
   --blue:#3f7fd6; --red:#e2674f; --good:#5fd07a;
+  --ink1:#15262f; --shade:#06101a; --on-brass:#0f1c24; --panel:rgba(15,28,36,.92); --steel:#8fb8e8; --dim:#6f8d9c;
   --display:'Saira Condensed','Arial Narrow','Trebuchet MS',sans-serif;
   --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -130,19 +130,19 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;lett
 body{font-weight:500;font-size:14px}
 h1,h2,.btn,.ib,.num,#hudName,.card .ct,.card .cdn,.node .nm,.node .badge,.ord b{font-weight:700}
 .pill{font-family:var(--display);font-weight:700;font-size:11px;padding:1px 8px}
-.pill.defense{background:var(--brass);color:#0f1c24}.pill.attack{background:var(--red);color:#1a0a06}
-.btn{font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:9px 16px 8px;border-radius:10px;color:#0f1c24;border-bottom-width:3px}
-.btn.ghost{color:var(--text);border-bottom-color:#06101a}.btn.sm{font-size:14px;padding:7px 12px 6px;border-radius:8px}
+.pill.defense{background:var(--steel);color:var(--on-brass)}.pill.attack{background:var(--red);color:#1a0a06}
+.btn{font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:9px 16px 8px;border-radius:10px;color:var(--on-brass);border-bottom-width:3px}
+.btn.ghost{color:var(--text);border-bottom-color:var(--shade)}.btn.sm{font-size:14px;padding:7px 12px 6px;border-radius:8px}
 #map{background:rgba(15,28,36,.88)}#map h1{text-transform:uppercase;letter-spacing:.03em;text-shadow:0 3px 0 #5a4210}
-.node .nm{text-transform:uppercase;letter-spacing:.03em}.node .badge{color:#0f1c24}
+.node .nm{text-transform:uppercase;letter-spacing:.03em}.node .badge{color:var(--on-brass)}
 #hud{padding-block:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
 .top{justify-content:space-between;align-items:flex-start;gap:6px}
-.strip{display:flex;align-items:center;gap:2px;min-height:40px;padding:0 4px;background:rgba(15,28,36,.92);border:1px solid var(--line);border-radius:10px;min-width:0;flex-wrap:wrap}
+.strip{display:flex;align-items:center;gap:2px;min-height:40px;padding:0 4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;flex-wrap:wrap}
 .strip.sp{margin-left:auto;gap:2px}
 .strip .chipbox{background:none;padding:0 8px;border-radius:0;gap:7px}
 .strip .chipbox+.chipbox{border-left:1px solid var(--line)}
 .strip .ib{background:none;min-width:34px;height:32px;padding:0 8px;border-radius:8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
-.strip.sp .ib{color:var(--text);background:var(--ink2);margin-left:2px}.strip .ib.on{background:var(--brass);color:#0f1c24}
+.strip.sp .ib{color:var(--text);background:var(--ink2);margin-left:2px}.strip .ib.on{background:var(--brass);color:var(--on-brass)}
 #hudName{font-size:17px;text-transform:uppercase;letter-spacing:.04em}
 .num{font-size:20px;min-width:0}#hudSupply{color:var(--brass)}.lbl{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.12em}
 #log{top:calc(env(safe-area-inset-top,0px) + 56px);left:max(10px,env(safe-area-inset-left,0px));gap:4px;max-width:min(320px,60vw)}
@@ -152,38 +152,62 @@ h1,h2,.btn,.ib,.num,#hudName,.card .ct,.card .cdn,.node .nm,.node .badge,.ord b{
 .bottom{gap:6px}
 #hint{background:rgba(15,28,36,.88);border-radius:8px;padding:5px 10px;font-size:12px;max-width:min(480px,100%)}
 #orders{gap:5px;align-self:flex-start;max-width:100%}
-.ord{background:rgba(15,28,36,.92);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+.ord{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
 .ord.on{border-color:var(--brass)}.ord.cmd{background:var(--ink2);border-color:#4a6676}
-.ord.cmd[data-c="line"]{background:var(--brass);border-color:var(--brass);color:#0f1c24}
+.ord.cmd[data-c="line"]{background:var(--brass);border-color:var(--brass);color:var(--on-brass)}
 .ord.lab{border:0;min-height:36px;display:inline-flex;align-items:center}
 .trayrow{align-items:flex-end;justify-content:space-between;gap:10px}
-#tray{flex:0 1 auto;gap:5px;padding:5px;background:rgba(15,28,36,.92);border:1px solid var(--line);border-radius:12px;align-items:flex-end}
-.card{width:auto;min-width:58px;min-height:46px;border-radius:8px;border:1px solid var(--line);background:#15262f;padding:6px 9px;align-items:flex-start;justify-content:space-between;gap:4px}
-.card svg{display:none}
+#tray{flex:0 1 auto;gap:5px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;align-items:flex-end}
+.card{width:auto;min-width:68px;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--ink1);padding:6px 9px;align-items:flex-start;justify-content:space-between;gap:4px}
+.card svg{position:absolute;right:7px;bottom:6px;width:15px;height:15px;color:var(--muted)}
 .card .nm{font-family:var(--display);font-weight:700;font-size:13px;line-height:1;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;text-align:left}
 .card .ct{font-size:14px;line-height:1}
 .card.sel{border:2px solid var(--brass);background:var(--ink2);padding:5px 8px;transform:translateY(-6px)}
 .card.call{background:#3a2420;border-color:var(--red)}.card.call.sel{background:#4a2c26;border-color:var(--brass)}
 .card .cdn{border-radius:7px;font-size:18px}
-.acts{flex-direction:row;align-items:center;gap:5px;padding:5px;background:rgba(15,28,36,.92);border:1px solid var(--line);border-radius:12px;flex:none}
+.acts{flex-direction:row;align-items:center;gap:5px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;flex:none}
 .acts:not(:has(button:not([hidden]))){display:none}
-#boss,#cap{background:rgba(15,28,36,.92);border-radius:10px;padding:6px 12px}#boss{border-width:1px}
+#boss,#cap{background:var(--panel);border-radius:10px;padding:6px 12px}#boss{border-width:1px}
 .sheet{border-width:1px;border-radius:14px}.sheet h2{text-transform:uppercase;letter-spacing:.03em}
 @media (max-width:900px){#timeLbl{display:none}.strip .chipbox{padding:0 6px}.strip .ib{padding:0 6px;font-size:13px}#hudName{font-size:15px;max-width:24vw}.num{font-size:18px}}
 @media (max-width:520px){.card{width:auto;min-width:52px}.strip .ib{min-width:32px;padding:0 6px}#hudName{max-width:34vw}}
 @media (prefers-reduced-motion:reduce){.card.sel{transform:none}}
+/* Review fixes */
+.stars{color:var(--dim)}
+.strip #btnExit{order:1}.strip .chipbox:has(#hudName){order:2}.strip #btnRestart{order:3;margin-left:10px;color:var(--muted)}
+.strip .ib.arm{background:var(--red);color:var(--on-brass)}
+#btnPause,#btnSound{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#hint{text-align:left;font-weight:500;cursor:pointer}
+#hint.min{font-size:0;width:36px;height:36px;padding:0;border:1px solid var(--line);display:grid;place-items:center}
+#hint.min::before{content:'?';font:700 18px var(--display);color:var(--brass)}
+.card:not(.call)+.card.call{margin-left:10px}.card.call{border-style:dashed}
+#tray.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+#trayMore{flex:none;align-self:center;min-width:36px;height:46px;font-size:24px;color:var(--brass);background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-left:-4px}
+.trayrow{justify-content:flex-start}.acts{margin-left:auto}
+.sheet{max-height:calc(100dvh - 32px);overflow-y:auto}
+.sheet .go{position:sticky;bottom:-22px;background:var(--ink);padding:10px 0 22px;margin-bottom:-22px;box-shadow:0 -14px 12px -8px var(--ink)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);color:var(--muted);font:700 18px var(--display);letter-spacing:.12em;text-transform:uppercase;z-index:5}
+#rot{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:var(--ink);z-index:6}
+#rot h2{font-size:28px;color:var(--brass);text-transform:uppercase}#rot p{color:var(--muted);margin:8px 0 16px}
+@media (orientation:portrait) and (max-width:600px){#rot:not(.off){display:grid}}
+@media (pointer:coarse){.strip{min-height:48px}.strip .ib{height:44px;min-width:44px}.strip #btnRestart{margin-left:14px}.ord{min-height:44px}.ord.lab{min-height:44px}.card{min-height:50px}.btn.sm{min-height:44px}#hint.min{width:44px;height:44px}#trayMore{min-width:44px;height:50px}}
+@media (max-width:900px){.wd{display:none}.strip #btnRestart{margin-left:2px}.strip .chipbox{padding:0 5px;gap:5px}.strip.sp .ib{margin-left:1px}}
 </style>
+</head>
+<body>
+<canvas id="gl" role="img" aria-label="3D battlefield"></canvas>
+<div id="loading">Loading the battlefield</div>
+<div id="rot"><div><h2>Turn your phone sideways</h2><p>High Ground is built for a wide screen.</p><button class="btn ghost sm" id="rotGo">Play upright anyway</button></div></div>
 
-<canvas id="gl"></canvas>
-
-<section id="map">
+<main id="map">
   <header>
     <h1>High Ground</h1>
     <p class="tag">You are the general. Read the ground, set the line, give the order.</p>
   </header>
   <div id="trail"></div>
-  <p class="foot">Prototype build with placeholder art. Drag the ground to pan, scroll or pinch to zoom. Right-drag rotates and tilts. On touch, twist two fingers to rotate and slide two fingers up or down to tilt.</p>
-</section>
+  <div><button class="btn ghost sm" id="btnIntro">Replay the intro</button></div>
+  <p class="foot">Prototype build with placeholder art. Drag the ground to pan, scroll or pinch to zoom. Right-drag rotates and tilts. Keys: 1 to 9 pick a card, Tab selects your army, L re-forms the line, H holds, B regroups, Space pauses. On touch, twist two fingers to rotate and slide two fingers up or down to tilt.</p>
+</main>
 
 <div id="hud" hidden>
   <div>
@@ -197,9 +221,9 @@ h1,h2,.btn,.ib,.num,#hudName,.card .ct,.card .cdn,.node .nm,.node .badge,.ord b{
         <div class="chipbox"><span class="lbl" id="timeLbl">Time</span><span class="num" id="hudTimer">0:00</span></div>
         <div class="chipbox"><span class="coin"></span><span class="num" id="hudSupply">0</span></div>
         <div class="chipbox" id="resBox" hidden><span class="lbl">Reserves</span><span class="num" id="hudRes">0:00</span></div>
-        <button class="ib" id="btnPause" aria-label="Pause">II</button>
-        <button class="ib" id="btnSpeed" aria-label="Battle speed">1x</button>
-        <button class="ib" id="btnSound" aria-label="Sound">Sound</button>
+        <button class="ib" id="btnPause" aria-label="Pause or resume"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path id="pauseIc" fill="currentColor" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+        <button class="ib" id="btnSpeed" aria-label="Battle speed"><span class="wd">Speed </span><span id="spdV">1x</span></button>
+        <button class="ib" id="btnSound" aria-label="Sound on or off"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M2 6h3l4-3v10l-4-3H2z"/><path id="sndIc" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M11.500 5.500a3.500 3.500 0 0 1 0 5"/></svg><span class="wd" id="sndV"> Sound</span></button>
       </div>
     </div>
     <div id="boss" hidden><span class="lbl" id="bossName"></span><div class="bar"><div id="bossFill"></div></div></div>
@@ -210,10 +234,11 @@ h1,h2,.btn,.ib,.num,#hudName,.card .ct,.card .cdn,.node .nm,.node .badge,.ord b{
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#18394a"/><rect x="13" y="45" width="38" height="24" rx="11" fill="#2f5d3a"/><rect x="29" y="47" width="6" height="18" fill="#f4b72f"/><circle cx="32" cy="33" r="13" fill="#f1c9a5"/><path d="M16 27c0-10 7-15 16-15s16 5 16 15z" fill="#1c3a25"/><rect x="14" y="25.5" width="36" height="4.5" rx="2.2" fill="#0f2430"/><circle cx="32" cy="19" r="3.2" fill="#f4b72f"/><path d="M23 40c3-3.4 6.5-1.4 9-.2 2.5-1.200 6-3.200 9 .2-3 3-6.500 2.200-9 1-2.500 1.200-6 2-9-1z" fill="#6b4a2e"/><circle cx="27" cy="34" r="1.700" fill="#0f2430"/><circle cx="37" cy="34" r="1.700" fill="#0f2430"/></svg>
       <div class="tb"><div class="k">General Hale <span id="tutStep"></span></div><p id="tutText"></p><div class="go"><button class="btn ghost sm" id="tutSkip">Skip tutorial</button><button class="btn sm" id="tutNext">Next</button></div></div>
     </div>
-    <div id="hint"></div>
+    <button id="hint" aria-label="Help text. Press to show or hide."></button>
     <div id="orders"></div>
     <div class="trayrow">
       <div id="tray"></div>
+      <button class="ib" id="trayMore" aria-label="Show more cards" hidden>&rsaquo;</button>
       <div class="acts">
         <button class="btn ghost sm" id="btnUndo">Undo</button>
         <button class="btn" id="btnStart">Start battle</button>
@@ -760,9 +785,10 @@ if(typeof module!=='undefined')module.exports=SIM;
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('fatal').hidden=false;$('map').hidden=true;return;}
+if(!window.THREE){$('loading').hidden=true;$('fatal').hidden=false;$('map').hidden=true;return;}
 const{T,C,LEVELS,Battle,heightFn,FX,clamp}=SIM;let FZ=44,HQZ=35;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('loading').hidden=true;$('rotGo').onclick=()=>$('rot').classList.add('off');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches,FXCAP=coarse?280:640;
 
 /* ---------- Icons ---------- */
 const IC={
@@ -800,8 +826,8 @@ const svg=k=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+
 /* ---------- Renderer ---------- */
 const cv=$('gl');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,coarse?1.5:2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=coarse?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,1,1,900);
 scene.add(new THREE.HemisphereLight(0xffffff,0x6f7f62,.5));
@@ -1304,7 +1330,7 @@ function syncUnits(dt){
 /* ---------- Effects (run on a clock that follows battle speed and pause) ---------- */
 const fx=[];let shake=0,clock=0;
 const tracerMat=new THREE.MeshBasicMaterial({color:0xfff2a8}),tracerMat2=new THREE.MeshBasicMaterial({color:0xffc56b});
-function addFx(obj,t0,dur,up,own){fx.push({obj,t0,dur,up,own});obj.visible=false;fxG.add(obj);}
+function addFx(obj,t0,dur,up,own){if(fx.length>FXCAP&&dur<1.2){if(own)own.dispose();return;}fx.push({obj,t0,dur,up,own});obj.visible=false;fxG.add(obj);}
 function clearFx(){for(const f of fx){fxG.remove(f.obj);if(f.own)f.own.dispose();}fx.length=0;}
 function updateFx(){for(let i=fx.length-1;i>=0;i--){const f=fx[i],p=(clock-f.t0)/f.dur;
   if(p>=1){fxG.remove(f.obj);if(f.own)f.own.dispose();fx.splice(i,1);continue;}f.obj.visible=p>=0;if(p>=0)f.up(p,f.obj);}}
@@ -1572,6 +1598,9 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();if(screen!=='game')return;if(e.shiftKey)cam.yaw+=e.deltaY*.003;else cam.dist=clamp(cam.dist*Math.exp(e.deltaY*.0012),9,240);},{passive:false});
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
   if(e.key===' '&&screen==='game'&&battle&&battle.phase==='battle'){e.preventDefault();togglePause();}
+  if(screen==='game'&&battle&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const k=e.key.toLowerCase(),hit=q=>{const b=document.querySelector(q);if(b&&!b.hidden){b.click();return true;}return false;};
+    if(k>='1'&&k<='9'){const c=$('tray').querySelectorAll('.card')[+k-1];if(c){c.click();c.scrollIntoView({block:'nearest',inline:'nearest'});}}
+    else if(k==='tab'){if(hit('.ord[data-g="all"]'))e.preventDefault();}else if(k==='l')hit('.ord.cmd[data-c="line"]');else if(k==='h')hit('.ord.cmd[data-c="hold"]');else if(k==='b')hit('.ord.cmd[data-a="base"]');}
   if(e.key==='Escape'){if(sel){sel=null;hideRet();renderTray();}else{selU.clear();followMode=false;}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 
@@ -1611,17 +1640,20 @@ function startLevel(i){
   screen='game';clearFx();buildWorld(L);battle=new Battle(L,(Date.now()&0xffff)+1);battle.idx=i;sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
   drone=false;resetCam();cam.yaw=0;Object.assign(cs,cam);paintZone('rifle');
   $('hudMode').className='pill '+L.mode;$('hudMode').textContent=L.mode;$('hudName').textContent=L.name;
-  $('timeLbl').textContent=L.mode==='attack'?'Time left':'Hold for';$('btnSpeed').textContent='1x';$('btnPause').classList.remove('on');
+  $('timeLbl').textContent=L.mode==='attack'?'Time left':'Hold for';$('spdV').textContent='1x';$('btnPause').classList.remove('on');$('pauseIc').setAttribute('d','M3 2h4v12H3zM9 2h4v12H9z');
   renderTray();tutGo(i===0&&!prog.tut?0:-1);
 }
-function hint(m){$('hint').textContent=m;}
+let hintT=0;function hint(m){const el=$('hint');if(el.dataset.m===m)return;el.dataset.m=m;el.textContent=m;el.classList.remove('min');clearTimeout(hintT);if(battle&&battle.phase==='battle')hintT=setTimeout(()=>el.classList.add('min'),6000);}
+$('hint').onclick=()=>{clearTimeout(hintT);$('hint').classList.toggle('min');};
+function trayCue(){const t=$('tray'),more=t.scrollWidth-t.clientWidth-t.scrollLeft>6;t.classList.toggle('more',more);$('trayMore').hidden=!more;}
+$('tray').addEventListener('scroll',trayCue,{passive:true});addEventListener('resize',trayCue);$('trayMore').onclick=()=>{$('tray').scrollBy({left:220,behavior:reduced?'auto':'smooth'});};
 function renderTray(){
-  const L=battle.L,dep=battle.phase==='deploy',items=[...(dep?[]:L.callins.map(k=>['call',k])),...(L.trench?[['trench','trench']]:[]),...(L.wire?[['trench','wire']]:[]),...L.units.filter(k=>!(dep&&k==='para')).map(k=>['unit',k])];
+  const L=battle.L,dep=battle.phase==='deploy',items=[...L.units.filter(k=>!(dep&&k==='para')).map(k=>['unit',k]),...(L.trench?[['trench','trench']]:[]),...(L.wire?[['trench','wire']]:[]),...(dep?[]:L.callins.map(k=>['call',k]))];
   $('tray').innerHTML=items.map(([kind,k])=>{const o=kind==='unit'?T[k]:kind==='trench'?SIM[TK[k]]:C[k];return'<button class="card'+(kind==='call'?' call':'')+(sel&&sel.key===k?' sel':'')+'" data-kind="'+kind+'" data-k="'+k+'" aria-label="'+o.name+', costs '+o.cost+' supply">'+svg(k)+
     '<span class="nm">'+o.name+'</span><span class="ct">'+o.cost+(kind==='trench'?'+':'')+'</span><span class="cdn" hidden></span></button>';}).join('');
   $('tray').querySelectorAll('.card').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sel=sel&&sel.key===k?null:{kind:b.dataset.kind,key:k};hideRet();selU.clear();followMode=false;
     paintZone(sel&&sel.kind!=='call'&&!(sel.key==='para'&&!dep)?(sel.kind==='trench'?(sel.key==='wire'?'mine':'rifle'):sel.key):dep?'rifle':null);renderTray();});
-  $('btnStart').hidden=$('btnUndo').hidden=!dep;
+  $('btnStart').hidden=$('btnUndo').hidden=!dep;trayCue();
   if(sel)hint((sel.kind==='unit'?T[sel.key]:sel.kind==='trench'?SIM[TK[sel.key]]:C[sel.key]).blurb+(sel.kind==='unit'?(sel.key==='para'&&!dep?' Press anywhere and release to drop them. ':' Press to place one, or press and slide to place a row. '):sel.kind==='trench'?' ':' Press, slide to aim, release to fire. ')+'Tap the card again to put it away.');
   else hint(dep?'Pick a card, then press on the blue zone to place one unit, or press and slide to lay down a whole row. Tap a placed unit, then the zone, to move it. Drag to pan, scroll to zoom, right-drag to rotate and tilt.':
     'Your troops fight on their own. To redirect them, tap a unit or a group button, then tap a spot or an enemy. Select troops and press Re-form line to put them in one straight row facing the enemy. Regroup at base brings everyone back to the flag.');
@@ -1672,17 +1704,20 @@ function tutTick(){if(tut<0||!battle)return;if(battle.phase==='over'){tutGo(-2);
 $('tutNext').onclick=()=>tutGo(tut+1);$('tutSkip').onclick=()=>tutGo(-2);
 $('btnUndo').onclick=()=>{if(battle)battle.undo();};
 $('btnStart').onclick=()=>{if(!battle.placed.some(u=>u.type)){toast('Place at least one unit first',1);return;}initAudio();battle.start();sel=null;selU.clear();hideRet();paintZone(null);renderTray();};
-$('btnExit').onclick=showMap;$('btnRestart').onclick=()=>{if(battle)startLevel(battle.idx);};
-function togglePause(){paused=!paused;$('btnPause').classList.toggle('on',paused);}
+function confirmTap(btn,label,fn){const off=()=>{delete btn.dataset.arm;btn.textContent=label;btn.classList.remove('arm');};
+  if(!battle||battle.phase!=='battle'||btn.dataset.arm){off();fn();return;}btn.dataset.arm='1';btn.textContent=label+'?';btn.classList.add('arm');setTimeout(()=>{if(btn.dataset.arm)off();},2800);}
+$('btnExit').onclick=()=>confirmTap($('btnExit'),'Map',showMap);$('btnRestart').onclick=()=>confirmTap($('btnRestart'),'Restart',()=>{if(battle)startLevel(battle.idx);});
+$('btnIntro').onclick=()=>{prog.tut=0;save();showBrief(0);};
+function togglePause(){paused=!paused;$('btnPause').classList.toggle('on',paused);$('pauseIc').setAttribute('d',paused?'M4 2l10 6-10 6z':'M3 2h4v12H3zM9 2h4v12H9z');}
 $('btnPause').onclick=togglePause;
-$('btnSpeed').onclick=()=>{speed=speed===1?2:1;$('btnSpeed').textContent=speed+'x';};
-$('btnSound').onclick=()=>{muted=!muted;$('btnSound').textContent=muted?'Muted':'Sound';};
+$('btnSpeed').onclick=()=>{speed=speed===1?2:1;$('spdV').textContent=speed+'x';};
+$('btnSound').onclick=()=>{muted=!muted;$('sndV').textContent=muted?' Muted':' Sound';$('sndIc').setAttribute('d',muted?'M11 6l4 4M15 6l-4 4':'M11.500 5.500a3.500 3.500 0 0 1 0 5');};
 function showResult(){
   const r=battle.result,L=battle.L,i=battle.idx,el=$('result');sel=null;hideRet();
   if(r.win){prog.stars[L.id]=Math.max(prog.stars[L.id]||0,r.stars);prog.unlocked=Math.max(prog.unlocked,Math.min(L.id+1,LEVELS.length));save();}
   const next=r.win&&i+1<LEVELS.length;
   el.innerHTML='<div class="sheet"><h2 class="big '+(r.win?'win':'lose')+'">'+(r.win?'Victory':'Defeat')+'</h2>'+(r.win?starStr(r.stars):'')+
-    '<p>'+(r.win?(L.bossWin&&battle.boss&&!battle.boss.alive?'The '+T[L.boss].name+' is destroyed.':L.mode==='attack'?'The position is yours.':'The line held.'):(L.mode==='attack'?'The assault stalled. Try a different angle or a different mix.':'They took your flag. Reshape the line and try again.'))+'</p>'+
+    '<p>'+(r.win?(L.bossWin&&battle.boss&&!battle.boss.alive?'The '+T[L.boss].name+' is destroyed.':L.mode==='attack'?'The position is yours.':'The line held.'):(L.mode==='attack'?'The assault stalled. Try a different angle or a different mix.':'They took your flag. Reshape the line and try again.'))+'</p>'+(r.win?'':'<div><div class="k">What to try</div><p>'+L.tip+'</p></div>')+
     '<p class="sub">Forces surviving: '+Math.round(r.frac*100)+'%. Enemy units destroyed: '+r.kills+'. Battle time: '+fmt(r.time)+'.'+(r.win&&r.stars<3?' Stars come from keeping half your force alive and '+(L.mode==='attack'?'winning fast.':'never letting them reach the flag.'):'')+'</p>'+
     '<div class="go"><button class="btn ghost" id="rMap">Map</button><button class="btn'+(next?' ghost':'')+'" id="rRetry">Retry</button>'+(next?'<button class="btn" id="rNext">Next front</button>':'')+'</div></div>';
   el.hidden=false;$('rMap').onclick=showMap;$('rRetry').onclick=()=>startLevel(i);if(next)$('rNext').onclick=()=>{showMap();showBrief(i+1);};
@@ -1721,6 +1756,5 @@ function frame(now){
 showMap();resize();requestAnimationFrame(frame);
 })();
 </script>
-
 </body>
 </html>
