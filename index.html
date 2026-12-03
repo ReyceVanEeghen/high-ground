@@ -8,17 +8,17 @@
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>High Ground</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Inter:wght@500;600;700&display=swap">
 <style>
 /* Layout: full-screen 3D battlefield; a campaign trail panel on the left, HUD pinned top and bottom during play. Single committed look. */
 :root{
   color-scheme:dark;
-  --ink:#0f2430; --ink2:#18394a; --line:#2b5469;
-  --text:#f5f1e4; --muted:#a8c0c9;
-  --brass:#f4b72f; --brass-d:#b67d0c;
-  --blue:#3f8cff; --red:#ee5247; --good:#5fd07a;
-  --display:'Lilita One','Trebuchet MS',sans-serif;
-  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ink:#0f1c24; --ink2:#1d3340; --line:#2f4653;
+  --text:#eef2f0; --muted:#a9bcc4;
+  --brass:#f0c56a; --brass-d:#8a6516;
+  --blue:#3f7fd6; --red:#e2674f; --good:#5fd07a;
+  --display:'Saira Condensed','Arial Narrow','Trebuchet MS',sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 html,body{height:100%}
 body{background:var(--ink);color:var(--text);font-family:var(--body);font-weight:700;font-size:15px;overflow:hidden;-webkit-user-select:none;user-select:none}
@@ -126,6 +126,52 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;lett
 #fatal{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 @media (max-width:520px){.card{width:76px}.btn{font-size:16px;padding:9px 14px 8px}#hudName{max-width:38vw}}
 @media (prefers-reduced-motion:reduce){.card.sel{transform:none}}
+/* War Room layout: slim corner strips on top, compact docks at the bottom, so the field keeps the screen */
+body{font-weight:500;font-size:14px}
+h1,h2,.btn,.ib,.num,#hudName,.card .ct,.card .cdn,.node .nm,.node .badge,.ord b{font-weight:700}
+.pill{font-family:var(--display);font-weight:700;font-size:11px;padding:1px 8px}
+.pill.defense{background:var(--brass);color:#0f1c24}.pill.attack{background:var(--red);color:#1a0a06}
+.btn{font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:9px 16px 8px;border-radius:10px;color:#0f1c24;border-bottom-width:3px}
+.btn.ghost{color:var(--text);border-bottom-color:#06101a}.btn.sm{font-size:14px;padding:7px 12px 6px;border-radius:8px}
+#map{background:rgba(15,28,36,.88)}#map h1{text-transform:uppercase;letter-spacing:.03em;text-shadow:0 3px 0 #5a4210}
+.node .nm{text-transform:uppercase;letter-spacing:.03em}.node .badge{color:#0f1c24}
+#hud{padding-block:calc(8px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-bottom,0px));padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+.top{justify-content:space-between;align-items:flex-start;gap:6px}
+.strip{display:flex;align-items:center;gap:2px;min-height:40px;padding:0 4px;background:rgba(15,28,36,.92);border:1px solid var(--line);border-radius:10px;min-width:0;flex-wrap:wrap}
+.strip.sp{margin-left:auto;gap:2px}
+.strip .chipbox{background:none;padding:0 8px;border-radius:0;gap:7px}
+.strip .chipbox+.chipbox{border-left:1px solid var(--line)}
+.strip .ib{background:none;min-width:34px;height:32px;padding:0 8px;border-radius:8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
+.strip.sp .ib{color:var(--text);background:var(--ink2);margin-left:2px}.strip .ib.on{background:var(--brass);color:#0f1c24}
+#hudName{font-size:17px;text-transform:uppercase;letter-spacing:.04em}
+.num{font-size:20px;min-width:0}#hudSupply{color:var(--brass)}.lbl{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.12em}
+#log{top:calc(env(safe-area-inset-top,0px) + 56px);left:max(10px,env(safe-area-inset-left,0px));gap:4px;max-width:min(320px,60vw)}
+#log .ln{background:rgba(15,28,36,.9);border-left-width:3px;border-radius:0 8px 8px 0;font-size:12px;padding:5px 10px}
+#tut{border-width:1px;border-radius:12px;left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 56px)}
+#toast{border-width:1px;border-radius:10px}
+.bottom{gap:6px}
+#hint{background:rgba(15,28,36,.88);border-radius:8px;padding:5px 10px;font-size:12px;max-width:min(480px,100%)}
+#orders{gap:5px;align-self:flex-start;max-width:100%}
+.ord{background:rgba(15,28,36,.92);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+.ord.on{border-color:var(--brass)}.ord.cmd{background:var(--ink2);border-color:#4a6676}
+.ord.cmd[data-c="line"]{background:var(--brass);border-color:var(--brass);color:#0f1c24}
+.ord.lab{border:0;min-height:36px;display:inline-flex;align-items:center}
+.trayrow{align-items:flex-end;justify-content:space-between;gap:10px}
+#tray{flex:0 1 auto;gap:5px;padding:5px;background:rgba(15,28,36,.92);border:1px solid var(--line);border-radius:12px;align-items:flex-end}
+.card{width:auto;min-width:58px;min-height:46px;border-radius:8px;border:1px solid var(--line);background:#15262f;padding:6px 9px;align-items:flex-start;justify-content:space-between;gap:4px}
+.card svg{display:none}
+.card .nm{font-family:var(--display);font-weight:700;font-size:13px;line-height:1;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;text-align:left}
+.card .ct{font-size:14px;line-height:1}
+.card.sel{border:2px solid var(--brass);background:var(--ink2);padding:5px 8px;transform:translateY(-6px)}
+.card.call{background:#3a2420;border-color:var(--red)}.card.call.sel{background:#4a2c26;border-color:var(--brass)}
+.card .cdn{border-radius:7px;font-size:18px}
+.acts{flex-direction:row;align-items:center;gap:5px;padding:5px;background:rgba(15,28,36,.92);border:1px solid var(--line);border-radius:12px;flex:none}
+.acts:not(:has(button:not([hidden]))){display:none}
+#boss,#cap{background:rgba(15,28,36,.92);border-radius:10px;padding:6px 12px}#boss{border-width:1px}
+.sheet{border-width:1px;border-radius:14px}.sheet h2{text-transform:uppercase;letter-spacing:.03em}
+@media (max-width:900px){#timeLbl{display:none}.strip .chipbox{padding:0 6px}.strip .ib{padding:0 6px;font-size:13px}#hudName{font-size:15px;max-width:24vw}.num{font-size:18px}}
+@media (max-width:520px){.card{width:auto;min-width:52px}.strip .ib{min-width:32px;padding:0 6px}#hudName{max-width:34vw}}
+@media (prefers-reduced-motion:reduce){.card.sel{transform:none}}
 </style>
 
 <canvas id="gl"></canvas>
@@ -142,13 +188,15 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;lett
 <div id="hud" hidden>
   <div>
     <div class="top">
-      <button class="ib" id="btnExit" aria-label="Back to campaign map">Map</button>
-      <button class="ib" id="btnRestart" aria-label="Restart this level">Restart</button>
-      <div class="chipbox"><span class="pill" id="hudMode"></span><span id="hudName"></span></div>
-      <div class="chipbox"><span class="lbl" id="timeLbl">Time</span><span class="num" id="hudTimer">0:00</span></div>
-      <div class="chipbox"><span class="coin"></span><span class="num" id="hudSupply">0</span></div>
-      <div class="chipbox" id="resBox" hidden><span class="lbl">Reserves</span><span class="num" id="hudRes">0:00</span></div>
-      <div class="sp">
+      <div class="strip">
+        <button class="ib" id="btnExit" aria-label="Back to campaign map">Map</button>
+        <button class="ib" id="btnRestart" aria-label="Restart this level">Restart</button>
+        <div class="chipbox"><span id="hudName"></span><span class="pill" id="hudMode"></span></div>
+      </div>
+      <div class="strip sp">
+        <div class="chipbox"><span class="lbl" id="timeLbl">Time</span><span class="num" id="hudTimer">0:00</span></div>
+        <div class="chipbox"><span class="coin"></span><span class="num" id="hudSupply">0</span></div>
+        <div class="chipbox" id="resBox" hidden><span class="lbl">Reserves</span><span class="num" id="hudRes">0:00</span></div>
         <button class="ib" id="btnPause" aria-label="Pause">II</button>
         <button class="ib" id="btnSpeed" aria-label="Battle speed">1x</button>
         <button class="ib" id="btnSound" aria-label="Sound">Sound</button>
@@ -1608,22 +1656,17 @@ function renderCmd(){
 /* ---------- First-battle tutorial ---------- */
 const cntP=(b,t)=>b.units.filter(u=>u.side==='P'&&u.alive&&u.type===t).length;
 const TUT=[
- {t:'Welcome, Commander. I am General Hale, and this is your first command. The enemy will march down that road from the north. Our flag is behind us. If they take it, the day is lost.',next:1},
- {t:'First, read the ground. See the ridge in front of our flag? Troops on high ground shoot farther and hit harder. That is where we make our line.',next:1},
- {t:'Tap Riflemen, then press and slide along the top of the ridge to lay down four or five squads in a row. On defense they dig in behind sandbags. Keep some supply for what comes next.',hl:'.card[data-k="rifle"]',ok:b=>cntP(b,'rifle')>=2},
- {t:'Add a Gunner Nest. It cuts down infantry and cavalry in every direction.',hl:'.card[data-k="gunner"]',ok:b=>cntP(b,'gunner')>=1,next:1},
- {t:'Place Cavalry back near the flag. They are your answer when the enemy rides round our flank.',hl:'.card[data-k="cav"]',ok:b=>cntP(b,'cav')>=1,next:1},
- {t:'Do not spend everything. Supply you keep buys reinforcements and barrages during the fight. When you are ready, press Start battle.',hl:'#btnStart',ok:b=>b.phase==='battle'},
- {t:'Your men fight on their own. Watch the reports at the top left: scouts will tell you where each column is coming from.',next:1,pause:1},
- {t:'To give an order, tap a unit on the field or one of the group buttons. Try it now: select your Cavalry.',hl:'.ord[data-g]',ok:()=>selU.size>0,next:1,pause:1},
- {t:'Now tap the ground where they should go, or tap an enemy to attack it. Press Done when you have finished giving orders.',ok:b=>b.units.some(u=>u.side==='P'&&u.dest),next:1,pause:1},
- {t:'One last thing. The Barrage card shells a spot: tap it, press on the field, slide to aim and release. Hold this ridge until the clock runs out. Good luck, Commander.',hl:'.card[data-k="barrage"]',next:1,last:1}
+ {t:'Welcome, Commander. Nothing moves until you are ready. Tap a troop card at the bottom, then tap inside the marked zone to place it. Place two or three.',hl:'#tray .card[data-kind="unit"]',ok:b=>b.placed.filter(q=>q.type).length>=2},
+ {t:'Good. Add more if you like, but keep some supply for reinforcements. When you are ready, press Start battle.',hl:'#btnStart',ok:b=>b.phase==='battle'},
+ {t:'The battle is frozen while I explain. Your troops fight on their own. To give an order, first tap one of your troops on the field, or a group button at the bottom.',hl:'.ord[data-g]',ok:()=>selU.size>0,pause:1},
+ {t:'Now tap the ground to send them there, or tap an enemy to attack it.',ok:b=>b.units.some(q=>q.side==='P'&&(q.dest||q.focus)),pause:1},
+ {t:'To tidy up, select troops and press Re-form line to put them in one straight row. Regroup at base pulls everyone back to the flag. That is all you need. Good luck.',hl:'.ord.cmd[data-c="line"]',next:1,last:1,pause:1}
 ];
 let tut=-1;
 function tutGo(n){document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
   if(n>=TUT.length||n<0){tut=-1;$('tut').hidden=true;$('hint').hidden=false;$('log').style.top='';if(n>=0||n===-2){prog.tut=1;save();}return;}
   tut=n;const s=TUT[n];$('tut').hidden=false;$('tutText').textContent=s.t;$('tutNext').hidden=!s.next;$('tutNext').textContent=s.last?'Begin':'Next';$('tutStep').textContent=(n+1)+' of '+TUT.length;$('log').style.top=($('tut').getBoundingClientRect().bottom+8)+'px';}
-function tutTick(){if(tut<0||!battle)return;if(battle.phase==='over'){tutGo(-2);return;}if(battle.phase==='battle'&&tut<6){tutGo(6);return;}
+function tutTick(){if(tut<0||!battle)return;if(battle.phase==='over'){tutGo(-2);return;}if(battle.phase==='battle'&&tut<2){tutGo(2);return;}
   const s=TUT[tut];if(s.ok&&s.ok(battle)){tutGo(tut+1);return;}
   if(s.hl)document.querySelectorAll(s.hl).forEach(e=>e.classList.add('pulse'));}
 $('tutNext').onclick=()=>tutGo(tut+1);$('tutSkip').onclick=()=>tutGo(-2);
