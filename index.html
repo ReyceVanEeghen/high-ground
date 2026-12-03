@@ -53,6 +53,13 @@ h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;lett
 .stars{letter-spacing:2px;color:#39596a;font-size:15px}.stars b{color:var(--brass);font-weight:400}
 .node.locked{opacity:.5;cursor:default}.node.locked .badge{background:var(--ink2);color:var(--muted);border-bottom-color:#0a1a23}
 .node.soon .badge{background:none;border:2px dashed var(--line);box-shadow:none;color:var(--muted);font-size:18px}
+#camps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.camp{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 12px 8px;border-radius:12px;background:var(--ink2);border:2px solid transparent;min-width:0}
+.camp.on{border-color:var(--brass);background:rgba(244,183,47,.12)}
+.camp .cs{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.camp .cn{font-family:var(--display);font-size:19px;line-height:1.1;text-transform:uppercase;letter-spacing:.03em}
+.camp .cp{font-size:12px;color:var(--muted)}.camp .cp b{color:var(--brass);font-weight:400}
+.node.next .badge{background:var(--ink2);color:var(--brass);border-bottom-color:#0a1a23}
 #map .foot{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.5}
 
 /* HUD */
@@ -202,8 +209,9 @@ h1,h2,.btn,.ib,.num,#hudName,.card .ct,.card .cdn,.node .nm,.node .badge,.ord b{
 <main id="map">
   <header>
     <h1>High Ground</h1>
-    <p class="tag">You are the general. Read the ground, set the line, give the order.</p>
+    <p class="tag" id="mapTag">You are the general. Read the ground, set the line, give the order.</p>
   </header>
+  <div id="camps" role="group" aria-label="Campaigns"></div>
   <div id="trail"></div>
   <div><button class="btn ghost sm" id="btnIntro">Replay the intro</button></div>
   <p class="foot">Prototype build with placeholder art. Drag the ground to pan, scroll or pinch to zoom. Right-drag rotates and tilts. Keys: 1 to 9 pick a card, Tab selects your army, L re-forms the line, H holds, B regroups, Space pauses. On touch, twist two fingers to rotate and slide two fingers up or down to tilt.</p>
@@ -457,6 +465,168 @@ function stretch(L,d){L.fz=44+d;L.hqz=35+d;const s=o=>({...o,z:o.z-d,...(o.trig!
   if(L.woods)L.woods=L.woods.map(w=>({...w,z:w.z-d}));if(L.roads)L.roads=L.roads.map(r=>r.map(p=>[p[0],p[1]>0?p[1]+d:p[1]-d]));}
 for(const l of LEVELS)if(l.name==='Thunder Ridge'||l.name==='Ironshore Landing')stretch(l,20);
 LEVELS.forEach((l,i)=>l.id=i+1);
+/* ---------- Extra campaigns: three more fronts of ten levels each ---------- */
+const UA=['rifle','sniper','para','cav','tank','stug','rocket','acar','htrack','arty','mortar'],UD=['rifle','sniper','para','gunner','bunker','fort','mine','arty','mortar','aa','cav','acar','htrack','tank','stug','rocket'],CA=['barrage','bombers','smoke','heli'];
+const AT={mode:'attack',units:UA,callins:CA,ecalls:['barrage'],etr:.4,ereinf:1,es0:40,tr:.4,reserves:[{t:85,units:['rifle','rifle','tank']}]};
+const DF={mode:'defense',units:UD,callins:CA,ecalls:['barrage','smoke','heli'],etr:.45,es0:40,tr:.4,reserves:[{t:70,units:['rifle','rifle','tank']}]};
+const RD=[[[0,-44],[0,35]]],RA=[[[0,44],[0,-35]]];
+/* Garrison shorthand: "type x z" separated by semicolons. A trailing d means dug in, tN means it holds until you cross z=N. */
+const E=s=>s.split(';').map(q=>{const p=q.trim().split(' '),o={type:p[0],x:+p[1],z:+p[2]};for(const f of p.slice(3)){if(f==='d')o.dug=1;else o.trig=+f.slice(1);}return o;});
+const WB=[{t:6,type:'rifle',x:-10,n:3},{t:22,type:'mortar',x:8,n:1},{t:40,type:'cav',x:50,n:2,route:[[50,0],[34,24]]},{t:56,type:'rifle',x:12,n:4},{t:76,type:'htrack',x:-6,n:1},{t:94,type:'tank',x:0,n:1},{t:108,type:'rifle',x:-14,n:3}];
+const WC=[{t:6,type:'rifle',x:-34,n:3},{t:8,type:'rifle',x:34,n:3},{t:26,type:'tank',x:0,n:1},{t:28,type:'flame',x:4,n:1},{t:46,type:'cav',x:-54,n:2,route:[[-54,-4],[-42,22]]},{t:50,type:'mortar',x:-30,n:2},{t:66,type:'acar',x:32,n:2},{t:70,type:'rifle',x:0,n:4},
+  {t:88,type:'htrack',x:-32,n:2},{t:92,type:'sapper',x:30,n:2},{t:108,type:'adapt',x:0},{t:112,type:'tank',x:34,n:2},{t:128,type:'rifle',x:-34,n:4},{t:132,type:'arty',x:6,n:1},{t:146,type:'rifle',x:10,n:4}];
+const WD=[{t:6,type:'acar',x:-12,n:2},{t:10,type:'rifle',x:8,n:3},{t:30,type:'tank',x:0,n:2},{t:32,type:'rocket',x:-16,n:2},{t:52,type:'stug',x:14,n:1},{t:54,type:'rifle',x:-10,n:4},{t:72,type:'htrack',x:20,n:2},{t:76,type:'cav',x:-54,n:3,route:[[-54,-2],[-40,24]]},
+  {t:96,type:'tank',x:-8,n:2},{t:98,type:'mortar',x:10,n:2},{t:116,type:'adapt',x:0},{t:120,type:'stug',x:-14,n:1},{t:122,type:'rifle',x:16,n:4},{t:140,type:'tank',x:6,n:2},{t:142,type:'acar',x:-30,n:2}];
+const EXTRA=[
+{id:'west',name:'Iron Tide',sub:'Western Front',blurb:'Hedgerows, canals and a fortress coast. Dig trenches, string wire, and send sappers and flamethrowers against the wall.',levels:[
+ {...DF,name:'Hedgerow Lane',place:'Bocage country, morning haze',time:135,r:.68,pal:'bocage',trench:1,units:['rifle','gunner','cav','mortar'],callins:['barrage'],ecalls:[],etr:0,es0:0,tr:.35,
+  terrain:[{t:'ridge',z:8,w:6,h:3},{t:'hill',x:-30,z:-18,rx:12,rz:9,h:3}],woods:[{x:-30,z:-4,r:6},{x:-10,z:-6,r:5},{x:14,z:-5,r:5},{x:34,z:-3,r:6}],roads:RD,waves:[WB,mirror(WB)],reserves:[{t:60,units:['rifle','cav']}],
+  goal:'Hold the lane behind the hedgerows until the clock runs out. Keep them off your flag.',intel:'Infantry up the lane with a mortar team behind them, cavalry round one flank, then a half-track and a single tank.',
+  tip:'Pick the Trench card and slide to dig a line along the bank. Riflemen placed near it drop in and take far less fire from the front. Keep a nest back to catch the half-track.',nw:'Trenches. Press and slide to dig a line, and infantry placed beside it drop in.'},
+ {...AT,name:'Millbrook Bridge',place:'Canal lowlands, noon',time:215,r:.66,pal:'canal',water:-1.2,units:['rifle','cav','tank','rocket','arty','mortar','sapper'],callins:['barrage','smoke'],ecalls:[],etr:.2,es0:0,tr:.35,
+  terrain:[{t:'ridge',z:-2,w:5,h:-2.6},{t:'hill',x:30,z:-20,rx:13,rz:11,h:5},{t:'hill',x:-34,z:14,rx:12,rz:10,h:2.5}],woods:[{x:-40,z:-12,r:8}],roads:RA,etrench:[[-28,-18,-16,-18],[16,-18,28,-18]],reserves:[{t:70,units:['rifle','rifle','tank']}],
+  enemy:E('gunner -10 -12;gunner 12 -13;bunker 0 -22;rifle -22 -18;rifle 22 -18;rifle 0 -30;mortar -8 -28;arty 10 -33;mine -3 4;mine 4 3;mine 0 -6'),
+  goal:'Cross the canal and take the enemy flag, or wipe out the garrison, before time runs out.',intel:'Two nests cover the bridge with a bunker behind them. Riflemen hold two trenches, and a mortar and a field gun sit at the rear. The bridge road is mined.',
+  tip:'Sappers clear mines as they walk and their satchel bombs wreck the bunker. Walk them over the bridge behind a tank, or under smoke.',nw:'Sappers. They clear mines and throw satchel bombs that break bunkers, nests and tanks.'},
+ {...DF,name:'Orchard Hill',place:'Cider orchards, late autumn',time:140,r:.8,pal:'cider',trench:1,wire:1,units:['rifle','sniper','gunner','bunker','mine','arty','mortar','cav','flame'],callins:['barrage','smoke'],ecalls:['barrage'],etr:.25,es0:0,tr:.35,
+  terrain:[{t:'hill',x:0,z:12,rx:30,rz:14,h:6},{t:'hill',x:-40,z:-20,rx:12,rz:10,h:3},{t:'hill',x:40,z:-20,rx:12,rz:10,h:3}],woods:[{x:-22,z:2,r:8},{x:22,z:2,r:8}],roads:RD,waves:[W3,mirror(W3)],reserves:[{t:65,units:['rifle','tank']}],
+  goal:'Armor is coming up the road between the orchards. Hold the hill until the clock runs out.',intel:'A tank leads infantry straight up the road. Cavalry circle one orchard, a field gun sets up behind, and more armor follows.',
+  tip:'Lay barbed wire across the road in front of your trench: infantry stuck in wire die under your guns. Mines stop the tanks, and flamethrowers hidden in the orchards burn whatever gets through.',nw:'Barbed wire and Flamethrowers.'},
+ {...AT,name:'Saint-Clair Crossroads',place:'Ruined market town, overcast',boss:'radar',time:250,r:.66,pal:'ruins',units:[...UA,'sapper','flame'],
+  terrain:[{t:'hill',x:0,z:-14,rx:14,rz:10,h:5},{t:'hill',x:-36,z:10,rx:12,rz:10,h:3},{t:'ridgeX',x:44,w:8,h:2.5}],woods:[{x:38,z:12,r:7}],roads:[[[0,44],[0,-35]],[[-58,-10],[58,-10]]],etrench:[[-24,-2,-8,-2],[8,-2,24,-2],[-8,-26,8,-26]],
+  enemy:E('radar 0 -14;bunker 0 -4;gunner -14 -8;gunner 14 -8;rifle -16 -2;rifle 16 -2;aa -10 -20;aa 10 -20;arty 0 -32;rifle 0 -26;sniper -34 -22;flame 6 -10 t-2;cav 44 -36 t0;acar -44 -34 t0;mine 0 8;mine -6 4;mine 6 4'),
+  goal:'Take the crossroads flag or destroy the garrison before time runs out. Knocking out the radio mast on the rise frees your aircraft.',intel:'The mast stands on the rise in the middle of town behind a bunker, two nests and two trenches. Two AA guns guard it and a flamethrower team waits in the rubble.',
+  tip:'Come down the side road instead of the main one: trenches only protect from the front. Shell the mast from long range, then call the bombers in.',nw:'Boss fight. The radio mast grounds your aircraft until it falls.'},
+ {...DF,name:'The Sunken Road',place:'Farm lanes, steady rain',time:175,r:.95,pal:'drizzle',trench:1,wire:1,units:[...UD,'flame'],ecalls:['barrage','smoke'],
+  terrain:[{t:'ridge',z:2,w:4,h:-2.2},{t:'ridge',z:11,w:7,h:4},{t:'hill',x:-42,z:-16,rx:10,rz:9,h:3}],woods:[{x:40,z:-14,r:8},{x:-44,z:20,r:7}],roads:[[[0,-44],[0,35]],[[-58,2],[58,2]]],waves:[WC,mirror(WC)],
+  goal:'Three columns are closing on the sunken road. Hold your flag until the clock runs out.',intel:'Infantry on both wings, armor and a flamethrower team in the center, then armored cars, half-tracks and sappers who will blow your bunkers.',
+  tip:'The road is a ditch: anything crossing it slows down right under the bank. Hold the bank behind it, wire the ditch, and keep a tank back for the half-tracks.'},
+ {...AT,name:'Windmill Ridge',place:'Tulip fields, bright wind',time:250,r:.64,pal:'tulip',units:[...UA,'sapper','flame'],
+  terrain:[{t:'ridge',z:-16,w:8,h:6},{t:'hill',x:-40,z:6,rx:12,rz:11,h:3},{t:'hill',x:40,z:8,rx:12,rz:11,h:3}],woods:[{x:-40,z:6,r:9}],roads:RA,etrench:[[-14,-10,14,-10]],
+  enemy:E('fort 0 -18;bunker -18 -15;bunker 18 -15;gunner -30 -12;gunner 30 -12;rifle -8 -10;rifle 8 -10;mortar -6 -24;mortar 6 -24;aa 0 -28;arty -14 -32;sniper 36 -20;assault 0 -30 t-4;cav -46 -36 t0;mine 0 4;mine -5 0;mine 5 0;mine -20 2;mine 20 2'),
+  goal:'Storm the ridge and take the flag behind it, or destroy the garrison, before time runs out.',intel:'A Fortress Cannon sits on the crest between two bunkers, with nests on the wings and a trench below. Mortars and a field gun fire from the reverse slope.',
+  tip:'The Fortress Cannon is blind up close and slow to reload. Smoke the slope, rush it with sappers or flamethrowers, and use your field guns on the bunkers.',nw:'The enemy now fields Fortress Cannons: long range, a big blast, and blind up close.'},
+ {...DF,name:'Greywater Mud',place:'Flooded shell ground, grey noon',time:170,r:1.15,pal:'mud',water:-1,rough:1.6,trench:1,wire:1,units:[...UD,'flame','sapper'],
+  terrain:[{t:'hill',x:0,z:22,rx:34,rz:12,h:3.5},{t:'hill',x:-30,z:-10,rx:10,rz:8,h:2.4},{t:'hill',x:28,z:-14,rx:10,rz:8,h:2.4},{t:'ridgeX',x:0,w:4,h:1.6}],roads:RD,waves:[WD,mirror(WD)],
+  goal:'An armored push is coming through the mud. Hold your flag until the clock runs out.',intel:'Armored cars first, then tanks with anti-tank troopers, two tank destroyers, half-tracks and cavalry round the flank. Everything off the road wades.',
+  tip:'The flooded craters slow their armor to a crawl, so put field guns and tank destroyers where they can see the water. Mine the road: it is the only dry way in.'},
+ {...AT,name:'Darkpine Gate',place:'Border forest, moonlight',boss:'jagd',bossWin:1,time:275,r:.62,pal:'night',units:[...UA,'sapper','flame'],
+  terrain:[{t:'ridge',z:-20,w:7,h:3.5},{t:'hill',x:-38,z:0,rx:15,rz:16,h:2.5},{t:'hill',x:38,z:-2,rx:15,rz:16,h:2.5}],woods:[{x:-38,z:0,r:15},{x:38,z:-2,r:15},{x:0,z:14,r:7}],roads:RA,etrench:[[-24,-12,-8,-12],[8,-12,24,-12]],
+  enemy:E('jagd 0 -21;rifle -16 -12;rifle 16 -12;gunner -30 -15;gunner 30 -15;mortar -7 -28;mortar 7 -28;aa 0 -32;sniper -34 -8;sniper 34 -10;flame -6 -16 t-4;rifle -42 -24 d;rifle 42 -24 d;cav 46 -36 t0;mine 0 6;mine 0 -2;mine -6 2;mine 6 2'),
+  goal:'Destroy the Jagdpanther guarding the forest gate before time runs out.',intel:'The Jagdpanther waits hull-down on the low ridge at the end of the road. Trenches and nests screen it and snipers work both woods.',
+  tip:'A night attack through the trees. Keep armor off the road, send cavalry after the snipers, and bring tanks or armored cars out of the woods onto its flank.',nw:'Boss fight at night. Destroy the Jagdpanther to win.'},
+ {...AT,name:'The Long Wall',place:'Fortress coast, chalk cliffs',grand:1,long:1,time:390,r:.56,pal:'cliff',water:-1.6,tr:.6,etr:.8,es0:150,units:[...UA,'sapper','flame'],
+  terrain:[{t:'ridge',z:50,w:9,h:-5},{t:'slope',z0:12,z1:-6,h:8},{t:'hill',x:-42,z:-24,rx:12,rz:9,h:2.5},{t:'hill',x:42,z:-26,rx:12,rz:9,h:2.5}],
+  etrench:[[-30,-15,-14,-15],[14,-15,30,-15],[-10,-28,10,-28]],ewire:[[-40,7,-10,7],[10,7,40,7]],reserves:[{t:80,units:['rifle','rifle','tank']},{t:170,units:['tank','arty','rifle']},{t:250,units:['rifle','rifle','tank']}],
+  enemy:E('fort -26 -10;fort 26 -10;fort 0 -22;bunker -12 -8;bunker 12 -8;gunner -36 -6;gunner 0 -6;gunner 36 -6;rifle -22 -15;rifle 22 -15;rifle -6 -28;rifle 6 -28;rifle -42 -18 d;rifle 42 -18 d;arty -18 -32;arty 18 -32;aa -8 -24;aa 10 -34;mortar -14 -20;mortar 14 -20;sniper -46 -24;sniper 46 -26;flame 0 -14 t-2;assault 0 -32 t-4;tank -34 -34 t-2;tank 36 -34 t-2;cav 48 -30 t2;acar -48 -35 t2;mine -12 11;mine 0 13;mine 12 11;mine -24 9;mine 24 9;mine -6 3;mine 6 3'),
+  goal:'Land under the cliffs, break the wall and take the flag, or destroy the garrison, before time runs out.',intel:'Three Fortress Cannons anchor the wall, with bunkers and nests between them, wire and mines on the sand, trenches behind, and tanks in reserve.',
+  tip:'The cannons cannot hit what is right beneath them. Smoke the beach, clear the mines with a barrage, and get sappers and flamethrowers to the wall while your field guns shell the nests.',nw:'A grand battle: a landing against the strongest line on the coast.'},
+ {...DF,name:'Kingsbridge',place:'River city, storm light',grand:1,boss:'mammoth',bossWin:1,time:220,r:1.2,pal:'storm',water:-1.4,trench:1,wire:1,tr:.6,etr:.8,es0:100,units:[...UD,'flame','sapper'],ecalls:['barrage','bombers','smoke','heli'],
+  terrain:[{t:'ridge',z:-9,w:5,h:-2.4},{t:'hill',x:0,z:16,rx:30,rz:16,h:6},{t:'hill',x:-44,z:-24,rx:12,rz:10,h:3},{t:'hill',x:44,z:-24,rx:12,rz:10,h:3}],woods:[{x:-44,z:-24,r:8},{x:44,z:-24,r:8}],
+  roads:[[[0,-44],[0,35]],[[-58,6],[0,20]],[[58,8],[0,20]]],waves:[W12,mirror(W12)],reserves:[{t:70,units:['rifle','rifle','tank']},{t:135,units:['tank','tank','cav']}],
+  goal:'Hold the bridgehead against attacks from three sides. Destroy the Mammoth when it comes, or keep your flag until the clock runs out.',intel:'The main force must ford the river from the north while columns march in along both banks. Aircraft come overhead, and the Mammoth arrives about halfway through.',
+  tip:'Anything in the river is slow and exposed, so cover the ford with guns and wire the near bank. Save bombers, mines and field guns for the Mammoth.',nw:'The final battle of the Western Front. Destroy the Mammoth and the enemy breaks.'}
+]},
+{id:'east',name:'White Wolf',sub:'Eastern Front',blurb:'Birch forest, open steppe and deep winter. Sandbag your guns in pits and post escorts to keep cavalry off them.',levels:[
+ {...DF,name:'Birchwood Halt',place:'Birch forest, first frost',time:135,r:.68,pal:'birch',trench:1,units:['rifle','gunner','cav','mortar','escort'],callins:['barrage'],ecalls:[],etr:0,es0:0,tr:.35,
+  terrain:[{t:'hill',x:-20,z:6,rx:16,rz:10,h:4},{t:'hill',x:22,z:10,rx:14,rz:10,h:3.5}],woods:[{x:-36,z:-10,r:10},{x:34,z:-14,r:9},{x:0,z:-22,r:7}],roads:[[[6,-44],[0,-10],[0,35]]],waves:[mirror(WB),WB],reserves:[{t:60,units:['rifle','cav']}],
+  goal:'Hold the forest halt until the clock runs out. Do not let them take your flag.',intel:'Infantry through the birches with a mortar behind, cavalry round one flank, then a half-track and a tank down the track.',
+  tip:'Put a mortar on one of the two knolls and place an Escort Squad beside it. The escorts follow it and rush anything that gets close, cavalry most of all.',nw:'Escort Squads. Place them next to any unit and they guard it.'},
+ {...AT,name:'Frozen Ford',place:'Iced river, pale sun',time:215,r:.66,pal:'ice',water:-1.1,units:['rifle','cav','tank','stug','rocket','arty','mortar','escort'],callins:['barrage','smoke'],ecalls:[],etr:.2,es0:0,tr:.35,
+  terrain:[{t:'ridge',z:2,w:8,h:-2.4},{t:'hill',x:34,z:-12,rx:12,rz:14,h:6},{t:'hill',x:-30,z:-26,rx:14,rz:9,h:3}],woods:[{x:-42,z:16,r:8}],roads:RA,etrench:[[-30,-16,-18,-16],[14,-18,26,-18]],reserves:[{t:70,units:['rifle','rifle','tank']}],
+  enemy:E('gunner -12 -10;gunner 10 -12;bunker 4 -22;rifle -24 -16;rifle 20 -18;rifle 0 -30;arty -8 -33;sniper 34 -12;mine -4 6;mine 4 5;mine 0 -4'),
+  goal:'Cross the frozen river and take the flag, or wipe out the garrison, before time runs out.',intel:'Two nests watch the ice with a bunker behind them and a sniper on the eastern hill. Riflemen hold two trenches and a field gun covers the crossing.',
+  tip:'The ice is thin: everything that crosses breaks through and wades. Cross under smoke, send cavalry at the sniper, and keep your own guns on the near bank.'},
+ {...DF,name:'Sunflower Steppe',place:'Open steppe, high summer',time:140,r:.82,pal:'steppe',rough:.35,trench:1,units:['rifle','sniper','gunner','bunker','mine','arty','mortar','cav','escort','pit'],callins:['barrage','smoke'],ecalls:['barrage'],etr:.25,es0:0,tr:.35,
+  terrain:[{t:'hill',x:0,z:26,rx:40,rz:9,h:2.2},{t:'hill',x:-34,z:-4,rx:10,rz:8,h:2},{t:'hill',x:36,z:2,rx:10,rz:8,h:2}],roads:RD,waves:[W3,mirror(W3)],reserves:[{t:65,units:['rifle','tank']}],
+  goal:'Armor is rolling across the open steppe. Hold your flag until the clock runs out.',intel:'A tank leads the infantry straight down the road, cavalry swing wide round one side, and a field gun unlimbers behind them.',
+  tip:'There is almost no cover here, so make your own. Dig a trench for the riflemen and put each Field Gun in a Gun Pit: a gun in a pit takes far less from shells and cavalry.',nw:'Gun Pits. A sandbag emplacement for a Field Gun or AA Gun.'},
+ {...AT,name:'Tractor Works',place:'Factory district, coal smoke',time:255,r:.65,pal:'factory',units:[...UA,'escort','pit','flame'],
+  terrain:[{t:'hill',x:0,z:-18,rx:24,rz:10,h:3},{t:'ridgeX',x:-44,w:8,h:3},{t:'hill',x:38,z:8,rx:11,rz:10,h:2.5}],roads:[[[0,44],[0,-35]],[[-58,-18],[58,-18]]],etrench:[[-14,-14,14,-14]],
+  enemy:E('bunker -14 -10;bunker 14 -10;fort 0 -20;gunner -28 -8;gunner 28 -8;gunner 0 -8;rifle -8 -14;rifle 8 -14;rifle -30 -22 d;rifle 30 -22 d;mortar 0 -28;arty -16 -32;aa 12 -30;sniper -40 -14;tank 36 -34 t-2;assault 0 -32 t-6;mine 0 6;mine -6 2;mine 6 2;mine 0 -2'),
+  goal:'Break into the works and take the flag, or destroy the garrison, before time runs out.',intel:'Two bunkers and three nests ring the factory yard with a Fortress Cannon behind them. A trench crosses the main gate and a tank waits in the sheds.',
+  tip:'Flamethrowers clear the trench and the nests, cover or not. Walk them in behind a tank, and keep an escort beside your field guns: the enemy sends cavalry for them.',nw:'Flamethrowers. Cover does not protect from fire.'},
+ {...DF,name:'Whiteout Pass',place:'Mountain pass, blizzard',time:160,r:1.1,pal:'blizzard',trench:1,units:[...UD,'escort','pit','flame'],
+  terrain:[{t:'hill',x:-36,z:-8,rx:18,rz:18,h:11},{t:'hill',x:36,z:-8,rx:18,rz:18,h:11},{t:'slope',z0:-10,z1:12,h:4}],roads:RD,waves:[W7,mirror(W7)],
+  goal:'They are coming through the pass in a blizzard. Keep your flag until the clock runs out.',intel:'Smoke and snow hide the column: half-tracks racing ahead of the tanks, snipers after your gun crews, and cavalry round both shoulders.',
+  tip:'You can see less than usual, so hold the mouth of the pass tight. Nests and mines kill half-tracks before they unload, and escorts keep the snipers and cavalry off your guns.'},
+ {...AT,name:'Wolf Marsh',place:'Thawing marsh, spring fog',time:265,r:.63,pal:'bog',water:-.6,rough:1.8,units:[...UA,'escort','pit','flame'],
+  terrain:[{t:'ridgeX',x:-22,w:4,h:1.8},{t:'ridgeX',x:22,w:4,h:1.8},{t:'hill',x:0,z:-30,rx:30,rz:9,h:4},{t:'hill',x:0,z:34,rx:42,rz:9,h:2.4}],roads:[[[-22,44],[-22,-30]],[[22,44],[22,-30]]],etrench:[[-30,-24,-14,-24],[14,-26,30,-26]],
+  enemy:E('bunker -22 -16;bunker 22 -18;gunner -14 -22;gunner 14 -22;gunner 0 -26;arty -8 -34;arty 10 -34;aa 0 -32;sniper -34 -20;sniper 36 -22;rifle -22 -24;rifle 22 -26;rifle 0 -30;mortar 0 -22;assault -4 -32 t-8;cav 46 -36 t-2;mine -22 6;mine -22 -4;mine 22 4;mine 22 -6'),
+  goal:'Cross the marsh and take the flag on the far bank, or destroy the garrison, before time runs out.',intel:'Two log causeways cross the water, each blocked by a bunker and mined. Nests cover the gap between them and field guns sit on the far bank.',
+  tip:'Pick one causeway and put everything down it. Smoke the bunker, clear the mines with a barrage, and land a helicopter behind the guns once their AA is gone.'},
+ {...DF,name:'Iron Rail Junction',place:'Rail yard, winter night',time:170,r:1.25,pal:'railyard',trench:1,units:[...UD,'escort','pit','flame'],es0:50,etr:.5,
+  terrain:[{t:'hill',x:0,z:-18,rx:10,rz:20,h:8},{t:'ridgeX',x:-52,w:8,h:6},{t:'ridgeX',x:52,w:8,h:6},{t:'hill',x:0,z:26,rx:30,rz:10,h:3}],roads:[[[-25,-44],[-25,-4],[0,20],[0,35]],[[25,-44],[25,-4],[0,20]]],waves:[W9,mirror(W9)],reserves:[{t:75,units:['rifle','rifle','tank']}],
+  goal:'Two lines meet at this junction and the enemy is coming down both. Hold your flag until the clock runs out.',intel:'A slag heap splits their advance in two. Armor comes down one line, armored cars and half-tracks down the other, with a late push on each.',
+  tip:'You cannot be strong on both lines. Block one with mines, a bunker and a pitted gun, mass on the other, and keep tanks in the middle to reach either.'},
+ {...AT,name:'Kurgan Heights',place:'Burial mound, red dusk',boss:'jagd',bossWin:1,time:280,r:.62,pal:'kurgan',rough:.5,units:[...UA,'escort','pit','flame'],
+  terrain:[{t:'hill',x:0,z:-20,rx:20,rz:12,h:7},{t:'hill',x:-40,z:0,rx:12,rz:14,h:3},{t:'hill',x:40,z:4,rx:12,rz:14,h:3}],woods:[{x:-42,z:0,r:8}],roads:RA,etrench:[[-18,-10,-4,-10],[4,-10,18,-10]],
+  enemy:E('jagd 0 -20;fort -20 -14;gunner 20 -12;gunner -34 -18;rifle -10 -10;rifle 10 -10;rifle 34 -20 d;mortar -6 -30;mortar 8 -30;aa 0 -32;sniper 40 -10;escort 4 -22;tank -38 -34 t-2;cav 46 -36 t0;mine 0 6;mine -8 2;mine 8 2;mine 0 -4'),
+  goal:'Destroy the Jagdpanther on the mound before time runs out.',intel:'The Jagdpanther sits on top of the mound with the whole steppe under its gun and bodyguards beside it. A Fortress Cannon and two nests cover its flanks.',
+  tip:'On open ground it sees everything, so blind it with smoke before you move. It turns slowly: threaten it from two sides at once and one group reaches its thin side armor.',nw:'Boss fight. Destroy the Jagdpanther to win.'},
+ {...DF,name:'Snowfield Redoubt',place:'Frozen plain, hard light',grand:1,fz:64,hqz:55,time:190,r:1.05,pal:'snowfield',rough:.3,trench:1,tr:.5,etr:.5,es0:60,units:[...UD,'escort','pit','flame'],callins:['barrage','bombers','smoke'],ecalls:['barrage','bombers','heli'],
+  terrain:[{t:'hill',x:0,z:50,rx:40,rz:10,h:1.5},{t:'hill',x:-30,z:20,rx:12,rz:9,h:2.5},{t:'hill',x:30,z:24,rx:12,rz:9,h:2.5}],waves:[W5,mirror(W5)],reserves:[{t:60,units:['rifle','rifle','tank']},{t:115,units:['rifle','tank','cav']}],
+  goal:'A whole army is crossing the snow toward you. Hold your flag until the clock runs out.',intel:'Armor, guns, half-tracks, cavalry on both flanks, columns from the east and west edges, and bombers and helicopters overhead.',
+  tip:'Two low rises are the only high ground: put pitted guns on them and a trench line between. AA guns keep their aircraft off you. Hold tanks and cavalry back to counterattack.',nw:'A grand battle on open snow.'},
+ {...AT,name:"Bear's Den",place:'Arctic railhead, polar night',grand:1,long:1,boss:'gustav',bossWin:1,time:360,r:.58,pal:'polar',tr:.5,etr:.7,es0:120,units:[...UA,'escort','pit','flame'],
+  terrain:[{t:'slope',z0:9,z1:-10,h:8},{t:'hill',x:-42,z:-24,rx:11,rz:9,h:2.5},{t:'hill',x:40,z:14,rx:10,rz:9,h:2}],woods:[{x:46,z:2,r:9}],roads:[[[0,44],[0,8]]],etrench:[[-38,-14,-24,-14],[24,-14,38,-14],[-9,-8,9,-8]],
+  reserves:[{t:80,units:['rifle','rifle','tank']},{t:165,units:['tank','arty','rifle']}],
+  enemy:E('gustav 0 -27;fort -18 -13;fort 18 -13;bunker 0 -11;gunner -30 -18;gunner 30 -18;gunner -8 -16;gunner 8 -16;rifle -32 -14;rifle 32 -14;rifle -5 -8;rifle 5 -8;arty -24 -33;arty 24 -33;aa -13 -22;aa 14 -24;sniper -42 -24;sniper 42 -24;flame 0 -18 t-4;tank -34 -31 t-2;tank 36 -31 t-2;stug 0 -34 t-6;cav 46 -27 t4;acar -48 -34 t2;mine -7 0;mine 7 -1;mine 0 3;mine -20 -3;mine 20 -2'),
+  goal:'Climb to the railhead and destroy Gustav, the giant railway gun, before time runs out.',intel:'Gustav sits on its rails behind two Fortress Cannons, a bunker, four nests and three trenches. Two AA guns guard it and tanks wait on both wings.',
+  tip:'Gustav fires at your biggest cluster, so spread out and keep moving when the red ring appears. Kill the AA guns first: bombs are what hurt it most.',nw:'The final battle of the Eastern Front. Destroy Gustav to win.'}
+]},
+{id:'asia',name:'Jade Monsoon',sub:'Asian Front',blurb:'Rice terraces, bamboo forest and a typhoon coast. Jungle hides both armies, and the rain hides everything else.',levels:[
+ {...DF,name:'Paddy Terraces',place:'Rice terraces, morning mist',time:135,r:.82,pal:'paddy',wire:1,units:['rifle','gunner','cav','mortar','flame'],callins:['barrage'],ecalls:[],etr:0,es0:0,tr:.35,
+  terrain:[{t:'slope',z0:-16,z1:8,h:5},{t:'hill',x:-34,z:14,rx:12,rz:10,h:3}],woods:[{x:36,z:-6,r:9},{x:-40,z:-20,r:7}],roads:[[[-6,-44],[0,-8],[0,35]]],waves:[WB,mirror(WB)],reserves:[{t:60,units:['rifle','cav']}],
+  goal:'Hold the upper terraces until the clock runs out. Keep them off your flag.',intel:'Infantry climb the terraces with a mortar behind them, cavalry come round through the palms, then a half-track and a tank up the path.',
+  tip:'You hold the high ground, so line the top terrace with riflemen and lay barbed wire across the path below them. A flamethrower team beside the path burns whatever gets through.',nw:'Barbed wire and Flamethrowers.'},
+ {...AT,name:'Bamboo Road',place:'Bamboo forest, green shade',time:215,r:.66,pal:'bamboo',units:['rifle','sniper','cav','tank','rocket','arty','mortar','flame'],callins:['barrage','smoke'],ecalls:[],etr:.2,es0:0,tr:.35,
+  terrain:[{t:'ridge',z:-22,w:7,h:3},{t:'hill',x:-30,z:0,rx:16,rz:16,h:2},{t:'hill',x:30,z:-2,rx:16,rz:16,h:2}],woods:[{x:-30,z:0,r:17},{x:30,z:-2,r:17},{x:-40,z:-28,r:9},{x:40,z:-28,r:9}],roads:RA,etrench:[[-24,-18,-10,-18],[10,-18,24,-18]],reserves:[{t:70,units:['rifle','rifle','tank']}],
+  enemy:E('gunner -8 -12;gunner 10 -14;bunker 0 -23;rifle -18 -18;rifle 18 -18;sniper -28 -6;sniper 30 -8;mortar 0 -30;mine 0 8;mine 0 0;mine -3 -6'),
+  goal:'Push up the road through the bamboo and take the flag, or wipe out the garrison, before time runs out.',intel:'The road is a mined corridor between two walls of bamboo. Two nests and a bunker block the far end, and a sniper hides in each thicket.',
+  tip:'Stay off the road. Troops in the bamboo take less fire, so walk infantry up both sides, send cavalry in after the snipers, and shell the nests from behind.'},
+ {...DF,name:'Rainwall Gorge',place:'River gorge, monsoon rain',time:140,r:.85,pal:'monsoon',wire:1,units:['rifle','sniper','gunner','bunker','mine','arty','mortar','cav','flame','sapper'],callins:['barrage','smoke'],ecalls:['barrage'],etr:.25,es0:0,tr:.35,
+  terrain:[{t:'ridgeX',x:-30,w:12,h:10},{t:'ridgeX',x:30,w:12,h:10},{t:'hill',x:0,z:28,rx:30,rz:10,h:3}],roads:RD,waves:[W3,mirror(W3)],reserves:[{t:65,units:['rifle','tank']}],
+  goal:'Armor is coming down the gorge. Hold your flag until the clock runs out.',intel:'The gorge walls are too steep to climb fast, so their tanks and infantry must come down the middle. Cavalry ride the long way round outside the wall.',
+  tip:'The gorge floor is a funnel. Wire and mine it, put a bunker at its mouth, and post riflemen up on both walls: high ground shoots farther and hits harder.'},
+ {...AT,name:'Lantern Hill',place:'Jade highlands, low cloud',boss:'radar',time:255,r:.65,pal:'jade',units:[...UA,'sapper','flame','escort'],
+  terrain:[{t:'hill',x:0,z:-14,rx:16,rz:13,h:9},{t:'ridge',z:38,w:10,h:-1.5},{t:'hill',x:36,z:-28,rx:12,rz:9,h:3}],woods:[{x:-38,z:6,r:11},{x:36,z:-26,r:9}],roads:[[[0,44],[0,10],[-16,-6],[0,-35]]],etrench:[[-20,-1,-6,-1],[4,-1,18,-1]],
+  enemy:E('radar 0 -14;bunker -4 -3;fort 12 -8;gunner -14 -8;gunner 14 -18;rifle -12 -1;rifle 10 -1;aa -9 -21;aa 9 -22;arty 0 -33;sniper 36 -26;sniper -38 4;flame -6 -8 t-2;cav 44 -36 t0;mine -10 8;mine -14 2;mine 0 10'),
+  goal:'Take the flag or destroy the garrison before time runs out. Knocking out the Radar Station on the summit frees your aircraft.',intel:'The radar crowns a steep hill above a bunker, a Fortress Cannon and two trenches. Two AA guns sit behind the summit and a sniper watches from your own woods.',
+  tip:'The hill is steep, so everything climbing it is slow. Shell the radar from the plain with field guns, clear the sniper first, and send sappers up the western path.',nw:'Boss fight. The Radar Station grounds your aircraft until it falls.'},
+ {...DF,name:'Coral Lagoon',place:'Island lagoon, white sand',time:175,r:1,pal:'lagoon',water:-1.3,wire:1,units:[...UD,'flame','sapper','escort'],ecalls:['barrage','smoke'],
+  terrain:[{t:'ridge',z:-30,w:10,h:-3.5},{t:'hill',x:0,z:18,rx:36,rz:14,h:4},{t:'hill',x:-40,z:-6,rx:10,rz:8,h:3},{t:'hill',x:40,z:-4,rx:10,rz:8,h:3}],woods:[{x:-40,z:-6,r:7},{x:40,z:-4,r:7}],waves:[WC,mirror(WC)],
+  goal:'They are wading in across the lagoon. Hold your flag until the clock runs out.',intel:'Three landings at once: infantry on both wings, armor and flamethrowers in the middle, then armored cars, half-tracks and sappers.',
+  tip:'Everything in the water is slow and has no cover. Put guns and nests where they can see the shallows and wire the sand, so nothing reaches dry ground in one piece.'},
+ {...AT,name:'Mangrove Maze',place:'Tidal swamp, heavy air',time:265,r:.63,pal:'mangrove',water:-.5,rough:2.2,units:[...UA,'sapper','flame','escort'],
+  terrain:[{t:'hill',x:-26,z:-4,rx:12,rz:10,h:2.6},{t:'hill',x:26,z:2,rx:12,rz:10,h:2.6},{t:'hill',x:0,z:-20,rx:14,rz:9,h:3},{t:'hill',x:0,z:-34,rx:26,rz:8,h:3.5},{t:'hill',x:0,z:34,rx:42,rz:9,h:2.6}],woods:[{x:-26,z:-4,r:8},{x:26,z:2,r:8}],etrench:[[-12,-30,12,-30]],
+  enemy:E('bunker 0 -20;gunner -10 -24;gunner 10 -24;gunner -26 -6;gunner 26 0;arty -10 -35;arty 12 -35;aa 0 -33;sniper -30 -2;sniper 28 4;rifle -6 -30;rifle 6 -30;rifle 0 -16;mortar 0 -28;flame 0 -24 t-6;acar 40 -35 t0;cav -44 -35 t-2;mine 0 8;mine -8 0;mine 8 -2;mine 0 -8'),
+  goal:'Cross the swamp from islet to islet and take the flag, or destroy the garrison, before time runs out.',intel:'There is no road. A nest and a sniper hold each wooded islet, a bunker sits on the middle one, and field guns fire from the far bank.',
+  tip:'Take the islets one at a time: each is dry ground and cover for the next jump. Smoke the open water, and land a helicopter on the far bank once the AA gun is dead.'},
+ {...DF,name:'Cloud Plateau',place:'Tea highlands, gold morning',time:160,r:1.15,pal:'tea',wire:1,units:[...UD,'flame','sapper','escort'],
+  terrain:[{t:'slope',z0:-14,z1:6,h:8},{t:'hill',x:-38,z:-4,rx:12,rz:11,h:4},{t:'hill',x:38,z:-4,rx:12,rz:11,h:4}],woods:[{x:-38,z:-4,r:8}],roads:RD,waves:[W7,mirror(W7)],
+  goal:'You hold the plateau. Keep your flag until the clock runs out.',intel:'They climb the slope behind smoke, with half-tracks ahead of the tanks, snipers after your gun crews, and cavalry round both sides.',
+  tip:'Wire the lip of the plateau so the climb ends in a tangle under your guns. Smoke blinds you, so keep a reserve to hit whatever comes out of it.'},
+ {...AT,name:'Emberpeak Road',place:'Volcano flank, ash fall',time:275,r:.62,pal:'volcano',units:[...UA,'sapper','flame','escort'],
+  terrain:[{t:'hill',x:0,z:-24,rx:22,rz:12,h:9},{t:'ridgeX',x:40,w:8,h:5},{t:'hill',x:-36,z:-6,rx:12,rz:12,h:4}],roads:[[[0,44],[-10,10],[-18,-10],[0,-35]]],etrench:[[-18,-16,-4,-16],[6,-18,20,-18]],
+  enemy:E('fort 0 -24;bunker -18 -12;bunker 10 -10;gunner -28 -6;gunner 24 -14;gunner 0 -12;rifle -10 -16;rifle 12 -18;rifle -30 -20 d;mortar -4 -30;mortar 6 -30;arty 14 -34;aa -10 -28;sniper 40 -8;stug 0 -34 t-4;assault -6 -30 t-6;cav -46 -36 t0;mine -10 10;mine -14 0;mine -18 -8;mine 0 4'),
+  goal:'Fight up the volcano road and take the flag, or destroy the garrison, before time runs out.',intel:'A Fortress Cannon on the shoulder of the peak commands the road. Two bunkers and three nests block the climb and a tank destroyer waits behind the crest.',
+  tip:'The road winds west and is mined all the way. Go up the eastern spur instead, keep rocket troopers ready for the tank destroyer, and bomb the cannon once the AA gun is gone.'},
+ {...DF,name:'Typhoon Beach',place:'Storm coast, black water',grand:1,fz:64,hqz:55,time:190,r:1.1,pal:'typhoon',water:-1.5,wire:1,tr:.5,etr:.5,es0:60,units:[...UD,'flame','sapper','escort'],callins:['barrage','bombers','smoke'],ecalls:['barrage','bombers','heli'],
+  terrain:[{t:'ridge',z:-52,w:10,h:-4},{t:'hill',x:0,z:50,rx:40,rz:10,h:2},{t:'hill',x:-34,z:16,rx:12,rz:10,h:3},{t:'hill',x:34,z:20,rx:12,rz:10,h:3}],woods:[{x:-34,z:16,r:7},{x:34,z:20,r:7}],waves:[W5,mirror(W5)],reserves:[{t:60,units:['rifle','rifle','tank']},{t:115,units:['rifle','tank','cav']}],
+  goal:'The invasion fleet is landing in the storm. Hold your flag until the clock runs out.',intel:'A full landing: armor, guns, half-tracks, cavalry on both flanks, columns along the shore from east and west, and aircraft overhead.',
+  tip:'They must wade the surf before they reach the sand. Wire the beach, pit your guns on the two knolls, and keep AA near the flag for the helicopters.',nw:'A grand battle against a landing in a typhoon.'},
+ {...AT,name:"Dragon's Gate",place:'Mountain fortress, red sunrise',grand:1,long:1,boss:'mammoth',bossWin:1,bhp:2.2,time:390,r:.57,pal:'dragon',tr:.6,etr:.8,es0:150,units:[...UA,'sapper','flame','escort'],
+  terrain:[{t:'slope',z0:10,z1:-8,h:7},{t:'hill',x:-42,z:-26,rx:12,rz:9,h:3},{t:'hill',x:42,z:-26,rx:12,rz:9,h:3}],woods:[{x:-46,z:10,r:9},{x:46,z:8,r:9}],roads:RA,
+  etrench:[[-34,-16,-22,-16],[22,-16,34,-16],[-10,-20,10,-20]],ewire:[[-36,6,-8,6],[8,6,36,6]],reserves:[{t:80,units:['rifle','rifle','tank']},{t:170,units:['tank','arty','rifle']},{t:250,units:['rifle','rifle','tank']}],
+  enemy:E('mammoth 0 -27 t-8;fort -22 -12;fort 22 -12;bunker -8 -9;bunker 8 -9;gunner -34 -8;gunner 34 -8;gunner 0 -16;rifle -28 -16;rifle 28 -16;rifle -6 -20;rifle 6 -20;rifle -42 -20 d;rifle 42 -20 d;arty -20 -33;arty 20 -33;aa -10 -24;aa 12 -30;mortar -14 -22;mortar 14 -22;sniper -46 -24;sniper 46 -26;flame 0 -12 t-2;tank -36 -34 t-2;tank 36 -34 t-2;cav 48 -30 t2;acar -48 -35 t2;mine -12 10;mine 0 12;mine 12 10;mine -22 8;mine 22 8;mine -5 2;mine 5 2'),
+  goal:'Storm the gate and destroy the Mammoth that guards it before time runs out.',intel:'The Mammoth, a land battleship, waits behind the gate. In front of it: two Fortress Cannons, two bunkers, three nests, wire, mines and three trenches.',
+  tip:'When you break the line the Mammoth rolls out to meet you. Do not fight it head on: mines, field guns, tank destroyers and bombs hurt it. Rifles barely scratch it.',nw:'The final battle of the Asian Front. Destroy the Mammoth to win.'}
+]}];
+const lvCost=L=>{let c=0;if(L.mode==='attack'){for(const e of L.enemy)if(e.type!=='mine')c+=T[e.type].cost;}else for(const w of L.waves[0])c+=w.type==='adapt'?110:T[w.type].cost*w.n;return c;};
+EXTRA.forEach((c,ci)=>c.levels.forEach((l,i)=>{l.id=i+1;l.seed=(ci+1)*100+i+1;
+  l.supply=Math.round((lvCost(l)/l.r-(l.reserves||[]).reduce((a,r)=>a+r.units.reduce((b,t)=>b+T[t].cost,0),0))/10)*10;if(l.long)stretch(l,20);}));
+const CAMPAIGNS=[{id:'home',name:'First Command',sub:'Home Front',blurb:'You are the general. Read the ground, set the line, give the order.',levels:LEVELS},...EXTRA];
 class Battle{
   constructor(L,seed){FZ=L.fz||44;HQZ=L.hqz||35;
     this.L=L;this.h=heightFn(L);this.rand=rng(seed||1);this.t=0;this.units=[];this.pending=[];this.ev=[];this.nid=1;this.by=new Map();this.trenches=[];this.nm={};this.flT=-9;
@@ -468,7 +638,7 @@ class Battle{
   }
   add(side,type,x,z,o={}){
     const tp=T[type];
-    const u={id:this.nid++,side,type,x,z,y:this.h(x,z),hp:tp.hp,max:tp.hp,cd:this.rand()*1.5,fx:0,alive:true,
+    const bh=tp.hp*(tp.boss&&this.L.bhp||1),u={id:this.nid++,side,type,x,z,y:this.h(x,z),hp:bh,max:bh,cd:this.rand()*1.5,fx:0,alive:true,
       order:(side==='P')===(this.role==='attack')?'advance':'hold',dug:!!o.dug,face:side==='P'?Math.PI:0,cf:side==='P'?Math.PI:0,moving:false,firing:false,tgt:0,trig:o.trig,
       dest:null,ch:null,cht:0,hit:{},post:{x,z},tr:null,focus:0,follow:0,route:null,run:0};
     if(type==='htrack')u.cargo=1;
@@ -777,7 +947,7 @@ class Battle{
     this.result={win,stars,frac,time:this.t,kills:this.kills};
   }
 }
-return{T,C,M,TRENCH,WIRE,STAKES,LEVELS,Battle,heightFn,FX,get FZ(){return FZ},get HQZ(){return HQZ},clamp,segD};
+return{T,C,M,TRENCH,WIRE,STAKES,LEVELS,CAMPAIGNS,Battle,heightFn,FX,get FZ(){return FZ},get HQZ(){return HQZ},clamp,segD};
 })();
 if(typeof module!=='undefined')module.exports=SIM;
 </script>
@@ -786,7 +956,7 @@ if(typeof module!=='undefined')module.exports=SIM;
 (()=>{
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('loading').hidden=true;$('fatal').hidden=false;$('map').hidden=true;return;}
-const{T,C,LEVELS,Battle,heightFn,FX,clamp}=SIM;let FZ=44,HQZ=35;
+const{T,C,CAMPAIGNS,Battle,heightFn,FX,clamp}=SIM;let FZ=44,HQZ=35;
 $('loading').hidden=true;$('rotGo').onclick=()=>$('rot').classList.add('off');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches,FXCAP=coarse?280:640;
 
@@ -830,7 +1000,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,coarse?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=coarse?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(42,1,1,900);
-scene.add(new THREE.HemisphereLight(0xffffff,0x6f7f62,.5));
+const hemi=new THREE.HemisphereLight(0xffffff,0x6f7f62,.5);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d0,.92);sun.position.set(-55,90,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 {const s=sun.shadow.camera;s.left=-95;s.right=95;s.top=80;s.bottom=-80;s.near=10;s.far=260;sun.shadow.bias=-.002;}
 scene.add(sun);
@@ -849,7 +1019,38 @@ const PAL={
  dusk:{sky:0xf0a878,low:0x4e7447,high:0x9db36a,rock:0x7c7a70,tree:0x2c5e3c,kind:'round'},
  beach:{sky:0xa9dcf5,low:0xe2cf9a,high:0x8fc063,rock:0xa39a7e,tree:0x3f8f55,kind:'round',water:0x2f8fd0},
  autumn:{sky:0xd9d2c0,low:0x8a7a45,high:0xc2a85a,rock:0x7a705c,tree:0xb5651d,kind:'round'},
- frost:{sky:0xd3e8f7,low:0xa9c6d6,high:0xffffff,rock:0x8fa3b3,tree:0x2f6b5e,kind:'pine',snow:1}
+ frost:{sky:0xd3e8f7,low:0xa9c6d6,high:0xffffff,rock:0x8fa3b3,tree:0x2f6b5e,kind:'pine',snow:1},
+ /* Extra campaigns. like = which base look supplies ground pattern and props; fog, sun, si and hi set the weather and time of day. */
+ bocage:{sky:0xa8d4ee,low:0x4f9a3c,high:0x9ed36a,rock:0x86907a,tree:0x23683a,kind:'round',like:'meadow'},
+ canal:{sky:0xbfe0ee,low:0x5a9c58,high:0xa6cc70,rock:0x8b8f84,tree:0x3a7a4a,kind:'round',like:'ford',water:0x4a96c8,farm:'mill'},
+ cider:{sky:0xe6d3b0,low:0x7d8a3e,high:0xcdb85c,rock:0x7c725c,tree:0xc2542a,kind:'round',like:'autumn'},
+ ruins:{sky:0xb9bfc4,low:0x6b7262,high:0xa3a28a,rock:0x6e6a64,tree:0x4b4a40,kind:'dead',like:'vale',prop:'ruin',fog:[150,470]},
+ drizzle:{sky:0x9aa7ad,low:0x44703f,high:0x7f9d5c,rock:0x666b62,tree:0x25523a,kind:'round',like:'wood',fog:[110,400],sun:0xd8e2e8,si:.7},
+ tulip:{sky:0x9fdcff,low:0x58b04a,high:0xc6e97e,rock:0x93a07c,tree:0x2f9a55,kind:'round',like:'meadow',crop:[0xe8455a,0xf2b63a],prop:'tulips',farm:'mill'},
+ mud:{sky:0xa9a79c,low:0x6a5a40,high:0x8f8058,rock:0x5a5044,tree:0x4a4436,kind:'dead',like:'marsh',water:0x6b6248,prop:'crater',fog:[130,440]},
+ night:{sky:0x16233b,low:0x25463a,high:0x4c6f58,rock:0x3d4a52,tree:0x12382c,kind:'pine',like:'wood',sun:0x9db8ff,si:.6,hi:.38,fog:[140,460]},
+ cliff:{sky:0xb8d8e8,low:0xd8cfa6,high:0x8fbf6a,rock:0xe8e6dc,tree:0x3f8a52,kind:'round',like:'beach',water:0x3a86b8},
+ storm:{sky:0x6d6a7c,low:0x47684a,high:0x8ea066,rock:0x5e5f66,tree:0x24503a,kind:'round',like:'dusk',sun:0xffc890,si:.75,water:0x49708a,prop:'ruin'},
+ birch:{sky:0xcfe6f2,low:0x6aa350,high:0xb9d67c,rock:0x9a9c8e,tree:0x9fc23f,kind:'birch',like:'meadow',prop:'wood'},
+ ice:{sky:0xdcecf5,low:0xb9d0dc,high:0xf4fbff,rock:0x93a6b4,tree:0x2f6b5e,kind:'pine',like:'frost',snow:1,water:0xbfe6f2,shore:0xe8f4fa},
+ steppe:{sky:0xa9d6f5,low:0xc9b24a,high:0xe9d572,rock:0xa08c58,tree:0x6f8f3a,kind:'round',like:'meadow',crop:[0xf2c21e,0x8aa33a],prop:'sunflower'},
+ factory:{sky:0xb3aca6,low:0x6b6862,high:0x9a958c,rock:0x55504c,tree:0x3c3a36,kind:'dead',like:'vale',prop:'ruin',fog:[150,470]},
+ blizzard:{sky:0xe6edf2,low:0xc4d3dc,high:0xffffff,rock:0xa2b0bb,tree:0x3a6e62,kind:'pine',like:'frost',snow:1,fog:[80,300]},
+ bog:{sky:0xb7c3b6,low:0x55653c,high:0x8c8f52,rock:0x5c5a48,tree:0x8fa04a,kind:'birch',like:'marsh',water:0x4a5a44},
+ railyard:{sky:0x1f2a3c,low:0x8a97a6,high:0xdfe8f0,rock:0x4d5560,tree:0x23443c,kind:'pine',like:'frost',snow:1,sun:0xaec4ff,si:.62,hi:.4,prop:'ruin'},
+ kurgan:{sky:0xf2b27a,low:0xa88f44,high:0xd9c06a,rock:0x8a744c,tree:0x6b7a34,kind:'round',like:'dusk',sun:0xffb070,si:.85,prop:'sunflower'},
+ snowfield:{sky:0xcfe2f2,low:0xdde8ef,high:0xffffff,rock:0xa9b8c4,tree:0x6a625a,kind:'dead',like:'salt',snow:1,prop:'frost'},
+ polar:{sky:0x101c38,low:0x8fa6bf,high:0xe8f2ff,rock:0x55657a,tree:0x1f4a48,kind:'pine',like:'frost',snow:1,sun:0x9fe8d0,si:.6,hi:.42},
+ paddy:{sky:0xa8e0e8,low:0x4aa35a,high:0xa8dc6a,rock:0x7f8f6a,tree:0x2f9a4a,kind:'palm',like:'meadow',crop:[0x7fd6c0,0x3fa84a],prop:'ford'},
+ bamboo:{sky:0xbfe3c8,low:0x3f8a3a,high:0x8fc45a,rock:0x6f7a5a,tree:0x5fae3a,kind:'bamboo',like:'wood',prop:'lantern'},
+ monsoon:{sky:0x8fa3a0,low:0x3a7040,high:0x75a05a,rock:0x5a6658,tree:0x1f5a34,kind:'palm',like:'wood',fog:[100,380],sun:0xd0e0e0,si:.7,prop:'lantern'},
+ jade:{sky:0xbfe8dc,low:0x3f9a6a,high:0x9fdc9a,rock:0x6a8a7a,tree:0x1f7a52,kind:'bamboo',like:'vale',prop:'lantern'},
+ lagoon:{sky:0x8fe0f5,low:0xf0e0aa,high:0x8fd06a,rock:0xc8b88a,tree:0x2fa05a,kind:'palm',like:'beach',water:0x2fc8c8},
+ mangrove:{sky:0xb5d0b8,low:0x47683a,high:0x7f9a4a,rock:0x5a5a44,tree:0x2f6a3a,kind:'round',like:'marsh',water:0x3f6a5a},
+ tea:{sky:0xf2e2b8,low:0x3f8f4a,high:0x9fd070,rock:0x7a8a6a,tree:0x1f6a3a,kind:'round',like:'meadow',crop:[0x2f7a3f,0x5fb85a],prop:'lantern'},
+ volcano:{sky:0x5a3a3a,low:0x4a4444,high:0x8a7a70,rock:0x2a2424,tree:0x2a2624,kind:'rock',like:'ash',sun:0xff9a6a,si:.8},
+ typhoon:{sky:0x4f5f6f,low:0xc8b88a,high:0x6f9a5a,rock:0x6a6a66,tree:0x2a6a4a,kind:'palm',like:'beach',water:0x3a5f78,sun:0xc8d8e8,si:.65,fog:[110,400]},
+ dragon:{sky:0xf08a6a,low:0x5a7a4a,high:0xa8b86a,rock:0x7a6a60,tree:0x2f5f3f,kind:'bamboo',like:'dusk',sun:0xffa070,si:.9,prop:'lantern'}
 };
 const TEAM={P:{main:0x2f5d3a,dark:0x1c3a25,light:0xa9d18e},E:{main:0xbfa06c,dark:0x8a6e42,light:0xf3e3bd}};
 const G={box:new THREE.BoxGeometry(1,1,1),sph:new THREE.SphereGeometry(1,8,6),cyl:new THREE.CylinderGeometry(1,1,1,10),
@@ -878,14 +1079,14 @@ function buildWorld(L){
     if(!Object.values(G).includes(o.geometry)&&!Object.values(geos).includes(o.geometry))o.geometry.dispose();
     if(o.material!==VM&&!Object.values(mats).includes(o.material))o.material.dispose();});
   clearG(world);
-  FZ=L.fz||44;HQZ=L.hqz||35;curL=L;const P=PAL[L.pal],h=curH=heightFn(L);
-  scene.background=new THREE.Color(P.sky);scene.fog=new THREE.Fog(P.sky,190,560);
+  FZ=L.fz||44;HQZ=L.hqz||35;curL=L;const P=PAL[L.pal],pk=P.like||L.pal,h=curH=heightFn(L);
+  scene.background=new THREE.Color(P.sky);scene.fog=new THREE.Fog(P.sky,P.fog?P.fog[0]:190,P.fog?P.fog[1]:560);sun.color.setHex(P.sun||0xfff0d0);sun.intensity=P.si||.92;hemi.intensity=P.hi||.5;
   let g=new THREE.PlaneGeometry(340,300,150,132);g.rotateX(-Math.PI/2);g=g.toNonIndexed();
   const pos=g.attributes.position,n=pos.count;
   for(let i=0;i<n;i++)pos.setY(i,h(pos.getX(i),pos.getZ(i)));
   g.computeVertexNormals();
   const col=new Float32Array(n*3);tCol=new Float32Array(n*3);tCen=new Float32Array(n/3*2);
-  const lo=new THREE.Color(P.low),hi=new THREE.Color(P.high),rock=new THREE.Color(P.rock),sand=new THREE.Color(0xd9cf9e),c=new THREE.Color(),wheat=new THREE.Color(0xd8c063),crop=new THREE.Color(0x2f7a3a),dirt=new THREE.Color(L.pal==='frost'?0xa39a92:L.pal==='salt'?0xcdbb9f:0xb39a6b),woods=L.woods||[],roads=L.roads||[];
+  const lo=new THREE.Color(P.low),hi=new THREE.Color(P.high),rock=new THREE.Color(P.rock),sand=new THREE.Color(P.shore||0xd9cf9e),c=new THREE.Color(),wheat=new THREE.Color(P.crop?P.crop[0]:0xd8c063),crop=new THREE.Color(P.crop?P.crop[1]:0x2f7a3a),dirt=new THREE.Color(pk==='frost'?0xa39a92:pk==='salt'?0xcdbb9f:0xb39a6b),woods=L.woods||[],roads=L.roads||[];
   const woodAt=(x,z)=>woods.some(w=>Math.hypot(x-w.x,z-w.z)<w.r),roadD=(x,z)=>{let m=9;for(const r of roads)for(let i=0;i<r.length-1;i++)m=Math.min(m,SIM.segD(x,z,{x1:r[i][0],z1:r[i][1],x2:r[i+1][0],z2:r[i+1][1]}));return m;};
   for(let i=0;i<n;i+=3){
     const x=(pos.getX(i)+pos.getX(i+1)+pos.getX(i+2))/3,z=(pos.getZ(i)+pos.getZ(i+1)+pos.getZ(i+2))/3,y=(pos.getY(i)+pos.getY(i+1)+pos.getY(i+2))/3;
@@ -893,10 +1094,10 @@ function buildWorld(L){
     c.copy(lo).lerp(hi,band);
     if(ny<.9)c.lerp(rock,clamp((.9-ny)*7,0,.85));
     if(L.water!==undefined&&y<L.water+.7)c.lerp(sand,.8);
-    if(L.pal==='dunes'||L.pal==='salt')c.multiplyScalar(1+.035*Math.sin(x*.8+z*.35));
-    if(L.pal==='meadow'||L.pal==='ford'||L.pal==='wood'||L.pal==='dusk'||L.pal==='autumn'){const qx=x+400,qz=z+400,fi=(Math.floor(qx/27)*7+Math.floor(qz/23)*13)%6;if(qx%27>2.5&&qz%23>2.5&&ny>.93){if(fi===0)c.lerp(wheat,.5).multiplyScalar(1+.06*Math.sin(x*2.4));else if(fi===3)c.lerp(crop,.35).multiplyScalar(1+.05*Math.sin(z*2.4));}}
-    else if(L.pal==='ash'){if(Math.abs(Math.sin(x*.13+Math.sin(z*.09)*2.2))<.03)c.set(0xff6a2b);}
-    else if(L.pal==='salt'||L.pal==='dunes'||L.pal==='canyon'){if(Math.abs(Math.sin(x*.21+Math.sin(z*.17)*2))<.025||Math.abs(Math.sin(z*.19+Math.sin(x*.15)*2))<.02)c.multiplyScalar(L.pal==='salt'?.84:.92);}
+    if(pk==='dunes'||pk==='salt')c.multiplyScalar(1+.035*Math.sin(x*.8+z*.35));
+    if(pk==='meadow'||pk==='ford'||pk==='wood'||pk==='dusk'||pk==='autumn'){const qx=x+400,qz=z+400,fi=(Math.floor(qx/27)*7+Math.floor(qz/23)*13)%6;if(qx%27>2.5&&qz%23>2.5&&ny>.93){if(fi===0)c.lerp(wheat,.5).multiplyScalar(1+.06*Math.sin(x*2.4));else if(fi===3)c.lerp(crop,.35).multiplyScalar(1+.05*Math.sin(z*2.4));}}
+    else if(pk==='ash'){if(Math.abs(Math.sin(x*.13+Math.sin(z*.09)*2.2))<.03)c.set(0xff6a2b);}
+    else if(pk==='salt'||pk==='dunes'||pk==='canyon'){if(Math.abs(Math.sin(x*.21+Math.sin(z*.17)*2))<.025||Math.abs(Math.sin(z*.19+Math.sin(x*.15)*2))<.02)c.multiplyScalar(pk==='salt'?.84:.92);}
     if(woodAt(x,z))c.multiplyScalar(.78);if(roadD(x,z)<1.7)c.lerp(dirt,.75);
     const j=(.93+.12*Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453%1))*(.72+.28*Math.pow(Math.max(0,ny),5)),out=(Math.abs(x)>FX||Math.abs(z)>FZ)?.84:1;
     for(let k=0;k<3;k++){tCol[(i+k)*3]=c.r*j*out;tCol[(i+k)*3+1]=c.g*j*out;tCol[(i+k)*3+2]=c.b*j*out;}
@@ -906,10 +1107,14 @@ function buildWorld(L){
   terrain=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));terrain.receiveShadow=true;world.add(terrain);
   if(L.water!==undefined){const w=new THREE.Mesh(new THREE.PlaneGeometry(340,300),new THREE.MeshLambertMaterial({color:P.water,transparent:true,opacity:.78}));
     w.rotation.x=-Math.PI/2;w.position.y=L.water;world.add(w);}
-  let s=L.id*977;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  let s=(L.seed||L.id)*977;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};
   const tree=()=>part('tree'+L.pal,()=>{
     if(P.kind==='round'){Pm('cyl',0x7a5230,.25,1.5,.25,0,.75,0);Pm('ico',P.tree,1.35,1.2,1.35,0,2.3,0);Pm('ico',P.tree,.9,.8,.9,.5,3.1,.2);}
     else if(P.kind==='pine'){Pm('cyl',0x6b4a2e,.22,1,.22,0,.5,0);Pm('cone',P.tree,1.25,1.7,1.25,0,1.7,0);Pm('cone',P.tree,.95,1.5,.95,0,2.7,0);Pm('cone',P.snow?0xffffff:P.tree,.6,1.2,.6,0,3.6,0);}
+    else if(P.kind==='palm'){Pm('cyl',0x8a6a45,.15,3,.15,0,1.5,0,0,0,.08);Pm('sph',0x6b4a2e,.22,.2,.22,-.12,3,0);for(let i=0;i<6;i++){const a=i*1.047;Pm('ico',P.tree,1.15,.14,.36,-.12+Math.cos(a)*.85,2.95,-Math.sin(a)*.85,0,a,-.3);}}
+    else if(P.kind==='birch'){Pm('cyl',0xeceae0,.13,2.6,.13,0,1.3,0);for(let i=0;i<3;i++)Pm('box',0x2a2a28,.28,.07,.28,0,.6+i*.7,0);Pm('ico',P.tree,1,1.25,1,0,3.1,0);Pm('ico',P.tree,.7,.8,.7,.45,2.5,.25);}
+    else if(P.kind==='bamboo'){for(let i=0;i<5;i++){const a=i*1.257,d=.15+i*.09,hh=2.8+(i%3)*.7;Pm('cyl',P.tree,.06,hh,.06,Math.cos(a)*d,hh/2,Math.sin(a)*d,0,0,Math.cos(a)*.06);Pm('ico',P.tree,.5,.3,.5,Math.cos(a)*(d+.15),hh,Math.sin(a)*(d+.15));}}
+    else if(P.kind==='dead'){Pm('cyl',P.tree,.16,2.2,.16,0,1.1,0);Pm('cyl',P.tree,.08,1.1,.08,.4,1.8,0,0,0,-.8);Pm('cyl',P.tree,.08,.9,.08,-.34,1.5,.1,0,0,.9);Pm('cyl',P.tree,.06,.7,.06,0,2.3,.25,.7,0,0);}
     else{Pm('ico',P.tree,1.3,.9,1.1,0,.35,0);Pm('ico',P.rock,.6,.5,.7,1,.2,.4);}});
   const stone=()=>part('stone'+L.pal,()=>{Pm('ico',P.rock,.55,.4,.5,0,.15,0);Pm('ico',P.rock,.3,.25,.3,.5,.1,.3);});
   const bush=()=>part('bush'+L.pal,()=>{Pm('ico',P.tree,.5,.38,.5,0,.25,0);Pm('ico',P.tree,.35,.28,.35,.4,.2,.15);});
@@ -923,7 +1128,7 @@ function buildWorld(L){
   for(const w of woods)for(let i=0;i<w.r*w.r*.42;i++){const a=r()*6.283,d=Math.sqrt(r())*w.r,x=w.x+Math.cos(a)*d,z=w.z+Math.sin(a)*d,m=tree();m.scale.setScalar(.75+r()*.7);m.rotation.y=r()*6.28;m.position.set(x,h(x,z),z);world.add(m);}
   const gd=new THREE.Mesh(new THREE.CircleGeometry(800,40),mat(P.low));gd.rotation.x=-Math.PI/2;gd.position.y=-5;world.add(gd);
   for(let i=0;i<30;i++){const a=i/30*6.283+r()*.15,d=230+r()*70,hh=34+r()*50,m=new THREE.Mesh(G.cone,mat(P.rock));m.scale.set(hh*.95,hh,hh*.95);m.position.set(Math.cos(a)*d,hh/2-6,Math.sin(a)*d);m.rotation.y=r()*3;world.add(m);
-    if(hh>52){const c2=new THREE.Mesh(G.cone,mat(L.pal==='ash'?0xff8a4b:0xffffff));c2.scale.set(hh*.3,hh*.32,hh*.3);c2.position.set(m.position.x,hh-6-hh*.155,m.position.z);c2.rotation.y=m.rotation.y;world.add(c2);}}
+    if(hh>52){const c2=new THREE.Mesh(G.cone,mat(pk==='ash'?0xff8a4b:0xffffff));c2.scale.set(hh*.3,hh*.32,hh*.3);c2.position.set(m.position.x,hh-6-hh*.155,m.position.z);c2.rotation.y=m.rotation.y;world.add(c2);}}
   const prop={meadow:()=>part('hay',()=>{Pm('cyl',0xe2c165,.7,1.1,.7,0,.7,0,0,0,Math.PI/2);Pm('cyl',0xcfae52,.72,.1,.72,0,.7,0,0,0,Math.PI/2);}),
    ford:()=>part('reed',()=>{for(let i=0;i<5;i++)Pm('cyl',0x6f8f3a,.04,1.4,.04,(i-2)*.18,.7,(i%2)*.15,0,0,(i-2)*.06);Pm('box',0x5a3a22,.1,.3,.1,0,1.4,0);Pm('box',0x5a3a22,.1,.3,.1,.36,1.3,.15);}),
    dunes:()=>part('cactus',()=>{Pm('cyl',0x4f8a45,.22,1.8,.22,0,.9,0);Pm('cyl',0x4f8a45,.14,.7,.14,.45,1.2,0);Pm('cyl',0x4f8a45,.14,.34,.14,.28,.9,0,0,0,Math.PI/2);Pm('cyl',0x4f8a45,.14,.6,.14,-.42,1.4,0);Pm('cyl',0x4f8a45,.14,.34,.14,-.26,1.15,0,0,0,Math.PI/2);}),
@@ -932,11 +1137,17 @@ function buildWorld(L){
    frost:()=>part('deadtree',()=>{Pm('cyl',0x4a3f38,.14,2,.14,0,1,0);Pm('cyl',0x4a3f38,.07,1,.07,.35,1.7,0,0,0,-.8);Pm('cyl',0x4a3f38,.07,.8,.07,-.3,1.4,0,0,0,.9);Pm('sph',0xffffff,.3,.12,.3,0,2.02,0);Pm('sph',0xffffff,.5,.14,.5,0,.05,0);}),
    wood:()=>part('stump',()=>{Pm('cyl',0x6b4a2e,.4,.5,.4,0,.25,0);Pm('cyl',0xb58c5a,.36,.04,.36,0,.5,0);Pm('cyl',0x6b4a2e,.22,1.8,.22,1.1,.2,.3,0,.5,Math.PI/2);Pm('sph',0xc0473a,.12,.1,.12,-.5,.1,.3);}),
    ash:()=>part('vent',()=>{Pm('cone',0x3a3432,.9,.8,.9,0,.4,0);Pm('sph',0xff6a2b,.3,.12,.3,0,.78,0);Pm('ico',0x2a2523,.4,.3,.4,.9,.15,.2);}),
-   beach:()=>part('hog',()=>{Pm('box',0x4a4f55,.18,2.2,.18,0,.75,0,.9,0,0);Pm('box',0x4a4f55,.18,2.2,.18,0,.75,0,-.9,0,0);Pm('box',0x4a4f55,.18,2.2,.18,0,.75,0,0,0,1.1);})}[{canyon:'dunes',marsh:'ford',dusk:'meadow',autumn:'wood'}[L.pal]||L.pal];
+   beach:()=>part('hog',()=>{Pm('box',0x4a4f55,.18,2.2,.18,0,.75,0,.9,0,0);Pm('box',0x4a4f55,.18,2.2,.18,0,.75,0,-.9,0,0);Pm('box',0x4a4f55,.18,2.2,.18,0,.75,0,0,0,1.1);}),
+   ruin:()=>part('ruin',()=>{Pm('box',0x8a857c,2.2,1.6,.4,0,.8,0);Pm('box',0x8a857c,.4,2.5,.4,-1.1,1.25,0);Pm('box',0x7a756c,1,.6,.4,1.5,.3,.7,0,.5,0);Pm('box',0x6a655c,.5,.3,.5,.4,.15,1);Pm('box',0x3a3632,.5,.6,.42,.3,1,0);}),
+   crater:()=>part('crater',()=>{Pm('cyl',0x3a342c,1.3,.06,1.3,0,.03,0);for(let i=0;i<7;i++){const a=i*.9;Pm('ico',0x55493a,.32,.2,.3,Math.cos(a)*1.3,.1,Math.sin(a)*1.3);}Pm('box',0x4a3f38,.1,1.2,.1,.5,.5,.2,.5,0,.3);}),
+   tulips:()=>part('tulips',()=>{Pm('ico',0x3f8f3f,.6,.14,.6,0,.1,0);[0xe8455a,0xf2b63a,0xf27aa8,0xe8455a,0xfff2e0].forEach((c,i)=>{const a=i*1.257;Pm('sph',c,.12,.15,.12,Math.cos(a)*.3,.42,Math.sin(a)*.3);Pm('cyl',0x3f8f3f,.03,.3,.03,Math.cos(a)*.3,.22,Math.sin(a)*.3);});}),
+   sunflower:()=>part('sunflower',()=>{for(let i=0;i<3;i++){const x=(i-1)*.45,hh=1.3+i*.25;Pm('cyl',0x4f8a3a,.05,hh,.05,x,hh/2,i*.2);Pm('cyl',0xf2c21e,.3,.07,.3,x,hh,i*.2+.05,1.2,0,0);Pm('cyl',0x5a3a1a,.14,.09,.14,x,hh,i*.2+.07,1.2,0,0);}}),
+   lantern:()=>part('lantern',()=>{Pm('box',0x8f948c,.55,.2,.55,0,.1,0);Pm('cyl',0x8f948c,.13,.9,.13,0,.65,0);Pm('box',0x9aa098,.5,.4,.5,0,1.3,0);Pm('box',0xffd27a,.3,.22,.52,0,1.3,0);Pm('box',0xffd27a,.52,.22,.3,0,1.3,0);Pm('cone',0x6f746c,.62,.42,.62,0,1.72,0,0,Math.PI/4,0);})}[P.prop||{canyon:'dunes',marsh:'ford',dusk:'meadow',autumn:'wood'}[pk]||pk];
   for(let i=0;i<54;i++){const x=(r()-.5)*2*(FX+8),z=(r()-.5)*2*(FZ+6);if(Math.hypot(x,z-HQZ)<9||Math.hypot(x,z+HQZ)<9||roadD(x,z)<3)continue;const y=h(x,z);
-    if(L.water!==undefined&&(L.pal==='ford'||L.pal==='marsh'?Math.abs(y-L.water)>.7:y<L.water+.3))continue;const m=prop();m.scale.setScalar(.8+r()*.6);m.rotation.y=r()*6.28;m.position.set(x,y,z);world.add(m);}
-  if(L.pal==='meadow'||L.pal==='ford'||L.pal==='vale'||L.pal==='wood'||L.pal==='dusk'||L.pal==='marsh'||L.pal==='autumn')for(let i=0;i<5;i++){const sd=i%2?1:-1,x=sd*(FX+12+r()*40),z=(r()-.5)*150,y=h(x,z);if(L.water!==undefined&&y<L.water+.4)continue;
-    const m=part('farm',()=>{Pm('box',0xe9e2cf,4.4,2.6,3.4,0,1.3,0);Pm('cone',0xa8483a,3.6,1.8,3.6,0,3.5,0,0,Math.PI/4,0);Pm('box',0x5c4a36,.9,1.5,.1,0,.75,1.72);Pm('box',0x9fd8ff,.7,.7,.1,-1.3,1.5,1.72);Pm('box',0x9fd8ff,.7,.7,.1,1.3,1.5,1.72);Pm('box',0x8a5a33,3,2,2.4,5,1,-1);Pm('cone',0x6b4a2e,2.5,1.2,2.5,5,2.6,-1,0,Math.PI/4,0);
+    if(L.water!==undefined&&(pk==='ford'||pk==='marsh'?Math.abs(y-L.water)>.7:y<L.water+.3))continue;const m=prop();m.scale.setScalar(.8+r()*.6);m.rotation.y=r()*6.28;m.position.set(x,y,z);world.add(m);}
+  if(pk==='meadow'||pk==='ford'||pk==='vale'||pk==='wood'||pk==='dusk'||pk==='marsh'||pk==='autumn')for(let i=0;i<5;i++){const sd=i%2?1:-1,x=sd*(FX+12+r()*40),z=(r()-.5)*150,y=h(x,z);if(L.water!==undefined&&y<L.water+.4)continue;
+    const m=P.farm==='mill'?part('mill',()=>{Pm('cyl',0xe9e2cf,1.5,5.5,1.5,0,2.75,0);Pm('cone',0xa8483a,1.9,1.6,1.9,0,6.3,0);Pm('box',0x5c4a36,.9,1.6,.1,0,.8,1.5);Pm('cyl',0x5c4a36,.2,.8,.2,0,5,1.7,Math.PI/2,0,0);
+      for(const a of[.5,2.07]){Pm('box',0x8a6a45,.2,8,.08,0,5,2.05,0,0,a);Pm('box',0xf2ead8,.9,3.2,.05,Math.sin(-a)*2.3+Math.cos(a)*.5,5+Math.cos(a)*2.3+Math.sin(a)*.5,2.1,0,0,a);Pm('box',0xf2ead8,.9,3.2,.05,-Math.sin(-a)*2.3-Math.cos(a)*.5,5-Math.cos(a)*2.3-Math.sin(a)*.5,2.1,0,0,a);}}):part('farm',()=>{Pm('box',0xe9e2cf,4.4,2.6,3.4,0,1.3,0);Pm('cone',0xa8483a,3.6,1.8,3.6,0,3.5,0,0,Math.PI/4,0);Pm('box',0x5c4a36,.9,1.5,.1,0,.75,1.72);Pm('box',0x9fd8ff,.7,.7,.1,-1.3,1.5,1.72);Pm('box',0x9fd8ff,.7,.7,.1,1.3,1.5,1.72);Pm('box',0x8a5a33,3,2,2.4,5,1,-1);Pm('cone',0x6b4a2e,2.5,1.2,2.5,5,2.6,-1,0,Math.PI/4,0);
       for(let k=0;k<6;k++){Pm('box',0x8a6a45,.12,.9,.12,-4+k*1.4,.45,3.5);}Pm('box',0x8a6a45,7.2,.1,.1,-.5,.7,3.5);Pm('box',0x8a6a45,7.2,.1,.1,-.5,.35,3.5);});
     m.rotation.y=r()*6.28;m.position.set(x,y,z);world.add(m);}
   for(const side of['P','E']){
@@ -1467,13 +1678,15 @@ function handleEvents(){
 
 /* ---------- Sound ---------- */
 let actx=null,noise=null,master=null,muted=false;const lastS={};
-function initAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+function initAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume().catch(()=>{});
   if(!noise){noise=actx.createBuffer(1,actx.sampleRate*1,actx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     master=actx.createGain();master.gain.value=.7;master.connect(actx.destination);}}catch(e){actx=null;}}
 function nz(t,dur,type,freq,q,vol){const s=actx.createBufferSource();s.buffer=noise;const f=actx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
   const g=actx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.4,dur+.03);}
 function tn(t,dur,type,f0,f1,vol){const o=actx.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
   const g=actx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);}
+addEventListener('pointerdown',initAudio,true);addEventListener('keydown',initAudio,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().catch(()=>{});});
 const GAP={rifle:.06,mg:.12,cannon:.15,arty:.2,whistle:.3,boom:.07,charge:1.6,hit:.09,alert:.6,flak:.5,plane:1,place:.05,coin:.1,flame:.16,mortar:.1};
 function snd(k){if(muted||!actx||!noise)return;try{const t=actx.currentTime;if(t-(lastS[k]||-9)<GAP[k])return;lastS[k]=t;
   if(k==='rifle'){nz(t,.1,'bandpass',2000+Math.random()*900,1.1,.2);tn(t,.06,'triangle',240,70,.14);nz(t+.02,.22,'lowpass',700,.6,.05);}
@@ -1623,9 +1836,14 @@ const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 
 /* ---------- Progress ---------- */
-let prog={unlocked:1,stars:{}};
-try{const s=JSON.parse(localStorage.getItem('high-ground-progress')||'null');if(s&&s.unlocked)prog=s;}catch(e){}
-prog.unlocked=clamp(prog.unlocked,1,LEVELS.length);
+/* One record per campaign. A save from before campaigns existed becomes the Home Front record. */
+let prog={c:{},tut:0,cur:'home'};
+try{const s=JSON.parse(localStorage.getItem('high-ground-progress')||'null');if(s&&s.c)prog=s;else if(s&&s.unlocked)prog={c:{home:{unlocked:s.unlocked,stars:s.stars||{}}},tut:s.tut||0,cur:'home'};}catch(e){}
+for(const c of CAMPAIGNS){const p=prog.c[c.id]||(prog.c[c.id]={unlocked:1,stars:{}});p.stars=p.stars||{};p.unlocked=clamp(p.unlocked||1,1,c.levels.length);}
+let camp=CAMPAIGNS.find(c=>c.id===prog.cur)||CAMPAIGNS[0],LEVELS=camp.levels,pg=prog.c[camp.id];
+/* Paywall hook: every campaign is open for now. Return false here for a campaign the player does not own. */
+const owns=c=>true;
+function setCamp(id){const c=CAMPAIGNS.find(q=>q.id===id);if(!c||!owns(c))return;camp=c;LEVELS=c.levels;pg=prog.c[c.id];prog.cur=id;save();showMap();$('map').scrollTop=0;}
 const save=()=>{try{localStorage.setItem('high-ground-progress',JSON.stringify(prog));}catch(e){}};
 const starStr=n=>'<span class="stars" aria-label="'+n+' of 3 stars">'+[0,1,2].map(i=>i<n?'<b>★</b>':'★').join('')+'</span>';
 
@@ -1635,12 +1853,15 @@ function logMsg(m,bad){const l=$('log'),d=document.createElement('div');d.classN
 function toast(m,bad,ms){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},ms||1900);}
 function showMap(){
   screen='map';$('log').innerHTML='';if(typeof tut!=='undefined'&&tut>=0)tutGo(-1);battle=null;sel=null;selU.clear();trVis.forEach(dropTrench);trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();clearFx();$('hud').hidden=true;$('brief').hidden=true;$('result').hidden=true;$('map').hidden=false;
-  const L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];buildWorld(L);cam.tx=0;cam.tz=0;cam.pitch=.7;cam.dist=defaultDist()*1.15;Object.assign(cs,cam);
+  const L=LEVELS[Math.min(pg.unlocked,LEVELS.length)-1];buildWorld(L);cam.tx=0;cam.tz=0;cam.pitch=.7;cam.dist=defaultDist()*1.15;Object.assign(cs,cam);
+  $('mapTag').textContent=camp.blurb;
+  $('camps').innerHTML=CAMPAIGNS.map(c=>{const p=prog.c[c.id],got=Object.values(p.stars).reduce((a,b)=>a+b,0);return'<button class="camp'+(c===camp?' on':'')+'" data-c="'+c.id+'" aria-pressed="'+(c===camp)+'"><span class="cs">'+c.sub+'</span><span class="cn">'+c.name+'</span><span class="cp"><b>★</b> '+got+' of '+c.levels.length*3+'</span></button>';}).join('');
+  $('camps').querySelectorAll('.camp').forEach(b=>b.onclick=()=>{if(b.dataset.c!==camp.id)setCamp(b.dataset.c);});
   const tr=$('trail');tr.innerHTML='<svg aria-hidden="true"><path id="trailPath" fill="none" stroke="#2b5469" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/></svg>'+
-    LEVELS.map((l,i)=>{const lock=l.id>prog.unlocked;return'<button class="node'+(lock?' locked':'')+'" data-i="'+i+'"'+(lock?' disabled':'')+'><span class="badge">'+l.id+'</span><span class="meta"><span class="nm">'+l.name+
-      '</span><span class="pl">'+l.place+'</span><span class="row"><span class="pill '+l.mode+'">'+l.mode+'</span>'+(l.boss?'<span class="pill attack">Boss fight</span>':'')+(l.grand?'<span class="pill grand">Grand battle</span>':'')+(lock?'<span class="pl">Locked</span>':starStr(prog.stars[l.id]||0))+'</span></span></button>';}).join('')+
-    '<div class="node soon"><span class="badge">+</span><span class="meta"><span class="nm">More fronts ahead</span><span class="pl">New terrain and new enemy tricks</span></span></div>';
-  tr.querySelectorAll('button.node').forEach(b=>b.onclick=()=>showBrief(+b.dataset.i));
+    LEVELS.map((l,i)=>{const lock=l.id>pg.unlocked;return'<button class="node'+(lock?' locked':'')+'" data-i="'+i+'"'+(lock?' disabled':'')+'><span class="badge">'+l.id+'</span><span class="meta"><span class="nm">'+l.name+
+      '</span><span class="pl">'+l.place+'</span><span class="row"><span class="pill '+l.mode+'">'+l.mode+'</span>'+(l.boss?'<span class="pill attack">Boss fight</span>':'')+(l.grand?'<span class="pill grand">Grand battle</span>':'')+(lock?'<span class="pl">Locked</span>':starStr(pg.stars[l.id]||0))+'</span></span></button>';}).join('')+
+    (()=>{const nx=CAMPAIGNS[CAMPAIGNS.indexOf(camp)+1];return nx?'<button class="node next" data-n="'+nx.id+'"><span class="badge">&rsaquo;</span><span class="meta"><span class="nm">Next: '+nx.name+'</span><span class="pl">'+nx.sub+', '+nx.levels.length+' battles</span></span></button>':'<div class="node soon"><span class="badge">+</span><span class="meta"><span class="nm">More fronts ahead</span><span class="pl">New terrain and new enemy tricks</span></span></div>';})();
+  tr.querySelectorAll('button.node').forEach(b=>b.onclick=()=>b.dataset.n?setCamp(b.dataset.n):showBrief(+b.dataset.i));
   requestAnimationFrame(drawTrail);
 }
 function drawTrail(){const tr=$('trail'),p=$('trailPath');if(!p)return;const r0=tr.getBoundingClientRect();let d='',px=0,py=0;
@@ -1648,7 +1869,7 @@ function drawTrail(){const tr=$('trail'),p=$('trailPath');if(!p)return;const r0=
     d+=i?'C'+px+' '+(py+y)/2+','+x+' '+(py+y)/2+','+x+' '+y:'M'+x+' '+y;px=x;py=y;});p.setAttribute('d',d);}
 function showBrief(i){
   const L=LEVELS[i],b=$('brief');
-  b.innerHTML='<div class="sheet"><div><span class="pill '+L.mode+'">'+L.mode+'</span></div><h2>'+L.name+'</h2><p class="sub">'+L.place+'</p>'+
+  b.innerHTML='<div class="sheet"><div><span class="pill '+L.mode+'">'+L.mode+'</span> <span class="sub">'+camp.sub+', battle '+L.id+' of '+LEVELS.length+'</span></div><h2>'+L.name+'</h2><p class="sub">'+L.place+'</p>'+
     '<div><div class="k">Orders</div><p>'+L.goal+'</p></div><div><div class="k">Scout report</div><p>'+L.intel+'</p></div><div><div class="k">Advice</div><p>'+L.tip+'</p></div>'+(L.nw?'<div><div class="k">New on this front</div><p>'+L.nw+'</p></div>':'')+'<div><div class="k">How battles are won</div><p>High ground shoots farther and hits harder. Fire from the side or rear hurts more. Enemy infantry shoot at a tank first, so troops behind one are shielded. Supply is your only limit on troops, and a reserve column arrives mid-battle.</p></div>'+
     '<div class="go"><button class="btn ghost" id="bBack">Back</button><button class="btn" id="bGo">Deploy</button></div></div>';
   b.hidden=false;$('bBack').onclick=()=>{b.hidden=true;};$('bGo').onclick=()=>startLevel(i);
@@ -1659,9 +1880,9 @@ function startLevel(i){
   drone=false;resetCam();cam.yaw=0;Object.assign(cs,cam);paintZone('rifle');
   $('hudMode').className='pill '+L.mode;$('hudMode').textContent=L.mode;$('hudName').textContent=L.name;
   $('timeLbl').textContent=L.mode==='attack'?'Time left':'Hold for';$('spdV').textContent='1x';$('btnPause').classList.remove('on');$('pauseIc').setAttribute('d','M3 2h4v12H3zM9 2h4v12H9z');
-  renderTray();tutGo(i===0&&!prog.tut?0:-1);
+  renderTray();tutGo(camp.id==='home'&&i===0&&!prog.tut?0:-1);
 }
-let hintT=0;function hint(m){const el=$('hint');if(el.dataset.m===m)return;el.dataset.m=m;el.textContent=m;el.classList.remove('min');clearTimeout(hintT);if(battle&&battle.phase==='battle')hintT=setTimeout(()=>el.classList.add('min'),6000);}
+let hintT=0;function hint(m){const el=$('hint');if(el.dataset.m===m)return;el.dataset.m=m;el.textContent=m;el.classList.remove('min');clearTimeout(hintT);if(battle&&battle.phase==='battle')hintT=setTimeout(()=>el.classList.add('min'),6000);else if(battle&&innerHeight<560)hintT=setTimeout(()=>el.classList.add('min'),10000);}
 $('hint').onclick=()=>{clearTimeout(hintT);$('hint').classList.toggle('min');};
 function trayCue(){const t=$('tray'),more=t.scrollWidth-t.clientWidth-t.scrollLeft>6;t.classList.toggle('more',more);$('trayMore').hidden=!more;}
 $('tray').addEventListener('scroll',trayCue,{passive:true});addEventListener('resize',trayCue);$('trayMore').onclick=()=>{$('tray').scrollBy({left:220,behavior:reduced?'auto':'smooth'});};
@@ -1673,7 +1894,7 @@ function renderTray(){
     paintZone(sel&&sel.kind!=='call'&&!(sel.key==='para'&&!dep)?(sel.kind==='trench'?(sel.key==='wire'?'mine':'rifle'):sel.key):dep?'rifle':null);renderTray();});
   $('btnStart').hidden=$('btnUndo').hidden=!dep;trayCue();
   if(sel)hint((sel.kind==='unit'?T[sel.key]:sel.kind==='trench'?SIM[TK[sel.key]]:C[sel.key]).blurb+(sel.kind==='unit'?(sel.key==='para'&&!dep?' Press anywhere and release to drop them. ':' Press to place one, or press and slide to place a row. '):sel.kind==='trench'?' ':' Press, slide to aim, release to fire. ')+'Tap the card again to put it away.');
-  else hint(dep?'Pick a card, then press on the blue zone to place one unit, or press and slide to lay down a whole row. Tap a placed unit, then the zone, to move it. Drag to pan, scroll to zoom, right-drag to rotate and tilt.':
+  else hint(dep?'Pick a card, then press on the blue zone to place one unit, or press and slide to lay down a whole row. Tap a placed unit, then the zone, to move it. '+(coarse?'Drag to pan, pinch to zoom, twist two fingers to rotate.':'Drag to pan, scroll to zoom, right-drag to rotate and tilt.'):
     'Your troops fight on their own. To redirect them, tap a unit or a group button, then tap a spot or an enemy. Select troops and press Re-form line to put them in one straight row facing the enemy. Regroup at base brings everyone back to the flag.');
 }
 let cmdSig='',lastSelN=0;
@@ -1725,14 +1946,14 @@ $('btnStart').onclick=()=>{if(!battle.placed.some(u=>u.type)){toast('Place at le
 function confirmTap(btn,label,fn){const off=()=>{delete btn.dataset.arm;btn.textContent=label;btn.classList.remove('arm');};
   if(!battle||battle.phase!=='battle'||btn.dataset.arm){off();fn();return;}btn.dataset.arm='1';btn.textContent=label+'?';btn.classList.add('arm');setTimeout(()=>{if(btn.dataset.arm)off();},2800);}
 $('btnExit').onclick=()=>confirmTap($('btnExit'),'Map',showMap);$('btnRestart').onclick=()=>confirmTap($('btnRestart'),'Restart',()=>{if(battle)startLevel(battle.idx);});
-$('btnIntro').onclick=()=>{prog.tut=0;save();showBrief(0);};
+$('btnIntro').onclick=()=>{prog.tut=0;save();if(camp.id!=='home')setCamp('home');showBrief(0);};
 function togglePause(){paused=!paused;$('btnPause').classList.toggle('on',paused);$('pauseIc').setAttribute('d',paused?'M4 2l10 6-10 6z':'M3 2h4v12H3zM9 2h4v12H9z');}
 $('btnPause').onclick=togglePause;
 $('btnSpeed').onclick=()=>{speed=speed===1?2:1;$('spdV').textContent=speed+'x';};
 $('btnSound').onclick=()=>{muted=!muted;$('sndV').textContent=muted?' Muted':' Sound';$('sndIc').setAttribute('d',muted?'M11 6l4 4M15 6l-4 4':'M11.500 5.500a3.500 3.500 0 0 1 0 5');};
 function showResult(){
   const r=battle.result,L=battle.L,i=battle.idx,el=$('result');sel=null;hideRet();
-  if(r.win){prog.stars[L.id]=Math.max(prog.stars[L.id]||0,r.stars);prog.unlocked=Math.max(prog.unlocked,Math.min(L.id+1,LEVELS.length));save();}
+  if(r.win){pg.stars[L.id]=Math.max(pg.stars[L.id]||0,r.stars);pg.unlocked=Math.max(pg.unlocked,Math.min(L.id+1,LEVELS.length));save();}
   const next=r.win&&i+1<LEVELS.length;
   el.innerHTML='<div class="sheet"><h2 class="big '+(r.win?'win':'lose')+'">'+(r.win?'Victory':'Defeat')+'</h2>'+(r.win?starStr(r.stars):'')+
     '<p>'+(r.win?(L.bossWin&&battle.boss&&!battle.boss.alive?'The '+T[L.boss].name+' is destroyed.':L.mode==='attack'?'The position is yours.':'The line held.'):(L.mode==='attack'?'The assault stalled. Try a different angle or a different mix.':'They took your flag. Reshape the line and try again.'))+'</p>'+(r.win?'':'<div><div class="k">What to try</div><p>'+L.tip+'</p></div>')+
