@@ -1,6 +1,6 @@
 # High Ground
 
-A 3D commander strategy game that runs in the browser. You play a general: place your units, then direct them through attack and defense battles across four campaigns, 43 levels in all.
+A 3D commander strategy game that runs in the browser. You play a general: place your units, then direct them through attack and defense battles across five campaigns, 53 levels in all.
 
 | Campaign | Front | Levels | Adds |
 | --- | --- | --- | --- |
@@ -8,8 +8,9 @@ A 3D commander strategy game that runs in the browser. You play a general: place
 | Iron Tide | Western Front | 10 | Trenches, barbed wire, sappers, flamethrowers |
 | White Wolf | Eastern Front | 10 | Escort squads, gun pits, snow and night battles |
 | Jade Monsoon | Asian Front | 10 | Jungle, lagoon and typhoon maps |
+| Steel Seas | Naval Front | 10 | WW2 naval battles: destroyers, cruisers, battleships, carriers with commanded squadrons, submarines, torpedoes |
 
-Campaigns are listed in `CAMPAIGNS` in the simulation script. Progress is kept per campaign. All four are open: `owns()` in the interface script is the single place to lock a campaign behind a purchase.
+Campaigns are listed in `CAMPAIGNS` in the simulation script. Progress is kept per campaign. All five are open: `owns()` in the interface script is the single place to lock a campaign behind a purchase.
 
 This is a prototype. The name is a placeholder.
 
