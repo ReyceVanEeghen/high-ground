@@ -420,8 +420,12 @@ let grK=-1;H.thin=d=>{if(!G)return;const p=CAM.position,qg=QL[H.q].gr,n0=[17,14,
 H.lodTrees=()=>{if(!G)return;const p=CAM.position,far=H.q>1?46:H.q?62:80;for(const o of G.children)if(o.userData.tl){const c=o.userData.tc,w=Math.hypot(p.x-c[0],p.y-c[1],p.z-c[2])-c[3]>(o.userData.th?(H.q?14:24):far)?1:0;if(o.userData.tw!==w){o.userData.tw=w;o.geometry=o.userData.tl[w];}}};
 const qb=[];let qgood=0,qfail=[0,0,0,0];
 /** judge by the typical frame, so a single hitch never costs resolution; climb back when there is room */
-let qWas=0;H.qReset=()=>{qfail.fill(0);qb.length=0;qgood=0;qWas=0;qhold=2;};
-H.tune=ms=>{if(document.hidden||ms>250){qb.length=0;return;}if(qhold>0){qhold-=ms/1000;return;}qb.push(ms);if(qb.length<90)return;qb.sort((x,y)=>x-y);const p=qb[54],p9=qb[81];qb.length=0;if(qWas&&p>qWas*.9){qWas=0;H.setQ(H.q-1);qhold=12;return;}if(qWas)qWas=0;if(p>21.5&&H.q<3){qfail[H.q]++;qWas=p;H.setQ(H.q+1);qhold=1.5;qgood=0;}else if(p<17.6&&p9<21){if(++qgood>=4&&H.q>(H.qMin||0)&&qfail[H.q-1]<2){H.setQ(H.q-1);qhold=1.5;qgood=0;}}else qgood=0;};
+let qWas=0,qFrom=0,qStop=0;H.qReset=()=>{qb.length=0;qgood=0;qWas=0;qStop=0;qhold=1.2;};
+/* screens refresh in steps (60, 30, 20), so one notch down can look like no gain at all: try every notch before deciding the slowness is not ours, then give the detail back */
+H.tune=ms=>{if(document.hidden||ms>250){qb.length=0;return;}if(qhold>0){qhold-=ms/1000;return;}qb.push(ms);if(qb.length<(ms>21?40:90))return;const n=qb.length;qb.sort((x,y)=>x-y);const p=qb[n*.6|0],p9=qb[n*.9|0];qb.length=0;
+ if(qWas&&p<qWas*.84){qWas=0;}
+ if(p>21.5&&!qStop){if(H.q<3){if(!qWas){qWas=p;qFrom=H.q;}qfail[H.q]++;H.setQ(H.q+1);qhold=.7;}else if(qWas){qWas=0;qStop=1;H.setQ(Math.max(qFrom,H.qMin||0));qhold=2;}qgood=0;}
+ else if(p<17.6&&p9<21){qWas=0;if(++qgood>=4&&H.q>(H.qMin||0)&&qfail[H.q-1]<2){H.setQ(H.q-1);qhold=1.2;qgood=0;}}else qgood=0;};
 })();
 /* Re-cuts the game's primitive models for the new material: bevelled boxes, rounder cylinders, texture projection, material layers. */
 (()=>{const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const hi={};
