@@ -43,10 +43,12 @@ def shoulder(lay,col,team=0,n=3,w=.15):
     for s in(-1,1):
         for k in range(n): q.append(box(w-.02*k,.022,.23-.02*k,(s*(.135+.045*k),1.515-.018*k-.006*k*k,-.06),lay,col,'clavicle_l' if s>0 else 'clavicle_r',team,(0,0,-s*(.18+.22*k))))
     return q
-def hair(col,beard=True,long=True):
-    q=[lathe([(.02,.118),(.48,.108),(.80,.080),(.97,.036),(1.03,-.02),(1.0,-.055)],(0,ty-.085,cz-.012),hx*1.09,hz*1.10,'hessian',col,'head',0,14,lambda a,i,r:(-.09*max(0,-math.cos(a))**.7+.035*max(0,math.cos(a)) if i>3 else 0),-.06)]
-    if long: q+=[box(.15,.15,.05,(0,ty-.23,cz-hz*1.02),'hessian',col,'head',0,(.12,0,0))]
-    if beard: q+=[box(.105,.10,.055,(0,ty-.262,cz+hz*.83),'hessian',col,'head',0,(-.25,0,0)),box(.05,.06,.04,(0,ty-.325,cz+hz*.86),'hessian',col,'head',0,(-.2,0,0))]
+def hair(col,beard=True,long=True,hat=False):
+    pr=[(.80,.080),(.97,.036),(1.03,-.02),(1.0,-.055)] if hat else [(.02,.118),(.48,.108),(.80,.080),(.97,.036),(1.03,-.02),(1.0,-.055)]
+    k0=1 if hat else 3; ex=1.02 if hat else 1.09
+    q=[lathe(pr,(0,ty-.085,cz-.012),hx*ex,hz*(ex+.01),'thatch',col,'head',0,14,lambda a,i,r:(-.09*max(0,-math.cos(a))**.7+.035*max(0,math.cos(a)) if i>k0 else 0),-.06)]
+    if long: q+=[box(.15,.16,.05,(0,ty-.235,cz-hz*1.02),'thatch',col,'head',0,(.12,0,0))]
+    if beard: q+=[box(.105,.10,.055,(0,ty-.262,cz+hz*.83),'thatch',col,'head',0,(-.25,0,0)),box(.05,.06,.04,(0,ty-.325,cz+hz*.86),'thatch',col,'head',0,(-.2,0,0))]
     return q
 MET=0xb4b9bc; BRS=0xc0973f
 def galea(crest=0,col=MET,team=1):
@@ -71,16 +73,16 @@ def scutum(w=.64,h=1.04,lay='paint'):
     q+=[lathe([(.002,.078),(.05,.066),(.082,.03),(.095,.006),(.13,.004)],(c[0],c[1],c[2]),1,1,'plate',MET,'lowerarm_l',0,12),box(.016,.012,h*.72,(c[0],c[1]+.006,c[2]),'plate',BRS,'lowerarm_l')]
     for s in(-1,1): q+=[box(w*.36,.010,.018,(c[0]+s*w*.2,c[1]-.012,c[2]+t*h*.2),'plate',BRS,'lowerarm_l',0,(0,s*t*.7,-s*.16)) for t in(-1,1)]
     for x in q:
-        if x['L']==LAY['plate']: x['C']=np.minimum(x['C']*2.6,1.9)
+        if x['L']==LAY['plate']: x['C']=np.minimum(x['C']*1.1,1.9)
     return q
 def roundsh(r=.36,team=1,boss=MET,rim=0x5a4a34,col=0xe8e8e8):
-    c=(.56,1.555,-.03); return [lathe([(.001,.045),(r*.5,.034),(r*.96,.004),(r,-.006),(r*.97,-.016),(.001,.022)],c,1,1,'planks',col,'lowerarm_l',team,18),lathe([(r*.95,.012),(r*1.02,.004),(r*1.02,-.014),(r*.96,-.016)],c,1,1,'leather',rim,'lowerarm_l',0,18),lathe([(.002,.105),(.045,.092),(.072,.06),(.082,.044)],c,1,1,'paint',boss,'lowerarm_l',0,10)]
+    c=(.56,1.555,-.03); return [lathe([(.001,.045),(r*.5,.034),(r*.96,.004),(r,-.006),(r*.97,-.016),(.001,.022)],c,1,1,'paint',col,'lowerarm_l',team,18),lathe([(r*.95,.012),(r*1.02,.004),(r*1.02,-.014),(r*.96,-.016)],c,1,1,'leather',rim,'lowerarm_l',0,18),lathe([(.002,.105),(.045,.092),(.072,.06),(.082,.044)],c,1,1,'paint',boss,'lowerarm_l',0,10)]
 def kitesh():
     c=np.array([.56,1.560,.02]); out=[(0,.36),(.17,.34),(.27,.24),(.29,.08),(.24,-.16),(.14,-.40),(0,-.62)]; ring=[(x,z) for x,z in out]+[(-x,z) for x,z in out[-2:0:-1]]; n=len(ring); P=[(0,.05,-.02)]+[(x*.55,.04-.5*(x*.55)**2,z*.55-.01) for x,z in ring]+[(x,.02-.9*x*x,z) for x,z in ring]; I=[]
     for j in range(n): k=(j+1)%n; I+=[0,1+j,1+k,1+j,1+n+j,1+k,1+k,1+n+j,1+n+k]
-    P=np.array(P); bP=P.copy(); bP[:,1]-=.02; I=np.array(I).reshape(-1,3); f=prim(P+c,I,'paint',0xe8e8e8,'lowerarm_l',1)
+    P=np.array(P); bP=P.copy(); bP[:,1]-=.03; I=np.array(I).reshape(-1,3); f=prim(P+c,I,'paint',0xe8e8e8,'lowerarm_l',1)
     if f['N'][:,1].mean()<0: f['N']=-f['N']; f['I']=f['I'].reshape(-1,3)[:,::-1].reshape(-1)
-    b=prim(bP+c,I[:,::-1],'planks',0x9a8466,'lowerarm_l',0)
+    b=prim(bP+c,I[:,::-1],'paint',0xd8bd92,'lowerarm_l',0)
     if b['N'][:,1].mean()>0: b['N']=-b['N']; b['I']=b['I'].reshape(-1,3)[:,::-1].reshape(-1)
     q=[f,b,box(.055,.012,.80,(c[0],c[1]+.050,c[2]-.10),'cloth',0xe9e2cf,'lowerarm_l'),box(.46,.012,.055,(c[0],c[1]+.042,c[2]+.10),'cloth',0xe9e2cf,'lowerarm_l')]
     for j in range(n): x0,z0=ring[j]; x1,z1=ring[(j+1)%n]; q.append(rod((c[0]+x0,c[1]+.016-.9*x0*x0,c[2]+z0),(c[0]+x1,c[1]+.016-.9*x1*x1,c[2]+z1),.011,.011,'leather',0x4a3626,'lowerarm_l',n=4))
@@ -153,38 +155,41 @@ sand=(0x6a4a30,0x6a4a30,0x4a3222); WR=dict(bare=True,short=True,feet=sand); SKe=
 wb=lambda tun=0xcfcfcf:bodyset(tun,.85,leg=0x6b5a42,ll='hessian',feet=(0x6b5a42,0x7a6548,0x43301f),short=True,skin=SKe)
 gam=lambda:bodyset(0xb8a47c,0,leg=0x6a5d4a,feet=(0x6a5d4a,0x4a3a2a,0x3a2a1e),slv=0xb8a47c)
 mailb=lambda leg=MAIL:bodyset(MAIL,0,leg=leg,ll='hessian',feet=(MAIL,0x8a8f92,0x6a6e70),slv=MAIL,sl='hessian',tl='hessian')
-def nap(coat=0xe8e8e8,cm=1,br=0xe6e0d0,gait=True,cuf=0xc8322a,g2=0x1c1c1e): return bodyset(coat,cm,leg=br,ll='outfit',feet=(g2 if gait else br,g2,0x141414))
+def nap(coat=0xe8e8e8,cm=1,br=0xbdb7a6,gait=True,cuf=0xc8322a,g2=0x1c1c1e): return bodyset(coat,cm,leg=br,ll='outfit',feet=(g2 if gait else br,g2,0x141414))
 DEF={
  'leg_P':(lambda:bodyset(0xe0e0e0,1,**WR)+[skirt(1.0,.60,.172,.225,'cloth',0xe0e0e0,1)]+cuirass(1.02,1.44,5,'paint',MET)+shoulder('paint',MET)+[box(.10,.05,.012,(0,1.43,fr(1.4)+.03),'paint',BRS,'spine_03')]+belt()+ptery()+galea()+scutum()+scab(.46,-.185),lambda:sword(.48,.052)),
- 'leg_E':(lambda:wb()+[skirt(1.0,.66,.172,.22,'cloth',0xcfcfcf,.85)]+belt(1.0,0x4a3020,.055)+hair(0x9a5a2c)+[lathe([(.02,.15),(.40,.125),(.75,.085),(.96,.03),(1.0,.0)],(0,ty-.085,cz-.004),hx*1.15,hz*1.15,'paint',0x9aa0a4,'head',0,14)]+cloak(0xa8a8a8,.7,.72)+roundsh(.40)+[lathe([(.085,.012),(.092,.0),(.085,-.012)],(0,1.50,-.06),1,.95,'paint',BRS,'spine_03',0,12)],lambda:sword(.68,.055,0x8a7a5a,.12,.13)),
+ 'leg_E':(lambda:wb()+[skirt(1.0,.66,.172,.22,'cloth',0xcfcfcf,.85)]+belt(1.0,0x4a3020,.055)+hair(0x5e4024,hat=True)+[lathe([(.02,.165),(.40,.135),(.75,.092),(.96,.034),(1.0,-.012)],(0,ty-.085,cz-.004),hx*1.22,hz*1.22,'paint',0x9aa0a4,'head',0,14),lathe([(1.0,.016),(1.07,.0),(1.0,-.022)],(0,ty-.092,cz-.004),hx*1.22,hz*1.22,'paint',BRS,'head',0,14)]+cloak(0xa8a8a8,.7,.72)+roundsh(.40)+[lathe([(.085,.012),(.092,.0),(.085,-.012)],(0,1.50,-.06),1,.95,'paint',BRS,'spine_03',0,12)],lambda:sword(.68,.055,0x8a7a5a,.12,.13)),
  'archer_P':(lambda:bodyset(0xe0e0e0,1,**WR)+[skirt(1.0,.60,.172,.222,'cloth',0xe0e0e0,1)]+cuirass(1.02,1.42,4,'hessian',MAIL,0,.188)+belt()+[lathe([(.02,.20),(.28,.16),(.66,.105),(.95,.045),(1.02,-.01),(1.0,-.03)],(0,ty-.085,cz-.004),hx*1.15,hz*1.15,'paint',MET,'head',0,14),box(.20,.10,.012,(0,ty-.18,cz-hz*1.12),'hessian',MAIL,'head')]+quiver(),lambda:bow(.60)),
- 'archer_E':(lambda:wb(0xb8b8b8)+[skirt(1.0,.68,.172,.22,'cloth',0xb8b8b8,.85)]+belt()+hair(0x6a4426)+quiver(),lambda:bow(.60,0x7a5a3a)),
+ 'archer_E':(lambda:wb(0xb8b8b8)+[skirt(1.0,.68,.172,.22,'cloth',0xb8b8b8,.85)]+belt()+hair(0x3e2a1a)+quiver(),lambda:bow(.60,0x7a5a3a)),
  'velite_P':(lambda:bodyset(0xe0e0e0,1,**WR)+[skirt(1.0,.60,.172,.222,'cloth',0xe0e0e0,1)]+belt()+[lathe([(.02,.135),(.5,.122),(.82,.088),(1.0,.035),(1.06,-.03),(1.0,-.05)],(0,ty-.085,cz-.012),hx*1.14,hz*1.16,'hessian',0x8a7a60,'head',0,14,lambda a,i,r:(-.07*max(0,-math.cos(a)) if i>3 else 0)),box(.04,.07,.03,(.06,ty+.045,cz-.03),'hessian',0x8a7a60,'head'),box(.04,.07,.03,(-.06,ty+.045,cz-.03),'hessian',0x8a7a60,'head')]+cloak(0x8a7a60,0,1.0,.17,'hessian')+roundsh(.27),lambda:spear(1.45,.55,.011,False,.22)),
- 'velite_E':(lambda:wb(0xc0c0c0)+[skirt(1.0,.68,.172,.22,'cloth',0xc0c0c0,.85)]+belt()+hair(0x8a5228)+roundsh(.28),lambda:spear(1.45,.55,.012,False,.20)),
+ 'velite_E':(lambda:wb(0xc0c0c0)+[skirt(1.0,.68,.172,.22,'cloth',0xc0c0c0,.85)]+belt()+hair(0x5a3a20)+roundsh(.28),lambda:spear(1.45,.55,.012,False,.20)),
  'eques_P':(lambda:bodyset(0xe0e0e0,1,**WR)+[skirt(1.0,.74,.172,.225,'cloth',0xe0e0e0,1)]+cuirass(1.02,1.44,4,'hessian',MAIL,0,.190)+belt()+galea(1)+cloak(0xe0e0e0,1,.80)+roundsh(.36),lambda:spear(2.3,.8,.014)),
- 'eques_E':(lambda:wb()+[skirt(1.0,.76,.172,.22,'cloth',0xcfcfcf,.85)]+belt()+hair(0x9a5a2c)+cloak(0xa8a8a8,.7,.85)+roundsh(.36),lambda:spear(2.3,.8,.014)),
+ 'eques_E':(lambda:wb()+[skirt(1.0,.76,.172,.22,'cloth',0xcfcfcf,.85)]+belt()+hair(0x6e4c2a)+cloak(0xa8a8a8,.7,.85)+roundsh(.36),lambda:spear(2.3,.8,.014)),
  'rcrew_P':(lambda:bodyset(0xe0e0e0,1,**WR)+[skirt(1.0,.62,.172,.22,'cloth',0xe0e0e0,1)]+belt()+galea(),None),
- 'rcrew_E':(lambda:wb()+[skirt(1.0,.68,.172,.22,'cloth',0xcfcfcf,.85)]+belt()+hair(0x6a4426),None),
+ 'rcrew_E':(lambda:wb()+[skirt(1.0,.68,.172,.22,'cloth',0xcfcfcf,.85)]+belt()+hair(0x3e2a1a),None),
  'maa':(lambda:mailb()+cuirass(1.0,1.47,1,'cloth',0xe8e8e8,1,.186)+[box(.05,.40,.012,(0,1.23,fr(1.23)+.030),'cloth',0xe9e2cf,'spine_02',0,(-.06,0,0)),box(.30,.05,.012,(0,1.30,fr(1.3)+.026),'cloth',0xe9e2cf,'spine_03')]+[skirt(1.0,.56,.176,.23,'cloth',0xe8e8e8,1)]+belt(.99,0x3a2a1c)+shoulder('paint',MET,0,2,.14)+greaves()+bascinet()+kitesh()+scab(.6,-.185,0x3a2a1c),lambda:sword(.74,.05,0xb08d3a,.14,.19,.03)),
  'longbow':(lambda:bodyset(0xa89468,0,leg=0x7a6a4c,ll='cloth',feet=(0x7a6a4c,0x5a4028,0x3a2a1e),slv=0xa89468)+[skirt(1.0,.68,.172,.215,'cloth',0xa89468,0)]+belt()+hood()+quiver(.07,0x6a4a2c),lambda:bow(.84,0x9a7442)),
  'xbow':(lambda:gam()+cuirass(1.02,1.46,1,'cloth',0xe8e8e8,1,.184)+[skirt(1.0,.66,.174,.215,'cloth',0xb8a47c,0)]+belt()+kettle()+[box(.11,.17,.06,(-.19,.90,-.05),'leather',0x5a3d24,'pelvis')],lambda:xbow()),
  'knight':(lambda:mailb()+cuirass(1.0,1.47,1,'cloth',0xe8e8e8,1,.188)+[box(.05,.40,.012,(0,1.23,fr(1.23)+.032),'cloth',0xe9e2cf,'spine_02',0,(-.06,0,0)),box(.30,.05,.012,(0,1.30,fr(1.3)+.028),'cloth',0xe9e2cf,'spine_03')]+[skirt(1.0,.74,.178,.24,'cloth',0xe8e8e8,1)]+belt(.99,0x3a2a1c)+shoulder('paint',MET,0,3,.15)+greaves()+greathelm()+[box(.028,.14,.20,(0,ty+.08,cz-.01),'paint',0xe8e8e8,'head',1)]+kitesh(),lambda:spear(3.2,.75,.021,True,.2)),
  'mcrew':(lambda:gam()+[skirt(1.0,.68,.172,.215,'cloth',0xe0e0e0,1)]+belt()+hood(),None),
  'line_P':(lambda:nap()+crossbelts()+tails(0xe8e8e8,1,0xc8322a)+epaul(0xc8322a)+collar(0xc8322a)+cuffs(0xc8322a)+shako()+knap()+cart()+lapel(0xe8e2d0),lambda:musket()),
- 'line_E':(lambda:nap(br=0xc8c6be)+crossbelts()+tails(0xe8e8e8,1)+epaul(0xe8e2d0)+collar(0xf0d060)+cuffs(0xf0d060)+shako(0x1c1d1f,0xe8e2d0,.18,0,1.0)+[box(.17,.17,.014,(0,ty-.01,cz+hz*1.12),'leather',0x1c1d1f,'head')]+knap()+cart(),lambda:musket(True,1.08,False)),
+ 'line_E':(lambda:nap(br=0xa9a79e)+crossbelts()+tails(0xe8e8e8,1)+epaul(0xe8e2d0)+collar(0xf0d060)+cuffs(0xf0d060)+shako(0x1c1d1f,0xe8e2d0,.18,0,1.0)+[box(.17,.17,.014,(0,ty-.01,cz+hz*1.12),'leather',0x1c1d1f,'head')]+knap()+cart(),lambda:musket(True,1.08,False)),
  'gren_P':(lambda:nap()+crossbelts()+tails(0xe8e8e8,1,0xc8322a)+epaul(0xb02a22)+collar(0xc8322a)+cuffs(0xc8322a)+bearskin()+knap()+cart()+lapel(0xe8e2d0),lambda:musket()),
- 'gren_E':(lambda:nap(br=0xc8c6be)+crossbelts()+tails(0xe8e8e8,1)+epaul(0xe8e2d0)+collar(0x2a4a9a)+cuffs(0x2a4a9a)+bearskin(0xe8e2d0)+knap()+cart(),lambda:musket(True,1.08,False)),
+ 'gren_E':(lambda:nap(br=0xa9a79e)+crossbelts()+tails(0xe8e8e8,1)+epaul(0xe8e2d0)+collar(0x2a4a9a)+cuffs(0x2a4a9a)+bearskin(0xe8e2d0)+knap()+cart(),lambda:musket(True,1.08,False)),
  'skirm_P':(lambda:nap(0x3f5a3c,0,0x3f5a3c,True)+crossbelts(0x1c1b1a,False,False)+tails(0x3f5a3c,0,0xe8e8e8)+collar(0xe8e8e8,1)+cuffs(0xe8e8e8,1)+shako(0x1c1d1f,0x3a7a3c,.15)+cart(),lambda:musket(False,.92,False)),
  'skirm_E':(lambda:nap(0x5a6450,0,0x5f6258,True)+crossbelts(0x1c1b1a,False,False)+tails(0x5a6450,0,0xe8e8e8)+collar(0xe8e8e8,1)+cuffs(0xe8e8e8,1)+shako(0x1c1d1f,0x3a7a3c,.15)+cart(),lambda:musket(False,.92,False)),
  'hussar':(lambda:nap(0xe8e8e8,1,0xb8b4a8,True)+[box(.19-.004*k,.012,.012,(0,1.08+k*.05,fr(1.2)+.018),'paint',0xd8b24a,'spine_02' if k<4 else 'spine_03') for k in range(8)]+[box(.20,.36,.07,(.16,1.30,bk(1.3)-.05),'cloth',0xd0d0d0,'spine_03',1,(0,-.2,.2)),box(.21,.05,.085,(.17,1.48,bk(1.3)-.045),'hessian',0x4a4038,'spine_03',0,(0,-.2,.2)),box(.16,.18,.02,(.21,.78,-.14),'leather',0x8a2a22,'pelvis',0,(0,1.2,0))]+belt(1.0,0xb08d3a,.06,'cloth')+[lathe([(.02,.21),(.95,.205),(1.06,.19),(1.07,.02),(1.0,-.015)],(0,ty-.10,cz),hx*1.12,hz*1.12,'hessian',0x2a2320,'head',0,14),box(.06,.16,.03,(hx*1.1,ty+.0,cz+.0),'cloth',0xe8e8e8,'head',1,(0,0,.25)),lathe([(.002,.17),(.02,.15),(.024,.06),(.012,0)],(0,ty+.06,cz+hz*1.1),1,1,'hessian',0xe8e2d0,'head',0,8)]+collar(0xd8b24a)+scab(.75,.185,0x8a8f92),lambda:sab()),
  'ncrew':(lambda:nap(br=0xb8b4a8)+crossbelts(0xece6d6,False,False)+tails(0xe8e8e8,1,0xc8322a)+collar(0xc8322a)+cuffs(0xc8322a)+shako(0x1c1d1f,0xc8322a,.15),None)}
 import sys
 only=[a for a in sys.argv if a.startswith('k=')]; only=only[0][2:].split(',') if only else list(DEF)
-TG=[(3400,.16),(1150,.10),(380,.14)]
+TG=[(3400,.16),(1250,.10),(470,.12)]
 import os
 CA='/home/claude/work/build/units/era/'; os.makedirs(CA,exist_ok=True)
 for k in only:
-    b,w=DEF[k]; ps=b()+(w() if w else []); reset(); m=[build(ps,t,ws if w else 0) for t,ws in TG]; json.dump(m,open(CA+k+'.json','w')); print(k,[(x['t'],x['n']) for x in m],flush=True)
+    b,w=DEF[k]; ps=b()+(w() if w else [])
+    for x in ps:
+        if x['L']==LAY['planks']: x['C']=np.minimum(x['C']*1.0,1.9)
+    reset(); m=[build(ps,t,ws if w else 0) for t,ws in TG]; json.dump(m,open(CA+k+'.json','w')); print(k,[(x['t'],x['n']) for x in m],flush=True)
 # ---- clips ----
 ARMS=('clavicle','upperarm','lowerarm','hand','index','middle','ring','pinky','thumb')
 def mixed(low,up,side,fps,t0=0,t1=None,loop=True,up0=0):

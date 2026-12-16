@@ -10,4 +10,4 @@ const webp=async(p,q,size,opt)=>'data:image/webp;base64,'+(await(size?sharp(p).r
  if(which.includes('units')&&fs.existsSync(B+'units/units.json')){const D=JSON.parse(fs.readFileSync(B+'units/units.json'));for(const k in D.img)D.img[k]=await webp(B+'units/'+D.img[k],84);
   const s='HGV.load("units",'+JSON.stringify(D)+');';fs.writeFileSync(O+'art-units.js',s);console.log('units',(s.length/1e6).toFixed(2),'MB');}
 })();
-(()=>{const which=process.argv[2]||'eras';if(!which.includes('eras'))return;const D=JSON.parse(fs.readFileSync(B+'units/eras.json'));const s='HGV.load("eras",'+JSON.stringify(D)+');';fs.writeFileSync(O+'art-eras.js',s);console.log('eras',(s.length/1e6).toFixed(2),'MB');})();
+(()=>{const which=process.argv[2]||'eras';if(!which.includes('eras'))return;const D=JSON.parse(fs.readFileSync(B+'units/eras.json'));if(fs.existsSync(B+'units/elephant.json'))D.ele=JSON.parse(fs.readFileSync(B+'units/elephant.json'));const s='HGV.load("eras",'+JSON.stringify(D)+');';fs.writeFileSync(O+'art-eras.js',s);console.log('eras',(s.length/1e6).toFixed(2),'MB');})();
