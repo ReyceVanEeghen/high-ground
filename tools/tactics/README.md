@@ -32,4 +32,6 @@ Unit value (random equal-cost armies, regression of the result on money spent pe
 
 Knights trampling is not why knights are strong: their value is +0.31 with trampling switched off and +0.30 with it on (800 runs each).
 
-Casual-player campaign win rate (`CASUAL=1 node tools/balance/camp.cjs 2`), main → branch: WWII 56 → 54%, Rome 56 → 53%, Knights 46 → 44%, Napoleonic 53 → 56% (with drill, three seeds: 49%).
+Casual-player campaign win rate after rebasing on main 78f384e (`CASUAL=1 node tools/balance/camp.cjs 2`, 120 battles per era), main → branch: WWII 56 → 49%, Rome 68 → 56%, Knights 55 → 57%, Napoleonic 57 → 55%. Main aims for about half.
+
+Every Napoleonic battlefield loads, deploys and fights in the real page with 0 page errors (`node tools/tactics/levels.cjs nap`).
