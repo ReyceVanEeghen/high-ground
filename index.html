@@ -2517,7 +2517,7 @@ const vis=new Map(),US=1.12,trVis=new Map(),pitVis=new Map();
 function pitMesh(q){const g=part('pit'+q.side,()=>{bagParts(3.3,16,.55,5.73);bagParts(3.3,15,.6,5.68);Pm('cyl',0x6b4a2e,.07,2.6,.07,-2.6,1.3,-2);Pm('cyl',0x6b4a2e,.07,2.6,.07,2.6,1.3,-2);Pm('box',0x56603f,5.3,.06,2.2,0,2.55,-2.2,.12);Pm('box',0x6b5236,.8,.4,.6,-2,.2,-1.2);Pm('box',0x6b5236,.6,.35,.5,2.1,.18,-1.6);});
   g.rotation.y=q.side==='P'?Math.PI:0;g.position.set(q.x,curH(q.x,q.z),q.z);unitsG.add(g);return g;}
 const selGeo=new THREE.RingGeometry(2.25,2.6,36),selMat=new THREE.MeshBasicMaterial({color:0x8fd0ff,transparent:true,opacity:.95,depthTest:false,side:THREE.DoubleSide}),markGeo=new THREE.CircleGeometry(.95,3);
-function trenchMesh(t){if(ERA!=='ww'){const g=eraTrench(t);if(g)return g;}if(HGV.on&&HGV.kitL&&!t.stk&&ERA==='ww'){const g=new THREE.Group();g.add(t.wire?HGV.wire(t,(x,z)=>curH(x,z)):HGV.trench(t,(x,z)=>curH(x,z),curL.pal==='frost'));unitsG.add(g);return g;}
+function trenchMesh(t){if(HGV.on&&HGV.kitL&&!t.wire&&!t.stk&&(ERA==='rome'||ERA==='med'||ERA==='nap')){const g=new THREE.Group();g.add(HGV.palisade(t,(x,z)=>curH(x,z),ERA));unitsG.add(g);return g;}if(ERA!=='ww'){const g=eraTrench(t);if(g)return g;}if(HGV.on&&HGV.kitL&&!t.stk&&ERA==='ww'){const g=new THREE.Group();g.add(t.wire?HGV.wire(t,(x,z)=>curH(x,z)):HGV.trench(t,(x,z)=>curH(x,z),curL.pal==='frost'));unitsG.add(g);return g;}
   if(t.stk){const g=new THREE.Group(),n=Math.max(3,Math.round(t.len/.9)),ang=Math.atan2(t.nx,t.nz);
     for(let i=0;i<=n;i++){const k=i/n,x=t.x1+(t.x2-t.x1)*k,z=t.z1+(t.z2-t.z1)*k,y=curH(x,z);
       const a=mk('cyl',0x7a5a3a,.09,2,.09,x+t.nx*.5,y+.6,z+t.nz*.5,g);a.rotation.set(1.05,ang,0,'YXZ');
