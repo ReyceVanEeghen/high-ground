@@ -1,0 +1,35 @@
+// Headless harness: serves the game, swaps CDN files for local copies, steps the clock by hand and takes stills.
+const http=require('http'),fs=require('fs'),path=require('path');
+const {chromium}=require(process.env.PW||'/opt/npm-tools/node_modules/playwright');
+const DEPS=process.env.DEPS||'/tmp/deps/node_modules'; // npm i three@0.128 @fontsource/saira-condensed @fontsource/inter
+const MIME={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.bin':'application/octet-stream','.glb':'model/gltf-binary','.woff2':'font/woff2','.json':'application/json'};
+const HOOK=`;window.__T={get battle(){return battle},get cam(){return cam},get cs(){return cs},get vis(){return vis},LEVELS,startLevel,get scene(){return scene},get renderer(){return renderer},get camera(){return camera},get fx(){return fx},applyPlan:typeof applyPlan==='function'?applyPlan:null,goEra:typeof goEra==='function'?goEra:null,setEra:typeof setEra==='function'?setEra:null,get ERA(){return ERA},endIntro,frame,get sty(){return styleId},setSty(v){styleId=v;},get clock(){return clock},selU,get intro(){return intro},get curH(){return curH}};`;
+async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1}){
+  const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(dir,p);
+    if(!f.startsWith(dir)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end();}
+    let b=fs.readFileSync(f);
+    if(inject&&p==='/index.html'){let s=b.toString('utf8');
+      s=s.replace('/* ---------- Loop ---------- */',HOOK+'\n/* ---------- Loop ---------- */');
+      if(!/function drawScene\((\w*)\)\{/.test(s))throw Error('drawScene hook missing');s=s.replace(/function drawScene\((\w*)\)\{/,(m)=>m+'if(window.__noDraw)return;');
+      b=Buffer.from(s);}
+    if(process.env.DBG&&p.endsWith('hg-visuals.js'))b=Buffer.from(b.toString('utf8').replace(' return col;}`;',process.env.DBG+' return col;}`;'));
+    r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});r.end(b);});
+  await new Promise(r=>srv.listen(port,'127.0.0.1',r));const P=srv.address().port;
+  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--js-flags=--expose-gc']});
+  const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:dpr});const page=await ctx.newPage();
+  const errors=[];page.on('pageerror',e=>errors.push('PAGEERROR '+e.message+'\n'+(e.stack||'').split('\n').slice(0,4).join('\n')));
+  page.on('console',m=>{const t=m.text();if(m.type()==='error'||/THREE|WebGL|shader|program/i.test(t))errors.push(m.type()+': '+t.slice(0,1500));});
+  await page.route('**/*',async rt=>{const u=rt.request().url();
+    if(u.startsWith('http://127.0.0.1')||u.startsWith('data:')||u.startsWith('blob:'))return rt.continue();
+    if(/three(\.min)?\.js/.test(u))return rt.fulfill({contentType:'text/javascript',body:fs.readFileSync(DEPS+'/three/build/three.min.js')});
+    if(/fonts\.googleapis/.test(u)){const F=(fam,pkg,ws)=>ws.map(wt=>`@font-face{font-family:'${fam}';font-weight:${wt};src:url(data:font/woff2;base64,${fs.readFileSync(`${DEPS}/@fontsource/${pkg}/files/${pkg}-latin-${wt}-normal.woff2`).toString('base64')}) format('woff2');}`).join('');
+      return rt.fulfill({contentType:'text/css',body:F('Saira Condensed','saira-condensed',[500,700])+F('Inter','inter',[500,600,700])});}
+    return rt.abort();});
+  await page.addInitScript(()=>{const q=[];window.__raf=q;window.__t=1000;window.__auto=false;const real=window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame=f=>{if(window.__auto)return real(f);q.push(f);return q.length;};
+    performance.now=()=>window.__t;
+    window.__step=(n,ms)=>{for(let i=0;i<n;i++){window.__t+=ms||33.34;const a=q.splice(0);for(const f of a)f(window.__t);}};});
+  await page.goto('http://127.0.0.1:'+P+'/index.html',{waitUntil:'load',timeout:120000});
+  return{page,browser,srv,errors,port:P,async close(){await browser.close();srv.close();}};
+}
+module.exports={start};

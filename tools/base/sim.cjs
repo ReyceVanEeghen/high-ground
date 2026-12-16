@@ -1,0 +1,9 @@
+// Loads the live game's simulation out of index.html plus the base engine, for tests and balance runs in plain Node.
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..');
+function load(file) { const h = fs.readFileSync(file || path.join(root, 'index.html'), 'utf8'), a = h.indexOf('const SIM=(()=>{'), b = h.indexOf('</script>', a), m = { exports: {} }; new Function('module', h.slice(a, b))(m); return m.exports; }
+function engine() { const SIM = load(), RULES = require(path.join(root, 'base', 'hg-rules.js')); if (process.env.SET) new Function('R', process.env.SET)(RULES); return { SIM, RULES, ...require(path.join(root, 'base', 'hg-base.js'))(SIM, RULES) }; }
+// SET='R.SHARED.arms.dmg=1' node league.cjs ... tries a change without editing the rules file
+/** One whole match between two generals. Returns who won and why. */
+function match(E, o) { E.SIM.setEra(o.era); const L = E.makeLevel(o.era, o.map || 'ridge', 'x'), b = new E.BaseBattle(L, o.seed || 1); const g = { P: new E.General(b, 'P', o.P || 'hard', o.planP), E: new E.General(b, 'E', o.E || 'hard', o.planE) }; b.phase = 'battle'; const dt = o.dt || 1 / 15; let g0 = 0; if (o.start) o.start(b, g); while (b.phase === 'battle' && g0++ < 20000) { b.step(dt); b.ev.length = 0; if (o.each) o.each(b, g); } return { win: b.result.win ? 'P' : 'E', how: b.result.how, t: b.t, b }; }
+module.exports = { load, engine, match, root };
+if (require.main === module) { const E = engine(); for (const era of ['ww', 'rome', 'nap', 'med']) { const t = Date.now(), r = match(E, { era, seed: 3 }), e = r.b.eco; console.log(era, r.win, r.how, r.t.toFixed(0) + 's', (Date.now() - t) + 'ms', 'score', e.P.score.toFixed(0), e.E.score.toFixed(0), 'units', r.b.army('P').length, r.b.army('E').length, 'made', JSON.stringify(e.P.made), JSON.stringify(e.E.made), 'plots', e.P.plots.map(p => p && p.k).join(), '| kills', e.P.kills, e.E.kills); } }
