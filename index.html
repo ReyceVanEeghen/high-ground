@@ -2411,7 +2411,7 @@ function renderCmd(){
   if(!s.length&&!sel&&lastSelN)renderTray();
   lastSelN=s.length;$('orders').innerHTML=h;
   $('orders').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p==='x'){clearPlan();renderTray();cmdSig='';renderCmd();}else applyPlan(+b.dataset.p);});
-  $('orders').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{selU.clear();sel=null;hideRet();for(const u of mob)selU.add(u.id);renderTray();cmdSig='';});
+  $('orders').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(!battle)return;selU.clear();sel=null;hideRet();for(const u of mob)selU.add(u.id);renderTray();cmdSig='';});
   $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,list=s.length?s:mob;
     if(c==='clear')selU.clear();else if(c==='reform')reformArmy(list);else{for(const u of list){if(T[u.type].speed>0){battle.stance(u,c==='adv'?'advance':'hold');u.hf=c==='hold'?1:0;u.lx=u.x;}}snd('place');logMsg((s.length===1?s[0].name:s.length?s.length+' units':ERA==='sea'?'All ships':'All troops')+(c==='adv'?': advancing.':': holding position.'));}cmdSig='';});
 }
@@ -3260,8 +3260,8 @@ function renderCmd0(){
   lastSelN=s.length;
   $('orders').innerHTML=h;
   $('orders').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{for(const q of selList())battle.setForm(q,b.dataset.f);cmdSig='';renderCmd();});
-  $('orders').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;selU.clear();sel=null;hideRet();for(const u of battle.units)if(u.side==='P'&&u.alive&&u.type!=='mine'&&(g==='all'?(dep||T[u.type].speed>0):u.type===g))selU.add(u.id);renderTray();});
-  $('orders').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const mob=battle.units.filter(u=>u.side==='P'&&u.alive&&T[u.type].speed>0);if(!mob.length)return;selU.clear();
+  $('orders').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(!battle)return;const g=b.dataset.g;selU.clear();sel=null;hideRet();for(const u of battle.units)if(u.side==='P'&&u.alive&&u.type!=='mine'&&(g==='all'?(dep||T[u.type].speed>0):u.type===g))selU.add(u.id);renderTray();});
+  $('orders').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!battle)return;const mob=battle.units.filter(u=>u.side==='P'&&u.alive&&T[u.type].speed>0);if(!mob.length)return;selU.clear();
     if(b.dataset.a==='posts'){const lo=mob.filter(u=>!u.tr&&!u.dug);if(!lo.length){toast('Everyone is already dug in');return;}let cx=0,cz=0;for(const u of lo){cx+=u.x;cz+=u.z;}cx/=lo.length;cz/=lo.length;let e=null,ed=1e9;for(const t of battle.units)if(t.alive&&t.side==='E'&&t.type!=='mine'){const d=Math.hypot(t.x-cx,t.z-cz);if(d<ed){ed=d;e=t;}}
       const face=e?Math.atan2(e.x-cx,e.z-cz):Math.PI;for(const[u,d]of lineUp(lo,{x:cx,z:cz},face))battle.command(u,d[0],d[1],face,true);logMsg('All units: re-forming the line.');}
     else{for(const[u,d]of lineUp(mob,{x:0,z:HQZ-10},Math.PI))battle.command(u,d[0],d[1],Math.PI,true);logMsg('All units: regrouping at the flag.');}
