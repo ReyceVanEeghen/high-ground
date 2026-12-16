@@ -35,3 +35,16 @@ Knights trampling is not why knights are strong: their value is +0.31 with tramp
 Casual-player campaign win rate after rebasing on main 78f384e (`CASUAL=1 node tools/balance/camp.cjs 2`, 120 battles per era), main → branch: WWII 56 → 49%, Rome 68 → 56%, Knights 55 → 57%, Napoleonic 57 → 55%. Main aims for about half.
 
 Every Napoleonic battlefield loads, deploys and fights in the real page with 0 page errors (`node tools/tactics/levels.cjs nap`).
+
+## Base Battle running away (Dec 16, after the handoff)
+
+Nerve lost to hits is now 0.8 of before in Base Battle only (`SHARED.calm`; the campaign is untouched). Mirror matches, both generals Hard, 24 an era:
+
+| Era | Worst moment, share of an army running (1 → 0.8 → 0.65) | Breaks per match (1 → 0.8 → 0.65) |
+|---|---|---|
+| Napoleon | 38 → 32 → 24% | 66 → 36 → 18 |
+| WWII | 51 → 46 → 39% | 101 → 84 → 62 |
+| Rome | 54 → 50 → 41% | 84 → 72 → 62 |
+| Knights | 49 → 40 → 36% | 73 → 59 → 50 |
+
+0.8 is a modest step. 0.65 calms it more, but at 24 matches the side win rates swing too much (17 to 63%) to tell whether it is safe; it needs 60+ matches an era first.

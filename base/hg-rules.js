@@ -3,6 +3,8 @@
 (function (root) {
 'use strict';
 const SHARED = {
+  /* nerve lost to hits is multiplied by this (campaign untouched). 0.8 brings the worst moment from about 48% of an army running to 42% (tools/tactics/README.md) */
+  calm: .8,
   plots: 5, queueMax: 5, repeatBuilding: .5,                  // each further copy of a building adds half its list price
   hp: { hq: 3000, bar: 800, fac: 1000, dep: 500 }, hqGun: { dps: 24, range: 13 },
   max: { bar: 3, fac: 2, dep: 3 },
