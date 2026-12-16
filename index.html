@@ -2433,7 +2433,7 @@ function renderCmd(){
   lastSelN=s.length;$('orders').innerHTML=h;
   $('orders').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p==='x'){clearPlan();renderTray();cmdSig='';renderCmd();}else applyPlan(+b.dataset.p);});
   $('orders').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(!battle)return;selU.clear();sel=null;hideRet();for(const u of mob)selU.add(u.id);renderTray();cmdSig='';});
-  $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,list=s.length?s:mob;
+  $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(!battle)return;const c=b.dataset.c,list=s.length?s:mob;
     if(c==='clear')selU.clear();else if(c==='reform')reformArmy(list);else{for(const u of list){if(T[u.type].speed>0){battle.stance(u,c==='adv'?'advance':'hold');u.hf=c==='hold'?1:0;u.lx=u.x;}}snd('place');logMsg((s.length===1?s[0].name:s.length?s.length+' units':ERA==='sea'?'All ships':'All troops')+(c==='adv'?': advancing.':': holding position.'));}cmdSig='';});
 }
 
@@ -3295,7 +3295,7 @@ function renderCmd0(){
       const face=e?Math.atan2(e.x-cx,e.z-cz):Math.PI;for(const[u,d]of lineUp(lo,{x:cx,z:cz},face))battle.command(u,d[0],d[1],face,true);logMsg('All units: re-forming the line.');}
     else{for(const[u,d]of lineUp(mob,{x:0,z:HQZ-10},Math.PI))battle.command(u,d[0],d[1],Math.PI,true);logMsg('All units: regrouping at the flag.');}
     snd('place');cmdSig='';});
-  $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,us=selList();
+  $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(!battle)return;const c=b.dataset.c,us=selList();
     if(c==='clear')selU.clear();else if(c==='line')reformLine(us);else if(c==='tl'||c==='tr'){for(const u of us)battle.turn(u,c==='tl'?Math.PI/4:-Math.PI/4);snd('place');}
     else{for(const u of us)battle.stance(u,c==='adv'?'advance':'hold');snd('place');logMsg((us.length===1?us[0].name:us.length+' units')+(c==='adv'?': advancing.':': holding position.'));}cmdSig='';});
 }
@@ -3317,7 +3317,9 @@ function tutTick(){if(tut<0||!battle)return;if(battle.phase==='over'){tutGo(-2);
   if(s.hl)document.querySelectorAll(s.hl).forEach(e=>e.classList.add('pulse'));}
 $('tutNext').onclick=()=>tutGo(tut+1);$('tutSkip').onclick=()=>tutGo(-2);
 $('btnUndo').onclick=()=>{if(battle)battle.undo();};
-$('btnStart').onclick=()=>{if(!battle.placed.some(u=>u.type)){toast('Place at least one unit first',1);return;}initAudio();battle.start();startIntro();sel=null;selU.clear();hideRet();paintZone(null);renderTray();};
+/* no battle, no orders: buttons left over on a hidden battle screen do nothing */
+for(const k of['orders','tray','btnStart'])if($(k))$(k).addEventListener('click',e=>{if(!battle){e.stopImmediatePropagation();e.preventDefault();}},true);
+$('btnStart').onclick=()=>{if(!battle)return;if(!battle.placed.some(u=>u.type)){toast('Place at least one unit first',1);return;}initAudio();battle.start();startIntro();sel=null;selU.clear();hideRet();paintZone(null);renderTray();};
 function confirmTap(btn,label,fn){const off=()=>{delete btn.dataset.arm;btn.textContent=label;btn.classList.remove('arm');};
   if(!battle||battle.phase!=='battle'||btn.dataset.arm){off();fn();return;}btn.dataset.arm='1';btn.textContent=label+'?';btn.classList.add('arm');setTimeout(()=>{if(btn.dataset.arm)off();},2800);}
 $('btnExit').onclick=()=>confirmTap($('btnExit'),'Map',showMap);$('btnRestart').onclick=()=>confirmTap($('btnRestart'),'Restart',()=>{if(battle)startLevel(battle.idx);});
