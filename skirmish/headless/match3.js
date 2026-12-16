@@ -13,23 +13,24 @@ function mapInfo(level) { let m = mapCache.get(level); if (m) return m; const ma
   m = { D: both.dominant.pos || { x: 0, z: 0 } }; mapCache.set(level, m); return m; }
 function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function runMatch3({ era = 'ww', level, P, E, seed = 1, tMax = 900, rules = {} }) {
-  const RR = Object.assign({}, R, rules), cfg = eraConfig(era), E0 = ERAS[era], roster = E0.field, rand = rng(seed), info = mapInfo(level), hqz = level.hq.player.z, bx = level.bounds.x;
+  const RR = Object.assign({}, R, rules), SIDES = RR.eFirst ? ['E', 'P'] : ['P', 'E'], cfg = eraConfig(era), E0 = ERAS[era], roster = E0.field, rand = rng(seed), info = (rules.layout || R.layout) === 'dominant' ? mapInfo(level) : { D: { x: 0, z: 0 } }, hqz = level.hq.player.z, bx = level.bounds.x;
   const price = {}, role = {}; for (const k of roster) { const u = E0.units[k]; price[k] = { mp: u.price.manpower, steel: u.price.steel, fuel: u.price.fuel, pop: u.pop, time: u.buildTime, from: u.from === 'factory' ? 'factory' : 'barracks' }; role[k] = u.role; }
   const mx = MX.find(m => m.id === era), idx = Object.fromEntries(mx.units.map((u, i) => [u.key, i])), beats = (a, b) => { const c = mx.cells[idx[a]] && mx.cells[idx[a]][idx[b]]; return c ? c[1] : 0; };
   const D = info.D, fx = Math.max(Math.abs(D.x) + 18, RR.flank * bx), clampX = x => Math.max(-bx + 6, Math.min(bx - 6, x));
   // even: three points on the centre line, the same distance from both HQs (default); dominant: the map's dominant ground and two flanks
   const fxE = RR.flank * bx, pts0 = RR.layout === 'dominant' ? [{ x: D.x, z: D.z }, { x: clampX(D.x - fx), z: D.z * 0.5 }, { x: clampX(D.x + fx), z: D.z * 0.5 }] : [{ x: 0, z: 0 }, { x: -fxE, z: 0 }, { x: fxE, z: 0 }];
-  const points = pts0.map(p => ({ ...p, owner: null, by: null, hold: 0 }));
+  const points = (RR.points ? RR.points.map(([x, z]) => ({ x, z })) : pts0).map(p => ({ ...p, owner: null, by: null, hold: 0 }));
   const units = [], S = {}, line = roster.find(k => role[k] === 'line');
-  for (const sd of ['P', 'E']) { const g = sd === 'P' ? 1 : -1; S[sd] = { sign: g, res: { ...RR.start }, b: { depot: 0, barracks: 0, factory: 0 }, building: null, queues: { barracks: [], factory: [] }, vp: RR.vp, held: 0, built: 0, lost: 0, general: createGeneral3(sd, sd === 'P' ? P : E) };
+  for (const sd of SIDES) { const g = sd === 'P' ? 1 : -1; S[sd] = { sign: g, res: { ...RR.start }, b: { depot: 0, barracks: 0, factory: 0 }, building: null, queues: { barracks: [], factory: [] }, vp: RR.vp, held: 0, built: 0, lost: 0, general: createGeneral3(sd, sd === 'P' ? P : E, era) };
     units.push({ side: sd, type: 'hq', x: 0, z: g * (hqz + 4) }); for (const x of [-5, 5]) units.push({ side: sd, type: line, x, z: g * (hqz - 6) }); }
   const live = u => u.alive && !u.gone; let result = null, sec = 0, b;
   const takes = u => live(u) && u.type !== 'hq' && u.state !== 'routing' && (RR.gunsCapture || !GUNS[role[u.type]]) && !cfg.units[u.type].bld && cfg.units[u.type].cls !== 'FORT';
   const pop = (s, sd, U) => U.reduce((n, u) => n + (u.side === sd && live(u) && u.type !== 'hq' ? price[u.type].pop : 0), 0) + ['barracks', 'factory'].reduce((n, k) => n + s.queues[k].reduce((m, q) => m + price[q.type].pop, 0), 0);
   const cap = s => RR.pop.base + RR.pop.perDepot * s.b.depot, afford = (s, c) => s.res.mp >= c.mp && s.res.steel >= c.steel && s.res.fuel >= c.fuel, pay = (s, c) => { s.res.mp -= c.mp; s.res.steel -= c.steel; s.res.fuel -= c.fuel; };
   function onStep(t, U, api) {
+    if (RR.alternate) { const odd = Math.round(t / 0.2) & 1; SIDES[0] = odd ? 'E' : 'P'; SIDES[1] = odd ? 'P' : 'E'; } // Task 21: neither side always goes first
     const dt = 0.2;
-    for (const sd of ['P', 'E']) { const s = S[sd], up = { mp: 0, steel: 0, fuel: 0 };
+    for (const sd of SIDES) { const s = S[sd], up = { mp: 0, steel: 0, fuel: 0 };
       for (const u of U) if (u.side === sd && live(u) && u.type !== 'hq') { const k = cfg.units[u.type].vehicle ? RR.upkeep.vehicle : RR.upkeep.squad; for (const r in k) up[r] += k[r]; }
       for (const r of ['mp', 'steel', 'fuel']) s.res[r] = Math.max(0, s.res[r] + (RR.income.hq[r] + RR.income.depot[r] * s.b.depot - up[r]) * dt);
       if (s.building && (s.building.left -= dt) <= 0) { s.b[s.building.type]++; s.building = null; }
@@ -40,7 +41,7 @@ function runMatch3({ era = 'ww', level, P, E, seed = 1, tMax = 900, rules = {} }
       for (const p of points) { const n = sd => U.filter(u => u.side === sd && takes(u) && Math.hypot(u.x - p.x, u.z - p.z) <= RR.capR).length, a = n('P'), e = n('E'), who = a >= RR.capMin && !e ? 'P' : e >= RR.capMin && !a ? 'E' : null;
         if (who && who !== p.owner) { p.hold = p.by === who ? p.hold + 1 : 1; p.by = who; if (p.hold >= RR.capS) { p.owner = who; p.hold = 0; } } else if (!who) { p.by = null; p.hold = 0; } }
       const own = sd => points.filter(p => p.owner === sd).length, d = own('P') - own('E'); if (d > 0) { S.E.vp -= d; S.P.held++; } else if (d < 0) { S.P.vp += d; S.E.held++; } }
-    for (const sd of ['P', 'E']) { const s = S[sd], mine = U.filter(u => u.side === sd && live(u));
+    for (const sd of SIDES) { const s = S[sd], mine = U.filter(u => u.side === sd && live(u));
       const seen = [...b.seen[sd].keys()].map(id => b.byId.get(id)).filter(e => e && live(e)), ehq = { x: 0, z: -s.sign * (hqz + 4) };
       const pts = points.map(p => ({ x: p.x, z: p.z, owner: p.owner, facing: Math.atan2(ehq.x - p.x, ehq.z - p.z) }));
       const view = { t, side: sd, res: s.res, b: s.b, building: s.building, queues: s.queues, pop: pop(s, sd, U), cap: cap(s), mine, seen, cfg, roster, price, role, beats, points: pts,
@@ -52,7 +53,7 @@ function runMatch3({ era = 'ww', level, P, E, seed = 1, tMax = 900, rules = {} }
     if (!hq('P').alive) result = { winner: 'E', reason: 'HQ destroyed' }; else if (!hq('E').alive) result = { winner: 'P', reason: 'HQ destroyed' };
     else if (S.P.vp <= 0) result = { winner: 'E', reason: 'victory points' }; else if (S.E.vp <= 0) result = { winner: 'P', reason: 'victory points' };
   }
-  b = T.createBattle({ dt: 0.2, endless: true, height: level.height, bounds: { x: bx + 4, z: level.bounds.z + 4 }, units, onStep, done: () => !!result, sight: true, supply: { sources: [{ side: 'P', x: 0, z: hqz + 4, r: 34 }, { side: 'E', x: 0, z: -hqz - 4, r: 34 }], points: points.map(p => ({ x: p.x, z: p.z })) } }, cfg);
+  b = T.createBattle({ dt: 0.2, endless: true, fairOrder: !!RR.fairOrder, height: level.height, bounds: { x: bx + 4, z: level.bounds.z + 4 }, units, onStep, done: () => !!result, sight: true, supply: { sources: [{ side: 'P', x: 0, z: hqz + 4, r: 34 }, { side: 'E', x: 0, z: -hqz - 4, r: 34 }], points: points.map(p => ({ x: p.x, z: p.z })) } }, cfg);
   // the engine's own supply points mirror ours (capture is ours: artillery cannot take them)
   b.points.forEach((q, i) => Object.defineProperty(q, 'owner', { get: () => points[i].owner, set: () => {} }));
   while (b.t < tMax) if (b.step()) break;

@@ -53,7 +53,7 @@ function skEngineAttach(b) {
   for (const k in SKR.bld) cfg.units[k] = { cost: SKR.bld[k].mp + SKR.bld[k].st, cls: k === 'depot' ? 'LIGHT' : 'FORT', wpn: 'SMALL', men: 1, hp: SKR.bld[k].hp, dps: 0, range: 0, speed: 0, supp: 0, vehicle: 1, bld: 1 };
   skMeshes();
   const mx = HMX.find(m => m.id === ERA), ix = Object.fromEntries(mx.units.map((u, i) => [u.key, i])); SK.beats = (a, c) => { const r = mx.cells[ix[a]] && mx.cells[ix[a]][ix[c]]; return r ? r[1] : 0; };
-  SK.eng = HT.createBattle({ dt: 0.1, endless: true, bounds: { x: FX + 4, z: SIM.FZ + 4 }, height: (x, z) => b.h(x, z), units: [], sight: true, fx: true,
+  SK.eng = HT.createBattle({ dt: 0.1, endless: true, fairOrder: true, bounds: { x: FX + 4, z: SIM.FZ + 4 }, height: (x, z) => b.h(x, z), units: [], sight: true, fx: true,
     supply: { sources: SK.sources, points: SKR.points.map(([x, z]) => ({ x, z })), pay: (side, eu) => { const s = SK.S[side], k = E0.units[eu.type], c = Math.max(1, Math.round(k.price.manpower / k.men)); if (s.res.mp < c) return false; s.res.mp -= c; s.reinf = (s.reinf || 0) + 1; return true; } } }, cfg);
   SK.eng.points.forEach((q, i) => Object.defineProperty(q, 'owner', { get: () => SK.pts3 ? SK.pts3[i].owner : null, set: () => {} })); // Task 19: capture follows the Skirmish rules
   // the game's own order calls become engine orders
@@ -90,14 +90,15 @@ function skTrain(sd, t) { const s = SK.S[sd], c = skPrice(t), q = s.q[c.from]; i
 function skStart() {
   const base = LEVELS[0], L = JSON.parse(JSON.stringify(base));
   Object.assign(L, { id: 'skirmish', name: 'Skirmish', mode: 'defense', supply: 0, tr: 0, etr: 0, es0: 0, ecalls: [], callins: [], waves: [[]], time: 1e7, enemy: [], boss: null, bossWin: false, grand: 0, fz: 44, hqz: 35, reserves: [], goal: 'Take and hold more of the three points, or destroy the enemy headquarters', tip: '', intel: '' });
-  L.terrain = [{ t: 'ridge', z: 0, w: 9, h: 6 }, { t: 'hill', x: -38, z: -20, rx: 10, rz: 9, h: 3 }, { t: 'hill', x: 38, z: 20, rx: 10, rz: 9, h: 3 }];
+  L.terrain = [{ t: 'ridge', z: 0, w: 9, h: 6 }, { t: 'hill', x: -38, z: -20, rx: 10, rz: 9, h: 3 }, { t: 'hill', x: 38, z: 20, rx: 10, rz: 9, h: 3 },
+    ...[[-20, -30], [20, 30], [24, -12], [-24, 12], [-50, 30], [50, -30]].map(([x, z]) => ({ t: 'hill', x, z, rx: 7, rz: 6, h: 1.2 }))]; L.rough = 0; // Task 21: mirror-symmetric ground (the default roughness is not)
   L.woods = [{ x: -42, z: 8, r: 7 }, { x: 42, z: -8, r: 7 }]; L.roads = [[[0, -44], [0, 44]]]; delete L.water; delete L.etrench; delete L.ewire; delete L.epits;
   SK.units = HER.ERAS[ERA].field.slice(); L.units = [...new Set(SK.units.map(k => HER.ERAS[ERA].units[k].slot))];
   LEVELS.push(L); startLevel(LEVELS.length - 1); LEVELS.pop();
   const b = battle; Object.assign(SK, { on: true, b, t: 0, sec: 0, aiS: 2, aiT: 3, post: 'muster', ended: false, rally: { x: 0, z: SIM.HQZ - 14 }, log: [] });
   const mk = () => ({ res: { ...SKR.start }, b: { barracks: 0, factory: 0, depot: 0 }, building: null, q: { barracks: [], factory: [] }, pts: 0, vp: SKR.vp, hq: null, built: 0, lost: 0 });
   SK.S = { P: mk(), E: mk() }; if (SK_TEST && !skQ.has('auto')) SK.S.P.res = { mp: 3000, st: 3000, fu: 3000 };
-  skEngineAttach(b); SK.gen = { E: HG3.createGeneral3('E', SK_AI) }; if (SK_TEST && skQ.has('auto')) SK.gen.P = HG3.createGeneral3('P', skQ.get('auto') || 'normal');
+  skEngineAttach(b); SK.gen = { E: HG3.createGeneral3('E', SK_AI, ERA) }; if (SK_TEST && skQ.has('auto')) SK.gen.P = HG3.createGeneral3('P', skQ.get('auto') || 'normal', ERA);
   SK.priceMap = Object.fromEntries(SK.units.map(k => [k, skPrice(k)])); SK.roleMap = Object.fromEntries(SK.units.map(k => [k, SK.E0.units[k].role]));
   const line = SK.units.find(k => SK.E0.units[k].role === 'line');
   for (const sd of ['P', 'E']) { const g = sd === 'P' ? 1 : -1; SK.S[sd].hq = skSpawn(b, sd, 'hq', 0, g * (SIM.HQZ + 4)); for (const x of [-5, 5]) skSpawn(b, sd, line, x, g * (SIM.HQZ - 6)); }
@@ -115,7 +116,7 @@ function skTick(b, dt) {
   if (SK.ended) return; SK.t += dt;
   for (const sd of ['P', 'E']) { const s = SK.S[sd], was = { ...s.b }; s.b = { barracks: 0, factory: 0, depot: 0 }; for (const B of SK.blds) if (B.sd === sd && B.e.alive) s.b[B.k]++;
     for (const k in was) if (s.b[k] < was[k]) { s.lostB = (s.lostB || 0) + was[k] - s.b[k]; if (sd === 'P') toast((SK_LBL[ERA] || SK_LBL.ww)[{ barracks: 4, factory: 5, depot: 6 }[k]] + ' destroyed', 1); } }
-  for (const sd of ['P', 'E']) {
+  for (const sd of ((SK.etk = (SK.etk || 0) + 1) & 1 ? ['E', 'P'] : ['P', 'E'])) { // Task 21: alternate which side is paid and spawned first
     const s = SK.S[sd], g = sd === 'P' ? 1 : -1; let up = { mp: 0, st: 0, fu: 0 };
     for (const u of b.units) if (u.side === sd && skLive(u) && !u.skHQ) { const k = skVeh(u) ? SKR.upkeep.veh : SKR.upkeep.sq; for (const r in k) up[r] += k[r]; }
     const owned = SK.pts3.filter(q => q.owner === sd).length;
@@ -133,7 +134,7 @@ function skTick(b, dt) {
     for (const q of SK.pts3) { const n = sd => SK.eng.units.filter(e => e.side === sd && takes(e) && Math.hypot(e.x - q.x, e.z - q.z) <= SKR.capR).length, a = n('P'), e = n('E'), who = a >= 2 && !e ? 'P' : e >= 2 && !a ? 'E' : null;
       if (who && who !== q.owner) { q.hold = q.by === who ? q.hold + 1 : 1; q.by = who; if (q.hold >= SKR.capS) { q.owner = who; q.hold = 0; toast((who === 'P' ? 'We took ' : 'The enemy took ') + q.name, who !== 'P'); } } else if (!who) { q.by = null; q.hold = 0; } }
     const own = sd => SK.pts3.filter(q => q.owner === sd).length, d = own('P') - own('E'); if (d > 0) { SK.S.E.vp -= d; SK.S.P.pts++; } else if (d < 0) { SK.S.P.vp += d; SK.S.E.pts++; } }
-  for (const sd in SK.gen) skAi3(b, sd, SK.gen[sd]); SK.post = SK.gen.E.posture;
+  { const ord = (SK.tick = (SK.tick || 0) + 1) & 1 ? ['E', 'P'] : ['P', 'E']; for (const sd of ord) if (SK.gen[sd]) skAi3(b, sd, SK.gen[sd]); } // Task 21: neither side always first SK.post = SK.gen.E.posture;
   const P = SK.S.P, E = SK.S.E, val = sd => b.units.filter(u => u.side === sd && skLive(u) && !u.skHQ).reduce((n, u) => n + SK.cfg.units[kOf(u)].cost * u.hp / u.max, 0);
   if (b.phase === 'battle') {
     if (!P.hq.alive) { SK.why = 'Your headquarters is destroyed'; b.finish(false); } else if (!E.hq.alive) { SK.why = 'The enemy headquarters is destroyed'; b.finish(true); }

@@ -383,6 +383,7 @@
 
     function step() {
       if (ended) return true;
+      if (scn.fairOrder) U.reverse(); // Task 21 option: neither side is always processed first (off for the proof battles)
       t += dt; rebuild();
       if (fx) { fx.shots.length = 0; fx.shells.length = 0; fx.melee.length = 0; }
       if (sightOn && t >= nextSight - 1e-9) { nextSight = t + c.sight.every; updateSight(); }

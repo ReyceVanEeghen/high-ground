@@ -5,15 +5,17 @@
 const LEVELS = {
   easy:   { think: 8, orders: 2, counter: false, ground: false, withdraw: false, attackAt: 3, ratio: 0,   focus: false },
   normal: { think: 4, orders: 4, counter: false, ground: true,  withdraw: true,  attackAt: 6, ratio: 1.3, focus: false },
-  hard:   { think: 2, orders: 8, counter: true,  ground: true,  withdraw: true,  attackAt: 7, ratio: 1.5, focus: true, blend: 3, dig: true, wM: 45, wBack: 65, strat: true }, // Task 19; strat (memory, weakest point, scout, defend): Task 22
+  hard:   { think: 2, orders: 8, counter: true,  ground: true,  withdraw: true,  attackAt: 7, ratio: 1.5, focus: true, blend: 3, dig: true, wM: 45, wBack: 65, strat: true,
+            byEra: { nap: { blend: 0 }, med: { wM: 30, wBack: 72 } } }, // Task 19; strat (memory, weakest point, scout, defend) and per-era settings: Task 22 (40-match evidence per era on the Skirmish map)
 };
 const MIX = ['line', 'line', 'support', 'shock', 'indirect', 'line', 'heavy', 'breaker', 'fast', 'guard', 'siege', 'raider', 'screen'];
 const WANT = [['barracks', 1], ['depot', 1], ['factory', 1], ['depot', 2], ['barracks', 2], ['depot', 3], ['depot', 4]];
 const WANT_ECO = [['barracks', 1], ['depot', 1], ['barracks', 2], ['depot', 2], ['depot', 3], ['factory', 1], ['depot', 4]]; // more production and pop first
 const GUNS = { indirect: 1, siege: 1 };
-function createGeneral3(side, spec) {
+function createGeneral3(side, spec, era) {
   const m = typeof spec === 'string' && spec.match(/^spam(hold)?:(.+)$/), spam = m ? m[2] : null, holds = !!(m && m[1]);
   const L = Object.assign({}, LEVELS[typeof spec === 'string' ? (spam ? 'normal' : spec) : spec.level] || LEVELS.normal, typeof spec === 'object' ? spec : {}, spam && !holds ? { ground: false, attackAt: 5, ratio: 0, withdraw: false } : {});
+  if (era && L.byEra && L.byEra[era]) Object.assign(L, L.byEra[era]); // per-era settings for this era
   let next = 0, posture = 'gather', mixI = 0;
   const g = { side, L, spam, get posture() { return posture; } };
   g.decide = (v, act) => {
