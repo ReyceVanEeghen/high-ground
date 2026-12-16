@@ -98,7 +98,7 @@ let sky,skyM,pm;function skyInit(){skyM=new T.ShaderMaterial({side:T.BackSide,de
  vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
  fragmentShader:'varying vec3 vD;uniform vec3 a,b,c,gnd;uniform float cov,disk,stars;'+COM+`
  float cn(vec2 p){return texture2D(hgNoise,p).r*.56+texture2D(hgNoise,p*2.9+.31).r*.25+texture2D(hgNoise,p*8.3+.7).g*.13+texture2D(hgNoise,p*21.).g*.06;}
- void main(){vec3 d=normalize(vD);float h=max(d.y,0.);float s=max(dot(d,hgSunD),0.);float low=1.-smoothstep(.25,.6,hgSunD.y);vec2 sh=normalize(hgSunD.xz+1e-4);float az=dot(normalize(d.xz+1e-4),sh)*.5+.5;
+ void main(){vec3 d=normalize(vD);float h=max(d.y,0.);float s=max(dot(d,hgSunD),0.);float low=1.-smoothstep(.25,.6,hgSunD.y);vec2 sh=normalize(hgSunD.xz+1e-4);float az=max(dot(normalize(d.xz+1e-4),sh)*.5+.5,0.);
  vec3 k=mix(c,b,smoothstep(0.,.20,h));k=mix(k,a,smoothstep(.10,.70,h));k=mix(k,k*vec3(.80,.86,1.02),(1.-az)*.55*(1.-smoothstep(.0,.6,h)));k+=hgSunC*(pow(s,6.)*(.035+.075*low)+pow(s,60.)*.16+pow(az,5.)*exp(-h*9.)*(.015+.10*low));
  if(d.y>.008){vec2 w=vec2(hgT*.00045,hgT*.00018);
   vec2 p2=d.xz/(d.y+.28)*.11+w*2.;float ci=cn(p2*vec2(1.,2.6)+3.1);ci=smoothstep(.50,.78,ci)*smoothstep(.02,.25,d.y);k=mix(k,k*.45+hgSunC*(.20+.35*pow(s,3.))+c*.32,ci*.42*(1.-stars*.8));
