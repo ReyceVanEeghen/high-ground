@@ -3180,11 +3180,11 @@ function formDests(us,p){
 let gidN=0;
 function orderMove(us,p){
   if(battle.phase==='deploy'){let cx=0,cz=0;for(const u of us){cx+=u.x;cz+=u.z;}cx/=us.length;cz/=us.length;let bad=null;
-    for(const u of us){const r=battle.move(u,p.x+u.x-cx,p.z+u.z-cz);if(r!==true)bad=r;}if(bad)toast(bad,1);else snd('place');return;}
+    for(const u of us){const r=battle.move(u,p.x+u.x-cx,p.z+u.z-cz);if(r!==true)bad=r;}if(bad)toast(bad,1);return;}
   const mob=us.filter(u=>T[u.type].speed);if(!mob.length){toast('Those units cannot move once the battle starts',1);return;}
   logMsg((mob.length===1?mob[0].name:mob.length+' units')+': moving to position.');const f=formDests(mob,p),gid=mob.length>1?++gidN:0;for(const[u,d]of f.out){const ap=planning&&planSet.has(u.id);battle.command(u,d[0],d[1],f.face,undefined,ap,f.body);u.gid=gid;if(planning)planSet.add(u.id);}
   if(mob.length>1){battle.group(mob);ringFx(p.x,p.z,3.2,0x8fd0ff,clock,1.3,false);}
-  if(mob.length===1)ringFx(p.x,p.z,2.2,0x8fd0ff,clock,1.3,false);snd('place');
+  if(mob.length===1)ringFx(p.x,p.z,2.2,0x8fd0ff,clock,1.3,false);
 }
 function orderAttack(us,e){for(const u of us)u.gid=0;logMsg((us.length===1?us[0].name:us.length+' units')+': engaging '+e.name+'.');for(const u of us)battle.attack(u,e.id);ringFx(e.x,e.z,2.6,0xff4d3d,clock,1.1,false);snd('place');if(us.some(u=>u.type==='cav'))snd('charge');}
 function orderFollow(us,l){let ok=0;for(const u of us)if(u!==l&&battle.followCmd(u,l.id)===true)ok++;if(ok){ringFx(l.x,l.z,2.6,0x5fd07a,clock,1.1,false);snd('place');}}
