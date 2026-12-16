@@ -383,7 +383,7 @@ function water(Lv){const c=B.water||[0x35565a,0x10262c];const m=hook(new T.MeshS
  const w=new T.Mesh(new T.PlaneGeometry(2600,2600),m);w.rotation.x=-Math.PI/2;w.position.y=Lv.water;w.receiveShadow=true;w.renderOrder=1;G.add(w);}
 
 /* ---------- build a level ---------- */
-H.D={imesh,nrm,hook,COM,house,fence:fenceG,rock:i=>tex.prop['rock'+i],B:()=>B,G:()=>G,L:()=>L,kit:()=>kit};
+H.D={tree:(k,s)=>{const t=treeMat(k),m=new T.Mesh(inst(t.l0,[0,0,0,1],[s||1,.5,.5,0]),t.mat);m.frustumCulled=false;return m;},imesh,nrm,hook,COM,house,fence:fenceG,rock:i=>tex.prop['rock'+i],B:()=>B,G:()=>G,L:()=>L,kit:()=>kit};
 H.world=(Lv,h0,X)=>{H.era0=X.era;const t0=performance.now();L=Lv;B=bio(Lv);night=!!X.night;if(G){G.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep&&o.geometry.isInstancedBufferGeometry)o.geometry.dispose();if(o.userData.own)o.userData.own.forEach(t=>t.dispose());});X.world.remove(G);}G=H.G=new T.Group();X.world.add(G);kit=kit||H.kitMat();H.kit=kit;
  H.qReset&&H.qReset();marksInit();H.xroads=H.plan?H.plan(Lv,X).roads:[];setHeights(Lv,h0,X);const[c0,c1]=control(Lv,X);H.treeP=[];H.gt.value.copy(v3(B.gt));trees(Lv,X);props(Lv,X);c1.needsUpdate=true;terrain(Lv,X,c0,c1);grass(Lv,X);if(Lv.water!==undefined)water(Lv);G.add(sky);light();H.buildMs=performance.now()-t0;return H.height;};
 function light(){const d=new T.Vector3(...(night?[.45,.62,-.4]:B.dir)).normalize();U.hgSunD.value.copy(d);const sc=hex(night?0x9fb8ee:B.sun[0]),si=night?.62:B.sun[1];sun.color.copy(sc);sun.intensity=si;U.hgSunC.value.set(sc.r*si,sc.g*si,sc.b*si);const s=(night?[0x070d1c,0x142036,0x24324a]:B.sky).map(v3);if(H.skyC)H.skyC.value.copy(s[1]).lerp(s[2],.4).multiplyScalar(night?.5:.8);const u=skyM.uniforms;u.a.value.copy(s[0]);u.b.value.copy(s[1]);u.c.value.copy(s[2]);u.gnd.value.copy(v3(night?0x0c1018:B.tint[0])).multiplyScalar(night?1:.9);u.cov.value=night?.35:B.cl;u.stars.value=night?1:0;U.hgFogC.value.copy(v3(night?0x1a2740:B.fogC)).multiplyScalar(night?.7:.82);U.hgFogP.value.set(B.fog[0]*(night?1.5:1),B.fog[1],H.x.fogY||0,B.fog[2]);U.hgCloud.value.y=night?.3:B.cl*.85;
@@ -414,7 +414,7 @@ let fcount=0;H.frame=(dt,cs,time)=>{H.camD=cs.dist;U.hgHi.value=ss(.5,.95,cs.pit
  let src=rt;for(let i=0;i<bl.length;i++){mDown.uniforms.t.value=src.texture;mDown.uniforms.p.value.set(1/src.width,1/src.height);mDown.uniforms.f.value=i?0:1;pass(mDown,bl[i]);src=bl[i];}const ac=R.autoClear;R.autoClear=false;for(let i=bl.length-1;i>0;i--){mUp.uniforms.t.value=bl[i].texture;mUp.uniforms.p.value.set(1/bl[i].width,1/bl[i].height);pass(mUp,bl[i-1]);}R.autoClear=ac;
  Pm.t.value=rt.texture;Pm.b.value=bl[0].texture;Pm.p.value.set(1/W0,1/H0);Pm.up.value=W0<R.domElement.width-2?1:0;pass(mFin,null);
  // crisp overlay layer: bars, rings, labels
- R.autoClear=false;const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;if(!H.clean){CAM.layers.set(1);R.clearDepth();R.render(SC,CAM);}CAM.layers.set(0);R.shadowMap.autoUpdate=sa;R.autoClear=ac;};
+ R.autoClear=false;const sa=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;if(!H.clean){CAM.layers.set(1);R.clearDepth();const oe=R.outputEncoding;R.outputEncoding=T.sRGBEncoding;R.render(SC,CAM);R.outputEncoding=oe;}CAM.layers.set(0);R.shadowMap.autoUpdate=sa;R.autoClear=ac;};
 /* ---------- automatic quality: if frames run slow, trade pixels and grass before smoothness ---------- */
 /* The canvas always has the screen's full pixel count, so text, bars and labels are never soft. Only the 3D scene may be drawn smaller, never below `px` scene pixels per CSS pixel on a Retina screen, and the last pass rebuilds it to full size. Grass, shadow detail and distant detail give way first. */
 const QL=[{px:2,gr:.85,sh:4096},{px:1.75,gr:.55,sh:3072},{px:1.6,gr:.36,sh:2048},{px:1.45,gr:.24,sh:2048}];H.q=coarse?1:0;let qt=0,qn=0,qhold=2.5,shS=0;
@@ -427,7 +427,7 @@ let qWas=0,qFrom=0,qStop=0;H.qReset=()=>{qb.length=0;qgood=0;qWas=0;qStop=0;qhol
 /* screens refresh in steps (60, 30, 20), so one notch down can look like no gain at all: try every notch before deciding the slowness is not ours, then give the detail back */
 H.tune=ms=>{if(document.hidden||ms>250){qb.length=0;return;}if(qhold>0){qhold-=ms/1000;return;}qb.push(ms);if(qb.length<(ms>21?40:90))return;const n=qb.length;qb.sort((x,y)=>x-y);const p=qb[n*.6|0],p9=qb[n*.9|0];qb.length=0;
  if(qWas&&p<qWas*.84){qWas=0;}
- if(p>21.5&&!qStop){if(H.q<3){if(!qWas){qWas=p;qFrom=H.q;}qfail[H.q]++;H.setQ(H.q+1);qhold=.7;}else if(qWas){qWas=0;qStop=1;H.setQ(Math.max(qFrom,H.qMin||0));qhold=2;}qgood=0;}
+ if(p>21.5&&!qStop){if(H.q<3){if(!qWas){qWas=p;qFrom=H.q;}qfail[H.q]++;H.setQ(H.q+1);qhold=.7;}else if(qWas){qWas=0;qStop=1;H.setQ(Math.max(qFrom,2));qhold=2;}qgood=0;}
  else if(p<17.6&&p9<21){qWas=0;if(++qgood>=4&&H.q>(H.qMin||0)&&qfail[H.q-1]<2){H.setQ(H.q-1);qhold=1.2;qgood=0;}}else qgood=0;};
 })();
 /* Re-cuts the game's primitive models for the new material: bevelled boxes, rounder cylinders, texture projection, material layers. */
