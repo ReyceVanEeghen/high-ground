@@ -29,7 +29,9 @@ class Pool{constructor(lods,boneT,max){this.l=lods.map((g0,q)=>{const g=new T.In
  flush(){for(const l of this.l){l.g.instanceCount=l.n;l.me.visible=l.n>0;if(l.n)for(const a of l.a){a.updateRange.offset=0;a.updateRange.count=l.n*4;a.needsUpdate=true;}}}}
 let clips,hclips,saddle,sadY,U=null;const pools={},mesh={};let horseP=null;
 /* the other eras arrive as a second pack, fetched once the first is running */
-let EU=null,eT=null,eclips=null;const eInit=d=>{EU=d;eclips=d.anim.clips;eT=boneTex(d.anim);for(const k in d.mesh)mesh['e_'+k]=d.mesh[k].map(H.geo);mesh.bard=d.bard.map(H.geo);H.eras=true;const w=H.eraWait;H.eraWait=null;if(w)w.forEach(f=>f());};
+/** one piece of the sculpted elephant, dyed in the given colour, ready for the model baker */
+H.elePart=(k,col)=>{const g0=H.ele[k],g=new T.BufferGeometry();for(const a of['position','normal','uv','aL'])g.setAttribute(a,g0.attributes[a]);const c=g0.attributes.color,n=c.count,K=new Float32Array(n*3),t=new T.Color(col);for(let i=0;i<n;i++){K[i*3]=c.getX(i)/255*t.r;K[i*3+1]=c.getY(i)/255*t.g;K[i*3+2]=c.getZ(i)/255*t.b;}g.setAttribute('color',new T.BufferAttribute(K,3));g.userData.raw=1;return new T.Mesh(g);};
+let EU=null,eT=null,eclips=null;const eInit=d=>{EU=d;eclips=d.anim.clips;eT=boneTex(d.anim);for(const k in d.mesh)mesh['e_'+k]=d.mesh[k].map(H.geo);mesh.bard=d.bard.map(H.geo);if(d.ele){H.ele={};for(const k in d.ele)H.ele[k]=H.geo(d.ele[k]).toNonIndexed();}H.eras=true;const w=H.eraWait;H.eraWait=null;if(w)w.forEach(f=>f());};
 H.needEras=cb=>{if(H.eras)return cb&&cb();if(cb)(H.eraWait=H.eraWait||[]).push(cb);if(H._ere)return;H._ere=1;const s=document.createElement('script');s.src=H.base+'art-eras.js';s.async=true;s.onerror=()=>{H._ere=0;const w=H.eraWait;H.eraWait=null;if(w)w.forEach(f=>f());};document.head.appendChild(s);};
 const load0=H.load;H.load=(k,d)=>{if(k==='eras'){const go=()=>H.ready?eInit(d):setTimeout(go,60);go();}else load0(k,d);};
 const ZP=[0,0,0,0,0,0,0],WH=new T.Color(1,1,1);
