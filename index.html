@@ -1278,7 +1278,7 @@ let NAME0=null;
    LEVELK: one number per battle, above 1 is kinder. It moves your supply and how much punishment their troops take, so that standing back after
    Start wins about half the time in every era, easier early and harder late (tools/balance/camp.cjs). Your orders are what tips it. */
 const COST={ww:{arty:75,tank:90,stug:130,rocket:20},rome:{sapper:35,bunker:70,mortar:30},med:{rifle:18,bunker:70,mortar:30},nap:{mortar:40}};
-const LEVELK={ww:[1,2,2.4,1,2.4,2,2,2.4,2.4,2.4,2,2.4,2.4,2.4,2.4],rome:[0.55,2.12,1.46,0.59,0.69,1,0.41,0.86,1.46,0.64,2.12,0.86,3.73,1.93,0.57],med:[0.41,1,1.84,0.32,0.86,0.32,0.64,1.46,0.51,0.55,1,2.12,0.38,0.57,0.35],nap:[0.41,4.1,1.53,0.44,1.1,0.41,0.86,0.86,2.56,0.55,1.21,1.46,0.44,1.33,0.47]};
+const LEVELK={ww:[1,1.84,1.76,1.46,3.73,1.93,1.6,3.09,3.2,2.44,1.46,2.12,0.9,3.09,2.2],rome:[0.55,2.12,1.46,0.59,0.69,1,0.41,0.86,1.46,0.64,2.12,0.86,3.73,1.93,0.57],med:[0.41,1,1.84,0.32,0.86,0.32,0.64,1.46,0.51,0.55,1,2.12,0.38,0.57,0.35],nap:[0.41,4.1,1.53,0.44,1.1,0.41,0.86,0.86,2.56,0.55,1.21,1.46,0.44,1.33,0.47]};
 function balance(e){for(const k in COST[e]||{})if(T[k])T[k].cost=COST[e][k];const K=LEVELK[e];if(!K)return;LEVELS.forEach((L,i)=>{const x=K[i]||1;if(L.s0===undefined)L.s0=L.supply;L.supply=Math.round(L.s0*Math.pow(x,.6)/5)*5;L.eh=Math.pow(x,-.4);});}
 function setEra(e){setEra1(e);balance(ERA_ID);}
 function setEra1(e){
