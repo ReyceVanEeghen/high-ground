@@ -1,0 +1,35 @@
+# Tactics lane: retreat, formations, French against British
+
+Branch `claude/nap-factions`. Everything here is measured with the simulation in `index.html`; nothing is a guess.
+
+| Script | What it does |
+|---|---|
+| `test.cjs` | `node --test tools/tactics/test.cjs`: silent move orders, rout behaviour, drill, squares, cavalry targeting, faction names |
+| `rout.cjs` | Rout and rally measurements, every level and battle plan. `HTML=other.html` measures another build |
+| `forms.cjs` | How often each formation is used, and how many trample hits land |
+| `look.cjs` | Stills from the real page |
+| `film.cjs` | Films a battle in the real page by stepping its clock, with a caption counting squares, columns and broken units |
+
+## Results, Dec 16 (main 3451cbc against this branch, one seed, 60 battles per era)
+
+Broken units used to run straight for their flag, through whatever stood in the way, and rally wherever they happened to be, often with their backs to the enemy.
+
+| Era | Seconds spent running at an enemy (main → branch) | Rallied with back to the enemy | Broke again within 8 s of rallying |
+|---|---|---|---|
+| WWII | 99 → 19 | 21 → 1 | 62 → 29 |
+| Rome | 323 → 61 | 37 → 10 | 52 → 49 |
+| Knights | 180 → 39 | 23 → 3 | 11 → 22 |
+| Napoleonic | 147 → 25 | 34 → 4 | 21 → 5 |
+
+Napoleonic drill (both armies; yours unless you fix a formation): trample hits fell from 743 to 108 in 60 battles, because a square cannot be ridden down.
+
+Unit value (random equal-cost armies, regression of the result on money spent per type; 0 is fair, ± is one standard error):
+
+| Napoleonic | Hussars | Line Infantry | Cannon |
+|---|---|---|---|
+| main | +0.24 ± 0.26 | −0.17 ± 0.24 | −0.43 ± 0.30 |
+| branch | −0.12 ± 0.26 | +0.01 ± 0.24 | −0.09 ± 0.29 |
+
+Knights trampling is not why knights are strong: their value is +0.31 with trampling switched off and +0.30 with it on (800 runs each).
+
+Casual-player campaign win rate (`CASUAL=1 node tools/balance/camp.cjs 2`), main → branch: WWII 56 → 54%, Rome 56 → 53%, Knights 46 → 44%, Napoleonic 53 → 56% (with drill, three seeds: 49%).
