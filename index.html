@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0;height:100%}body{font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0;height:100%}body{font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}#dOrd{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100% - 24px));background:rgba(15,28,36,.96);border:1px solid var(--brass);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.4}#dOrd[hidden]{display:none}#dOrd h3{margin:0;font:700 20px/1.05 var(--display);text-transform:uppercase;letter-spacing:.03em}#dOrd .k{color:var(--brass);font:700 11px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}#dOrd p{margin:0}#dOrd .go{display:flex;gap:8px;justify-content:flex-end}#dOrd .go .btn{min-height:40px}
+</style></head><body><meta name="claude:viewport-fit-sides" content="cover">
 <title>High Ground</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Inter:wght@500;600;700&display=swap">
 <style>
@@ -424,6 +425,7 @@ body.cine #hud{opacity:0;pointer-events:none}#hud{transition:opacity .35s}
     </div>
   </div>
 </div>
+<div id="dOrd" role="dialog" aria-label="Orders" hidden></div>
 <div id="planBar" hidden><span class="pill grand">Planning</span><span>Frozen. Select a unit, then tap one spot after another to draw its route. Red cones show where the enemy can shoot.</span><button class="btn sm" id="planGo">Execute</button></div>
 <div id="vig" aria-hidden="true"></div>
 <div id="cine"><i class="cb"></i><i class="cb b"></i><div class="ct"><span class="ck">Battle begins</span><b id="cineT"></b><span id="cineS"></span></div></div>
@@ -3266,7 +3268,7 @@ let paused=false,speed=1,resultShown=false,toastT=0,noTroops=false;
 function logMsg(m,bad){const l=$('log'),d=document.createElement('div');d.className='ln'+(bad?' bad':'');d.textContent=m;l.appendChild(d);while(l.children.length>3)l.removeChild(l.firstChild);setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d);},7000);}
 function toast(m,bad,ms){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},ms||1900);}
 function showMap(){
-  screen='map';$('log').innerHTML='';if(typeof tut!=='undefined'&&tut>=0)tutGo(-1);battle=null;sel=null;selU.clear();trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;hideRet();clearFx();$('hud').hidden=true;$('brief').hidden=true;$('result').hidden=true;$('map').hidden=false;
+  screen='map';$('log').innerHTML='';if(typeof tut!=='undefined'&&tut>=0)tutGo(-1);battle=null;sel=null;selU.clear();trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;hideRet();clearFx();$('hud').hidden=true;$('brief').hidden=true;$('result').hidden=true;$('dOrd').hidden=true;$('map').hidden=false;
   const L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];if(!(HGV.on&&HGV.ready))buildWorld(L);cam.tx=0;cam.tz=0;cam.pitch=.7;cam.dist=defaultDist()*1.15;Object.assign(cs,cam);
   renderCampaign();
 }
@@ -3280,7 +3282,10 @@ function showBrief(i){
     '<div class="go"><button class="btn ghost" id="bBack">Back</button><button class="btn" id="bGo">Deploy</button></div></div>';
   b.hidden=false;$('bBack').onclick=()=>{b.hidden=true;};$('bGo').onclick=()=>{if(!HGV.on||!HGV.ready)return startLevel(i);b.hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;setTimeout(()=>{$('loading').hidden=true;startLevel(i);},60);};
 }
-function startLevel(i){if(HGV.on)HGV.lazy=0;if(MO)MO.clear();
+/* one click from the map straight into deployment, where the orders wait on screen */
+function goBattle(i){if(!HGV.on||!HGV.ready)return startLevel(i);$('mCard').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;setTimeout(()=>{$('loading').hidden=true;startLevel(i);},60);}
+function showOrders(L){const d=$('dOrd');d.innerHTML='<div><span class="pill '+L.mode+'">'+L.mode+'</span></div><h3>'+L.name+'</h3><div><div class="k">Orders</div><p>'+L.goal+'</p></div>'+(L.intel?'<div><div class="k">Scout report</div><p>'+L.intel+'</p></div>':'')+(L.tip?'<div><div class="k">Advice</div><p>'+L.tip+'</p></div>':'')+'<p class="pl" style="color:var(--muted)">Pick a battle plan below or place troops in the marked zone, then press Start battle.</p><div class="go"><button class="btn ghost sm" id="dOrdX">Got it</button></div>';d.hidden=false;$('dOrdX').onclick=()=>{d.hidden=true;};}
+function startLevel(i){if(HGV.on)HGV.lazy=0;$('dOrd').hidden=true;if(MO)MO.clear();
   if(HGV.on&&HGV.ready&&ERA!=='ww'&&ERA!=='scifi'&&ERA!=='sea'&&!HGV.eras&&!startLevel.tried){startLevel.tried=1;$('brief').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;HGV.needEras(()=>{$('loading').hidden=true;startLevel(i);});return;}
   if(HGV.on&&!HGV.ready){$('brief').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;HGV.wait=()=>{$('loading').hidden=true;startLevel(i);};return;}
   const L=LEVELS[i];$('brief').hidden=true;$('result').hidden=true;$('map').hidden=true;$('hud').hidden=false;
@@ -3288,7 +3293,7 @@ function startLevel(i){if(HGV.on)HGV.lazy=0;if(MO)MO.clear();
   drone=false;resetCam();cam.yaw=0;Object.assign(cs,cam);paintZone('rifle');
   $('hudMode').className='pill '+L.mode;$('hudMode').textContent=L.mode;$('hudName').textContent=L.name;
   $('timeLbl').textContent=L.mode==='attack'?'Time left':'Hold for';$('spdV').textContent='1x';$('btnPause').classList.remove('on');$('pauseIc').setAttribute('d','M3 2h4v12H3zM9 2h4v12H9z');
-  renderTray();tutGo(i===0&&!prog.tut?0:-1);
+  renderTray();tutGo(i===0&&!prog.tut?0:-1);if(L.base===undefined&&!(i===0&&!prog.tut))showOrders(L);
 }
 let hintT=0;function hint(m){const el=$('hint');if(el.dataset.m===m)return;el.dataset.m=m;el.textContent=m;el.classList.remove('min');clearTimeout(hintT);if(battle&&battle.phase==='battle')hintT=setTimeout(()=>el.classList.add('min'),6000);}
 $('hint').onclick=()=>{clearTimeout(hintT);$('hint').classList.toggle('min');};
@@ -3354,7 +3359,7 @@ $('tutNext').onclick=()=>tutGo(tut+1);$('tutSkip').onclick=()=>tutGo(-2);
 $('btnUndo').onclick=()=>{if(battle)battle.undo();};
 /* no battle, no orders: buttons left over on a hidden battle screen do nothing */
 for(const k of['orders','tray','btnStart'])if($(k))$(k).addEventListener('click',e=>{if(!battle){e.stopImmediatePropagation();e.preventDefault();}},true);
-$('btnStart').onclick=()=>{if(!battle)return;if(!battle.placed.some(u=>u.type)){toast('Place at least one unit first',1);return;}initAudio();battle.start();startIntro();sel=null;selU.clear();hideRet();paintZone(null);renderTray();};
+$('btnStart').onclick=()=>{if(!battle)return;if(!battle.placed.some(u=>u.type)){toast('Place at least one unit first',1);return;}initAudio();$('dOrd').hidden=true;battle.start();startIntro();sel=null;selU.clear();hideRet();paintZone(null);renderTray();};
 function confirmTap(btn,label,fn){const off=()=>{delete btn.dataset.arm;btn.textContent=label;btn.classList.remove('arm');};
   if(!battle||battle.phase!=='battle'||btn.dataset.arm){off();fn();return;}btn.dataset.arm='1';btn.textContent=label+'?';btn.classList.add('arm');setTimeout(()=>{if(btn.dataset.arm)off();},2800);}
 $('btnExit').onclick=()=>confirmTap($('btnExit'),'Map',showMap);$('btnRestart').onclick=()=>confirmTap($('btnRestart'),'Restart',()=>{if(battle)startLevel(battle.idx);});
@@ -3504,7 +3509,7 @@ function renderCampaign(){const k=wonK();$('mImg').src=MAPW(ERA);$('mOcc').style
   $('mNodes').innerHTML=LEVELS.map((l,i)=>{const done=l.id<=k,lock=l.id>prog.unlocked,cur=!done&&!lock,x=(MN[i][0]/8.44).toFixed(2),y=MN[i][1]/3.9,hits=d=>MN.filter((m,j)=>j!==i&&j<LEVELS.length&&Math.abs(m[0]-MN[i][0])<62&&Math.abs(m[1]/3.9-y-d)<4.6).length,up=hits(8)>hits(-9);
     return(done?'<i class="mflag" style="left:'+x+'%;top:'+(y-3.4).toFixed(2)+'%"></i>':'')+'<button class="mn'+(l.boss?' boss':'')+(done?' done':'')+(cur?' cur':'')+(lock?' locked':'')+'" data-i="'+i+'" style="left:'+x+'%;top:'+y.toFixed(2)+'%" aria-label="Objective '+l.id+', '+l.name+(done?', taken':cur?', next battle':', locked')+'">'+l.id+'</button>'+
       '<span class="mcap'+(done?' done':'')+'" style="left:'+x+'%;top:'+(y+(up?-10.6:5.2)).toFixed(2)+'%'+(MN[i][0]>770?';transform:translate(-78%,0)':MN[i][0]<70?';transform:translate(-28%,0)':'')+'">'+(MSN[i]||l.name)+(done?starStr(prog.stars[l.id]||0):'')+'</span>';}).join('');
-  $('mNodes').querySelectorAll('.mn').forEach(b=>b.onclick=()=>selectNode(+b.dataset.i));
+  $('mNodes').querySelectorAll('.mn').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;selectNode(i);if(LEVELS[i].id<=prog.unlocked){initAudio();goBattle(i);}});
   cancelAnimationFrame(frontRaf);
   if(mapK>=0&&k>mapK&&(ERA==='ww'?k<13:k<LEVELS.length)&&!reduced){const x0=MFX[mapK],x1=MFX[k],t0=performance.now();setRoute(mapK);const st=now=>{const q=Math.min(1,(now-t0)/1100),e=q*q*(3-2*q);setFront(k,x0+(x1-x0)*e);if(q<1)frontRaf=requestAnimationFrame(st);else setRoute(k);};setFront(k,x0);frontRaf=requestAnimationFrame(st);}
   else{setFront(k);setRoute(k);}

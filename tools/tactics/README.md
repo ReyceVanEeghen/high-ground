@@ -52,3 +52,11 @@ Nerve lost to hits is now 0.8 of before in Base Battle only (`SHARED.calm`; the 
 ## Playing the British in Base Battle
 
 The setup sheet has a "You lead" choice in the Napoleonic era. Picking the British hands your army the red coats, the Union Jack and the British regiment names (Foot, Light Dragoons); the enemy becomes the French. Leaving Base Battle puts the campaign back to French in blue. Checked in the real page both ways: `NAT=br node tools/base/page.cjs <dir> nap`.
+
+## Dec 16 afternoon: orders, standing fast, horses
+
+- One tap on a battle you can fight opens it straight at deployment, with the orders, scout report and advice on screen until you start (`node tools/tactics/flow.cjs <dir> [era]`).
+- Your troops never fall back without an order (campaign): a broken unit of yours stands, shaken, and the log says so. The enemy still breaks and runs.
+- Your horses stand where a charge ends instead of riding back to where they started, and look for work within 24 of where they stand, not 34.
+- Machine guns (×3.2), tanks (×2.6) and armoured cars (×2.2) shred horses, and a horse that rides into steel or a gun nest takes 30 to 45. Equal-money WWII duels: cavalry lose to riflemen, nests, tanks, armoured cars and half-tracks every time (`node tools/tactics/duel.cjs ww 240 cav`).
+- Casual-player win rate after retuning, 240 battles an era: WWII 48%, Rome 49%, Knights 46%, Napoleonic 50%.
