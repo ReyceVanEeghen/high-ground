@@ -2059,7 +2059,7 @@ function eraVis(u,g,v,c,s){if(ERA==='sea')return seaVis(u,g,v,c,s);const ty=u.ty
         for(const[x,z,w,dd]of[[0,.64,1.62,.1],[0,-1.04,1.62,.1],[.74,-.2,.1,1.78],[-.74,-.2,.1,1.78]])Pm('box',WOOD2,w,.07,dd,x,4.48,z);
         for(const d of[-1,1])for(let i=0;i<3;i++){Pm('cyl',c.main,.29,.05,.29,d*.81,4.12,-.78+i*.58,0,0,Math.PI/2);Pm('cyl',GOLD,.31,.03,.31,d*.795,4.12,-.78+i*.58,0,0,Math.PI/2);Pm('sph',BRASS,.08,.08,.08,d*.84,4.12,-.78+i*.58);}
         for(const d of[-1,1]){Pl(0x4a3626,[d*.74,3.66,.5],[d*1.0,2.7,.62],.045);Pl(0x4a3626,[d*.74,3.66,-.9],[d*1.0,2.7,-1.02],.045);}
-        Pl(WOOD2,[.7,3.7,-1.0],[.7,6.0,-1.0],.035);Pm('box',c.main,.04,.62,.85,.7,5.6,-1.44);Pm('box',GOLD,.045,.07,.85,.7,5.31,-1.44);Pm('sph',GOLD,.07,.1,.07,.7,6.05,-1.0);},1));
+        Pl(WOOD2,[.7,3.7,-1.0],[.7,6.0,-1.0],.035);Pm('sph',GOLD,.07,.1,.07,.7,6.05,-1.0);},1));
         body.add(part('eleS'+s,()=>{sub(-.3,3.72,.1,0,.95,()=>soldierParts(c,false,'rifle'));sub(.3,3.72,-.5,.5,.95,()=>soldierParts(c,false,'rifle'));sub(0,2.62,1.22,0,.92,()=>soldierParts(c,false,'mahout'));},1));}else{
       body.add(part('eleB'+s,()=>{Pm('sph',gr,1.0,1.0,1.55,0,2.55,0);Pm('sph',gr,.95,.95,.8,0,2.7,.9);Pm('sph',gr,.72,.78,.66,0,2.95,1.75);Pm('sph',gr,.85,.9,.7,0,2.55,-1.0);
         for(const d of[-1,1]){Pm('box',0x7d7a75,.06,1.0,.85,d*.65,2.95,1.45,0,d*.45,0);Pl(0xf2ead6,[d*.28,2.5,2.2],[d*.3,2.2,2.85],.09,.09,'cone');}
@@ -2080,13 +2080,13 @@ function eraVis(u,g,v,c,s){if(ERA==='sea')return seaVis(u,g,v,c,s);const ty=u.ty
           Fr4(E?0x6a5a3a:0xa0402e,3.6,3.6,.05,1.3,0,6.1,0);for(const[x,z]of[[-1.35,-1.35],[1.35,-1.35],[-1.35,1.35],[1.35,1.35]])Pl(WOOD2,[x,4.4,z],[x,5.5,z],.1);
           Pl(WOOD,[1.7,0,.8],[1.4,4.4,.6],.06);Pl(WOOD,[1.7,0,.3],[1.4,4.4,.1],.06);for(let i=0;i<8;i++)Pl(WOOD,[1.66-i*.035,.5*i+.3,.78],[1.66-i*.035,.5*i+.3,.28],.04);
           for(let i=0;i<22;i++){const a=i/22*6.283;Pl(WOOD2,[Math.sin(a)*3,0,Math.cos(a)*3],[Math.sin(a)*3,1.5,Math.cos(a)*3],.16,.16,'cyl');Pm('cone',WOOD,.16,.3,.16,Math.sin(a)*3,1.65,Math.cos(a)*3);}
-          sub(0,4.5,.4,0,.9,()=>soldierParts(c,false,'rifle'));Pl(WOOD2,[1.3,5.5,-1.3],[1.3,7.4,-1.3],.05);Pm('box',c.main,.04,.6,.9,1.3,7.0,-.85);},1));
-      else if(ERA==='med')g.add(part('tower'+s,()=>{const st=E?0x8a837a:0x9a958c;if(HGV.on&&HGV.kitL){CUR.add(HGV.keep(E));Pl(WOOD2,[0,5.4,0],[0,8.6,0],.07);Pm('box',c.main,.04,.9,1.3,0,8.0,.65);Pm('box',c.light,.045,.9,.22,0,8.0,.65);for(const[x,z]of[[.7,.8],[-.8,.5],[.1,-.9]])sub(x,5.46,z,Math.atan2(x,z),.9,()=>soldierParts(c,false,'sniper'));return;}Fr(st,2.0,2.3,5.2,14,0,2.6,0);Fr(0x7d786f,2.25,2.25,.3,14,0,5.25,0);for(let i=0;i<10;i++){const a=i/10*6.283;Pm('box',st,.55,.65,.4,Math.sin(a)*2.05,5.7,Math.cos(a)*2.05,0,a,0);}
+          sub(0,4.5,.4,0,.9,()=>soldierParts(c,false,'rifle'));Pl(WOOD2,[1.3,5.5,-1.3],[1.3,7.4,-1.3],.05);if(!HGV.on)Pm('box',c.main,.04,.6,.9,1.3,7.0,-.85);},1));
+      else if(ERA==='med')g.add(part('tower'+s,()=>{const st=E?0x8a837a:0x9a958c;if(HGV.on&&HGV.kitL){CUR.add(HGV.keep(E));Pl(WOOD2,[0,5.4,0],[0,8.6,0],.07);for(const[x,z]of[[.7,.8],[-.8,.5],[.1,-.9]])sub(x,5.46,z,Math.atan2(x,z),.9,()=>soldierParts(c,false,'sniper'));return;}Fr(st,2.0,2.3,5.2,14,0,2.6,0);Fr(0x7d786f,2.25,2.25,.3,14,0,5.25,0);for(let i=0;i<10;i++){const a=i/10*6.283;Pm('box',st,.55,.65,.4,Math.sin(a)*2.05,5.7,Math.cos(a)*2.05,0,a,0);}
           Pm('box',0x2a2420,.5,.9,.1,0,1.1,2.25);Pm('box',0x2a2420,.18,.45,.1,0,3.5,2.15);Pm('box',0x2a2420,.18,.45,.1,1.5,3.6,1.5,0,.8,0);Pm('box',0x2a2420,.18,.45,.1,-1.5,3.6,1.5,0,-.8,0);
           Pl(WOOD2,[0,5.4,0],[0,8.2,0],.07);Pm('box',c.main,.04,.9,1.3,0,7.6,.65);Pm('box',c.light,.045,.9,.22,0,7.6,.65);sub(.6,5.4,.6,0,.9,()=>soldierParts(c,false,'sniper'));},1));
-      else g.add(part('redoubt'+s,()=>{for(let i=0;i<20;i++){const a=i/20*6.283;Pm('box',0x7a6a4a,1.4,1.2,1.1,Math.sin(a)*3.2,.5,Math.cos(a)*3.2,0,a,0);}
+      else g.add(part('redoubt'+s,()=>{if(HGV.on&&HGV.kitL){CUR.add(HGV.redoubt());Pl(WOOD2,[-1.5,0,-1.5],[-1.5,5,-1.5],.06);sub(1.2,.12,-.6,.4,.95,()=>soldierParts(c,false,true));sub(-1,.12,-.4,-.4,.95,()=>soldierParts(c,false,true));sub(.5,.12,-1.7,.1,.95,()=>soldierParts(c,false,true));return;}for(let i=0;i<20;i++){const a=i/20*6.283;Pm('box',0x7a6a4a,1.4,1.2,1.1,Math.sin(a)*3.2,.5,Math.cos(a)*3.2,0,a,0);}
           for(let i=0;i<12;i++){const a=(i-5.5)/12*2.4;Pm('cyl',0x9a8456,.32,.75,.32,Math.sin(a)*2.6,1.45,Math.cos(a)*2.6);Pm('cyl',0x7a6a3a,.33,.05,.33,Math.sin(a)*2.6,1.83,Math.cos(a)*2.6);}
-          Pm('cyl',0xb08d3a,.16,1.6,.16,0,1.55,2.2,Math.PI/2);Pm('box',0x4a5638,1.0,.5,1.3,0,1.0,1.2);Pl(WOOD2,[-1.5,0,-1.5],[-1.5,5,-1.5],.06);Pm('box',c.main,.04,.7,1.0,-1.5,4.5,-.95);sub(1.2,0,-.6,.4,.95,()=>soldierParts(c,false,true));sub(-1,0,.6,-.4,.95,()=>soldierParts(c,false,true));},1));
+          Pm('cyl',0xb08d3a,.16,1.6,.16,0,1.55,2.2,Math.PI/2);Pm('box',0x4a5638,1.0,.5,1.3,0,1.0,1.2);Pl(WOOD2,[-1.5,0,-1.5],[-1.5,5,-1.5],.06);if(!HGV.on)Pm('box',c.main,.04,.7,1.0,-1.5,4.5,-.95);sub(1.2,0,-.6,.4,.95,()=>soldierParts(c,false,true));sub(-1,0,.6,-.4,.95,()=>soldierParts(c,false,true));},1));
       return true;}
     return false;}
   /* sci-fi */
@@ -2428,7 +2428,7 @@ function renderCmd(){
     else h+='<button class="ord" data-g="all">'+(ERA==='sea'?'All ships':'All troops')+'<b>'+mob.length+'</b></button>';
     h+='<button class="ord cmd" data-c="adv">Advance</button><button class="ord cmd" data-c="hold">Hold</button><button class="ord cmd" data-c="reform">Re-form</button>'+(s.length?'<button class="ord cmd" data-c="clear">Done</button>':'');
     if(s.length&&!sel)hint(ERA==='sea'?'Tap open water to sail there, or tap an enemy ship to attack it. Ships fight on the move, keep their distance and fire hardest side-on.':'Tap where they should go, or tap an enemy to attack it. Melee troops charge straight there; archers and gunners shoot on the way.');}
-  else if(dep&&s.length){h+='<span class="ord lab">'+(s.length===1?s[0].name:s.length+' units')+'</span><button class="ord cmd" data-c="clear">Done</button>';if(!sel)hint('Tap the blue zone to move the selected troops there.');}
+  else if(dep&&s.length){h+='<span class="ord lab">'+(s.length===1?s[0].name:s.length+' units')+'</span><button class="ord cmd" data-c="clear">Done</button>';if(!sel)hint('Tap the marked zone to move the selected troops there.');}
   if(!s.length&&!sel&&lastSelN)renderTray();
   lastSelN=s.length;$('orders').innerHTML=h;
   $('orders').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p==='x'){clearPlan();renderTray();cmdSig='';renderCmd();}else applyPlan(+b.dataset.p);});
@@ -2609,7 +2609,7 @@ function makeVis(u){
     g.add(bg);v.barrel=bg;
   }else if(u.type==='arty'){
     const od=c.main,od2=c.dark,bo=0x9aa0a8,st=0x2b2f36;
-    g.add(part('pak'+s,()=>{
+    g.add(part('pak'+s,()=>{if(VO()){VP(c,'fgB');sub(1.75,0,-1.5,0,.95,()=>soldierParts(c,false,true));sub(.62,0,-2.1,-.3,.95,()=>soldierParts(c,false,true));return;}
       Pm('box',od2,1.3,.3,1.5,0,.34,0);Pm('cyl',od2,.5,.5,.5,0,.7,0);Pm('cyl',st,.56,.08,.56,0,.96,0);for(let i=0;i<10;i++){const a=i/10*6.283;Pm('box',bo,.06,.06,.06,Math.sin(a)*.5,1.01,Math.cos(a)*.5);}
       for(const[sx,sz]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const ry=sx*sz*.62,L=sz>0?2.5:2.9,ex=sx*Math.sin(.62)*L,ez=sz*Math.cos(.62)*L;
         Pm('box',od,.3,.26,L,ex/2,.3,ez/2,0,ry,0);Pm('box',od2,.34,.06,L*.8,ex/2,.44,ez/2,0,ry,0);bolts(bo,ex*.2,.48,ez*.2,ex*.85,.48,ez*.85,6,.05);
@@ -2625,7 +2625,7 @@ function makeVis(u){
       Pm('box',od2,.5,.5,.9,0,1.08,-.2);Pm('box',od2,.16,.6,.5,-.36,1.2,-.1);Pm('box',od2,.16,.6,.5,.36,1.2,-.1);
       Pm('box',0x6b5236,.75,.36,.5,-1.95,.18,-1.5);Pm('cyl',0xb9a04a,.1,.55,.1,-1.95,.46,-1.6,0,0,Math.PI/2);Pm('cyl',0xb9a04a,.1,.55,.1,-1.95,.46,-1.38,0,0,Math.PI/2);Pm('box',0x6b5236,.6,.3,.44,-2.1,.15,-.7,0,.4,0);
       sub(1.75,0,-1.5,0,.95,()=>soldierParts(c,false,true));sub(.5,0,-2.3,-.3,.95,()=>soldierParts(c,false,true));}));
-    const gb=part('pakG'+s,()=>{const A=(t,n)=>[0,1.3+.17*t+.985*(n||0),.1+.985*t-.17*(n||0)],C=(col,r,h,t,n,r2)=>{const p=A(t,n);Pm('cyl',col,r,h,r2||r,p[0],p[1],p[2],1.4);};
+    const gb=part('pakG'+s,()=>{if(VO()){VP(c,'fgG');return;}const A=(t,n)=>[0,1.3+.17*t+.985*(n||0),.1+.985*t-.17*(n||0)],C=(col,r,h,t,n,r2)=>{const p=A(t,n);Pm('cyl',col,r,h,r2||r,p[0],p[1],p[2],1.4);};
       C(od2,.12,5,2.7);C(od,.19,1.7,1.1);C(od2,.21,.12,1.98);C(od2,.16,.5,2.5);
       C(st,.2,.62,5.3);C(od2,.22,.06,5);C(od2,.22,.06,5.6);for(let r=0;r<3;r++)for(let i=0;i<6;i++){const a=i/6*6.283+r*.5,p=A(5.12+r*.18);Pm('box',0x0c0d0f,.07,.07,.07,p[0]+Math.sin(a)*.19,p[1]+Math.cos(a)*.19*.985,p[2]-Math.cos(a)*.19*.17);}
       C(od2,.09,1.9,1,.27);C(st,.06,.5,2.1,.27);C(od2,.08,1.5,.9,-.26);C(od,.26,.5,.15);
@@ -2667,7 +2667,7 @@ function makeVis(u){
       Pm('box',0x5c4a36,.8,1.1,.16,0,.75,-2.9);Pm('box',cd,1.2,.16,.6,0,.1,-3.4);Pm('box',cd,1.2,.3,.4,0,.17,-3.1);Pm('box',cd,1.1,.14,.3,0,1.36,-2.95);
       for(let i=0;i<5;i++)Pm('box',0xbfa977,.8,.36,.46,-1.7+i*.85,.18,3.5);for(let i=0;i<4;i++)Pm('box',0xcdb98a,.8,.36,.46,-1.28+i*.85,.52,3.5);
       for(const[x,z,r]of[[2.2,2.2,.5],[-2.4,1.9,.4],[2.6,-1.6,.45]])Pm('ico',0x8a8478,r,r*.6,r,x,.2,z);
-      Pm('cyl',0x6b4a2e,.04,2.2,.04,-2,3,-1.6);Pm('box',c.main,.8,.46,.04,-1.58,3.8,-1.6);Pm('box',0x6b5236,.7,.4,.5,2.2,.2,-2.6);Pm('cyl',0xb9a04a,.11,.6,.11,2.2,.5,-2.6,0,0,Math.PI/2);}));
+      Pm('cyl',0x6b4a2e,.04,2.2,.04,-2,3,-1.6);if(!HGV.on)Pm('box',c.main,.8,.46,.04,-1.58,3.8,-1.6);Pm('box',0x6b5236,.7,.4,.5,2.2,.2,-2.6);Pm('cyl',0xb9a04a,.11,.6,.11,2.2,.5,-2.6,0,0,Math.PI/2);}));
     const tg=new THREE.Group();tg.add(part('fortT'+s,()=>{const bo=0x9aa0a8;
       Fr(c.main,1.3,1.7,.75,12,0,.37,0);Fr(c.dark,.85,1.3,.22,12,0,.85,0);Pm('box',c.dark,1.3,.7,.6,0,.38,1.4);Pm('box',0x15171a,.5,.5,.1,0,.38,1.71);
       for(let i=0;i<12;i++){const a=i/12*6.283;Pm('box',bo,.06,.06,.06,Math.sin(a)*1.68,.06,Math.cos(a)*1.68);Pm('box',bo,.05,.05,.05,Math.sin(a)*1.3,.76,Math.cos(a)*1.3);}
@@ -2764,8 +2764,8 @@ function makeVis(u){
       Pm('box',0x1b1e22,1.7,.26,.3,0,.95,1.85);Pm('box',0x1b1e22,.26,.26,1.2,1.75,.95,.6,0,.5);Pm('box',0x1b1e22,.26,.26,1.2,-1.75,.95,.6,0,-.5);Pm('box',0x5c4a36,.7,1,.15,0,.6,-2.05);Pm('box',0x1b1e22,.26,.26,1.2,1.75,.95,-.6,0,-.5);Pm('box',0x1b1e22,.26,.26,1.2,-1.75,.95,-.6,0,.5);Pm('box',0x1b1e22,.5,.26,.3,.75,.95,-1.75);Pm('box',0x1b1e22,.5,.26,.3,-.75,.95,-1.75);
       if(!HGV.on){Pm('cyl',0x6b4a2e,.04,1.8,.04,0,2.7,0);Pm('box',c.main,.7,.42,.04,.36,3.3,0);}}));
   }else if(u.type==='aa'){
-    g.add(part('aaB'+s,()=>{Pm('cyl',0x4a505a,1.3,.25,1.3,0,.13,0);Pm('cyl',0x30343b,.35,.9,.35,0,.7,0);bagParts(1.9,4,2.2,4.1);sub(-1.3,0,-.6,.5,.95,()=>soldierParts(c,false));}));
-    const t=part('aaT'+s,()=>{Pm('box',c.main,1.1,.6,.9,0,0,0);Pm('box',c.light,1.12,.1,.92,0,.2,0);for(const x of[-.28,.28]){Pm('cyl',0x24272d,.09,2.4,.09,x,.75,.75,.6);Pm('cyl',0x24272d,.13,.3,.13,x,1.62,1.36,.6);}});
+    g.add(part('aaB'+s,()=>{if(VO()){VP(c,'flB');bagParts(2.45,4,2.2,4.1);sub(-1.5,0,-.8,.5,.95,()=>soldierParts(c,false));return;}Pm('cyl',0x4a505a,1.3,.25,1.3,0,.13,0);Pm('cyl',0x30343b,.35,.9,.35,0,.7,0);bagParts(1.9,4,2.2,4.1);sub(-1.3,0,-.6,.5,.95,()=>soldierParts(c,false));}));
+    const t=part('aaT'+s,()=>{if(VO()){VP(c,'flT');for(const d of[-1,1])sub(d*.74,-.98,-.72,0,.86,()=>posedMan(c,undefined,'mount',6+d*4));return;}Pm('box',c.main,1.1,.6,.9,0,0,0);Pm('box',c.light,1.12,.1,.92,0,.2,0);for(const x of[-.28,.28]){Pm('cyl',0x24272d,.09,2.4,.09,x,.75,.75,.6);Pm('cyl',0x24272d,.13,.3,.13,x,1.62,1.36,.6);}});
     t.position.y=1.35;g.add(t);v.turret=t;v.spin=1;
   }else{g.add(part('mine',()=>{Pm('cyl',0x2b2f36,.5,.16,.5,0,.1,0);Pm('sph',0xff4d3d,.14,.14,.14,0,.24,0);}));if(u.side==='E')g.visible=false;}
   if(u.type!=='mine'){
@@ -2791,7 +2791,7 @@ function hgWreck(u,v){v.wreck=1;burnt=burnt||HGV.kitMat({color:0x2b2623});v.g.tr
   const w={g:v.g,x:v.g.position.x,z:v.g.position.z,y:v.g.position.y,t:0,e:0,big:u.type==='mammoth'?1.8:tr?1:.6};wrecks.push(w);HGV.mark(w.x,w.z,Math.random()*6,2.6*w.big,2.6*w.big,1,.8);if(wrecks.length>14)unitsG.remove(wrecks.shift().g);}
 function hgWrecks(dt){for(let i=wrecks.length-1;i>=0;i--){const w=wrecks[i];w.t+=dt;if(w.t>70){w.g.position.y=w.y-(w.t-70)*.12;if(w.t>90){unitsG.remove(w.g);wrecks.splice(i,1);}continue;}if(w.t>34||fx.length>FXCAP*.6)continue;w.e-=dt;if(w.e<=0){const f=1-w.t/34;w.e=.14+.16*(1-f);const ox=(Math.random()-.5)*1.1*w.big,oz=(Math.random()-.5)*1.1*w.big;if(w.t<20)fireS(w.x+ox,w.y+1*w.big,w.z+oz,.75*w.big*(.5+f*.6),.5);smokeS(w.x+ox,w.y+1.6*w.big,w.z+oz,.7*w.big,3.6+Math.random()*1.6,nc(0x25211f),(Math.random()-.5)*.4,1.9,(Math.random()-.5)*.4,.78*f+.1,clock,2.6);}}}
 function syncUnits(dt){
-  if(HGV.on){if(!HGV.ready)return;HGV.hq={P:hqVis.P&&hqVis.P.pole,E:hqVis.E&&hqVis.E.pole};const st=paused||planning||intro>0;hgDt=st&&battle&&battle.phase==='battle'?0:dt*(battle&&battle.phase==='battle'?speed:1);HGV.era=ERA;HGV.team=TEAM;HGV.unitsBegin();}
+  if(HGV.on){if(!HGV.ready)return;HGV.hq={P:hqVis.P&&hqVis.P.pole,E:hqVis.E&&hqVis.E.pole};const st=paused||planning||intro>0;hgDt=st&&battle&&battle.phase==='battle'?0:dt*(battle&&battle.phase==='battle'?speed:1);HGV.era=ERA;HGV.team=TEAM;HGV.poles=[];HGV.unitsBegin();}
   for(const k in pools)pools[k].count=0;
   const ids=new Set(),tids=new Set();
   if(battle){for(const t of battle.trenches){tids.add(t.id);if(!trVis.has(t.id))trVis.set(t.id,trenchMesh(t));}
@@ -2812,6 +2812,7 @@ function syncUnits(dt){
       const tp=T[u.type];let hx=u.x,hz=u.z;if(HGV.on&&!v.form){if(v.rx===undefined||Math.hypot(u.x-v.rx,u.z-v.rz)>4){v.rx=u.x;v.rz=u.z;}const k=1-Math.exp(-dt*16);v.rx+=(u.x-v.rx)*k;v.rz+=(u.z-v.rz)*k;hx=v.rx;hz=v.rz;if(tp.speed||u.type==='arty')hgSusp(u,v,dt);}v.g.position.set(hx,gy(hx,hz),hz);
       if(v.sel){v.mark.visible=selU.has(u.id);v.sel.visible=v.mark.visible&&selU.size<=6;}if(v.cargo)v.cargo.visible=u.cargo>0;if(v.tube){v.tube.visible=!u.moving;v.tube.position.y=-v.kick*.12;}
       let d=(v.fixed?v.rot:(tp.speed>0?u.face:u.cf))-v.rot;if(v.form&&!u.moving&&Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<.45&&ERA!=='ww')d=0;d=Math.atan2(Math.sin(d),Math.cos(d));if(HGV.on){const w=v.form?3.2:tp.speed?(u.type==='acar'||u.type==='htrack'?2.6:1.7):3,a=clamp(d*(v.form?3:4.5),-w,w);v.rw=(v.rw||0)+(a-(v.rw||0))*Math.min(1,dt*9);let q=v.rw*dt;if(Math.abs(q)>Math.abs(d))q=d;v.rot+=q;}else v.rot+=d*Math.min(1,dt*(v.form?2.1:9));v.g.rotation.y=v.rot;
+      if(HGV.on){const fp=ERA==='ww'?(u.type==='fort'?[-2,3.78,-1.6,.72]:0):ERA==='med'?(u.type==='bunker'?[0,8.05,0,1.15]:0):ERA==='rome'?(u.type==='tank'?[.7,5.55,-1.0,.85]:u.type==='bunker'?[1.3,7.0,-1.3,.9]:0):ERA==='nap'&&u.type==='bunker'?[-1.5,4.55,-1.5,1]:0;if(fp){const k=v.g.scale.x,a=Math.cos(v.rot)*k,b=Math.sin(v.rot)*k,p=v.g.position;HGV.poles.push([p.x+fp[0]*a+fp[2]*b,p.y+fp[1]*k,p.z-fp[0]*b+fp[2]*a,u.side,fp[3]*k]);}}
       v.kick=Math.max(0,v.kick-dt*5);
       if(v.gun){v.rec=Math.max(0,(v.rec||0)-dt*(u.type==='gustav'?.8:1.5));const r2=v.rec*v.rec,ax=v.gax||[0,-.315,-.949],tr=u.type==='gustav'?2.6:1.6;v.gun.position.set(0,ax[1]*r2*tr,ax[2]*r2*tr);
         if(u.type==='arty'){v.g.position.x-=Math.sin(v.rot)*r2*.22;v.g.position.z-=Math.cos(v.rot)*r2*.22;v.g.position.y+=r2*.1;}}
@@ -3246,7 +3247,7 @@ function startLevel(i){
   if(HGV.on&&HGV.ready&&ERA!=='ww'&&ERA!=='scifi'&&ERA!=='sea'&&!HGV.eras&&!startLevel.tried){startLevel.tried=1;$('brief').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;HGV.needEras(()=>{$('loading').hidden=true;startLevel(i);});return;}
   if(HGV.on&&!HGV.ready){$('brief').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;HGV.wait=()=>{$('loading').hidden=true;startLevel(i);};return;}
   const L=LEVELS[i];$('brief').hidden=true;$('result').hidden=true;$('map').hidden=true;$('hud').hidden=false;
-  screen='game';clearFx();if(HGV.on){HGV.clearUnits();if(HGV.ready)HGV.warm(ERA);for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;}buildWorld(L);battle=new Battle(L,(Date.now()&0xffff)+1);battle.idx=i;sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
+  screen='game';clearFx();if(HGV.on){HGV.clearUnits();if(HGV.ready)HGV.warm(ERA);for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;}buildWorld(L);battle=new Battle(L,(Date.now()&0xffff)+1);battle.idx=i;if(HGV.on&&HGV.ready){const seen={};const pre=(type,side)=>{const k=side+type;if(seen[k]||!T[type])return;seen[k]=1;try{makeVis({type,side,face:0,cf:0,x:0,z:0,id:-1,hp:1,max:1,mor:undefined});}catch(e){console.warn('prebuild',k,e.message);}};for(const m of(JSON.stringify([L.waves,L.reserves,L.estart])||'').matchAll(/"type":"(\w+)"/g))pre(m[1],'E');for(const t of L.units||[])pre(t,'P');}sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
   drone=false;resetCam();cam.yaw=0;Object.assign(cs,cam);paintZone('rifle');
   $('hudMode').className='pill '+L.mode;$('hudMode').textContent=L.mode;$('hudName').textContent=L.name;
   $('timeLbl').textContent=L.mode==='attack'?'Time left':'Hold for';$('spdV').textContent='1x';$('btnPause').classList.remove('on');$('pauseIc').setAttribute('d','M3 2h4v12H3zM9 2h4v12H9z');
@@ -3264,7 +3265,7 @@ function renderTray(){
     paintZone(sel&&sel.kind!=='call'&&!(sel.key==='para'&&!dep)?(sel.kind==='trench'?(sel.key==='wire'?'mine':'rifle'):sel.key):dep?'rifle':null);renderTray();});
   $('btnStart').hidden=$('btnUndo').hidden=!dep;trayCue();
   if(sel)hint((sel.kind==='unit'?T[sel.key]:sel.kind==='trench'?SIM[TK[sel.key]]:C[sel.key]).blurb+(sel.kind==='unit'?(sel.key==='para'&&!dep?' Press anywhere and release to drop them. ':' Press to place one, or press and slide to place a row. '):sel.kind==='trench'?' ':' Press, slide to aim, release to fire. ')+'Tap the card again to put it away.');
-  else hint(dep?'Pick a card, then press on the blue zone to place one unit, or press and slide to lay down a whole row. Tap a placed unit, then the zone, to move it. Drag to pan, scroll to zoom, right-drag to rotate and tilt.':
+  else hint(dep?'Pick a card, then press on the marked zone to place one unit, or press and slide to lay down a whole row. Tap a placed unit, then the zone, to move it. Drag to pan, scroll to zoom, right-drag to rotate and tilt.':
     ERA==='sea'?'Your ships pick their own targets and manoeuvre to fire side-on, and carriers fly their own strikes. To redirect them, tap a ship or a group button, then tap open water or an enemy.':'Your troops fight on their own. To redirect them, tap a unit or a group button, then tap a spot or an enemy. Select troops and press Re-form line to put them in one straight row facing the enemy. Regroup at base brings everyone back to the flag.');
 }
 let cmdSig='',lastSelN=0;
@@ -3281,7 +3282,7 @@ function renderCmd0(){
   if(us.length&&battle.phase!=='over'){h+='<button class="ord" data-g="all">Army<b>'+us.length+'</b></button>'+types.map(t=>'<button class="ord" data-g="'+t+'">'+T[t].name+'<b>'+us.filter(u=>u.type===t).length+'</b></button>').join('');}
   if(s.length){h+='<span class="ord lab">'+(s.length===1?s[0].name:s.length+' units')+'</span>'+(dep?'':'<button class="ord cmd" data-c="line">Re-form line</button><button class="ord cmd" data-c="hold">Hold here</button>'+(battle.role==='attack'?'<button class="ord cmd" data-c="adv">Advance</button>':''))+'<button class="ord cmd" data-c="clear">Done</button>';
     const fu=s.filter(q=>q.type==='rifle'||q.type==='para'||q.type==='assault'||q.type==='cav');if(fu.length&&!dep)h+='<span class="frmset" role="group" aria-label="Formation">'+['column','line','wedge'].map(f=>'<button class="ord cmd frm'+(fu.every(q=>q.form===f)?' cur':'')+'" data-f="'+f+'" aria-label="'+FNAME[f]+'" title="'+FTIP[f]+'"><svg viewBox="0 0 24 17" width="24" height="17" fill="currentColor" aria-hidden="true">'+FICON[f]+'</svg><i>'+FNAME[f]+'</i></button>').join('')+'</span>';
-    if(!sel)hint(dep?'Tap the blue zone to move the selected troops there.':(ERA==='sea'?'Tap open water to sail there, or tap an enemy ship to attack it. Ships fight on the move, keep their distance and fire hardest side-on.':'Tap where they should go, or tap an enemy to attack it. March to move fast, Fight to shoot, Charge to break through. Press Plan to freeze time and draw a route.'));}
+    if(!sel)hint(dep?'Tap the marked zone to move the selected troops there.':(ERA==='sea'?'Tap open water to sail there, or tap an enemy ship to attack it. Ships fight on the move, keep their distance and fire hardest side-on.':'Tap where they should go, or tap an enemy to attack it. March to move fast, Fight to shoot, Charge to break through. Press Plan to freeze time and draw a route.'));}
   else if(!sel&&lastSelN)renderTray();
   lastSelN=s.length;
   $('orders').innerHTML=h;
