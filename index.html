@@ -475,9 +475,9 @@ const ORD=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd
 const DRAW={rifle:1,para:1,gunner:1,bunker:1,aa:1};
 const RAD={escort:2.2,stug:2.1,fort:2.9,jagd:3.4,mortar:2,assault:2.2,radar:3.6,gustav:6,mammoth:3.8,rifle:2.5,para:2.5,sniper:1.3,pit:.1,sapper:2.2,flame:2.2,rocket:2.2,acar:2,htrack:2,cav:2.6,tank:2,arty:2,gunner:1.9,bunker:2.3,aa:1.9,mine:.7};
 const M={arrow:{bunker:.12,tank:.35,arty:.6,gunner:.4,fort:.1},escort:{cav:1.9,rifle:1.1,bunker:.3,tank:.25,acar:.6},stug:{tank:1.5,acar:1.4,bunker:1.1,gunner:.7,arty:.6,aa:.6,mortar:.4,rifle:.22,para:.22,cav:.3,sniper:.2,rocket:.3},assault:{gunner:1.3,rifle:1.2,bunker:.5,tank:.2,acar:.5,cav:1.2},mammoth:{bunker:1.5,gunner:1.3,acar:1.3,tank:1.2},rifle:{bunker:.25,tank:.25,acar:.5,cav:1.3},para:{bunker:.3,tank:.3,acar:.55,cav:1.3},sniper:{arty:2.6,mortar:2.6,aa:2.4,gunner:2.4,rifle:1.35,para:1.35,assault:1.35,sapper:1.6,flame:1.6,rocket:1.8,tank:.05,acar:.1,bunker:.1,cav:.8},
-  flame:{tank:.3,acar:.5,bunker:1.3,gunner:1.4,cav:.8},gunner:{tank:.25,acar:.6,bunker:.25,cav:2,rifle:1.1,para:1.1,flame:1.2,sapper:1.1},
+  flame:{tank:.3,acar:.5,bunker:1.3,gunner:1.4,cav:.8},gunner:{tank:.25,acar:.6,bunker:.25,cav:3.2,rifle:1.1,para:1.1,flame:1.2,sapper:1.1},
   cav:{arty:2.2,aa:1.6,sniper:1.6,rifle:1.2,para:1,sapper:1.1,flame:1,rocket:1.3,gunner:.6,tank:.2,acar:.3,bunker:.15,cav:.9},
-  tank:{bunker:1.3,gunner:1.2,rifle:.8,para:.8,acar:1.3},acar:{arty:1.8,aa:1.6,tank:.25,bunker:.2,gunner:.8},htrack:{tank:.2,bunker:.2,acar:.6},bunker:{tank:.75,cav:1.8},aa:{tank:.2,bunker:.2,acar:.5},
+  tank:{bunker:1.3,gunner:1.2,rifle:.8,para:.8,acar:1.3,cav:2.6},acar:{cav:2.2,arty:1.8,aa:1.6,tank:.25,bunker:.2,gunner:.8},htrack:{tank:.2,bunker:.2,acar:.6},bunker:{tank:.75,cav:1.8},aa:{tank:.2,bunker:.2,acar:.5},
   shell:{bunker:1.8,acar:1.2},mort:{bunker:.6,tank:.4,acar:.8,mammoth:.4},sat:{bunker:1.9,tank:1.7,acar:1.6,gunner:1.3},rkt:{tank:2,acar:2,bunker:1.1,gunner:.8,arty:.8,aa:.8,cav:.4,rifle:.3,para:.3,sniper:.3,sapper:.3,flame:.3,rocket:.3},bomb:{bunker:1.5,tank:1.3,acar:1.3},mine:{tank:1.6,acar:1.4}};
 const CW={escort:.9,stug:3.5,fort:5,jagd:9,mortar:.6,assault:.9,radar:9,gustav:9,mammoth:6,arty:.5,aa:.6,sniper:.6,rifle:.8,sapper:.8,para:.9,cav:1,flame:1.1,rocket:.8,gunner:1.8,tank:3,acar:3,htrack:2.5,bunker:4};
 const SLOW={escort:.7,mortar:.5,assault:.8,cav:.3,rifle:.5,para:.6,arty:.4,sniper:.5,flame:.5,rocket:.5,sapper:.8};
@@ -641,7 +641,8 @@ function stretch(L,d){L.fz=44+d;L.hqz=35+d;const s=o=>({...o,z:o.z-d,...(o.trig!
   if(L.woods)L.woods=L.woods.map(w=>({...w,z:w.z-d}));if(L.roads)L.roads=L.roads.map(r=>r.map(p=>[p[0],p[1]>0?p[1]+d:p[1]-d]));}
 for(const l of LEVELS)if(l.name==='Thunder Ridge'||l.name==='Ironshore Landing')stretch(l,20);
 LEVELS.forEach((l,i)=>l.id=i+1);
-const DRILL={ww:1,nap:1},MORT={rifle:1,para:1,assault:1,cav:1,sniper:1,rocket:1,mortar:1},FRM={rifle:1,para:1,assault:1,cav:1},FDPS={line:1,column:.5,wedge:.85,square:.7},FSPD={line:1,column:1.4,wedge:1,square:.35},MV={rifle:.7,para:.7,assault:.74,sniper:.85,rocket:.85,mortar:.85,cav:.9,tank:.95,stug:.95,acar:.95,htrack:.95,arty:.9,mammoth:1};
+/* what a horse takes for riding into it: steel, sandbags and a machine gun firing straight at it */
+const HARD={tank:45,stug:45,acar:30,htrack:30,gunner:35,bunker:40,fort:40,jagd:45,mammoth:45},DRILL={ww:1,nap:1},MORT={rifle:1,para:1,assault:1,cav:1,sniper:1,rocket:1,mortar:1},FRM={rifle:1,para:1,assault:1,cav:1},FDPS={line:1,column:.5,wedge:.85,square:.7},FSPD={line:1,column:1.4,wedge:1,square:.35},MV={rifle:.7,para:.7,assault:.74,sniper:.85,rocket:.85,mortar:.85,cav:.9,tank:.95,stug:.95,acar:.95,htrack:.95,arty:.9,mammoth:1};
 T.gustav.hp=5600;LEVELS.forEach((l,i)=>{l.time=Math.round(l.time*(i===8?2.1:1.35)/5)*5;});
 {const flipL=o=>{const f=v=>Array.isArray(v)?v.map(f):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,w])=>[k,(k==='x'||k==='f')&&typeof w==='number'?-w:k==='route'&&w?w.map(p=>[-p[0],p[1]]):f(w)])):v,L=f(JSON.parse(JSON.stringify(o)));
     if(o.roads)L.roads=o.roads.map(r=>r.map(p=>[-p[0],p[1]]));for(const k of['etrench','ewire'])if(o[k])L[k]=o[k].map(t=>[-t[0],t[1],-t[2],t[3]]);delete L.nw;L.x2=1;return L;};
@@ -910,7 +911,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       if((u.hit[e.id]||0)>this.t)continue;u.hit[e.id]=this.t+1.5;
       const hx=Math.sin(u.face),hz=Math.cos(u.face),flank=Math.sin(e.face)*-hx+Math.cos(e.face)*-hz<-.25;
       let m=(M.cav[AK(e.type)]||1)*clamp(1+(u.y-e.y)*.06,.7,1.5)*clamp(.6+u.run/14,.6,1.4)*this.cover(e,e.x-hx*5,e.z-hz*5,false,true);if(e.form==='square'&&FRM[e.type]){m*=ERA_ID==='nap'?.45:.3;this.hurt(u,26);}else if(flank){m*=1.3;e.flk=this.t;this.tag(e,'flank');}if(u.form==='wedge')m*=1.25;
-      this.hurt(e,T.cav.impact*m);this.ev.push({k:'hit',x:e.x,z:e.z,flank:flank&&m>1.3});this.ride(u,e,hx,hz,flank);}
+      this.hurt(e,T.cav.impact*m);if(HARD[e.type])this.hurt(u,HARD[e.type]);this.ev.push({k:'hit',x:e.x,z:e.z,flank:flank&&m>1.3});this.ride(u,e,hx,hz,flank);}
   }
   /* ridden down: foot in the open lose their nerve and their footing for a moment. Squares, trenches and dug-in men hold */
   ride(u,e,hx,hz,flank){if(!e.alive||!MORT[e.type]||e.type==='cav'||e.form==='square'||e.tr||e.dug)return;const k=clamp(((u.run||0)-3)/12,0,1);if(k<=0)return;
@@ -920,12 +921,12 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     if(u.spk>this.t-.12){this.hurt(u,75*dt);u.ch=null;u.run=0;this.tag(u,'stake');if(!u.alive)return;}
     if(u.follow){const l=this.by.get(u.follow);if(!l||!l.alive)u.follow=0;else{const s=this.slot(u,l);if(Math.hypot(s[0]-u.x,s[1]-u.z)>2.2)this.moveTo(u,s[0],s[1],dt,1);this.cavHit(u);return;}}
     if(u.dest){if(this.moveTo(u,u.dest.x,u.dest.z,dt,1)<.7){this.arrive(u);u.run=0;}this.cavHit(u);return;}
-    if(u.ch){u.cht-=dt;const d=this.moveTo(u,u.ch.x,u.ch.z,dt,1.2);this.cavHit(u);if(d<1||u.cht<=0){u.ch=null;u.run=Math.min(u.run,4);}return;}
+    if(u.ch){u.cht-=dt;const d=this.moveTo(u,u.ch.x,u.ch.z,dt,1.2);this.cavHit(u);if(d<1||u.cht<=0){u.ch=null;u.run=Math.min(u.run,4);if(u.side==='P'&&!this.L.base){u.post={x:u.x,z:u.z};u.cf=u.face;}}return;}
     let tg=null;
     if(u.focus){tg=this.by.get(u.focus);if(!tg||!tg.alive){u.focus=0;tg=null;u.post={x:u.x,z:u.z};}}
-    if(!tg){const act=u.order==='advance',lim=act?(u.side==='P'&&ERA_ID!=='ww'?26:u.side!==this.atk?1e9:tp.aggro):(u.side==='P'?30:14);let ts=1e9;
+    if(!tg){const act=u.order==='advance',lim=act?(u.side==='P'&&ERA_ID!=='ww'?26:u.side!==this.atk?1e9:tp.aggro):(u.side==='P'?22:14);let ts=1e9;
       for(const e of this.units){if(!e.alive||e.side===u.side||e.type==='mine')continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(d>lim||e.type==='gunner'||e.type==='bunker'||e.type==='tank'||e.type==='acar'||e.type==='htrack'||T[e.type].boss||e.tr)continue;
-        if(!act&&Math.hypot(e.x-u.post.x,e.z-u.post.z)>(u.side==='P'?34:20))continue;const s=d*CW[e.type]*(e.form==='square'?3:1);if(s<ts){ts=s;tg=e;}}}
+        if(!act&&Math.hypot(e.x-u.post.x,e.z-u.post.z)>(u.side==='P'?24:20))continue;const s=d*CW[e.type]*(e.form==='square'?3:1);if(s<ts){ts=s;tg=e;}}}
     if(tg){const dx=tg.x-u.x,dz=tg.z-u.z,d=Math.hypot(dx,dz)||1;u.ch={x:clamp(tg.x+dx/d*8,-FX,FX),z:clamp(tg.z+dz/d*8,-FZ,FZ)};u.cht=d/tp.speed+2.5;
       if(this.t-(u.lastCh||-9)>3.5){u.lastCh=this.t;this.ev.push({k:'charge',id:u.id,side:u.side});}return;}
     if(u.order==='advance'&&u.side===this.atk){const g=this.goal(u);this.moveTo(u,g[0],g[1],dt,.45);}
@@ -1009,7 +1010,8 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       const tp=T[u.type];u.firing=false;u.moving=false;u.cd-=dt;u.rf=Math.max(0,u.rf-dt);
       if(MORT[u.type]){const hz=(u.side==='P'?1:-1)*(HQZ-5),nearHQ=Math.abs(u.z-hz)<12;if(this.t-u.hitT>3)u.mor=Math.min(100,u.mor+(nearHQ?12:u.rout?7:4.5)*dt);
         if(u.mor<60&&!u.shk){u.shk=1;this.tag(u,'shaken');}else if(u.mor>=72)u.shk=0;
-        if(ERA_ID!=='sea'&&!u.rout&&u.mor<22){u.rout=true;u.dest=null;u.focus=0;u.follow=0;u.ch=null;u.dug=false;u.form=FRM[u.type]?'line':u.form;this.ev.push({k:'tag',id:u.id,tag:'broken'});if(u.side==='P')this.ev.push({k:'alert',msg:u.name+' has broken and is falling back to the flag.',bad:1});else this.ev.push({k:'alert',msg:(FAC&&FAC.E[u.type]?FAC.E[u.type][1].replace(/^./,c=>c.toUpperCase()):'Enemy '+T[u.type].name.toLowerCase())+' have broken and are running.'});}
+        if(ERA_ID!=='sea'&&!u.rout&&u.mor<22&&u.side==='P'&&!this.L.base){if(!u.wav){u.wav=1;this.tag(u,'shaken');this.ev.push({k:'alert',msg:u.name+' is wavering but holds its ground. Pull it back if you want it out.',bad:1});}}else if(u.wav&&u.mor>=52)u.wav=0;
+        if(ERA_ID!=='sea'&&!u.rout&&u.mor<22&&!(u.side==='P'&&!this.L.base)){u.rout=true;u.dest=null;u.focus=0;u.follow=0;u.ch=null;u.dug=false;u.form=FRM[u.type]?'line':u.form;this.ev.push({k:'tag',id:u.id,tag:'broken'});if(u.side==='P')this.ev.push({k:'alert',msg:u.name+' has broken and is falling back to the flag.',bad:1});else this.ev.push({k:'alert',msg:(FAC&&FAC.E[u.type]?FAC.E[u.type][1].replace(/^./,c=>c.toUpperCase()):'Enemy '+T[u.type].name.toLowerCase())+' have broken and are running.'});}
         if(u.rout){const fl=this.flee(u,hz);
           if(u.mor>=52&&(fl.near>11||nearHQ)){u.rout=false;u.post={x:u.x,z:u.z};u.stdy=this.t+6;u.face=u.cf=fl.ef;this.ev.push({k:'tag',id:u.id,tag:'rally'});if(u.side==='P')this.ev.push({k:'alert',msg:u.name+' has rallied.'});}
           else{this.moveTo(u,fl.x,fl.z,dt,1);continue;}}
@@ -1290,7 +1292,7 @@ let NAME0=null,FAC=null;
    CASUAL=1 node tools/balance/camp.cjs. Good orders are what tips it. */
 const COST={ww:{arty:75,tank:90,stug:130,rocket:20},rome:{sapper:35,bunker:70,mortar:30},med:{rifle:18,bunker:70,mortar:30},nap:{mortar:40}};
 const EXTRA={rifle:1,assault:1,para:1,cav:1,sapper:1,flame:1,tank:1,acar:1,rocket:1};
-const LEVELK={ww:[1,0.41,0.86,0.47,1.15,0.74,1.15,1.93,3.24,1.93,0.66,0.86,0.8,1.46,2.12],rome:[0.59,2.12,1.05,0.55,0.95,0.77,0.45,0.74,1.2,0.78,2.33,0.85,1.46,1.93,0.55],med:[0.32,0.86,2.12,0.26,0.8,0.47,0.55,1.1,0.47,0.47,0.85,1.46,0.47,0.41,0.26],nap:[0.32,2.12,1,0.41,0.83,0.47,0.64,0.74,1.39,0.47,0.29,0.5,0.34,0.8,0.35]};
+const LEVELK={ww:[0.96,0.39,0.83,0.45,1.1,0.71,1.1,1.85,3.11,1.85,0.63,0.83,0.77,1.4,2.04],rome:[0.49,1.94,0.96,0.53,0.77,0.83,0.39,0.96,0.83,0.55,3.94,0.77,1.16,1.4,0.53],med:[0.33,0.8,1.36,0.29,0.74,0.33,0.51,1.07,0.42,0.46,0.93,0.8,0.44,0.38,0.29],nap:[0.31,2.04,0.96,0.39,0.8,0.45,0.61,0.71,1.33,0.45,0.28,0.48,0.33,0.77,0.34]};
 function balance(e){for(const k in COST[e]||{})if(T[k])T[k].cost=COST[e][k];const K=LEVELK[e];if(!K)return;LEVELS.forEach((L,i)=>{const x=K[i]||1;if(L.s0===undefined)L.s0=L.supply;const d=x<1,a=L.mode==='attack';L.supply=Math.round(L.s0*Math.pow(x,d?a?.5:.2:.6)/5)*5;L.eh=Math.pow(x,d?a?-.3:-.15:-.4);L.em=d?Math.min(2.2,Math.pow(x,-.55)):1;});}
 function setEra(e){setEra1(e);balance(ERA_ID);}
 function setEra1(e){

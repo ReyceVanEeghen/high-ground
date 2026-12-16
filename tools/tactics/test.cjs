@@ -35,3 +35,12 @@ test('Napoleonic: you lead French regiments against British ones; other eras kee
   assert.match(b.add('P','rifle',0,10).name,/Ligne$/);assert.match(b.add('E','rifle',0,-10).name,/Foot$/);assert.match(b.add('E','cav',5,-10).name,/Light Dragoons$/);
   SIM.setEra('ww');assert.equal(SIM.FAC,null);SIM.setEra('nap');});
 test('drill buttons only offered for Napoleonic infantry',()=>{assert.match(fn('renderCmd'),/ERA==='nap'&&fi\.length/);});
+const ww=()=>{const{SIM}=load();SIM.setEra('ww');const b=new SIM.Battle(SIM.LEVELS[0],5);b.start();for(const u of b.units)if(u.type!=='hq')u.alive=false;b.units=b.units.filter(u=>u.alive);return{SIM,b};};
+test('your troops never fall back without an order: a broken unit stands, the enemy still runs',()=>{const{b}=ww();
+  const u=b.add('P','rifle',0,10);u.order='hold';u.post={x:0,z:10};u.mor=10;const e=b.add('E','rifle',0,-20);e.mor=10;
+  for(let i=0;i<30;i++){b.step(1/15);b.ev.length=0;}assert.equal(u.rout,false);assert.ok(Math.hypot(u.x,u.z-10)<1,'stood its ground');assert.equal(e.rout,true);});
+test('your horses stand where a charge ends instead of riding back',()=>{const{b}=ww();
+  const c=b.add('P','cav',0,20);c.order='hold';c.post={x:0,z:20};const e=b.add('E','sniper',0,4);e.order='hold';e.post={x:0,z:4};
+  for(let i=0;i<15*8;i++){b.step(1/15);b.ev.length=0;}assert.ok(Math.hypot(c.post.x,c.post.z-20)>4,'post moved to where the charge ended ('+JSON.stringify(c.post)+')');});
+test('machine guns, tanks and armour shred horses; a horse riding into steel is hurt',()=>{const{SIM,b}=ww();
+  assert.ok(SIM.M.gunner.cav>=3&&SIM.M.tank.cav>=2.5&&SIM.M.acar.cav>=2);const c=b.add('P','cav',0,0),t=b.add('E','tank',0,-1.5);c.run=15;c.face=Math.PI;t.face=0;const h=c.hp;b.cavHit(c);assert.ok(c.hp<=h-40,'cav took '+(h-c.hp));});
