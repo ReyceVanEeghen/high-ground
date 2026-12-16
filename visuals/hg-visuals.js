@@ -39,7 +39,7 @@ shadow=(HGT(.30,.12)+HGT(-.42,.36)+HGT(.06,-.62)+HGT(.70,-.30)+HGT(-.78,-.28)+HG
 `+c.slice(b);}
 const inj=H.inj=s=>{for(const k in U)if(!s.uniforms[k])s.uniforms[k]=U[k];};
 T.Material.prototype.onBeforeCompile=function(s){inj(s);};let key0=0;
-const hook=H.hook=(m,f)=>{const k='hgv'+(++key0);m.onBeforeCompile=s=>{inj(s);f(s);};m.customProgramCacheKey=()=>k;return m;};
+const hook=H.hook=(m,f,key)=>{const k=key||'hgv'+(++key0);m.onBeforeCompile=s=>{inj(s);f(s);};m.customProgramCacheKey=()=>k;return m;};
 
 /* ---------- noise ---------- */
 const NT=new Float32Array(65536);{let s=8123;for(let i=0;i<65536;i++){s=s*16807%2147483647;NT[i]=s/2147483647;}}
@@ -223,7 +223,7 @@ const kitF=H.kitF=s=>{Object.assign(s.uniforms,{kA:{value:tex.kitA},kN:{value:te
  s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray kA,kN;varying float vL;varying vec2 vK;varying vec3 vKP;\n'+s.fragmentShader.replace('#include <map_fragment>',`float lay=floor(vL+.5);vec3 kn=vec3(.5,.5,.8);float kh=0.;if(lay>=0.){vec4 a=texture(kA,vec3(vK,lay));diffuseColor.rgb*=pow(a.rgb,vec3(2.2))*(lay==${'PAINT'}.||lay==${'CLOTH'}.||lay==${'LEATH'}.||lay==${'HESS'}.||lay==${'OUTF'}.?3.1:1.);kn=texture(kN,vec3(vK,lay)).rgb;}`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(kn.b,.3,1.);').replace('#include <normal_fragment_maps>',`if(lay>=0.){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vK),s1=dFdy(vK);vec3 N=normal,a=cross(q1,N),b=cross(N,q0);vec3 t=a*s0.x+b*s1.x,bt=a*s0.y+b*s1.y;float dt=max(dot(t,t),dot(bt,bt));float sc=dt==0.?0.:inversesqrt(dt);vec2 m=(kn.rg*2.-1.);normal=normalize(t*(m.x*sc)-bt*(m.y*sc)+N);}`)
   .replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse, opacity );').replace(/PAINT/g,H.kitL.paint).replace(/CLOTH/g,H.kitL.cloth).replace(/LEATH/g,H.kitL.leather).replace(/HESS/g,H.kitL.hessian).replace(/OUTF/g,H.kitL.outfit);};
-H.kitMat=o=>hook(new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,...o}),kitF);
+H.kitMat=o=>hook(new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,...o}),kitF,'kit');
 /** box-projected static mesh builder: b.box(layer,colour,w,h,d,x,y,z,rx,ry,rz), b.prism, b.add(prop geometry) */
 H.builder=()=>{const P=[],N=[],Uv=[],K=[],A=[],m=new T.Matrix4(),e=new T.Euler(),qq=new T.Quaternion(),v=new T.Vector3(),n=new T.Vector3(),c=new T.Color();const push=(pts,nn,l,col,sc,ao)=>{c.set(col);for(const p of pts){v.set(...p).applyMatrix4(m);n.set(...nn).transformDirection(m);P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);const a=Math.abs(nn[0]),b=Math.abs(nn[1]),d=Math.abs(nn[2]);const u=a>=b&&a>=d?[p[2],p[1]]:b>=d?[p[0],p[2]]:[p[0],p[1]];Uv.push(u[0]*sc,-u[1]*sc);const k=ao?ao(p):1;K.push(c.r*k,c.g*k,c.b*k);A.push(H.kitL[l]);}};
  const at=(x,y,z,rx,ry,rz)=>m.compose(v.set(x,y,z).clone(),qq.setFromEuler(e.set(rx||0,ry||0,rz||0,'YXZ')),new T.Vector3(1,1,1));const quad=(a,b,d,f,l,col,sc,ao)=>{const x=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).cross(new T.Vector3(f[0]-a[0],f[1]-a[1],f[2]-a[2])).normalize();push([a,b,d,a,d,f],[x.x,x.y,x.z],l,col,sc,ao);};
@@ -299,7 +299,9 @@ const QL=[{dpr:2,gr:1,sh:4096},{dpr:1.35,gr:.72,sh:2048},{dpr:1,gr:.48,sh:2048},
 H.setQ=l=>{l=H.q=Math.max(H.qMin||0,Math.min(3,l|0));const q=QL[l],d=Math.min(window.devicePixelRatio||1,coarse?Math.min(q.dpr,1.6):q.dpr);if(Math.abs(R.getPixelRatio()-d)>.01)R.setPixelRatio(d);const s=coarse?Math.min(2048,q.sh):q.sh;if(s!==shS){shS=s;sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}grK=-1;};
 let grK=-1;H.thin=d=>{if(!G)return;const k=QL[H.q].gr*(1-.58*ss(48,100,d)),r=Math.round(k*25);if(r===grK&&G===H._tg)return;grK=r;H._tg=G;G.traverse(o=>{if(o.userData.grass){const g=o.geometry;if(g.userData.full===undefined)g.userData.full=g.instanceCount;g.instanceCount=Math.ceil(g.userData.full*k);}});};
 H.lodTrees=()=>{if(!G)return;const p=CAM.position,far=H.q>1?46:H.q?62:80;for(const o of G.children)if(o.userData.tl){const c=o.userData.tc,w=Math.hypot(p.x-c[0],p.y-c[1],p.z-c[2])-c[3]>far?1:0;if(o.userData.tw!==w){o.userData.tw=w;o.geometry=o.userData.tl[w];}}};
-H.tune=ms=>{if(document.hidden||ms>400){qt=qn=0;return;}if(qhold>0){qhold-=ms/1000;return;}qt+=ms;qn++;if(qt<1600)return;const a=qt/qn;qt=qn=0;if(a>25&&H.q<3){H.setQ(H.q+1);qhold=1.2;}};
+const qb=[];let qgood=0,qfail=[0,0,0,0];
+/** judge by the typical frame, so a single hitch never costs resolution; climb back when there is room */
+H.tune=ms=>{if(document.hidden||ms>250){qb.length=0;return;}if(qhold>0){qhold-=ms/1000;return;}qb.push(ms);if(qb.length<90)return;qb.sort((x,y)=>x-y);const p=qb[54],p9=qb[81];qb.length=0;if(p>21.5&&H.q<3){qfail[H.q]++;H.setQ(H.q+1);qhold=1.5;qgood=0;}else if(p<17.6&&p9<21){if(++qgood>=4&&H.q>(H.qMin||0)&&qfail[H.q-1]<2){H.setQ(H.q-1);qhold=1.5;qgood=0;}}else qgood=0;};
 })();
 /* Re-cuts the game's primitive models for the new material: bevelled boxes, rounder cylinders, texture projection, material layers. */
 (()=>{const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const hi={};
