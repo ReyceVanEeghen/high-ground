@@ -58,13 +58,13 @@ const mb = el('button', 'mBase', 'Base battle'); mb.className = 'ib on'; documen
 
 /* ---------- Setup ---------- */
 function openSetup() {
-  K.initAudio(); const era = ERANAME[K.ERA] ? K.ERA : 'ww', row = (name, key, list, cur) => '<div><div class="k">' + name + '</div><div class="bseg" role="group" aria-label="' + name + '">' + list.map(([k, t]) => '<button data-g="' + key + '" data-v="' + k + '"' + (k === cur ? ' class="on" aria-pressed="true"' : '') + '>' + t + '</button>').join('') + '</div></div>';
+  K.initAudio(); if (setup.hidden) snd('bb_open'); const era = ERANAME[K.ERA] ? K.ERA : 'ww', row = (name, key, list, cur) => '<div><div class="k">' + name + '</div><div class="bseg" role="group" aria-label="' + name + '">' + list.map(([k, t]) => '<button data-g="' + key + '" data-v="' + k + '"' + (k === cur ? ' class="on" aria-pressed="true"' : '') + '>' + t + '</button>').join('') + '</div></div>';
   setup.innerHTML = '<div class="sheet"><h2>Base battle</h2><p class="sub">Put up buildings, train an army and take the ridge. Hold it until you lead by ' + H.score.lead + ' points, or destroy the enemy headquarters.</p>' +
-    row('Era', 'era', Object.entries(ERANAME), era) + row('Ground', 'map', Object.entries(MAPS).map(([k, m]) => [k, m.name]), cfg.map) + row('Enemy general', 'level', Object.entries(LV).map(([k, m]) => [k, m.name]), cfg.level) +
+    row('Era', 'era', Object.entries(ERANAME), era) + '<div><div class="k">Ground</div><div class="bmaps" role="group" aria-label="Ground">' + Object.entries(MAPS).map(([k, m]) => '<button data-g="map" data-v="' + k + '"' + (k === cfg.map ? ' class="on" aria-pressed="true"' : '') + '><canvas data-m="' + k + '"></canvas><span>' + m.name + '</span></button>').join('') + '</div></div>' + row('Enemy general', 'level', Object.entries(LV).map(([k, m]) => [k, m.name]), cfg.level) +
     '<p class="sub">At every level the enemy pays the same prices and earns the same income as you. A harder general just plays better.</p><div class="go"><button class="btn ghost" id="bsBack">Back</button><button class="btn" id="bsGo">Start battle</button></div></div>';
   setup.hidden = false;
-  setup.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; if (g === 'era') K.setEra(v); else { cfg[g] = v; keep(); } openSetup(); });
-  $('bsBack').onclick = () => { setup.hidden = true; }; $('bsGo').onclick = () => { setup.hidden = true; LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level); K.startLevel('base'); };
+  setup.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { snd('bb_tap'); const g = b.dataset.g, v = b.dataset.v; if (g === 'era') K.setEra(v); else { cfg[g] = v; keep(); } openSetup(); });
+  $('bsBack').onclick = () => { snd('bb_tap'); setup.hidden = true; }; setup.querySelectorAll('canvas').forEach(c => J.thumb(c, c.dataset.m)); $('bsGo').onclick = () => { setup.hidden = true; LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level); K.startLevel('base'); };
 }
 
 /* ---------- Starting and leaving ---------- */
@@ -74,7 +74,7 @@ K.startLevel = function (i) {
   if (!LEVELS.base || LEVELS.base.era !== K.ERA) LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level);
   start0(i); const L = LEVELS.base, b0 = K.battle; if (!b0 || b0.L !== L || b0.eco) return; /* still loading the art: the page calls this again when it is ready */
   const b = new E.BaseBattle(L, (Date.now() & 0xffff) + 1); b.idx = 'base'; b.general = new E.General(b, 'E', L.level); b.phase = 'battle'; b.supply = 1e9; K.battle = b;
-  b.onSpawn = u => { if (u.side === 'P') { snd('place', u.x, u.z); K.ringFx(u.x, u.z, 1.8, 0x5fd07a, K.clock, .9, false); } }; b.onHorn = () => snd('charge');
+  b.onSpawn = u => { if (u.side === 'P') { K.ringFx(u.x, u.z, 1.8, 0x5fd07a, K.clock, .9, false); } };
   if (HGV.on && HGV.ready) for (const s of ['P', 'E']) for (const k of L.units) K.preQ.push([k, s, b]);
   document.body.classList.add('bm'); rally = false; qSig = tSig = ''; hT = 0; bR.classList.remove('on'); K.paintZone(null); placeMarks(); K.endIntro();
   $('hudMode').className = 'pill grand'; $('hudMode').textContent = LV[L.level].name; $('hudName').textContent = L.name; K.renderTray(); tick(1, true);
@@ -90,7 +90,7 @@ K.renderTray = function () {
   const b = K.battle, R = b.R, t = $('tray'), keepX = t.scrollLeft;
   t.innerHTML = Object.keys(R.units).map(k => '<button class="card" data-kind="unit" data-k="' + k + '">' + icon(k) + '<span class="nm">' + T[k].name + '</span><span class="ct"></span><span class="cdn" hidden></span></button>').join('') +
     KINDS.map((k, i) => '<button class="card bld' + (i ? '' : ' first') + '" data-kind="unit" data-b="' + k + '" data-k="' + E.BT[k] + '">' + bsvg(k) + '<span class="nm">' + R.names[k] + '</span><span class="ct"></span><span class="cdn" hidden></span></button>').join('');
-  t.querySelectorAll('.card').forEach(c => c.onclick = () => { const bk = c.dataset.b, r = bk ? b.build('P', bk) : b.train('P', c.dataset.k); if (typeof r === 'string') K.toast(r + '.', 1); else { snd('place'); hT = 0; if (bk) K.logMsg('Building a ' + R.names[bk] + '.'); } });
+  t.querySelectorAll('.card').forEach(c => c.onclick = () => { const bk = c.dataset.b, r = bk ? b.build('P', bk) : b.train('P', c.dataset.k); if (typeof r === 'string') { K.toast(r + '.', 1); snd('bb_deny'); J.pop(c, 'nope'); } else { if (!bk) snd('bb_queue'); J.pop(c, 'pop'); hT = 0; if (bk) K.logMsg('Building a ' + R.names[bk] + '.'); } });
   $('btnStart').hidden = $('btnUndo').hidden = true; t.scrollLeft = keepX; tSig = ''; K.trayCue();
 };
 function cards() {
@@ -122,7 +122,7 @@ function queues() {
         p.queue.map((k, i) => '<button data-x="' + i + '" title="Remove from the queue" aria-label="' + T[k].name + ' waiting. Press to remove.">' + icon(k) + '</button>').join('') + (p.wait ? '<em class="w">' + (p.wait === 'army limit' ? 'Army is full' : 'Needs ' + p.wait) + '</em>' : !p.cur && !p.queue.length ? '<em>Idle</em>' : '') +
         '<button class="rep' + (p.repeat ? ' on' : '') + '" data-x="rep" aria-pressed="' + !!p.repeat + '" title="Keep training the same troop" aria-label="Repeat">&#8635;</button></div>'; }).join('');
     qBar.querySelectorAll('.bq').forEach(q => { const p = l[+q.dataset.n]; q.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { const v = x.dataset.x;
-      if (v === 'rep') { const k = p.repeat ? null : p.cur ? p.cur.k : p.queue[0] || p.last; if (!p.repeat && !k) { K.toast('Train something here first, then press repeat.', 1); return; } b.setRepeat(p, k); } else b.cancel('P', p, v === 'cur' ? 'cur' : +v); snd('place'); hT = 0; }); });
+      if (v === 'rep') { const k = p.repeat ? null : p.cur ? p.cur.k : p.queue[0] || p.last; if (!p.repeat && !k) { K.toast('Train something here first, then press repeat.', 1); snd('bb_deny'); return; } b.setRepeat(p, k); } else b.cancel('P', p, v === 'cur' ? 'cur' : +v); snd(v === 'rep' ? 'bb_tap' : 'bb_cancel'); hT = 0; }); });
   }
   l.forEach((p, n) => { const q = qBar.children[n], i = q && q.querySelector('i'); if (!i) return; i.style.width = (p.cur ? 1 - Math.max(0, p.cur.left) / p.cur.total : p.up ? 0 : 1 - p.left / p.total) * 100 + '%'; });
 }
@@ -133,20 +133,26 @@ K.updateHud = function (dt) {
   badges();
   for (const u of b.units) if (u.bld && u.alive) { const v = vis.get(u.id); if (!v) continue; const p = b.eco[u.side].plots.find(q => q && q.id === u.id), k = p && !p.up ? .25 + .75 * (1 - p.left / p.total) : 1; if (v.hgk !== k) { v.hgk = k; v.body.scale.y = k; } }
 };
-/* a gold badge over your squads while three different troops stand together */
-let badgeM = null; function badges() {
-  const b = K.battle; if (!badgeM) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#0f1c24'; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); x.fillStyle = '#f0c56a'; for (const [px, py] of [[32, 19], [20, 41], [44, 41]]) { x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); } badgeM = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }); }
-  let n = 0, all = 0; for (const u of b.units) { if (u.side !== 'P' || u.bld || !u.alive) continue; all++; if (u.arms) n++; const v = vis.get(u.id); if (!v) continue; if (u.arms && !v.badge) { v.badge = new THREE.Sprite(badgeM); v.badge.renderOrder = 12; v.g.add(v.badge); } if (v.badge) { v.badge.visible = !!u.arms; const k = HGV.on ? Math.max(.3, Math.min(1.1, K.camera.position.distanceTo(v.g.position) / 34)) : 1; v.badge.scale.set(.85 * k, .85 * k, 1); v.badge.position.y = (u.type === 'cav' ? 4.4 : 3.5) + .75 * k; } }
+/* one badge over a squad: a white flag when it has broken (both sides), an orange mark when it wavers, gold dots while three different troops stand together */
+let badgeM = null; function badgeArt() {
+  const art = f => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.lineJoin = x.lineCap = 'round'; f(x); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }); }, disc = (x, c) => { x.fillStyle = c; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); };
+  return { mix: art(x => { disc(x, '#0f1c24'); x.fillStyle = '#f0c56a'; for (const [a, b] of [[32, 19], [20, 41], [44, 41]]) { x.beginPath(); x.arc(a, b, 9, 0, 7); x.fill(); } }),
+    waver: art(x => { x.fillStyle = '#0f1c24'; x.beginPath(); x.moveTo(32, 3); x.lineTo(62, 58); x.lineTo(2, 58); x.closePath(); x.fill(); x.fillStyle = '#ffa53a'; x.beginPath(); x.moveTo(32, 12); x.lineTo(54, 53); x.lineTo(10, 53); x.closePath(); x.fill(); x.fillStyle = '#0f1c24'; x.fillRect(29, 26, 6, 14); x.fillRect(29, 43, 6, 6); }),
+    rout: art(x => { x.strokeStyle = '#0f1c24'; x.lineWidth = 11; x.beginPath(); x.moveTo(13, 58); x.lineTo(13, 8); x.stroke(); x.beginPath(); x.moveTo(13, 9); x.quadraticCurveTo(30, 2, 42, 11); x.quadraticCurveTo(50, 16, 58, 11); x.lineTo(58, 36); x.quadraticCurveTo(50, 42, 40, 36); x.quadraticCurveTo(28, 29, 13, 36); x.closePath(); x.stroke(); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#d8c9a6'; x.lineWidth = 5; x.beginPath(); x.moveTo(13, 58); x.lineTo(13, 8); x.stroke(); }) };
+}
+function badges() {
+  const b = K.battle; badgeM = badgeM || badgeArt(); let n = 0, all = 0;
+  for (const u of b.units) { if (u.bld || !u.alive) continue; if (u.side === 'P') { all++; if (u.arms) n++; } const v = vis.get(u.id); if (!v) continue; const k = u.rout ? 'rout' : u.mor !== undefined && u.mor < 48 ? 'waver' : u.side === 'P' && u.arms ? 'mix' : ''; if (k && !v.badge) { v.badge = new THREE.Sprite(badgeM[k]); v.badge.renderOrder = 12; v.g.add(v.badge); } if (!v.badge) continue; v.badge.visible = !!k; if (!k) continue; v.badge.material = badgeM[k]; const q = K.hgBar(v) * (k === 'rout' ? 1.5 : k === 'waver' ? 1.05 : .8); v.badge.scale.set(q, q, 1); v.badge.position.y = (u.type === 'cav' ? 4.4 : 3.5) + .35 * K.hgBar(v) + q * .55 + (k === 'rout' ? Math.abs(Math.sin(K.clock * 6)) * .25 : 0); }
   const t = $('bsA'), s = all ? n + ' of ' + all + ' squads mixed: +' + Math.round((H.arms.dmg - 1) * 100) + '% damage' : ''; if (t.textContent !== s) { t.textContent = s; t.classList.toggle('lit', n > 0); }
 }
 /* buildings are not troops, so the order buttons leave them out */
 K.renderCmd0 = function () { if (!on()) return cmd0(); const b = K.battle, all = b.units; b.units = all.filter(u => !u.bld); try { cmd0(); } finally { b.units = all; } };
 
 /* ---------- Rally point and taps ---------- */
-bR.onclick = () => { if (!on()) return; rally = !rally; bR.classList.toggle('on', rally); if (rally) K.hint('Tap the ground where new troops should gather.'); };
+bR.onclick = () => { if (!on()) return; rally = !rally; bR.classList.toggle('on', rally); snd('bb_tap'); if (rally) K.hint('Tap the ground where new troops should gather.'); };
 K.tapAt = function (p, own, cx, cy) {
   if (!on()) return tap0(p, own, cx, cy); const b = K.battle;
-  if (rally) { if (p) { b.setRally('P', p.x, p.z); rally = false; bR.classList.remove('on'); placeRally(); snd('place'); K.ringFx(p.x, p.z, 2.4, 0x5fd07a, K.clock, 1.1, false); K.logMsg('New troops will gather here.'); } return; }
+  if (rally) { if (p) { b.setRally('P', p.x, p.z); rally = false; bR.classList.remove('on'); placeRally(); snd('bb_rally'); K.ringFx(p.x, p.z, 2.4, 0x5fd07a, K.clock, 1.1, false); K.logMsg('New troops will gather here.'); } return; }
   if (own && own.bld) { if (!selU.size) { pick = own.id; pickT = 3; hT = 0; if (own.bld === 'dep') K.logMsg(b.R.names.dep + ': more income, storage and free army slots.'); return; } own = null; }
   tap0(p, own, cx, cy);
 };
@@ -221,6 +227,7 @@ K.showResult = function () {
     '</table><p class="sub">' + LV[b.L.level].name + ', ' + b.L.name + '. Battle time ' + K.fmt(b.t) + '.</p><div class="go"><button class="btn ghost" id="brMap">Map</button><button class="btn ghost" id="brSet">Change setup</button><button class="btn" id="brAgain">Fight again</button></div></div>';
   $('result').hidden = false; $('brMap').onclick = () => K.showMap(); $('brSet').onclick = () => { K.showMap(); openSetup(); }; $('brAgain').onclick = () => K.startLevel('base');
 };
-window.__hgBase = { E, openSetup, get on() { return on(); } };
+const J = window.HG_JUICE ? window.HG_JUICE(K, { E, on, H, FIELD }) : { pop() {}, thumb() {} };
+window.__hgBase = { J, K, E, openSetup, get on() { return on(); } };
 };
 })();
