@@ -1,0 +1,4 @@
+// node tools/base/allspam.cjs <n> : every troop alone against its era's own general (ERA=.. and ONLY=cav,tank to pick)
+const {run}=require('./league.cjs'),R=require('../../base/hg-rules.js'),M=Object.keys(R.MAPS);
+(async()=>{const n=+(process.argv[2]||32);for(const era of (process.env.ERA||'ww,rome,nap,med').split(',')){const line=[];for(const k in R.ERAS[era].units){if(process.env.ONLY&&!process.env.ONLY.split(',').includes(k))continue;const u=R.ERAS[era].units[k],basic=Object.keys(R.ERAS[era].units)[0],plan={build:u.from==='fac'?['fac','dep','dep','fac']:['dep','bar','dep','bar'],mix:{[k]:.9,[basic]:.08}};
+const o=await run(Array.from({length:n},(_,i)=>({era,map:M[(i>>1)%M.length],seed:300+(i>>1),P:'hard',E:'hard',planP:i%2?undefined:plan,planE:i%2?plan:undefined,tag:i%2})));line.push(k+' '+Math.round(100*o.filter(r=>(r.win==='P')===!r.tag).length/n)+'%');}console.log('one-troop',era,line.join(' | '));}})();
