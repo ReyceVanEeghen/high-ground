@@ -1,0 +1,3 @@
+nap formation changes  you:   | enemy: 
+nap infantry seconds in each  you: line 80140  | enemy: line 77338
+nap trample events 743

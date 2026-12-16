@@ -1,0 +1,3 @@
+nap formation changes  you: column 799, wedge 550, square 489, line 640  | enemy: column 957, line 796, square 439, wedge 367
+nap infantry seconds in each  you: line 80503, square 1405, column 661  | enemy: column 4865, line 89212, square 1385
+nap trample events 108
