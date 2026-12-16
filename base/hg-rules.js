@@ -12,7 +12,7 @@ const SHARED = {
   refit: { perSec: .05, price: .5, unhurt: 5 }, hqTrain: .5,
   capture: { secs: 6, ridge: 10, supply: 8 },
   score: { from: 60, lead: 140, clock: 420 },
-  arms: { near: 15, need: 3, dmg: 1.12 },                     // combined arms: three jobs fighting close together hit harder
+  arms: { near: 18, need: 3, dmg: 1.15, guard: .85 },                     // combined arms: three different troops close together deal 15% more and take 15% less
 };
 const B = (bar, fac, dep) => ({ bar, fac, dep });
 const ERAS = {

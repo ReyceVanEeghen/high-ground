@@ -126,7 +126,7 @@ class BaseBattle extends SIM.Battle {
   }
   /** Troops of three different jobs fighting close together cover for each other. Recounted twice a second. */
   combined() {
-    for (const u of this.units) { if (!u.alive || u.bld) continue; const r = this.R.units[u.type], seen = {}; if (!r) continue; let n = 0; for (const q of this.units) { if (!q.alive || q.side !== u.side || q.bld || q.rout) continue; const w = this.R.units[q.type]; if (!w || seen[w.role] || hyp(q.x - u.x, q.z - u.z) > H.arms.near) continue; seen[w.role] = 1; n++; } u.arms = n >= H.arms.need; }
+    for (const u of this.units) { if (!u.alive || u.bld) continue; const r = this.R.units[u.type], seen = {}; if (!r) continue; if (this.noArms === u.side) { u.arms = false; continue; } let n = 0; for (const q of this.units) { if (!q.alive || q.side !== u.side || q.bld || q.rout) continue; const w = this.R.units[q.type]; if (!w || seen[w.role] || hyp(q.x - u.x, q.z - u.z) > H.arms.near) continue; seen[w.role] = 1; n++; } u.arms = n >= H.arms.need; }
   }
   refit(dt) {
     for (const u of this.units) {
@@ -136,27 +136,33 @@ class BaseBattle extends SIM.Battle {
     if (this.R.hungry) for (const s of ['P', 'E']) if (this.eco[s].dry) for (const u of this.units) if (u.alive && u.side === s && u.mor < 100 && !u.bld) u.mor = Math.max(0, u.mor - 2.7 * dt);
   }
   hurt(u, d) {
-    const was = u.alive, n = this.ev.length, atk = this._src; if (atk && atk.arms && atk.side !== u.side) d *= H.arms.dmg; super.hurt(u, d);
+    const was = u.alive, n = this.ev.length, atk = this._imp ? this.striker(u) : this._src; if (atk && atk.arms && atk.side !== u.side) d *= H.arms.dmg; if (u.arms) d *= H.arms.guard; super.hurt(u, d);
     if (!was || u.alive) return; const s = FOE[u.side], e = this.eco[s];
     if (u.bld) { const o = this.eco[u.side]; this.ev.push({ k: 'boom', x: u.x, z: u.z, r: 5 }); if (u.bld === 'hq') { this._real = true; this.done(u.side === 'E', 'hq'); } else { const i = o.plots.findIndex(b => b && b.id === u.id); if (i >= 0) o.plots[i] = null; this.ev.push({ k: 'alert', msg: u.side === 'P' ? 'Your ' + this.R.names[u.bld] + ' has fallen.' : 'You destroyed an enemy ' + this.R.names[u.bld] + '.', bad: u.side === 'P' ? 1 : 0 }); } for (let i = n; i < this.ev.length; i++) if (this.ev[i].k === 'coin') this.ev.splice(i--, 1); return; }
     const r = this.R.units[u.type]; if (!r || !e) return; e.kills++; const g = Math.round(sum(r.cost) * H.killPay * (this.points[0].owner === u.side ? H.killPayBehind : 1)); e.res[1] += g; e.earned[1] += g;
     for (let i = n; i < this.ev.length; i++) if (this.ev[i].k === 'coin') this.ev[i].n = g;
   }
-  fire(u, tp, inb, ind, dt) { this._src = u; super.fire(u, tp, inb, ind, dt); this._src = null; }
+  fire(u, tp, inb, ind, dt) { const n = this.dq ? this.dq.length : 0; this._src = u; super.fire(u, tp, inb, ind, dt); this._src = null; if (this.dq) for (let i = n; i < this.dq.length; i++) this.dq[i].src = { side: u.side, arms: u.arms }; }
+  /* arrows and musket balls land later, so they remember who loosed them */
+  flushDQ() { const D = this.dq; if (!D) return; for (let i = D.length - 1; i >= 0; i--) { const q = D[i]; if (q.t > this.t) continue; D.splice(i, 1); const e = this.by.get(q.id); if (e && e.alive) { this._src = q.src || null; this.hurt(e, q.d); this._src = null; } } }
+  cavHit(u) { this._src = u; super.cavHit(u); this._src = null; }
+  /* the campaign doesn't say who struck a melee blow, but it stamps the attacker just before the hit */
+  impacts() { this._imp = true; super.impacts(); this._imp = false; }
+  striker(u) { for (const a of this.units) if (a.side !== u.side && a.imp && a.imp[u.id] === this.t) { const s = a.impS || (a.impS = {}); if (s[u.id] !== this.t) { s[u.id] = this.t; return a; } } return null; }
   explode(p) { this._src = p.armed ? { side: p.side, arms: true } : null; super.explode(p); this._src = null; }
   ai() {}
   /** Whoever stands first in the list moves and shoots first, so the list is reshuffled every second. */
   shuffle() { const a = this.units; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } }
   setForm(u, f) { if (u.side === 'P' && !this._auto) u.formSet = true; return super.setForm(u, f); }
-  /** Squads that hold a spot fight back the same way on both sides; the campaign only gives this reflex to the player. */
+  /** Squads that hold a spot fight back by one rule for both sides. The campaign's own version is for the player only, so it is switched off here (hf 2) and this one runs instead. */
   reflex() {
     const us = this.units;
     for (const u of us) {
-      if (!u.alive || u.side !== 'E' || u.bld) continue; const tp = T[u.type]; if (!tp.speed || u.rout || u.focus || u.dest || u.follow || u.hf || u.order !== 'hold' || GUN[u.type] || u.ch) continue;
+      if (!u.alive || u.bld || u.hf === 1) continue; const tp = T[u.type]; if (!tp.speed || u.rout || u.focus || u.dest || u.follow || u.hf || u.order !== 'hold' || GUN[u.type] || u.ch) continue;
       if (u.type === 'cav') {
         if (this.t - (u.hurtT === undefined ? -9 : u.hurtT) < 2.5 && (u.rsT || 0) < this.t) { u.rsT = this.t + 1; let b = null, s = 48; for (const e of us) { if (!e.alive || e.side === u.side || e.type === 'mine') continue; const d = hyp(e.x - u.x, e.z - u.z); if (d < s) { s = d; b = e; } } if (b) { u.focus = b.id; continue; } }
         let b = null, s = 1e9; for (const e of us) { if (!e.alive || e.side === u.side || e.bld || e.type === 'tank' || e.type === 'acar' || e.type === 'bunker' || e.type === 'mine') continue; const d = hyp(e.x - u.x, e.z - u.z); if (d > 30 || hyp(e.x - u.post.x, e.z - u.post.z) > 34) continue; const w = d * (CW[e.type] || 1); if (w < s) { s = w; b = e; } }
-        if (b) { const dx = b.x - u.x, dz = b.z - u.z, d = hyp(dx, dz) || 1; u.ch = { x: clamp(b.x + dx / d * 8, -FX, FX), z: clamp(b.z + dz / d * 8, -FIELD.fz, FIELD.fz) }; u.cht = d / T.cav.speed + 2.5; if (this.t - (u.lastCh || -9) > 3.5) { u.lastCh = this.t; this.ev.push({ k: 'charge', id: u.id, side: 'E' }); } }
+        if (b) { const dx = b.x - u.x, dz = b.z - u.z, d = hyp(dx, dz) || 1; u.ch = { x: clamp(b.x + dx / d * 8, -FX, FX), z: clamp(b.z + dz / d * 8, -FIELD.fz, FIELD.fz) }; u.cht = d / T.cav.speed + 2.5; if (this.t - (u.lastCh || -9) > 3.5) { u.lastCh = this.t; this.ev.push({ k: 'charge', id: u.id, side: u.side }); } }
         continue; }
       if ((u.auT || 0) > this.t) continue; u.auT = this.t + 1.2; const rg = tp.range || 0, hot = this.t - (u.hurtT === undefined ? -9 : u.hurtT) < 2.5; let b = null, q = tp.melee ? (hot ? 48 : 26) : rg + (hot ? 18 : 14);
       for (const e of us) { if (!e.alive || e.side === u.side || e.type === 'mine') continue; const d = hyp(e.x - u.x, e.z - u.z); if (d < q && (hot || hyp(e.x - u.post.x, e.z - u.post.z) < 38)) { q = d; b = e; } }
@@ -167,7 +173,7 @@ class BaseBattle extends SIM.Battle {
       const want = u.type === 'cav' ? (en < 34 ? 'wedge' : 'column') : near ? 'square' : 'line'; if (want !== u.form) { this._auto = true; this.setForm(u, want); this._auto = false; } }
   }
   step(dt) {
-    if (this.phase !== 'battle') return; const p0 = this.pending.length; this.shT = (this.shT || 0) - dt; if (this.shT <= 0) { this.shT = 1; this.shuffle(); } this.reflex(); super.step(dt); this.cap = 0; this.ever = false; if (this.phase !== 'battle') return;
+    if (this.phase !== 'battle') return; const p0 = this.pending.length; this.shT = (this.shT || 0) - dt; if (this.shT <= 0) { this.shT = 1; this.shuffle(); } this.reflex(); for (const u of this.units) if (u.side === 'P' && !u.hf) u.hf = 2; super.step(dt); for (const u of this.units) if (u.hf === 2) u.hf = 0; this.cap = 0; this.ever = false; if (this.phase !== 'battle') return;
     for (let i = Math.min(p0, this.pending.length); i < this.pending.length; i++) { const p = this.pending[i]; if (p.dmg && p.armed === undefined) { p.armed = false; for (const u of this.units) if (u.alive && u.arms && u.side === p.side && u.cd > 0 && GUN[u.type] && hyp(u.x - p.x, u.z - p.z) <= (T[u.type].range || 0) + 4 && Math.abs(u.cd - (T[u.type].shell ? T[u.type].shell.reload : 0)) < .05) { p.armed = true; break; } } }
     if (this.R.burn) for (const u of this.units) if (u.alive && VEHICLE[u.type] && this.eco[u.side].dry && u.moving) { const b = u.px === undefined ? null : [u.px, u.pz]; if (b) { u.x = (u.x + b[0]) / 2; u.z = (u.z + b[1]) / 2; } }
     for (const u of this.units) if (VEHICLE[u.type]) { u.px = u.x; u.pz = u.z; }
