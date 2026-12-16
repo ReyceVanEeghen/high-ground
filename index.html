@@ -3203,7 +3203,7 @@ function logMsg(m,bad){const l=$('log'),d=document.createElement('div');d.classN
 function toast(m,bad,ms){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},ms||1900);}
 function showMap(){
   screen='map';$('log').innerHTML='';if(typeof tut!=='undefined'&&tut>=0)tutGo(-1);battle=null;sel=null;selU.clear();trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;hideRet();clearFx();$('hud').hidden=true;$('brief').hidden=true;$('result').hidden=true;$('map').hidden=false;
-  const L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];buildWorld(L);cam.tx=0;cam.tz=0;cam.pitch=.7;cam.dist=defaultDist()*1.15;Object.assign(cs,cam);
+  const L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];if(!(HGV.on&&HGV.ready))buildWorld(L);cam.tx=0;cam.tz=0;cam.pitch=.7;cam.dist=defaultDist()*1.15;Object.assign(cs,cam);
   renderCampaign();
 }
 function drawTrail(){const tr=$('trail'),p=$('trailPath');if(!p)return;const r0=tr.getBoundingClientRect();let d='',px=0,py=0;
@@ -3343,7 +3343,7 @@ function updateHud(dt){
 }
 
 /* ---------- Loop ---------- */
-if(HGV.on)document.body.classList.add('hgv');if(HGV.on)HGV.begin(()=>{if(HGV.wait){const w=HGV.wait;HGV.wait=null;w();}else if(curL)buildWorld(curL);setTimeout(()=>HGV.needEras(),2500);});
+if(HGV.on)document.body.classList.add('hgv');if(HGV.on)HGV.begin(()=>{if(HGV.wait){const w=HGV.wait;HGV.wait=null;w();}else if(curL&&screen==='game')buildWorld(curL);setTimeout(()=>HGV.needEras(),2500);});
 function resize(){const w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();if(screen==='map')drawTrail();}
 addEventListener('resize',resize);
 const STEP=1/30,PACE=.62;let last=performance.now(),acc=0,hsT=0,hsPrev=0,hsAt=0;
