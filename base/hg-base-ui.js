@@ -58,6 +58,8 @@ const tr = document.querySelector('#hud .trayrow'); tr.parentNode.insertBefore(q
 setup.className = 'modal'; setup.hidden = true; document.body.appendChild(setup);
 const mb = el('button', 'mBase', 'Base battle'); mb.className = 'ib on'; document.querySelector('.mapbar').insertBefore(mb, $('mSet')); mb.onclick = () => openSetup();
 
+/** a troop's name for the nation you lead (playing the British, line infantry are Redcoats) */
+const tn = k => { const F = SIM.FAC, b = K.battle, s = b && b.facSide ? b.facSide('P') : 'P'; return (F && F[s] && F[s].troops && F[s].troops[k]) || T[k].name; };
 /* ---------- Setup ---------- */
 function openSetup() {
   K.initAudio(); const era = ERANAME[K.ERA] ? K.ERA : 'ww', row = (name, key, list, cur) => '<div><div class="k">' + name + '</div><div class="bseg" role="group" aria-label="' + name + '">' + list.map(([k, t]) => '<button data-g="' + key + '" data-v="' + k + '"' + (k === cur ? ' class="on" aria-pressed="true"' : '') + '>' + t + '</button>').join('') + '</div></div>';
@@ -91,7 +93,7 @@ const coins = (c, r, up) => c.map((v, i) => v ? '<span class="' + (r && r[i] < v
 K.renderTray = function () {
   if (!on()) return tray0();
   const b = K.battle, R = b.R, t = $('tray'), keepX = t.scrollLeft;
-  t.innerHTML = Object.keys(R.units).map(k => '<button class="card" data-kind="unit" data-k="' + k + '">' + icon(k) + '<span class="nm">' + T[k].name + '</span><span class="ct"></span><span class="cdn" hidden></span></button>').join('') +
+  t.innerHTML = Object.keys(R.units).map(k => '<button class="card" data-kind="unit" data-k="' + k + '">' + icon(k) + '<span class="nm">' + tn(k) + '</span><span class="ct"></span><span class="cdn" hidden></span></button>').join('') +
     KINDS.map((k, i) => '<button class="card bld' + (i ? '' : ' first') + '" data-kind="unit" data-b="' + k + '" data-k="' + E.BT[k] + '">' + bsvg(k) + '<span class="nm">' + R.names[k] + '</span><span class="ct"></span><span class="cdn" hidden></span></button>').join('');
   t.querySelectorAll('.card').forEach(c => c.onclick = () => { const bk = c.dataset.b, r = bk ? b.build('P', bk) : b.train('P', c.dataset.k); if (typeof r === 'string') K.toast(r + '.', 1); else { snd('place'); hT = 0; if (bk) K.logMsg('Building a ' + R.names[bk] + '.'); } });
   $('btnStart').hidden = $('btnUndo').hidden = true; t.scrollLeft = keepX; tSig = ''; K.trayCue();
@@ -102,7 +104,7 @@ function cards() {
     if (bk) { if (b.plotsOf('P', bk).length >= H.max[bk]) no = 'Max'; else if (b.eco.P.plots.every(Boolean)) no = 'No plot'; } else if (R.units[k].from === 'fac' && !b.plotsOf('P', 'fac').some(q => q.up)) no = 'no';
     const s = p.join() + p.map((v, i) => res[i] < v ? 1 : 0).join('') + no + up + (bk && busy); sig += s + '|'; return [c, p, up, no, bk]; });
   if (sig === tSig) return; tSig = sig;
-  for (const [c, p, up, no, bk] of rows) { c.querySelector('.ct').innerHTML = no && no !== 'no' ? no : coins(p, res, up); c.dataset.no = no || (bk && busy) ? 1 : ''; const n = bk ? R.names[bk] : T[c.dataset.k].name; c.setAttribute('aria-label', (bk ? 'Build ' : 'Train ') + n + ', ' + p.map((v, i) => v ? v + ' ' + R.res[i] : '').filter(Boolean).join(', ') + (no === 'no' ? '. Needs a ' + R.names.fac : '')); c.title = bk ? n : T[c.dataset.k].blurb + (up ? ' The more you have, the more the next one costs.' : ''); }
+  for (const [c, p, up, no, bk] of rows) { c.querySelector('.ct').innerHTML = no && no !== 'no' ? no : coins(p, res, up); c.dataset.no = no || (bk && busy) ? 1 : ''; const n = bk ? R.names[bk] : tn(c.dataset.k); c.setAttribute('aria-label', (bk ? 'Build ' : 'Train ') + n + ', ' + p.map((v, i) => v ? v + ' ' + R.res[i] : '').filter(Boolean).join(', ') + (no === 'no' ? '. Needs a ' + R.names.fac : '')); c.title = bk ? n : T[c.dataset.k].blurb + (up ? ' The more you have, the more the next one costs.' : ''); }
 }
 
 /* ---------- Resource strip, score and queues ---------- */
@@ -121,8 +123,8 @@ function queues() {
   const b = K.battle, e = b.eco.P, l = b.producers('P').concat(b.plotsOf('P', 'dep').filter(p => !p.up)), sig = l.map(p => [p.k, p.i, p.up, p.cur && p.cur.k, p.queue.join(), p.repeat, p.wait, p.id === pick].join(':')).join('|');
   if (sig !== qSig) { qSig = sig;
     qBar.innerHTML = l.map((p, n) => { const nm = lineName(b, p, l), work = p.k !== 'hq' && !p.up; if (work) return '<div class="bq" data-n="' + n + '"><b>' + nm + '</b><div class="pg"><i></i></div></div>';
-      return '<div class="bq' + (p.id && p.id === pick ? ' hit' : '') + '" data-n="' + n + '"><b>' + nm + '</b>' + (p.cur ? '<button class="cur" data-x="cur" title="Cancel, 75% back" aria-label="Training ' + T[p.cur.k].name + '. Press to cancel.">' + icon(p.cur.k) + '<i></i></button>' : '') +
-        p.queue.map((k, i) => '<button data-x="' + i + '" title="Remove from the queue" aria-label="' + T[k].name + ' waiting. Press to remove.">' + icon(k) + '</button>').join('') + (p.wait ? '<em class="w">' + (p.wait === 'army limit' ? 'Army is full' : 'Needs ' + p.wait) + '</em>' : !p.cur && !p.queue.length ? '<em>Idle</em>' : '') +
+      return '<div class="bq' + (p.id && p.id === pick ? ' hit' : '') + '" data-n="' + n + '"><b>' + nm + '</b>' + (p.cur ? '<button class="cur" data-x="cur" title="Cancel, 75% back" aria-label="Training ' + tn(p.cur.k) + '. Press to cancel.">' + icon(p.cur.k) + '<i></i></button>' : '') +
+        p.queue.map((k, i) => '<button data-x="' + i + '" title="Remove from the queue" aria-label="' + tn(k) + ' waiting. Press to remove.">' + icon(k) + '</button>').join('') + (p.wait ? '<em class="w">' + (p.wait === 'army limit' ? 'Army is full' : 'Needs ' + p.wait) + '</em>' : !p.cur && !p.queue.length ? '<em>Idle</em>' : '') +
         '<button class="rep' + (p.repeat ? ' on' : '') + '" data-x="rep" aria-pressed="' + !!p.repeat + '" title="Keep training the same troop" aria-label="Repeat">&#8635;</button></div>'; }).join('');
     qBar.querySelectorAll('.bq').forEach(q => { const p = l[+q.dataset.n]; q.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { const v = x.dataset.x;
       if (v === 'rep') { const k = p.repeat ? null : p.cur ? p.cur.k : p.queue[0] || p.last; if (!p.repeat && !k) { K.toast('Train something here first, then press repeat.', 1); return; } b.setRepeat(p, k); } else b.cancel('P', p, v === 'cur' ? 'cur' : +v); snd('place'); hT = 0; }); });

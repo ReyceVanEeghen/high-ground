@@ -109,6 +109,8 @@ const MAPS = {
   hill:  { name: 'The Lone Hill',  terrain: [{ t: 'hill', x: 0, z: 0, rx: 20, rz: 13, h: 8 }, { t: 'hill', x: -42, z: 22, rx: 9, rz: 8, h: 2.5 }, { t: 'hill', x: 42, z: -22, rx: 9, rz: 8, h: 2.5 }], woods: [{ x: -40, z: -14, r: 9 }, { x: 40, z: 14, r: 9 }] },
   low:   { name: 'Open Ground',    terrain: [{ t: 'hill', x: 0, z: 0, rx: 26, rz: 12, h: 2.6 }, { t: 'hill', x: -30, z: -30, rx: 12, rz: 9, h: 2 }, { t: 'hill', x: 30, z: 30, rx: 12, rz: 9, h: 2 }], woods: [{ x: -24, z: 16, r: 7 }, { x: 24, z: -16, r: 7 }, { x: 48, z: 4, r: 7 }, { x: -48, z: -4, r: 7 }] },
   twin:  { name: 'Twin Hills',     terrain: [{ t: 'hill', x: 0, z: 0, rx: 12, rz: 10, h: 1.6 }, { t: 'hill', x: -25, z: 0, rx: 10, rz: 11, h: 6 }, { t: 'hill', x: 25, z: 0, rx: 10, rz: 11, h: 6 }], woods: [{ x: -10, z: -24, r: 7 }, { x: 10, z: 24, r: 7 }] },
+  /* back in: held out after 75-92% for your side in 15 matches; now 49% of 80 in Napoleon, and of 40 each 50% WWII, 45% Rome, 60% Knights. tools/tactics/vale.cjs */
+  vale:  { name: 'The Long Vale',  terrain: [{ t: 'hill', x: 0, z: 0, rx: 14, rz: 10, h: 3.2 }, { t: 'ridgeX', x: -48, w: 11, h: 5.5 }, { t: 'ridgeX', x: 48, w: 11, h: 5.5 }], woods: [{ x: -20, z: -8, r: 6 }, { x: 20, z: 8, r: 6 }] },
 };
 /* Who fights in the Napoleon era. Same troops, prices and income. What differs is how they are used:
    France keeps a production line running, Britain stands in line and shoots. */
