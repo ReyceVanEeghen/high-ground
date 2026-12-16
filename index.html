@@ -2818,7 +2818,7 @@ function syncUnits(dt){
 /* ---------- Effects (run on a clock that follows battle speed and pause) ---------- */
 const fx=[];let shake=0,clock=0;
 const flashMat=new THREE.MeshBasicMaterial({color:0xfff3a8}),tracerMat=new THREE.MeshBasicMaterial({color:0xfff2a8}),tracerMat2=new THREE.MeshBasicMaterial({color:0xffc56b});
-function addFx(obj,t0,dur,up,own){if(fx.length>FXCAP&&dur<1.2){if(own)own.dispose();return;}fx.push({obj,t0,dur,up,own});obj.visible=false;fxG.add(obj);}
+function addFx(obj,t0,dur,up,own){if(HGV.on&&own&&obj.isMesh&&obj.material===own&&(obj.geometry===G.ico||obj.geometry===G.sph))obj=HGV.fromMesh(obj,own);if(fx.length>FXCAP&&dur<1.2){if(own)own.dispose();return;}fx.push({obj,t0,dur,up,own});obj.visible=false;fxG.add(obj);}
 function clearFx(){for(const f of fx){fxG.remove(f.obj);if(f.own)f.own.dispose();}fx.length=0;}
 function updateFx(){tickFl();for(let i=fx.length-1;i>=0;i--){const f=fx[i],p=(clock-f.t0)/f.dur;
   if(p>=1){fxG.remove(f.obj);if(f.own)f.own.dispose();fx.splice(i,1);continue;}f.obj.visible=p>=0;if(p>=0)f.up(p,f.obj);}}
@@ -2950,7 +2950,7 @@ function handleEvents0(){
       snd('plane');}
     else if(e.k==='unload'){puff(e.x,e.z,1.6,0xcdbb92,.8);snd('place');}
     else if(e.k==='defuse'){puff(e.x,e.z,.9,0x9fe0a0,.8);snd('place');}
-    else if(e.k==='smoke'){for(let i=0;i<11;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*e.r*.8,x=e.x+Math.cos(a)*d,z=e.z+Math.sin(a)*d,y=curH(x,z)+1.5+Math.random()*2,sc=2.6+Math.random()*1.8,m=new THREE.MeshLambertMaterial({color:0xdfe3e6,transparent:true,depthWrite:false}),b=new THREE.Mesh(G.ico,m),ph=Math.random()*6;
+    else if(e.k==='smoke'){for(let i=0;i<(HGV.on&&!coarse?22:11);i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*e.r*.8,x=e.x+Math.cos(a)*d,z=e.z+Math.sin(a)*d,y=curH(x,z)+1.5+Math.random()*2,sc=2.6+Math.random()*1.8,m=new THREE.MeshLambertMaterial({color:0xdfe3e6,transparent:true,depthWrite:false}),b=new THREE.Mesh(G.ico,m),ph=Math.random()*6;
         addFx(b,e.t0+off+i*.05,e.dur,(p,o)=>{o.position.set(x+Math.sin(p*5+ph)*.8,y+Math.sin(p*7+ph)*.4,z+Math.cos(p*4+ph)*.8);o.scale.setScalar(sc*Math.min(1,p*14));o.rotation.y=p*2+ph;m.opacity=.82*Math.min(1,(1-p)*8);},m);}snd('flame');}
     else if(e.k==='tag'){const t=by.get(e.id);if(t&&clock-lastTag>.6){lastTag=clock;tagFx(t,{flank:'FLANKED',high:'HIGH GROUND',draw:'DRAWING FIRE',stake:'IMPALED',shaken:'SHAKEN',broken:'BROKEN',rally:'RALLIED',cross:'CROSSFIRE'}[e.tag],e.tag==='flank'||e.tag==='stake'||e.tag==='shaken'||e.tag==='broken'||e.tag==='cross'?t.side==='E':t.side==='P');}}
     else if(e.k==='form'){const t=by.get(e.id);if(t){tagFx(t,FNAME[e.f].toUpperCase(),t.side==='P');if(t.side==='P')snd('place');}}
