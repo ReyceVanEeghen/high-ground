@@ -1,0 +1,9 @@
+// Loads every battlefield of an era in the real page, starts it, runs ten seconds and reports page errors. node tools/tactics/levels.cjs <era> [outdir]
+const{start}=require('../visuals/harness.cjs'),path=require('path'),fs=require('fs');
+(async()=>{const era=process.argv[2]||'nap',out=process.argv[3];if(out)fs.mkdirSync(out,{recursive:true});const H=await start({dir:path.join(__dirname,'..','..'),w:640,h:360}),{page}=H;let bad=0;
+try{page.setDefaultTimeout(240000);await page.evaluate(()=>{window.__noDraw=true;});await page.waitForFunction(()=>!window.HGV||!HGV.on||HGV.ready,null,{timeout:180000,polling:300});
+ await page.evaluate(e=>__T.setEra(e),era);await page.evaluate(()=>window.HGV&&HGV.on&&HGV.needEras&&HGV.needEras());await page.waitForFunction(()=>!window.HGV||!HGV.on||HGV.eras,null,{timeout:180000,polling:300});
+ for(let i=0;i<15;i++){const n0=H.errors.length;const r=await page.evaluate(i=>{const t=document.getElementById('title');if(t)t.hidden=true;__step(2);__T.startLevel(i);__step(2);__T.applyPlan(i%4);__step(3);document.getElementById('btnStart').click();__T.endIntro();for(let k=0;k<300;k++)__step(1);const b=__T.battle;return{name:b.L.name,phase:b.phase,P:b.units.filter(u=>u.side==='P'&&u.alive).length,E:b.units.filter(u=>u.side==='E'&&u.alive).length,fac:b.units.find(u=>u.side==='E'&&u.name)?.name};},i);
+  if(out){await page.evaluate(()=>{window.__noDraw=false;__step(1);window.__noDraw=true;});await page.screenshot({path:path.join(out,era+'-'+String(i+1).padStart(2,'0')+'.jpg'),type:'jpeg',quality:70});}
+  const er=H.errors.slice(n0).filter(e=>!/GL Driver Message/.test(e));if(er.length)bad++;console.log(String(i+1).padStart(2),r.name.padEnd(22),r.phase,'you',r.P,'enemy',r.E,'e.g.',r.fac,'errors',er.length,er.slice(0,1).join(''));}}
+catch(e){bad++;console.log('FAIL',e.message);}await H.close();console.log(bad?'LEVELS WITH ERRORS '+bad:'all 15 battlefields load and fight with 0 page errors');process.exit(bad?1:0);})();
