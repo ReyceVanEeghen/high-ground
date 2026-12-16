@@ -3503,6 +3503,1081 @@ $('sSupp').onclick=()=>info('Support','<p>Found a bug or have an idea? A support
 $('tHow').onclick=()=>info('How to play','<p><b>Deploy.</b> Pick a unit card, then tap inside the marked zone to place it. Keep some supply for reinforcements, then press Start battle.</p><p><b>Command.</b> Your troops fight on their own. Tap a unit or a group button, then tap the ground to move or an enemy to attack. Re-form line and Regroup tidy your army.</p><p><b>Win.</b> High ground shoots farther. Fire from the side or rear hurts more. Tanks draw fire away from the troops behind them.</p><p><b>Camera.</b> Drag to pan, scroll or pinch to zoom, right-drag or twist two fingers to rotate.</p><p><b>Keys.</b> 1 to 9 pick a card, Tab selects your army, L re-forms the line, H holds, B regroups, Space pauses.</p>');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='game'&&battle&&battle.phase==='battle'&&!paused)togglePause();});
 applyCfg();showMap();resize();requestAnimationFrame(frame);
+
+/* ---------- tactics.js engine for Skirmish (bundled by build.mjs) ---------- */
+const HGM = (() => { const defs = {}, cache = {}; function require(n) { if (cache[n]) return cache[n].exports; const m = cache[n] = { exports: {} }; defs[n](m, m.exports, require); return m.exports; }
+defs['./tactics.js'] = function (module, exports, require) {
+/* High Ground tactics math: reference implementation.
+ *
+ * Two layers:
+ *   1. Pure formula functions (elevation, flank, cover, suppression, morale, formations, counters)
+ *      and resolveFire(), which composes them. These are the contract to port into Battle.fire(),
+ *      Battle.hurt() and Battle.moveTo() in the game simulation.
+ *   2. simulate(): a small deterministic battle loop used only by the tests, so each system can be
+ *      switched on and off and the change in outcome measured.
+ *
+ * No randomness, no dependencies. Angles follow the game: a facing f points along (sin f, cos f),
+ * the player faces -z (f = PI), the enemy faces +z (f = 0). Distances are world units.
+ *
+ * ONE SECOND OF DIRECT FIRE
+ *   damage = dps x strength x K_counter x K_elev x K_flank x K_cover x K_form x K_supp x K_morale x K_pin
+ *     strength  men standing / full strength (vehicles and bunkers: 1 until destroyed)
+ *     K_counter weapon class against target class                          COUNTER table
+ *     K_elev    1 + 0.30 * tanh(dh / 4)            dh = shooter height - target height
+ *     K_flank   front 1.00 | side 1.35 | rear 1.75 (vehicles 0.75 | 1.30 | 1.90)
+ *     K_cover   open 1 | woods .75 | dug in .55 | trench .40 | bunker .25, only inside the cover's arc
+ *     K_form    shooter's fire front x target's exposure                    FORM table
+ *     K_supp    1 - 0.6 * clamp((S - 20) / 60, 0, 1)   S = shooter's suppression, 0..100
+ *     K_morale  0.75 when shaken (morale below 60), else 1
+ *     K_pin     0.8 for small arms into a pinned squad, 1.5 for close assault into one
+ */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
+  else root.HG_TACTICS = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const DEG = Math.PI / 180;
+
+  const DEFAULTS = {
+    // Each system can be switched off. Off means its multiplier is exactly 1 (or its state never changes).
+    on: { elevation: true, flank: true, cover: true, suppression: true, morale: true, formations: true, counters: true },
+    fallbackSpeed: 0.6, fallbackFire: false, // Task 18 tested fire on the move and 0.8 speed: neither saved men, and the AI's retreat got worse in matches; left as it was                    // a fighting withdrawal: front to the enemy, 60% speed, no fire
+    elev: {
+      dmg: 0.30, h0: 4, closeR: 0,         // Task 18 option, off: fading the ranged height bonus inside closeR (none at 3) did not fix the crest fight; 12+ changes the proofs                    // K_elev = 1 + dmg * tanh(dh / h0)
+      rangePerM: 0.5, rangeMin: -2, rangeMax: 5, // range bonus = clamp(dh * rangePerM, min, max)
+      slopeK: 1.2, slopeMin: 0.55, slopeMax: 1.15, // speed x clamp(1 - slopeK * slope, min, max)
+      steadyAt: 2, steady: 0.85,           // morale loss x0.85 when hit from 2+ units below
+    },
+    flank: {
+      sideDeg: 60, rearDeg: 120,           // angle off the target's facing where side and rear arcs begin
+      soft: [1.0, 1.35, 1.75],             // front, side, rear: infantry, guns, cavalry
+      hard: [0.75, 1.30, 1.90],            // front, side, rear: vehicles
+      morale: [1.0, 1.5, 2.0],             // while a squad takes fire from this arc, all its morale loss is multiplied
+    },
+    cover: {
+      //        direct  splash  arc(half-angle from the cover's facing)  morale  suppression
+      open:   { direct: 1.00, splash: 1.00, arc: 180, morale: 1.00, supp: 1.00 },
+      woods:  { direct: 0.75, splash: 0.85, arc: 180, morale: 0.80, supp: 0.80 },
+      dug:    { direct: 0.55, splash: 0.75, arc: 90,  morale: 0.65, supp: 0.60 },
+      trench: { direct: 0.40, splash: 0.60, arc: 75,  morale: 0.50, supp: 0.45 },
+      bunker: { direct: 0.25, splash: 0.50, arc: 180, morale: 0.40, supp: 0.25 },
+    },
+    supp: {
+      decay: 6,                            // points lost per second, always
+      start: 20, full: 80,                 // effects ramp between these
+      fireLoss: 0.6, speedLoss: 0.5,       // fire x(1 - 0.6 r), speed x(1 - 0.5 r), r = clamp((S-20)/60, 0, 1)
+      pin: 80,                             // at or above: pinned, cannot advance
+      pinnedTaken: 0.8, assaultVsPinned: 1.5,
+      pinDrain: 3,                         // morale lost per second while pinned outside cover
+      spill: 0.5, spillRadius: 4,          // direct fire also suppresses other squads this close to the target, at half strength
+      classMult: { INF: 1, GUN: 1, CAV: 1.2, LIGHT: 0.3, ARMOR: 0.1, FORT: 0.25 },
+    },
+    morale: {
+      loss: 1.2,                           // morale lost = loss * 100 * (damage / full hp) * context
+      shaken: 60, rout: 25, rally: 50,
+      shakenFire: 0.75, shakenSpeed: 0.9, routSpeed: 1.25,
+      recover: 5, recoverDelay: 3, recoverMaxSupp: 40, rallyClear: 25,
+      friendDied: 10, friendRouted: 6, contagionRadius: 14,
+      charged: 12,
+      oddsRadius: 20, oddsRatio: 2, outnumbered: 1.25,
+      supportRadius: 12, supportCount: 2, supported: 0.8,
+      suppressed: 1.25, suppressedAt: 40,
+      shatter: 0.2,                        // a routing squad below this strength leaves the field
+    },
+    form: {
+      //         fire   speed  splash  flank arcs apply  frontal fire taken  charge dealt  charge taken  morale loss
+      line:   { fire: 1.00, speed: 1.00, splash: 1.00, flank: 1, front: 1.00, chargeOut: 1.00, chargeIn: 1.0, morale: 1.0 },
+      column: { fire: 0.40, speed: 1.40, splash: 1.30, flank: 1, front: 1.15, chargeOut: 1.25, chargeIn: 1.2, morale: 1.0 },
+      wedge:  { fire: 0.80, speed: 1.00, splash: 1.00, flank: 1, front: 1.00, chargeOut: 1.30, chargeIn: 1.0, morale: 1.0 },
+      square: { fire: 0.60, speed: 0.35, splash: 1.50, flank: 0, front: 1.00, chargeOut: 0.50, chargeIn: 0.3, morale: 0.7 },
+      reform: { seconds: 2.5, fire: 0.3, taken: 1.25 },
+      // (digging in is in `dig` below)
+      squareRiposte: 26,                   // damage a square deals back to each charge that hits it
+    },
+    // Weapon class (rows) against target class (columns).
+    counter: {
+      //          INF   GUN   CAV   LIGHT ARMOR FORT
+      SMALL:   { INF: 1.0, GUN: 1.0, CAV: 1.2, LIGHT: 0.35, ARMOR: 0.05, FORT: 0.15 },
+      MG:      { INF: 1.3, GUN: 1.2, CAV: 1.8, LIGHT: 0.50, ARMOR: 0.05, FORT: 0.20 },
+      HE:      { INF: 1.0, GUN: 1.4, CAV: 1.0, LIGHT: 0.90, ARMOR: 0.40, FORT: 1.30 },
+      AT:      { INF: 0.3, GUN: 0.6, CAV: 0.3, LIGHT: 1.80, ARMOR: 2.00, FORT: 1.20 },
+      TANK:    { INF: 1.0, GUN: 1.2, CAV: 1.0, LIGHT: 1.30, ARMOR: 1.00, FORT: 1.30 },
+      ASSAULT: { INF: 1.3, GUN: 1.6, CAV: 0.9, LIGHT: 0.60, ARMOR: 0.50, FORT: 1.50 },
+      MELEE:   { INF: 1.1, GUN: 2.2, CAV: 1.0, LIGHT: 0.30, ARMOR: 0.10, FORT: 0.15 },
+    },
+    dig: { seconds: 8, fire: 0.5, leave: 1.5 },
+    // Supply (used when a scenario gives supply sources). A squad outside every source of its side runs low after `grace` seconds:
+    // it fires at `fireOut` and its morale no longer recovers. In supply and within `reinforceR` of a source that allows it, out of action
+    // for `quiet` seconds, it gets a man back every `perMan` seconds, if the side can pay (scn.supply.pay(side, unit) returns true).
+    supply: { grace: 4, fireOut: 0.35, reinforceR: 14, quiet: 8, perMan: 2.5, capture: { r: 8, seconds: 10, radius: 22 } },
+    // Line of sight (used when a scenario sets sight: true). Ground above the line from eye to body blocks it.
+    // An enemy must stay in view this long before it can be shot at; firing gives a squad away at once.
+    sight: { base: 34, perHeight: 1.5, eye: 1.8, body: 1.2, step: 1.5, every: 0.5, spot: { moving: 0.5, open: 1.5, cover: 3 }, revealFire: 2, observer: 20, conceal: 12 }, // a squad standing still in cover is seen only within `conceal` until it fires // guns fire at what they see, or what a friendly within `observer` of the target sees // seconds to dig a foxhole line, fire while digging, distance that abandons it
+    // Starter roster. Costs and base stats follow the current game's table so balance carries over.
+    units: {
+      rifle:   { cost: 20, cls: 'INF',   wpn: 'SMALL',   men: 12, hp: 156, dps: 9,  range: 12,   speed: 4.5, supp: 6 },
+      assault: { cost: 30, cls: 'INF',   wpn: 'ASSAULT', men: 6,  hp: 210, dps: 21, range: 8.5,  speed: 5.2, supp: 8 },
+      mg:      { cost: 40, cls: 'INF',   wpn: 'MG',      men: 3,  hp: 150, dps: 24, range: 15,   speed: 0,   supp: 45, nest: 'dug' },
+      at:      { cost: 30, cls: 'GUN',   wpn: 'AT',      men: 3,  hp: 110, dps: 23, range: 14,   speed: 2,   supp: 2, nest: 'dug' },
+      mortar:  { cost: 35, cls: 'GUN',   wpn: 'HE',      men: 3,  hp: 120, range: 21, minRange: 3, speed: 4.2, shell: { dmg: 34, r: 3.2, reload: 1.8, supp: 30 } },
+      arty:    { cost: 55, cls: 'GUN',   wpn: 'HE',      men: 4,  hp: 117, range: 44, minRange: 10, speed: 2, shell: { dmg: 88, r: 4.4, reload: 5.2, supp: 60 } },
+      cav:     { cost: 40, cls: 'CAV',   wpn: 'MELEE',   men: 6,  hp: 195, range: 0,  speed: 10, melee: { impact: 50, every: 1.5 } },
+      acar:    { cost: 55, cls: 'LIGHT', wpn: 'MG',      men: 1,  hp: 265, dps: 18, range: 12.5, speed: 8.5, supp: 14, vehicle: 1 },
+      tank:    { cost: 85, cls: 'ARMOR', wpn: 'TANK',    men: 1,  hp: 500, dps: 18, range: 13,   speed: 4.4, supp: 12, vehicle: 1 },
+      bunker:  { cost: 65, cls: 'FORT',  wpn: 'MG',      men: 1,  hp: 950, dps: 16, range: 14,   speed: 0,   supp: 14, vehicle: 1 },
+      hq:      { cost: 300, cls: 'FORT', wpn: 'MG',      men: 1,  hp: 1800, dps: 14, range: 13,  speed: 0,   supp: 10, vehicle: 1 },
+    },
+  };
+
+  function merge(a, b) {
+    if (!b) return a;
+    const o = Array.isArray(a) ? a.slice() : Object.assign({}, a);
+    for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object' ? merge(a[k], b[k]) : b[k];
+    return o;
+  }
+  /** makeConfig({ on: { morale: false } }) returns the defaults with those values replaced. */
+  const makeConfig = over => merge(JSON.parse(JSON.stringify(DEFAULTS)), over);
+  const CFG = makeConfig();
+
+  // ---------- 1. Elevation ----------
+  /** Damage multiplier for direct fire. dh = shooter height - target height. */
+  function elevationDamage(dh, c = CFG) { return c.on.elevation ? 1 + c.elev.dmg * Math.tanh(dh / c.elev.h0) : 1; }
+  /** Range added (or removed) by height. */
+  function elevationRange(dh, c = CFG) { return c.on.elevation ? clamp(dh * c.elev.rangePerM, c.elev.rangeMin, c.elev.rangeMax) : 0; }
+  /** Speed multiplier on a slope. slope = rise / run along the heading, positive uphill. */
+  function slopeSpeed(slope, c = CFG) { return c.on.elevation ? clamp(1 - c.elev.slopeK * slope, c.elev.slopeMin, c.elev.slopeMax) : 1; }
+
+  // ---------- 2. Flank ----------
+  /** Angle in degrees between where the target faces and where the attacker stands. 0 = dead ahead. */
+  function angleOff(face, tx, tz, ax, az) {
+    const dx = ax - tx, dz = az - tz, d = Math.hypot(dx, dz) || 1;
+    return Math.acos(clamp((Math.sin(face) * dx + Math.cos(face) * dz) / d, -1, 1)) / DEG;
+  }
+  /** 0 front, 1 side, 2 rear. */
+  function flankArc(deg, c = CFG) { return deg <= c.flank.sideDeg ? 0 : deg <= c.flank.rearDeg ? 1 : 2; }
+  function flankDamage(arc, cls, form, c = CFG) {
+    if (!c.on.flank) return 1;
+    if (c.on.formations && form && c.form[form] && !c.form[form].flank) return 1; // a square has no flank
+    return (cls === 'ARMOR' || cls === 'LIGHT' ? c.flank.hard : c.flank.soft)[arc];
+  }
+  function flankMorale(arc, form, c = CFG) {
+    if (!c.on.flank) return 1;
+    if (c.on.formations && form && c.form[form] && !c.form[form].flank) return 1;
+    return c.flank.morale[arc];
+  }
+
+  // ---------- 3. Cover ----------
+  /** True when the attacker stands inside the arc the cover protects. coverFace is the way the parapet faces. */
+  function coverApplies(kind, coverFace, tx, tz, ax, az, c = CFG) {
+    const k = c.cover[kind]; if (!k || kind === 'open') return false;
+    return k.arc >= 180 || angleOff(coverFace, tx, tz, ax, az) <= k.arc;
+  }
+  /** Multiplier on damage taken. mode: 'direct', 'splash' or 'close' (assault, flame and melee ignore cover). */
+  function coverDamage(kind, applies, mode, c = CFG) {
+    if (!c.on.cover || !applies || mode === 'close') return 1;
+    return mode === 'splash' ? c.cover[kind].splash : c.cover[kind].direct;
+  }
+
+  // ---------- 4. Suppression ----------
+  const suppRamp = (S, c) => clamp((S - c.supp.start) / (c.supp.full - c.supp.start), 0, 1);
+  function suppFire(S, c = CFG) { return c.on.suppression ? 1 - c.supp.fireLoss * suppRamp(S, c) : 1; }
+  function suppSpeed(S, c = CFG) { return c.on.suppression ? 1 - c.supp.speedLoss * suppRamp(S, c) : 1; }
+  function isPinned(S, c = CFG) { return c.on.suppression && S >= c.supp.pin; }
+
+  // ---------- 5. Morale ----------
+  /** 'steady', 'shaken' or 'routing' for a morale value; routing is sticky until the squad rallies. */
+  function moraleState(M, wasRouting, c = CFG) {
+    if (!c.on.morale) return 'steady';
+    if (wasRouting) return M >= c.morale.rally ? 'steady' : 'routing';
+    return M < c.morale.rout ? 'routing' : M < c.morale.shaken ? 'shaken' : 'steady';
+  }
+  /** Morale lost for a hit. frac = damage / full hp. ctx carries the multipliers that apply. */
+  function moraleLoss(frac, ctx, c = CFG) {
+    if (!c.on.morale) return 0;
+    return c.morale.loss * 100 * frac * (ctx.flank || 1) * (ctx.cover || 1) * (ctx.form || 1) * (ctx.suppressed ? c.morale.suppressed : 1) *
+      (ctx.outnumbered ? c.morale.outnumbered : 1) * (ctx.supported ? c.morale.supported : 1) * (ctx.above ? c.elev.steady : 1);
+  }
+
+  // ---------- 6. Formations, 7. Counters ----------
+  const formOf = (u, c) => (c.on.formations ? c.form[u.form] || c.form.line : c.form.line);
+  function counter(wpn, cls, c = CFG) { return c.on.counters ? (c.counter[wpn] && c.counter[wpn][cls]) || 1 : 1; }
+
+  // ---------- Composition ----------
+  const strengthOf = (u, tp) => (tp.vehicle ? 1 : clamp(u.hp / tp.hp, 0, 1));
+  const coverOf = (u, tp) => (u.cover && u.cover !== 'open' ? u.cover : !u.moving && tp.nest ? tp.nest : 'open');
+
+  /**
+   * One second of direct fire from a onto t. Returns the damage, suppression and morale loss it causes
+   * and every multiplier that went into it, so the game can show the player why a fight went the way it did.
+   */
+  function resolveFire(a, t, world, c = CFG) {
+    const ta = c.units[a.type], tt = c.units[t.type];
+    const dh0 = world.h(a.x, a.z) - world.h(t.x, t.z), dd = Math.hypot(a.x - t.x, a.z - t.z), dh = c.elev.closeR ? dh0 * clamp((dd - 3) / (c.elev.closeR - 3), 0, 1) : dh0;
+    const deg = angleOff(t.face, t.x, t.z, a.x, a.z), arc = flankArc(deg, c);
+    const kind = coverOf(t, tt), close = ta.wpn === 'ASSAULT' || ta.wpn === 'MELEE';
+    const inCover = coverApplies(kind, t.coverFace === undefined ? t.face : t.coverFace, t.x, t.z, a.x, a.z, c);
+    const fa = formOf(a, c), ft = formOf(t, c), pinned = isPinned(t.S, c) && tt.cls === 'INF';
+    const p = {
+      strength: strengthOf(a, ta),
+      counter: counter(ta.wpn, tt.cls, c),
+      elevation: elevationDamage(dh, c),
+      flank: flankDamage(arc, tt.cls, t.form, c),
+      cover: coverDamage(kind, inCover, close ? 'close' : 'direct', c),
+      form: fa.fire * (arc === 0 ? ft.front : 1) * (c.on.formations && a.reform > 0 ? c.form.reform.fire : 1) * (c.on.formations && t.reform > 0 ? c.form.reform.taken : 1),
+      suppression: suppFire(a.S, c),
+      morale: c.on.morale && a.state === 'shaken' ? c.morale.shakenFire : 1,
+      pin: pinned ? (close ? c.supp.assaultVsPinned : ta.wpn === 'SMALL' || ta.wpn === 'MG' ? c.supp.pinnedTaken : 1) : 1,
+      moving: (a.moving ? (ta.vehicle ? 0.7 : 0.3) : a.digging > 0 ? c.dig.fire : 1) * (a.outFor > c.supply.grace ? c.supply.fireOut : 1),
+    };
+    const damage = (ta.dps || 0) * p.strength * p.counter * p.elevation * p.flank * p.cover * p.form * p.suppression * p.morale * p.pin * p.moving;
+    const supp = c.on.suppression ? (ta.supp || 0) * p.strength * p.suppression * p.moving * (c.on.cover && inCover ? c.cover[kind].supp : 1) * (c.supp.classMult[tt.cls] || 1) : 0;
+    return { damage, supp, arc, deg, dh, inCover, kind, parts: p };
+  }
+
+  // ---------- Line of sight ----------
+  /** Can an eye at (ax, az) see a body at (bx, bz) over the ground h? Samples the line every c.sight.step units. */
+  function lineOfSight(h, ax, az, bx, bz, c = CFG) {
+    const ha = h(ax, az) + c.sight.eye, hb = h(bx, bz) + c.sight.body, d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.floor(d / c.sight.step));
+    for (let i = 1; i < n; i++) { const f = i / n; if (h(ax + (bx - ax) * f, az + (bz - az) * f) > ha + (hb - ha) * f) return false; }
+    return true;
+  }
+
+  // ---------- Orders: one system for the player and the AI ----------
+  /**
+   * Give one squad an order. cmd = { do, to?: [x, z], path?: [[x, z], ...], queue?: true, then?: 'hold' | 'advance', leash?, form?, target? }
+   *   move        march to the point and keep marching under fire, shooting on the move at a penalty
+   *   attackMove  march to the point, halt to fight anything in range, then march on
+   *   hold        stay here and fight what comes into range; leash: r lets it step out up to r to meet an attack
+   *   fallBack    withdraw to the point facing the enemy, at 60% speed, without firing
+   *   charge      close with the enemy: the given target, or the nearest
+   *   attack      fire at this target only, closing until it is in range (target: id)
+   *   target      prefer this target while it is in range (the soft version the AI uses)
+   *   formation   change formation (form: line | column | wedge | square); reforming costs a moment
+   *   digIn       dig a foxhole line where the squad stands, facing where it faces (8 s, half fire while digging)
+   *   stop        drop every order and hold where it stands
+   * queue: true adds the waypoints to the end of the current route instead of replacing it.
+   */
+  const ORDERS = ['move', 'attackMove', 'hold', 'fallBack', 'charge', 'attack', 'target', 'formation', 'digIn', 'stop'];
+  function applyOrder(u, cmd, c = CFG) {
+    const tp = c.units[u.type], pts = cmd.path ? cmd.path.map(p => p.slice()) : cmd.to ? [cmd.to.slice()] : null;
+    const route = () => { if (!pts) return; if (cmd.queue && u.path.length) u.path.push(...pts); else u.path = pts; };
+    const clear = () => { u.forced = false; u.focus = 0; u.digging = 0; };
+    switch (cmd.do) {
+      case 'move': case 'attackMove': case 'fallBack':
+        route(); clear(); u.order = cmd.then || 'hold'; u.fallback = cmd.do === 'fallBack'; u.forced = cmd.do === 'move';
+        u.leash = cmd.leash === undefined || cmd.leash === null ? null : typeof cmd.leash === 'number' ? { x: pts ? pts[pts.length - 1][0] : u.x, z: pts ? pts[pts.length - 1][1] : u.z, r: cmd.leash } : cmd.leash;
+        u.tgt = 0; break;
+      case 'hold': u.path = []; clear(); u.order = 'hold'; u.fallback = false; u.leash = cmd.leash ? { x: u.x, z: u.z, r: cmd.leash } : null; u.tgt = 0; break;
+      case 'stop': u.path = []; clear(); u.order = 'hold'; u.fallback = false; u.leash = null; u.tgt = 0; break;
+      case 'charge': u.path = []; clear(); u.order = 'advance'; u.fallback = false; u.leash = null; u.focus = cmd.target || 0; u.tgt = cmd.target || 0; break;
+      case 'attack': u.path = []; clear(); u.order = 'hold'; u.fallback = false; u.leash = null; u.focus = cmd.target || 0; u.tgt = cmd.target || 0; break;
+      case 'target': u.tgt = cmd.target || 0; break;
+      case 'formation': if (!tp.vehicle && c.form[cmd.form] && cmd.form !== u.form) { u.form = cmd.form; u.reform = c.form.reform.seconds; } break;
+      case 'digIn': if (!tp.vehicle && tp.speed && u.cover === 'open') { u.path = []; clear(); u.order = 'hold'; u.fallback = false; u.leash = null; u.digging = c.dig.seconds; } break;
+      default: throw new Error('Unknown order ' + cmd.do);
+    }
+    return u;
+  }
+
+  // ---------- The battle: stepped one tick at a time ----------
+  /**
+   * scn = { units: [{ side:'P'|'E', type, x, z, face?, form?, cover?, coverFace?, order?:'hold'|'advance'|'charge', path?:[[x,z],...] }],
+   *         height?: (x, z) => number, tMax?: seconds, dt?: seconds, onStep?: (t, units, api) => void,
+   *         endless?: true (ignore the built-in end rules), done?: (t, units) => boolean, grid?: false (all-pairs loops, for comparison),
+   *         fx?: true (record shots, shells and melee hits each step, for drawing them) }
+   * createBattle returns { step(): true when the battle is over, order(ids, cmd), result(), units, byId, t, dt, fx, log }.
+   * simulate runs it to the end and returns { winner:'P'|'E'|'draw', t, P:{...}, E:{...}, units, log }.
+   */
+  function createBattle(scn, c = CFG) {
+    const dt = scn.dt || 0.1, world = { h: scn.height || (() => 0) };
+    const mk = (s, i) => {
+      const tp = c.units[s.type]; if (!tp) throw new Error('Unknown unit type ' + s.type);
+      return { id: i + 1, side: s.side, type: s.type, x: s.x, z: s.z, face: s.face === undefined ? (s.side === 'P' ? Math.PI : 0) : s.face * DEG,
+        form: s.form || tp.form || 'line', cover: s.cover || 'open', coverFace: s.coverFace === undefined ? undefined : s.coverFace * DEG,
+        order: s.order || 'hold', path: (s.path || []).map(p => p.slice()), hp: tp.hp, S: 0, M: 100, state: 'steady', alive: true, gone: false,
+        tgt: 0, cd: 0, run: 0, moving: false, lastHit: -99, reform: 0, firstRout: null, contact: {}, dealt: 0, pinnedTime: 0,
+        mv: null, fallback: false, leash: null, forced: false, focus: 0, digging: 0, dugAt: null, lastShot: -99, supplied: true, outFor: 0, regen: 0 }; // every field declared up front: one object shape, a faster loop
+    };
+    const U = scn.units.map(mk), by = new Map(U.map(u => [u.id, u])), log = [];
+    // A caller that runs a longer game on top of this loop (economy, AI) adds units through api.add().
+    const api = { add: s => { const u = mk(s, U.length); U.push(u); by.set(u.id, u); return u; }, log, world };
+    // Neighbour queries go through a uniform grid, so a step costs in proportion to the number of squads, not its square.
+    // Every query returns units in id order, which is the order the all-pairs loops used: results are identical with the grid on or off.
+    const useGrid = scn.grid !== false, CELL = 12, cellKey = (cx, cz) => (cx + 2048) * 4096 + (cz + 2048);
+    let cells = new Map(), live = [], foeAlive = { P: false, E: false };
+    function rebuild() {
+      live = U.filter(u => u.alive && !u.gone); foeAlive = { P: live.some(u => u.side === 'E'), E: live.some(u => u.side === 'P') };
+      if (!useGrid) return; cells = new Map();
+      for (const u of live) { const k = cellKey(Math.floor(u.x / CELL), Math.floor(u.z / CELL)); const a = cells.get(k); if (a) a.push(u); else cells.set(k, [u]); }
+    }
+    function around(x, z, r) {
+      if (!useGrid) return live;
+      const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL), z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL), out = [];
+      for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) { const a = cells.get(cellKey(cx, cz)); if (a) for (let i = 0; i < a.length; i++) out.push(a[i]); }
+      if (x0 !== x1 || z0 !== z1) out.sort((p, q) => p.id - q.id);
+      return out;
+    }
+    /** Same squads as around(), unsorted: for yes/no questions where the order cannot matter (sight). */
+    function aroundAny(x, z, r) {
+      if (!useGrid) return live;
+      const x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL), z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL), out = [];
+      for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) { const a = cells.get(cellKey(cx, cz)); if (a) for (let i = 0; i < a.length; i++) out.push(a[i]); }
+      return out;
+    }
+    const foesAround = (x, z, r, side) => around(x, z, r).filter(e => e.alive && !e.gone && e.side !== side);
+    function nearestFoe(u) { // nearest enemy, lowest id on a tie
+      let e = null, d = 1e9;
+      const look = list => { for (const q of list) { if (q.side === u.side || !q.alive || q.gone) continue; const dq = Math.hypot(u.x - q.x, u.z - q.z); if (dq < d || (dq === d && e && q.id < e.id)) { d = dq; e = q; } } };
+      if (!useGrid) { look(live); return { e, d }; }
+      const cx = Math.floor(u.x / CELL), cz = Math.floor(u.z / CELL);
+      for (let k = 0; k <= 8; k++) { // ring by ring; anything not yet looked at is at least k cells away
+        for (let i = -k; i <= k; i++) for (let j = -k; j <= k; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== k) continue; const a = cells.get(cellKey(cx + i, cz + j)); if (a) look(a); }
+        if (e && d < k * CELL) return { e, d };
+      }
+      e = null; d = 1e9; look(live); return { e, d };
+    }
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    const effective = u => u.alive && !u.gone && u.state !== 'routing';
+    let t = 0, quiet = 0, lastDamage = 0, ended = false, nextSight = 0;
+    // supply: sources (fixed, or tied to a unit that must stay alive) and capture points that become sources for whoever holds them
+    const SUP = scn.supply || null, points = SUP ? (SUP.points || []).map(p => ({ x: p.x, z: p.z, owner: p.owner || null, hold: 0, by: null })) : [];
+    function supplyStep() {
+      const cc = c.supply.capture;
+      for (const p of points) { let a = 0, b = 0; for (const u of around(p.x, p.z, cc.r)) if (u.alive && !u.gone && u.state !== 'routing' && !c.units[u.type].vehicle && Math.hypot(u.x - p.x, u.z - p.z) <= cc.r) u.side === 'P' ? a++ : b++;
+        const who = a && !b ? 'P' : b && !a ? 'E' : null; if (who && who !== p.owner) { p.hold = p.by === who ? p.hold + dt : dt; p.by = who; if (p.hold >= cc.seconds) { p.owner = who; p.hold = 0; log.push({ t: +t.toFixed(1), k: 'captured', side: who, x: p.x, z: p.z }); } } else if (!who) p.hold = Math.max(0, p.hold - dt); }
+      const src = side => [...SUP.sources.filter(q => q.side === side && (!q.unit || (by.get(q.unit) && by.get(q.unit).alive))), ...points.filter(p => p.owner === side).map(p => ({ x: p.x, z: p.z, r: cc.radius }))];
+      const S2 = { P: src('P'), E: src('E') };
+      for (const u of U) { if (!u.alive || u.gone) continue; const own = S2[u.side];
+        u.supplied = own.some(q => Math.hypot(u.x - q.x, u.z - q.z) <= q.r); u.outFor = u.supplied ? 0 : u.outFor + dt;
+        const tp = c.units[u.type];
+        if (u.supplied && !tp.vehicle && u.hp < tp.hp && t - u.lastHit >= c.supply.quiet && u.state !== 'routing' && SUP.pay &&
+          own.some(q => q.reinforce !== false && Math.hypot(u.x - q.x, u.z - q.z) <= c.supply.reinforceR)) {
+          if ((u.regen += dt) >= c.supply.perMan) { u.regen = 0; if (SUP.pay(u.side, u)) { u.hp = Math.min(tp.hp, u.hp + tp.hp / tp.men); log.push({ t: +t.toFixed(1), k: 'reinforced', id: u.id, side: u.side }); } } } else u.regen = 0; }
+    }
+    // sight: for each side, the enemies it can see now and since when. Off unless the scenario asks for it.
+    const sightOn = !!scn.sight, seen = { P: new Map(), E: new Map() }, nearObs = { P: new Set(), E: new Set() }, gunLos = new Map();
+    // sight lines sample a 1-unit height grid, filled in as it is needed: much cheaper than the exact terrain at every sample
+    const hCache = new Map(), hGrid = (i, j) => { const k = (i + 4096) * 8192 + (j + 4096); let v = hCache.get(k); if (v === undefined) { v = world.h(i, j); hCache.set(k, v); } return v; };
+    const hc = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j; return (hGrid(i, j) * (1 - u) + hGrid(i + 1, j) * u) * (1 - v) + (hGrid(i, j + 1) * (1 - u) + hGrid(i + 1, j + 1) * u) * v; };
+    const spotDelay = e => e.moving ? c.sight.spot.moving : (e.cover !== 'open' || (!e.moving && c.units[e.type].nest)) ? c.sight.spot.cover : c.sight.spot.open;
+    const fired = e => t - e.lastShot <= c.sight.revealFire, concealed = e => !e.moving && (e.cover !== 'open' || !!c.units[e.type].nest) && !fired(e);
+    const canTarget = (side, e) => { if (!sightOn) return true; const s0 = seen[side].get(e.id); return s0 !== undefined && t - s0 >= (fired(e) ? c.sight.spot.moving : spotDelay(e)) - 1e-9; };
+    function updateSight() {
+      gunLos.clear();
+      for (const side of ['P', 'E']) { const V = seen[side], N = nearObs[side]; N.clear();
+        for (const e of live) { if (e.side === side) continue; let vis = false, close = false; const lim = concealed(e) ? c.sight.conceal : Infinity;
+          for (const a of aroundAny(e.x, e.z, c.sight.base + 15)) { if (a.side !== side || !a.alive || a.gone) continue; const d = Math.hypot(a.x - e.x, a.z - e.z);
+            if (d > lim || d > c.sight.base + c.sight.perHeight * hc(a.x, a.z) || (vis && (close || d > c.sight.observer))) continue;
+            if (lineOfSight(hc, a.x, a.z, e.x, e.z, c)) { vis = true; if (d <= c.sight.observer && !c.units[a.type].shell) close = true; if (close) break; } }
+          if (vis) { if (!V.has(e.id)) V.set(e.id, t); if (close) N.add(e.id); } else V.delete(e.id); }
+        for (const id of [...V.keys()]) { const e = by.get(id); if (!e || !e.alive || e.gone) V.delete(id); } }
+    }
+    const fx = scn.fx ? { shots: [], shells: [], melee: [] } : null;
+
+    // Movement is decided with everyone else still in place and carried out after all fire is resolved,
+    // so the order units are listed in never changes a result.
+    const go = (u, gx, gz, mult, onPath, keepFace) => { if (c.units[u.type].speed) { u.mv = { gx, gz, mult, onPath, keepFace }; u.moving = true; } };
+    function applyMove(u) {
+      const m = u.mv; u.mv = null; if (!m || !u.alive || u.gone) return;
+      const tp = c.units[u.type], dx = m.gx - u.x, dz = m.gz - u.z, d = Math.hypot(dx, dz);
+      if (d >= 0.05) {
+        const nx = dx / d, nz = dz / d, slope = (world.h(u.x + nx * 0.8, u.z + nz * 0.8) - world.h(u.x, u.z)) / 0.8;
+        const sp = tp.speed * m.mult * formOf(u, c).speed * slopeSpeed(slope, c) * suppSpeed(u.S, c) * (c.on.morale && u.state === 'shaken' ? c.morale.shakenSpeed : 1);
+        const st = Math.min(d, sp * dt);
+        u.x += nx * st; u.z += nz * st; u.face = m.keepFace === undefined ? Math.atan2(nx, nz) : m.keepFace; u.run += st;
+        if (m.onPath && d - st < 0.3) u.path.shift();
+      } else if (m.onPath) u.path.shift();
+    }
+
+    function step() {
+      if (ended) return true;
+      t += dt; rebuild();
+      if (fx) { fx.shots.length = 0; fx.shells.length = 0; fx.melee.length = 0; }
+      if (sightOn && t >= nextSight - 1e-9) { nextSight = t + c.sight.every; updateSight(); }
+      if (SUP) supplyStep();
+      const dmg = new Map(), sup = new Map(), mor = new Map(), worst = new Map(), add = (m, id, v) => m.set(id, (m.get(id) || 0) + v);
+      const hitFrom = (id, arc) => { if (arc > (worst.get(id) || 0)) worst.set(id, arc); };
+      // local odds and support, from the state at the start of the step; worked out only for squads that are hit this step
+      const ctxMemo = new Map(), ctxOf = { get: id => { let v = ctxMemo.get(id); if (v) return v; const u = by.get(id);
+        let mine = 0, theirs = 0, friends = 0;
+        for (const q of around(u.x, u.z, Math.max(c.morale.oddsRadius, c.morale.supportRadius))) {
+          if (!q.alive || q.gone) continue; const d = dist(u, q), s = strengthOf(q, c.units[q.type]) * c.units[q.type].cost;
+          if (d <= c.morale.oddsRadius) { if (q.side === u.side) { if (q.state !== 'routing') mine += s; } else if (q.state !== 'routing') theirs += s; }
+          if (q !== u && q.side === u.side && q.state !== 'routing' && d <= c.morale.supportRadius) friends++;
+        }
+        v = { outnumbered: theirs >= c.morale.oddsRatio * mine, supported: friends >= c.morale.supportCount }; ctxMemo.set(id, v); return v; } };
+      for (const u of U) {
+        if (!u.alive || u.gone) continue;
+        const tp = c.units[u.type]; u.moving = false; u.cd -= dt; u.reform = Math.max(0, u.reform - dt);
+        if (!foeAlive[u.side]) continue;
+        let near = null, nd = 1e9, looked = false, inReach = null;
+        const need = () => { if (!looked) { const nf = nearestFoe(u); near = nf.e; nd = nf.d; looked = true; } }; // the nearest enemy is only searched for when a squad has to move or flee
+        const observed = e => { if (!sightOn || !tp.shell || nearObs[u.side].has(e.id)) return true; const k = u.id * 100003 + e.id; let v = gunLos.get(k); if (v === undefined) { v = lineOfSight(hc, u.x, u.z, e.x, e.z, c); gunLos.set(k, v); } return v; };
+        const E = () => inReach || (inReach = foesAround(u.x, u.z, (tp.range || 0) + c.elev.rangeMax + 0.01, u.side).filter(e => canTarget(u.side, e) && observed(e)));
+        if (u.state === 'routing') { need(); go(u, u.x + (u.x - near.x) / (nd || 1) * 30, u.z + (u.side === 'P' ? 30 : -30), c.morale.routSpeed); continue; }
+        const pinned = isPinned(u.S, c) && tp.cls !== 'ARMOR' && tp.cls !== 'FORT';
+        if (pinned) u.pinnedTime += dt;
+        // scripted path first
+        // A squad ordered to fall back keeps its front to the enemy and moves at 60% speed; a routing squad runs with its back turned.
+        // A squad marching to a point halts to fight any enemy that comes into range, then marches on (attack-move).
+        let foc = u.focus ? by.get(u.focus) : null; if (foc && (!foc.alive || foc.gone)) { foc = null; u.focus = 0; }
+        if (tp.melee || u.fallback) need();
+        if (foc && tp.melee) { near = foc; nd = dist(u, foc); looked = true; } // a charge goes for its target, not the nearest enemy
+        const onPath = u.path.length > 0 && !pinned && !(tp.melee && nd <= 3 && !u.forced), march = () => go(u, u.path[0][0], u.path[0][1], 1, true);
+        let retreat = false; if (onPath && u.fallback) { go(u, u.path[0][0], u.path[0][1], c.fallbackSpeed, true, Math.atan2(near.x - u.x, near.z - u.z)); if (!c.fallbackFire || tp.shell || tp.melee) continue; retreat = true; }
+        if (onPath && tp.melee) { march(); continue; }
+        // melee: close to contact and hit on a timer
+        if (tp.melee) {
+          if (nd > 3) { if (u.order !== 'hold' && !pinned) go(u, near.x, near.z, 1.2); continue; }
+          if (u.cd > 0) continue; u.cd = tp.melee.every;
+          for (const e of foesAround(u.x, u.z, 3.4, u.side)) {
+            if (dist(u, e) > 3.4) continue;
+            const te = c.units[e.type], first = !u.contact[e.id]; u.contact[e.id] = 1;
+            const dh = world.h(u.x, u.z) - world.h(e.x, e.z), arc = flankArc(angleOff(e.face, e.x, e.z, u.x, u.z), c), fe = formOf(e, c), fu = formOf(u, c);
+            const kind = coverOf(e, te), inC = coverApplies(kind, e.coverFace === undefined ? e.face : e.coverFace, e.x, e.z, u.x, u.z, c);
+            const runUp = first ? clamp(0.6 + u.run / 14, 0.6, 1.4) : 0.6;
+            const d = tp.melee.impact * strengthOf(u, tp) * counter('MELEE', te.cls, c) * elevationDamage(dh, c) * flankDamage(arc, te.cls, e.form, c) *
+              (c.on.cover && inC && (kind === 'trench' || kind === 'bunker') ? 0.75 : 1) * fu.chargeOut * fe.chargeIn * runUp * (c.on.morale && u.state === 'shaken' ? c.morale.shakenFire : 1);
+            add(dmg, e.id, d / dt); u.dealt += d; u.lastShot = t; if (fx) fx.melee.push({ a: u.id, t: e.id });
+            hitFrom(e.id, arc); add(mor, e.id, (moraleLoss(d / te.hp, Object.assign({ form: fe.morale }, ctxOf.get(e.id)), c) + (first && c.on.morale && fe.flank ? c.morale.charged : 0)) / dt);
+            if (c.on.formations && e.form === 'square') add(dmg, u.id, c.form.squareRiposte / dt);
+          }
+          u.run = 0; continue;
+        }
+        // pick a target: keep the current one while it is alive and in range, otherwise the best shot available
+        const inRange = e => { const d = dist(u, e), r = tp.range + elevationRange(world.h(u.x, u.z) - world.h(e.x, e.z), c); return d <= r && d >= (tp.minRange || 0); };
+        let tg;
+        if (foc) { // attack order: this target only; close in until it is in range
+          if (!inRange(foc) || !canTarget(u.side, foc)) { if (onPath) march(); else if (!pinned && tp.speed) go(u, foc.x, foc.z, 1); continue; }
+          tg = foc; u.tgt = foc.id;
+        } else {
+          tg = by.get(u.tgt); if (!tg || !tg.alive || tg.gone || !inRange(tg) || !canTarget(u.side, tg) || !observed(tg) || (tg.state === 'routing' && E().some(e => e.state !== 'routing' && inRange(e)))) tg = null;
+          if (!tg) {
+            let best = -1;
+            for (const e of E()) { if (!inRange(e)) continue; const v = (tp.shell ? counter('HE', c.units[e.type].cls, c) * 10 : resolveFire(u, e, world, c).damage) * (e.state === 'routing' ? 0.25 : 1) + 1e-6 / (1 + dist(u, e)); if (v > best) { best = v; tg = e; } }
+            u.tgt = tg ? tg.id : 0;
+          }
+        }
+        if (!tg && retreat) continue;
+        if (!tg) {
+          if (!onPath) need();
+          if (onPath) march();
+          else if (u.leash && !pinned) { // defensive stance: step out to meet an enemy that comes near the post, never further than the leash, then go back
+            const a = u.leash, d = dist(u, near);
+            if (Math.hypot(near.x - a.x, near.z - a.z) <= a.r + tp.range) { const want = d - tp.range * 0.9; let gx = u.x + (near.x - u.x) / d * want, gz = u.z + (near.z - u.z) / d * want; const off = Math.hypot(gx - a.x, gz - a.z); if (off > a.r) { gx = a.x + (gx - a.x) / off * a.r; gz = a.z + (gz - a.z) / off * a.r; } go(u, gx, gz, 1); }
+            else if (Math.hypot(u.x - a.x, u.z - a.z) > 1) go(u, a.x, a.z, 1);
+          } else if (u.order !== 'hold' && !pinned) go(u, near.x, near.z, 1);
+          continue;
+        }
+        if (retreat) u.face = u.face; // already moving back, front to the enemy
+        else if (onPath && u.forced) march(); // a move order keeps marching and shoots on the move
+        else if (onPath) u.face = Math.atan2(tg.x - u.x, tg.z - u.z);
+        else if (u.order === 'advance' && !pinned && tp.speed && dist(u, tg) > tp.range * 0.9) go(u, tg.x, tg.z, 1);
+        else u.face = Math.atan2(tg.x - u.x, tg.z - u.z);
+        if (tp.shell) { // indirect fire: a shell every reload, on the target's position
+          if (u.cd > 0 || u.moving) continue; u.cd = tp.shell.reload; u.lastShot = t; if (fx) fx.shells.push({ a: u.id, x: tg.x, z: tg.z, r: tp.shell.r });
+          const k0 = strengthOf(u, tp) * suppFire(u.S, c) * (c.on.morale && u.state === 'shaken' ? c.morale.shakenFire : 1);
+          for (const e of foesAround(tg.x, tg.z, tp.shell.r, u.side)) {
+            const d = dist(e, tg); if (d >= tp.shell.r) continue;
+            const te = c.units[e.type], kind = coverOf(e, te), fall = 1 - 0.5 * d / tp.shell.r, fe = formOf(e, c);
+            const hit = tp.shell.dmg * k0 * fall * counter('HE', te.cls, c) * coverDamage(kind, kind !== 'open', 'splash', c) * fe.splash;
+            add(dmg, e.id, hit / dt); u.dealt += hit;
+            if (c.on.suppression) add(sup, e.id, tp.shell.supp * k0 * fall * (c.on.cover && kind !== 'open' ? c.cover[kind].supp : 1) * (c.supp.classMult[te.cls] || 1) / dt);
+            add(mor, e.id, moraleLoss(hit / te.hp, Object.assign({ cover: c.on.cover && kind !== 'open' ? c.cover[kind].morale : 1, form: fe.morale, suppressed: e.S >= c.morale.suppressedAt }, ctxOf.get(e.id)), c) / dt);
+          }
+          continue;
+        }
+        const r = resolveFire(u, tg, world, c), tt = c.units[tg.type];
+        add(dmg, tg.id, r.damage); add(sup, tg.id, r.supp); u.dealt += r.damage * dt; u.lastShot = t; if (fx) fx.shots.push({ a: u.id, t: tg.id });
+        if (r.supp > 0) for (const e of foesAround(tg.x, tg.z, c.supp.spillRadius, u.side)) if (e !== tg && dist(e, tg) <= c.supp.spillRadius) { const ke = coverOf(e, c.units[e.type]); add(sup, e.id, r.supp * c.supp.spill * (c.on.cover && ke !== 'open' ? c.cover[ke].supp / (r.inCover ? c.cover[r.kind].supp : 1) : 1)); }
+        hitFrom(tg.id, r.arc); add(mor, tg.id, moraleLoss(r.damage / tt.hp, Object.assign({ cover: c.on.cover && r.inCover ? c.cover[r.kind].morale : 1,
+          form: formOf(tg, c).morale, suppressed: tg.S >= c.morale.suppressedAt, above: r.dh <= -c.elev.steadyAt && c.on.elevation }, ctxOf.get(tg.id)), c));
+      }
+      // apply everything at once, so two identical sides stay identical
+      for (const u of U) applyMove(u);
+      for (const u of U) { // digging in: progress while standing still; a squad that walks off its foxholes loses them
+        if (u.dugAt && Math.hypot(u.x - u.dugAt.x, u.z - u.dugAt.z) > c.dig.leave) { u.cover = 'open'; u.dugAt = null; }
+        if (u.digging > 0) { if (u.moving) u.digging = 0; else if ((u.digging -= dt) <= 1e-9) { u.digging = 0; u.cover = 'dug'; u.coverFace = u.face; u.dugAt = { x: u.x, z: u.z }; } }
+      }
+      rebuild();
+      const died = [], routed = [];
+      for (const u of U) {
+        if (!u.alive || u.gone) continue; const tp = c.units[u.type];
+        const d = (dmg.get(u.id) || 0) * dt; if (d > 0) { u.hp -= d; u.lastHit = t; }
+        if (c.on.suppression) u.S = clamp(u.S + (sup.get(u.id) || 0) * dt - c.supp.decay * dt, 0, 100);
+        if (c.on.morale && !tp.vehicle) {
+          u.M -= (mor.get(u.id) || 0) * dt * flankMorale(worst.get(u.id) || 0, u.form, c);
+          if (isPinned(u.S, c) && coverOf(u, tp) === 'open') u.M -= c.supp.pinDrain * dt;
+          if (t - u.lastHit > c.morale.recoverDelay && u.S < c.morale.recoverMaxSupp && !(u.outFor > c.supply.grace)) u.M += c.morale.recover * dt;
+          u.M = clamp(u.M, 0, 100);
+        }
+        if (u.hp <= 0) { u.alive = false; u.hp = 0; died.push(u); log.push({ t: +t.toFixed(1), k: 'destroyed', id: u.id, side: u.side, type: u.type }); continue; }
+        if (c.on.morale && !tp.vehicle) {
+          const was = u.state === 'routing'; let clear = true;
+          if (was) for (const e of around(u.x, u.z, c.morale.rallyClear)) if (e.alive && !e.gone && e.side !== u.side && dist(u, e) < c.morale.rallyClear) { clear = false; break; }
+          const ns = was && !clear ? 'routing' : moraleState(u.M, was, c);
+          if (ns === 'routing' && !was) { routed.push(u); if (u.firstRout === null) u.firstRout = +t.toFixed(1); u.path = []; u.tgt = 0; log.push({ t: +t.toFixed(1), k: 'routed', id: u.id, side: u.side, type: u.type, strength: +(u.hp / tp.hp).toFixed(2) }); }
+          if (ns !== 'routing' && was) log.push({ t: +t.toFixed(1), k: 'rallied', id: u.id, side: u.side });
+          u.state = ns;
+          if (u.state === 'routing' && u.hp / tp.hp < c.morale.shatter) { u.gone = true; log.push({ t: +t.toFixed(1), k: 'shattered', id: u.id, side: u.side }); }
+          else if (u.state === 'routing' && scn.bounds && (Math.abs(u.x) > scn.bounds.x || Math.abs(u.z) > scn.bounds.z)) { u.gone = true; log.push({ t: +t.toFixed(1), k: 'fled', id: u.id, side: u.side }); } // left the field: out of the battle
+        }
+      }
+      if (c.on.morale) for (const [list, loss] of [[died, c.morale.friendDied], [routed, c.morale.friendRouted]]) for (const x of list)
+        for (const q of around(x.x, x.z, c.morale.contagionRadius)) if (q.alive && !q.gone && q !== x && q.side === x.side && !c.units[q.type].vehicle && dist(q, x) <= c.morale.contagionRadius) q.M = clamp(q.M - loss, 0, 100);
+      const pe = U.some(u => u.side === 'P' && effective(u) && !c.units[u.type].bld), ee = U.some(u => u.side === 'E' && effective(u) && !c.units[u.type].bld);
+      quiet = pe && ee ? 0 : quiet + dt;
+      if (scn.onStep) scn.onStep(t, U, api);
+      if (scn.done && scn.done(t, U)) return (ended = true);
+      if (dmg.size || U.some(u => u.alive && !u.gone && u.moving && u.state !== 'routing')) lastDamage = t;
+      if (!scn.endless && (quiet >= 3 || t - lastDamage >= (scn.stall || 12))) return (ended = true); // one side broken, or 12 seconds with nobody firing or advancing
+      return false;
+    }
+    function result() {
+    const sum = side => {
+      const L = U.filter(u => u.side === side && !c.units[u.type].bld), eff = L.filter(effective), cost = l => l.reduce((a, u) => a + c.units[u.type].cost * strengthOf(u, c.units[u.type]) * (u.alive ? 1 : 0), 0);
+      return { squads: L.length, effective: eff.length, destroyed: L.filter(u => !u.alive).length, routing: L.filter(u => u.alive && (u.state === 'routing' || u.gone)).length,
+        men: L.reduce((a, u) => a + (u.alive ? Math.ceil(u.hp / c.units[u.type].hp * c.units[u.type].men) : 0), 0), menStart: L.reduce((a, u) => a + c.units[u.type].men, 0),
+        value: +cost(eff).toFixed(3), valueStart: L.reduce((a, u) => a + c.units[u.type].cost, 0), firstRout: L.map(u => u.firstRout).filter(x => x !== null).sort((a, b) => a - b)[0] ?? null };
+    };
+    const P = sum('P'), E = sum('E');
+    const winner = P.effective && !E.effective ? 'P' : E.effective && !P.effective ? 'E' : Math.abs(P.value - E.value) < 1e-6 ? 'draw' : P.value > E.value ? 'P' : 'E';
+    return { winner, t: +t.toFixed(1), decided: !(P.effective && E.effective), P, E, units: U, log };
+    }
+    /** Give squads an order: ids is one id or a list; units that are dead, gone or routing ignore it. */
+    function order(ids, cmd) {
+      const list = [].concat(ids).map(id => by.get(id)).filter(u => u && u.alive && !u.gone && u.state !== 'routing');
+      for (const u of list) applyOrder(u, cmd, c);
+      return list.length;
+    }
+    return { step, result, order, units: U, byId: by, log, api, world, cfg: c, dt, fx, seen, canTarget, points, get t() { return t; }, get ended() { return ended; } };
+  }
+  function simulate(scn, c = CFG) {
+    const b = createBattle(scn, c), tMax = scn.tMax || 300;
+    while (b.t < tMax) if (b.step()) break;
+    return b.result();
+  }
+
+  /** Drive a battle (or a match) from a page: call advance(seconds) every frame; it runs whole ticks and carries the remainder. */
+  function createRunner(sim, o = {}) {
+    let acc = 0; const maxSteps = o.maxSteps || 25, tMax = o.tMax === undefined ? Infinity : o.tMax;
+    return {
+      /** Run the ticks that fit into `seconds` of wall time (never more than maxSteps, so a stalled tab cannot freeze the page). Returns how many ran. */
+      advance(seconds) { acc += seconds; let n = 0;
+        while (acc >= sim.dt - 1e-9 && n < maxSteps && sim.t < tMax && !sim.ended) { acc -= sim.dt; n++; if (sim.step()) { acc = 0; break; } }
+        if (n >= maxSteps) acc = 0; return n; },
+      /** How far the next tick is, 0 to 1: draw positions interpolated by this for smooth motion between ticks. */
+      get alpha() { return acc / sim.dt; } };
+  }
+
+  return { DEFAULTS, CFG, makeConfig, clamp, elevationDamage, elevationRange, slopeSpeed, angleOff, flankArc, flankDamage, flankMorale, coverApplies, coverDamage,
+    suppFire, suppSpeed, isPinned, moraleState, moraleLoss, counter, resolveFire, ORDERS, applyOrder, lineOfSight, createBattle, createRunner, simulate };
+});
+
+};
+defs['./eras.js'] = function (module, exports, require) {
+'use strict';
+/**
+ * High Ground: era rosters.
+ * Four eras (WWII, Roman, Napoleonic, Knights) built on the same seven weapon classes and six target classes as
+ * tactics.js, so every tactics rule (high ground, flank, cover, suppression, morale, formations, counters) works in
+ * every era without era-specific code. An era is data only: units, names and labels.
+ *
+ *   const { eraConfig, ERAS } = require('./eras.js');
+ *   const cfg = eraConfig('rome');          // a tactics config: pass it to simulate(scn, cfg) or resolveFire(..., cfg)
+ *   ERAS.rome.field                         // the units a player can train, in menu order
+ */
+(function (root, factory) {
+  if (typeof module !== 'undefined') module.exports = factory(require('./tactics.js'));
+  else root.HG_ERAS = factory(root.HG_TACTICS);
+})(this, function (T) {
+  const ORDER = ['ww', 'rome', 'nap', 'med']; // WWII, Rome, Napoleonic, Knights (medieval). No sci-fi.
+
+  // slot: the unit key the shipped game uses for this unit (its art, sounds and level data hang off that key).
+  // role: what the unit is for, so the enemy general can pick by job instead of by name.
+  // from: which building trains it.
+  const ERAS = {
+    ww: {
+      name: 'World War II', labels: { manpower: 'Manpower', steel: 'Steel', fuel: 'Fuel', hq: 'Headquarters', barracks: 'Barracks', factory: 'Vehicle Factory', depot: 'Supply Depot' },
+      units: {
+        rifle:   { name: 'Riflemen',         slot: 'rifle',   role: 'line',     from: 'barracks', cost: 20, cls: 'INF',   wpn: 'SMALL',   men: 12, hp: 156, dps: 9,  range: 12,   speed: 4.5, supp: 6 },
+        assault: { name: 'Assault Squad',    slot: 'assault', role: 'shock',    from: 'barracks', cost: 30, cls: 'INF',   wpn: 'ASSAULT', men: 6,  hp: 210, dps: 21, range: 8.5,  speed: 5.2, supp: 8 },
+        mg:      { name: 'Machine-Gun Nest', slot: 'gunner',  role: 'support',  from: 'barracks', cost: 40, cls: 'INF',   wpn: 'MG',      men: 3,  hp: 150, dps: 24, range: 15,   speed: 0,   supp: 45, nest: 'dug' },
+        at:      { name: 'Anti-Tank Gun',    slot: 'rocket',  role: 'breaker',  from: 'barracks', cost: 30, cls: 'GUN',   wpn: 'AT',      men: 3,  hp: 110, dps: 23, range: 14,   speed: 2,   supp: 2, nest: 'dug' },
+        mortar:  { name: 'Mortar Team',      slot: 'mortar',  role: 'indirect', from: 'barracks', cost: 35, cls: 'GUN',   wpn: 'HE',      men: 3,  hp: 120, range: 21, minRange: 3, speed: 4.2, shell: { dmg: 34, r: 3.2, reload: 1.8, supp: 30 } },
+        arty:    { name: 'Field Gun',        slot: 'arty',    role: 'siege',    from: 'factory',  cost: 55, cls: 'GUN',   wpn: 'HE',      men: 4,  hp: 117, range: 44, minRange: 10, speed: 2, shell: { dmg: 88, r: 4.4, reload: 5.2, supp: 60 } },
+        cav:     { name: 'Cavalry',          slot: 'cav',     role: 'fast',     from: 'barracks', cost: 40, cls: 'CAV',   wpn: 'MELEE',   men: 6,  hp: 195, range: 0,  speed: 10, melee: { impact: 50, every: 1.5 } },
+        acar:    { name: 'Armored Car',      slot: 'acar',    role: 'raider',   from: 'factory',  cost: 55, cls: 'LIGHT', wpn: 'MG',      men: 1,  hp: 265, dps: 18, range: 12.5, speed: 8.5, supp: 14, vehicle: 1 },
+        tank:    { name: 'Tank',             slot: 'tank',    role: 'heavy',    from: 'factory',  cost: 85, cls: 'ARMOR', wpn: 'TANK',    men: 1,  hp: 500, dps: 18, range: 13,   speed: 4.4, supp: 12, vehicle: 1 },
+        bunker:  { name: 'Bunker',           slot: 'bunker',  role: 'fort',     from: 'build',    cost: 65, cls: 'FORT',  wpn: 'MG',      men: 1,  hp: 950, dps: 16, range: 14,   speed: 0,   supp: 14, vehicle: 1 },
+      },
+    },
+    rome: {
+      name: 'Rome', labels: { manpower: 'Manpower', steel: 'Iron', fuel: 'Grain', hq: 'Praetorium', barracks: 'Barracks', factory: 'Siege Workshop', depot: 'Granary' },
+      units: {
+        archers:  { name: 'Archers',      slot: 'rifle',   role: 'line',     from: 'barracks', cost: 20, cls: 'INF',   wpn: 'SMALL',   men: 12, hp: 110, dps: 6.5, range: 18,  speed: 4.6, supp: 8 },
+        legion:   { name: 'Legionaries',  slot: 'assault', role: 'shock',    from: 'barracks', cost: 30, cls: 'INF',   wpn: 'ASSAULT', men: 12, hp: 340, dps: 27,  range: 2.6, speed: 4.2, supp: 4 },
+        scorpion: { name: 'Scorpion',     slot: 'gunner',  role: 'support',  from: 'barracks', cost: 40, cls: 'GUN',   wpn: 'MG',      men: 3,  hp: 130, dps: 14,  range: 20,  speed: 0,   supp: 36, nest: 'dug' },
+        velites:  { name: 'Velites',      slot: 'sapper',  role: 'breaker',  from: 'barracks', cost: 28, cls: 'INF',   wpn: 'AT',      men: 8,  hp: 140, dps: 18,  range: 10,  speed: 5.6, supp: 4, split: [0.9, 0.1, 0] },
+        onager:   { name: 'Onager',       slot: 'mortar',  role: 'indirect', from: 'factory',  cost: 35, cls: 'GUN',   wpn: 'HE',      men: 3,  hp: 120, range: 24, minRange: 5, speed: 2.5, shell: { dmg: 34, r: 3.2, reload: 2.4, supp: 30 } },
+        ballista: { name: 'Ballista',     slot: 'arty',    role: 'siege',    from: 'factory',  cost: 55, cls: 'GUN',   wpn: 'HE',      men: 4,  hp: 117, range: 38, minRange: 10, speed: 2, shell: { dmg: 80, r: 3.5, reload: 5.2, supp: 50 } },
+        equites:  { name: 'Equites',      slot: 'cav',     role: 'fast',     from: 'barracks', cost: 40, cls: 'CAV',   wpn: 'MELEE',   men: 6,  hp: 195, range: 0,  speed: 10, melee: { impact: 50, every: 1.5 } },
+        elephant: { name: 'War Elephant', slot: 'tank',    role: 'heavy',    from: 'factory',  cost: 90, cls: 'ARMOR', wpn: 'TANK',    men: 1,  hp: 680, dps: 28,  range: 3.4, speed: 4.6, supp: 20, split: [0.3, 0.1, 0.6] }, // no vehicle flag: an elephant has morale and can panic
+        tower:    { name: 'Watchtower',   slot: 'bunker',  role: 'fort',     from: 'build',    cost: 65, cls: 'FORT',  wpn: 'SMALL',   men: 1,  hp: 950, dps: 16,  range: 20,  speed: 0,   supp: 10, vehicle: 1 },
+      },
+    },
+    nap: {
+      name: 'Napoleonic', labels: { manpower: 'Manpower', steel: 'Iron', fuel: 'Fodder', hq: 'Headquarters', barracks: 'Barracks', factory: 'Artillery Park', depot: 'Supply Depot' },
+      units: {
+        line:        { name: 'Line Infantry',      slot: 'rifle',   role: 'line',     from: 'barracks', cost: 20, cls: 'INF', wpn: 'SMALL',   men: 12, hp: 170, dps: 11, range: 10, speed: 4.2, supp: 8 },
+        grenadiers:  { name: 'Grenadiers',         slot: 'assault', role: 'shock',    from: 'barracks', cost: 30, cls: 'INF', wpn: 'ASSAULT', men: 8,  hp: 275, dps: 23, range: 7,  speed: 5,   supp: 8 },
+        skirmishers: { name: 'Rifle Skirmishers',  slot: 'sniper',  role: 'screen',   from: 'barracks', cost: 30, cls: 'INF', wpn: 'SMALL',   men: 6,  hp: 90,  dps: 11, range: 18, speed: 5.2, supp: 14 },
+        horsegun:    { name: 'Horse Artillery',    slot: 'gunner',  role: 'support',  from: 'factory',  cost: 40, cls: 'GUN', wpn: 'MG',      men: 4,  hp: 150, dps: 22, range: 12, speed: 5,   supp: 40 },
+        howitzer:    { name: 'Howitzer',           slot: 'mortar',  role: 'indirect', from: 'factory',  cost: 35, cls: 'GUN', wpn: 'HE',      men: 3,  hp: 120, range: 24, minRange: 4, speed: 3, shell: { dmg: 34, r: 3.2, reload: 1.8, supp: 30 } },
+        cannon:      { name: '12-pounder Cannon',  slot: 'arty',    role: 'siege',    from: 'factory',  cost: 55, cls: 'GUN', wpn: 'HE',      men: 4,  hp: 117, range: 35, minRange: 6, speed: 2, shell: { dmg: 80, r: 2.6, reload: 4.5, supp: 50 } },
+        hussars:     { name: 'Hussars',            slot: 'cav',     role: 'fast',     from: 'barracks', cost: 40, cls: 'CAV', wpn: 'MELEE',   men: 6,  hp: 195, range: 0, speed: 10.5, melee: { impact: 50, every: 1.5 } },
+        cuirassiers: { name: 'Cuirassiers',        slot: 'cav',     role: 'heavy',    from: 'barracks', cost: 55, cls: 'CAV', wpn: 'MELEE',   men: 6,  hp: 360, range: 0, speed: 8.5,  melee: { impact: 90, every: 1.6 } },
+        redoubt:     { name: 'Redoubt',            slot: 'bunker',  role: 'fort',     from: 'build',    cost: 65, cls: 'FORT', wpn: 'SMALL',  men: 1,  hp: 950, dps: 16, range: 14, speed: 0, supp: 14, vehicle: 1 },
+      },
+    },
+    med: {
+      name: 'Knights', labels: { manpower: 'Manpower', steel: 'Iron', fuel: 'Food', hq: 'Keep', barracks: 'Muster Yard', factory: 'Siege Workshop', depot: 'Granary' },
+      units: {
+        longbow:   { name: 'Longbowmen',   slot: 'rifle',   role: 'line',     from: 'barracks', cost: 20, cls: 'INF',  wpn: 'SMALL',   men: 12, hp: 110, dps: 7,  range: 18,  speed: 4.5, supp: 8 },
+        menatarms: { name: 'Men-at-Arms',  slot: 'assault', role: 'shock',    from: 'barracks', cost: 30, cls: 'INF',  wpn: 'ASSAULT', men: 12, hp: 320, dps: 25, range: 2.6, speed: 4.2, supp: 4 },
+        crossbow:  { name: 'Crossbowmen',  slot: 'sniper',  role: 'support',  from: 'barracks', cost: 30, cls: 'INF',  wpn: 'MG',      men: 8,  hp: 110, dps: 12, range: 20,  speed: 4.2, supp: 28 },
+        pikemen:   { name: 'Pikemen',      slot: 'assault', role: 'guard',    from: 'barracks', cost: 25, cls: 'INF',  wpn: 'ASSAULT', men: 12, hp: 260, dps: 14, range: 2.8, speed: 4.2, supp: 2, form: 'square' }, // stands in a hedge of pikes
+        mangonel:  { name: 'Mangonel',     slot: 'mortar',  role: 'indirect', from: 'factory',  cost: 35, cls: 'GUN',  wpn: 'HE',      men: 3,  hp: 120, range: 26, minRange: 5, speed: 2.5, shell: { dmg: 34, r: 3.2, reload: 2.4, supp: 30 } },
+        trebuchet: { name: 'Trebuchet',    slot: 'arty',    role: 'siege',    from: 'factory',  cost: 55, cls: 'GUN',  wpn: 'HE',      men: 4,  hp: 117, range: 42, minRange: 12, speed: 1.5, shell: { dmg: 80, r: 3.5, reload: 6, supp: 50 } },
+        hobelars:  { name: 'Hobelars',     slot: 'cav',     role: 'fast',     from: 'barracks', cost: 40, cls: 'CAV',  wpn: 'MELEE',   men: 6,  hp: 195, range: 0,  speed: 10.5, melee: { impact: 50, every: 1.5 } },
+        knights:   { name: 'Knights',      slot: 'cav',     role: 'heavy',    from: 'barracks', cost: 55, cls: 'CAV',  wpn: 'MELEE',   men: 6,  hp: 360, range: 0,  speed: 8.5, melee: { impact: 95, every: 1.6 } },
+        tower:     { name: 'Stone Tower',  slot: 'bunker',  role: 'fort',     from: 'build',    cost: 65, cls: 'FORT', wpn: 'SMALL',   men: 1,  hp: 950, dps: 16, range: 22,  speed: 0,   supp: 10, vehicle: 1 },
+      },
+    },
+  };
+
+  // How a unit's single balance cost is paid in the three resources, by what it is.
+  // [manpower, steel, fuel] shares. A unit can carry its own `split` where the rule does not fit (an elephant eats grain, not iron).
+  const SPLIT = { INF: [1, 0, 0], GUN: [0.4, 0.6, 0], CAV: [0.6, 0, 0.4], LIGHT: [0.2, 0.6, 0.2], ARMOR: [0.12, 0.58, 0.3], FORT: [0.3, 0.7, 0] };
+  const CREWED = { MG: 1, AT: 1, HE: 1 }; // a crew-served weapon costs metal whoever carries it
+  const POP = { INF: 2, GUN: 2, CAV: 3, LIGHT: 3, ARMOR: 4, FORT: 0 };
+  for (const id of ORDER) {
+    const E = ERAS[id]; E.id = id; E.field = Object.keys(E.units).filter(k => E.units[k].role !== 'fort'); E.roles = {};
+    for (const k of Object.keys(E.units)) {
+      const u = E.units[k], s = u.split || (u.cls === 'INF' ? (CREWED[u.wpn] ? SPLIT.GUN : u.wpn === 'ASSAULT' ? [0.85, 0.15, 0] : SPLIT.INF) : SPLIT[u.cls]), total = Math.round(u.cost * 1.1);
+      const steel = Math.round(total * s[1]), fuel = Math.round(total * s[2]);
+      u.price = { manpower: total - steel - fuel, steel, fuel }; u.pop = POP[u.cls]; u.buildTime = Math.round(4 + u.cost * 0.2);
+      (E.roles[u.role] = E.roles[u.role] || []).push(k);
+    }
+  }
+
+  /** A tactics config for one era: the shared rules with that era's units. */
+  function eraConfig(id, over) {
+    if (!ERAS[id]) throw new Error('no such era: ' + id);
+    const c = T.makeConfig(over), hq = c.units.hq; c.units = JSON.parse(JSON.stringify(ERAS[id].units)); c.units.hq = hq; c.era = id;
+    return c;
+  }
+
+  return { ORDER, ERAS, eraConfig, WEAPONS: Object.keys(T.DEFAULTS.counter), TARGETS: Object.keys(T.DEFAULTS.counter.SMALL) };
+});
+
+};
+defs['./scenarios.js'] = function (module, exports, require) {
+// The battles the tests and the report both run. Each one isolates a single tactics system:
+// it is fought twice, once with the system on and once with it off, and nothing else differs.
+const row = (side, type, n, z, o = {}) => Array.from({ length: n }, (_, i) => Object.assign({ side, type, x: (i - (n - 1) / 2) * (o.sp || 5) + (o.x || 0), z }, o.u || {}));
+const hill = (zc, h, w) => (x, z) => h * Math.exp(-(((z - zc) / w) ** 2));
+const trench = { cover: 'trench', coverFace: 0 }, dug = { cover: 'dug', coverFace: 0 }, adv = { order: 'advance' };
+
+module.exports = {
+  row, hill,
+  cases: [
+    { id: 'elevation-duel', system: 'elevation', title: 'Two rifle squads on a 6-unit hill against two on the flat',
+      scn: () => ({ height: hill(-4, 6, 5), units: [...row('P', 'rifle', 2, 5), ...row('E', 'rifle', 2, -4)] }), on: 'E', off: 'draw' },
+    { id: 'elevation-uphill-attack', system: 'elevation', title: 'Five rifle squads attack four that hold a hill',
+      scn: () => ({ tMax: 400, height: hill(-4, 6, 5), units: [...row('P', 'rifle', 5, 30, { u: adv }), ...row('E', 'rifle', 4, -4)] }), on: 'E', off: 'P' },
+    { id: 'flank-rear', system: 'flank', title: 'Three against three, one squad placed behind the enemy line',
+      scn: () => ({ units: [{ side: 'P', type: 'rifle', x: -2, z: 9 }, { side: 'P', type: 'rifle', x: 2, z: 9 }, { side: 'P', type: 'rifle', x: 0, z: -9 }, ...row('E', 'rifle', 3, 0, { sp: 4 })] }), on: 'P', off: 'undecided' },
+    { id: 'cover-trench-frontal', system: 'cover', title: 'Three rifle squads attack two in a trench from the front',
+      scn: () => ({ tMax: 400, units: [...row('P', 'rifle', 3, 30, { u: adv }), ...row('E', 'rifle', 2, 0, { u: trench })] }), on: 'E', off: 'P' },
+    { id: 'suppression-mg-holds', system: 'suppression', title: 'Three rifle squads advance on one machine-gun nest',
+      scn: () => ({ units: [...row('P', 'rifle', 3, 40, { u: adv }), { side: 'E', type: 'mg', x: 0, z: 0 }] }), on: 'E', off: 'P' },
+    { id: 'morale-attack-breaks', system: 'morale', title: 'Five rifle squads advance on three in a trench',
+      scn: () => ({ tMax: 400, units: [...row('P', 'rifle', 5, 30, { sp: 3, u: adv }), ...row('E', 'rifle', 3, 0, { sp: 3, u: trench })] }), on: 'E', off: 'P' },
+    { id: 'formation-line-vs-column', system: 'formations', title: 'A squad in line trades fire with one in column',
+      scn: () => ({ units: [{ side: 'P', type: 'rifle', x: 0, z: 5 }, { side: 'E', type: 'rifle', x: 0, z: -5, form: 'column' }] }), on: 'P', off: 'draw' },
+    { id: 'formation-square-vs-cavalry', system: 'formations', title: 'Cavalry charge a squad that has formed square',
+      scn: () => ({ units: [{ side: 'P', type: 'cav', x: 0, z: 30, order: 'charge' }, { side: 'E', type: 'rifle', x: 0, z: 0, form: 'square' }] }), on: 'E', off: 'P' },
+    { id: 'counter-at-vs-tank', system: 'counters', title: 'Two anti-tank guns (60) against one tank (85)',
+      scn: () => ({ units: [...row('P', 'at', 2, 12, { sp: 4 }), { side: 'E', type: 'tank', x: 0, z: 0, order: 'advance' }] }), on: 'P', off: 'E' },
+    { id: 'counter-rifles-vs-at', system: 'counters', title: 'Two rifle squads (40) advance on one anti-tank gun (30)',
+      scn: () => ({ units: [...row('P', 'rifle', 2, 30, { u: adv }), { side: 'E', type: 'at', x: 0, z: 0 }] }), on: 'P', off: 'E' },
+  ],
+  // Extra battles used by individual tests.
+  frontal3v3: () => ({ units: [...row('P', 'rifle', 3, 9, { sp: 4 }), ...row('E', 'rifle', 3, 0, { sp: 4 })] }),
+  trenchEnfilade: () => ({ tMax: 400, units: [{ side: 'P', type: 'rifle', x: 30, z: 0, order: 'advance' }, { side: 'P', type: 'rifle', x: 30, z: -4, order: 'advance' }, { side: 'P', type: 'rifle', x: 30, z: 4, order: 'advance' }, ...row('E', 'rifle', 2, 0, { sp: 3, u: trench })] }),
+  supportedAttack: () => ({ units: [...row('P', 'rifle', 3, 30, { u: adv }), { side: 'P', type: 'mg', x: 0, z: 14 }, ...row('E', 'rifle', 4, 0, { sp: 3.5, u: dug })] }),
+  cavVsLine: () => ({ units: [{ side: 'P', type: 'cav', x: 0, z: 30, order: 'charge' }, { side: 'E', type: 'rifle', x: 0, z: 0 }] }),
+  mortarVs: form => ({ tMax: 20, units: [{ side: 'P', type: 'mortar', x: 0, z: 18 }, ...row('E', 'rifle', 2, 0, { sp: 2, u: { form } })] }),
+  army: (side, comp, z, order) => { const out = []; let r = 0; for (const [t, n] of comp) { out.push(...row(side, t, n, z + (side === 'P' ? r * 4 : -r * 4), { sp: 4, u: { order } })); r++; } return out; },
+  FORCES: { tanks: [['tank', 2]], rifles: [['rifle', 9]], at: [['at', 6]] },
+};
+
+};
+defs['./general3.js'] = function (module, exports, require) {
+'use strict';
+/* High Ground enemy general 3 (Task 18): general 2 extended to several capture points and victory points.
+   Holds: spreads its line over the points nearest home first. Attacks: keeps two on each point it owns, sends the rest at the
+   enemy-held (or neutral) point closest to it. Artillery stays behind the line it supports (it cannot take points). */
+const LEVELS = {
+  easy:   { think: 8, orders: 2, counter: false, ground: false, withdraw: false, attackAt: 3, ratio: 0,   focus: false },
+  normal: { think: 4, orders: 4, counter: false, ground: true,  withdraw: true,  attackAt: 6, ratio: 1.3, focus: false },
+  hard:   { think: 2, orders: 8, counter: true,  ground: true,  withdraw: true,  attackAt: 7, ratio: 1.5, focus: true, blend: 3, dig: true, wM: 45, wBack: 65 }, // Task 19
+};
+const MIX = ['line', 'line', 'support', 'shock', 'indirect', 'line', 'heavy', 'breaker', 'fast', 'guard', 'siege', 'raider', 'screen'];
+const WANT = [['barracks', 1], ['depot', 1], ['factory', 1], ['depot', 2], ['barracks', 2], ['depot', 3], ['depot', 4]];
+const WANT_ECO = [['barracks', 1], ['depot', 1], ['barracks', 2], ['depot', 2], ['depot', 3], ['factory', 1], ['depot', 4]]; // more production and pop first
+const GUNS = { indirect: 1, siege: 1 };
+function createGeneral3(side, spec) {
+  const m = typeof spec === 'string' && spec.match(/^spam(hold)?:(.+)$/), spam = m ? m[2] : null, holds = !!(m && m[1]);
+  const L = Object.assign({}, LEVELS[typeof spec === 'string' ? (spam ? 'normal' : spec) : spec.level] || LEVELS.normal, typeof spec === 'object' ? spec : {}, spam && !holds ? { ground: false, attackAt: 5, ratio: 0, withdraw: false } : {});
+  let next = 0, posture = 'gather', mixI = 0;
+  const g = { side, L, spam, get posture() { return posture; } };
+  g.decide = (v, act) => {
+    if (v.t < next) return; next = v.t + L.think; let budget = L.orders;
+    for (const [k, n] of (L.eco ? WANT_ECO : WANT)) { if (v.b[k] >= n) continue; if (k === 'factory' && !v.roster.some(t => v.price[t].from === 'factory')) continue; if (!v.building) act.build(k); break; }
+    const seenTypes = {}; for (const e of v.seen) if (e.type !== 'hq') seenTypes[e.type] = (seenTypes[e.type] || 0) + 1;
+    for (const from of ['barracks', 'factory']) { if (!v.b[from]) continue;
+      for (let k = 0; k < 2 && v.queues[from].length < 2; k++) { let pick = null;
+        if (spam) pick = v.price[spam].from === from ? spam : null;
+        else if (L.counter && Object.keys(seenTypes).length && (!L.blend || (g.nTrain = (g.nTrain || 0) + 1) % L.blend === 0)) { const sc = []; for (const t of v.roster) { if (v.price[t].from !== from) continue; let s = 0; for (const e in seenTypes) s += seenTypes[e] * v.beats(t, e); s -= 0.4 * v.mine.filter(u => u.type === t).length; if (GUNS[v.role[t]]) s -= 0.6 * v.mine.filter(u => GUNS[v.role[u.type]]).length; sc.push([s, t]); }
+          sc.sort((x, y) => y[0] - x[0]); pick = sc.length ? sc[0][1] : null;
+          if (L.rank) { let done = false; for (const [, t] of sc.slice(0, 4)) { if (!v.cfg.units[t].speed && v.mine.filter(u => !v.cfg.units[u.type].speed && u.type !== 'hq').length >= 2) continue; if (act.train(t)) { done = true; break; } } if (done) continue; break; } }
+        else { let j = mixI; for (let n = 0; n < MIX.length && !pick; n++, j++) { const role = MIX[j % MIX.length], t = v.roster.find(x => v.role[x] === role && v.price[x].from === from); if (t) pick = t; }
+          if (pick && act.train(pick)) { mixI = j; continue; } break; } // the mix moves on only when the unit was actually trained (Task 19 fix)
+        if (pick && !v.cfg.units[pick].speed && v.mine.filter(u => !v.cfg.units[u.type].speed && u.type !== 'hq').length + v.queues[from].filter(q => !v.cfg.units[q.type].speed).length >= 2) pick = v.roster.find(x => v.role[x] === 'line' && v.price[x].from === from) || null; // at most two guns that cannot move
+        if (!pick || !act.train(pick)) break; } }
+    const army = v.mine.filter(u => u.type !== 'hq' && v.cfg.units[u.type].speed > 0), power = l => l.reduce((n, u) => n + v.cfg.units[u.type].cost * (v.cfg.units[u.type].vehicle ? 1 : u.hp / v.cfg.units[u.type].hp), 0);
+    const ok = army.filter(u => u.state !== 'routing'), mine = power(ok), theirs = power(v.seen.filter(e => e.type !== 'hq'));
+    if (posture !== 'attack' && ok.length >= L.attackAt && v.t > 90 && (!L.ratio || mine >= L.ratio * Math.max(theirs, 60))) posture = 'attack';
+    else if (posture === 'attack' && ok.length < Math.ceil(L.attackAt / 2)) posture = L.ground ? 'hold' : 'gather';
+    else if (posture === 'gather' && L.ground && ok.length >= 3) posture = 'hold';
+    const send = (u, key, cmd) => { if (u.goal === key || budget <= 0) return; budget--; u.goal = key; act.order(u, cmd); };
+    if (L.withdraw) for (const u of ok) { if (u.M < (L.wM || 30) && u.goal !== 'rest') send(u, 'rest', { do: 'fallBack', to: [u.x, v.home.z] }); else if (u.goal === 'rest' && u.M > (L.wBack || 72)) u.goal = null; }
+    const avail = ok.filter(u => u.goal !== 'rest'), guns = avail.filter(u => GUNS[v.role[u.type]]), line = avail.filter(u => !GUNS[v.role[u.type]]);
+    const P = v.points, dHome = p => Math.hypot(p.x - v.home.x, p.z - v.home.z), byHome = P.map((p, i) => i).sort((a, b) => dHome(P[a]) - dHome(P[b]));
+    const goTo = (u, i, key, n, k) => { const sl = v.slots(P[i], n)[k] || P[i]; send(u, key, { do: 'attackMove', to: [sl.x, sl.z], leash: 9 }); };
+    const nearest = (u, list) => list.slice().sort((a, b) => Math.hypot(P[a].x - u.x, P[a].z - u.z) - Math.hypot(P[b].x - u.x, P[b].z - u.z))[0];
+    if (!L.ground && posture !== 'attack') { line.forEach((u, i) => send(u, 'gather' + i, { do: 'attackMove', to: [(i - (line.length - 1) / 2) * 5, v.home.z] })); }
+    else if (spam && !holds) { line.forEach(u => send(u, 'charge', { do: 'attackMove', to: [v.enemyHQ.x, v.enemyHQ.z], then: 'advance' })); }
+    else if (posture === 'attack') {
+      const owned = byHome.filter(i => P[i].owner === v.side), keep = []; let targets = byHome.filter(i => P[i].owner !== v.side);
+      if (L.two && owned.length >= 2 && mine < 2 * Math.max(theirs, 60)) targets = []; // two of three is a majority: only reach for the third with twice their strength
+      for (const i of owned) { const near = line.filter(u => !keep.includes(u)).sort((a, b) => Math.hypot(a.x - P[i].x, a.z - P[i].z) - Math.hypot(b.x - P[i].x, b.z - P[i].z)).slice(0, 2); near.forEach((u, k) => { keep.push(u); goTo(u, i, 'garrison' + i + '/' + k, 2, k); }); }
+      const rest = line.filter(u => !keep.includes(u));
+      if (targets.length) { const tgt = nearest(rest[0] || v.home, targets);
+        if (L.mass) { // gather short of the point, go in together once most of the group is there
+          const p = P[tgt], d = dHome(p) || 1, st = { x: p.x + (v.home.x - p.x) / d * 16, z: p.z + (v.home.z - p.z) / d * 16 }, near = rest.filter(u => Math.hypot(u.x - st.x, u.z - st.z) < 9 || (u.goal || '').startsWith('take'));
+          g.go = g.go && g.goT === tgt && rest.length >= 2 ? true : near.length >= Math.max(3, Math.ceil(rest.length * 0.75)); g.goT = tgt;
+          rest.forEach((u, k) => g.go ? goTo(u, tgt, 'take' + tgt + '/' + k + '/' + rest.length, rest.length, k) : send(u, 'stage' + tgt + '/' + k, { do: 'attackMove', to: [st.x + (k % 4 - 1.5) * 4, st.z], leash: 8 })); }
+        else rest.forEach((u, k) => goTo(u, tgt, 'take' + tgt + '/' + k + '/' + rest.length, rest.length, k)); }
+      else if (L.two && owned.length < P.length) rest.forEach((u, k) => { const i = owned[k % owned.length]; goTo(u, i, 'reinf' + i + '/' + k, rest.length, k); });
+      else rest.forEach(u => send(u, 'attack', { do: 'attackMove', to: [v.enemyHQ.x, v.enemyHQ.z], then: 'advance' }));
+    } else { // hold: split over the points, nearest home first; with few squads take the near two
+      const n = line.length, use = n >= 6 && !L.two ? byHome : byHome.slice(0, Math.max(1, Math.min(2, n))), per = use.map((_, j) => Math.floor(n / use.length) + (j < n % use.length ? 1 : 0)); let k = 0;
+      use.forEach((i, j) => { for (let q = 0; q < per[j]; q++, k++) goTo(line[k], i, 'hold' + i + '/' + q + '/' + per[j], per[j], q); });
+    }
+    // guns: behind the nearest point the side owns or is going for, 12 back toward home
+    guns.forEach((u, k) => { const i = nearest(u, byHome.slice(0, 2)), p = P[i], d = dHome(p) || 1, bx = p.x + (v.home.x - p.x) / d * 12 + (k % 3 - 1) * 4, bz = p.z + (v.home.z - p.z) / d * 12; send(u, 'gun' + i + '/' + k, { do: 'attackMove', to: [bx, bz], leash: 6 }); });
+    if (L.dig) for (const u of line) { if (budget <= 0) break; if (u.goal && /^(hold|garrison)/.test(u.goal) && !u.moving && !u.path.length && u.cover === 'open' && !u.digging && !v.cfg.units[u.type].vehicle && v.cfg.units[u.type].speed && u.digT !== u.goal) { u.digT = u.goal; budget--; act.order(u, { do: 'digIn' }); } }
+    if (L.focus) { const tg = v.seen.filter(e => e.type !== 'hq').sort((a, b) => a.hp - b.hp)[0]; if (tg) for (const u of avail) { if (budget <= 0) break; if (u.tgt !== tg.id && Math.hypot(u.x - tg.x, u.z - tg.z) <= v.cfg.units[u.type].range) { budget--; act.order(u, { do: 'target', target: tg.id }); } } }
+  };
+  return g;
+}
+module.exports = { createGeneral3, LEVELS, GUNS };
+
+};
+defs['./eras-matrix.js'] = function (module, exports, require) {
+module.exports = [{"id":"ww","name":"World War II","units":[{"key":"rifle","name":"Riflemen","cost":20,"role":"line"},{"key":"assault","name":"Assault Squad","cost":30,"role":"shock"},{"key":"mg","name":"Machine-Gun Nest","cost":40,"role":"support"},{"key":"at","name":"Anti-Tank Gun","cost":30,"role":"breaker"},{"key":"mortar","name":"Mortar Team","cost":35,"role":"indirect"},{"key":"arty","name":"Field Gun","cost":55,"role":"siege"},{"key":"cav","name":"Cavalry","cost":40,"role":"fast"},{"key":"acar","name":"Armored Car","cost":55,"role":"raider"},{"key":"tank","name":"Tank","cost":85,"role":"heavy"}],"cells":[[null,[-1,-1,-1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],null,[-1,-1,-1],[1,1,1],[1,-1,-1],[-1,-1,-1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1]],[[1,1,1],[-1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null,[-1,1,1],[-1,-1,1],[-1,-1,-1]],[[-1,-1,1],[-1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,-1,-1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],[-1,-1,1],[-1,-1,-1],[1,1,1],[1,1,-1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null]],"wins":[2,2,5,2,4,6,3,5,7]},{"id":"rome","name":"Rome","units":[{"key":"archers","name":"Archers","cost":20,"role":"line"},{"key":"legion","name":"Legionaries","cost":30,"role":"shock"},{"key":"scorpion","name":"Scorpion","cost":40,"role":"support"},{"key":"velites","name":"Velites","cost":28,"role":"breaker"},{"key":"onager","name":"Onager","cost":35,"role":"indirect"},{"key":"ballista","name":"Ballista","cost":55,"role":"siege"},{"key":"equites","name":"Equites","cost":40,"role":"fast"},{"key":"elephant","name":"War Elephant","cost":90,"role":"heavy"}],"cells":[[null,[-1,1,1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,1],[-1,-1,-1]],[[1,-1,-1],null,[1,-1,-1],[1,1,1],[1,1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[1,1,1],[-1,1,1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,-1],[-1,-1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null]],"wins":[2,4,4,1,3,4,4,6]},{"id":"nap","name":"Napoleonic","units":[{"key":"line","name":"Line Infantry","cost":20,"role":"line"},{"key":"grenadiers","name":"Grenadiers","cost":30,"role":"shock"},{"key":"skirmishers","name":"Rifle Skirmishers","cost":30,"role":"screen"},{"key":"horsegun","name":"Horse Artillery","cost":40,"role":"support"},{"key":"howitzer","name":"Howitzer","cost":35,"role":"indirect"},{"key":"cannon","name":"12-pounder Cannon","cost":55,"role":"siege"},{"key":"hussars","name":"Hussars","cost":40,"role":"fast"},{"key":"cuirassiers","name":"Cuirassiers","cost":55,"role":"heavy"}],"cells":[[null,[-1,-1,-1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,-1,-1]],[[1,1,1],null,[1,1,1],[-1,-1,-1],[1,1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[-1,1,1],[-1,-1,-1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,1,1]],[[1,1,1],[1,1,1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null,[0,0,-1]],[[-1,1,1],[1,1,1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[0,0,1],null]],"wins":[1,5,3,3,4,4,4,3]},{"id":"med","name":"Knights","units":[{"key":"longbow","name":"Longbowmen","cost":20,"role":"line"},{"key":"menatarms","name":"Men-at-Arms","cost":30,"role":"shock"},{"key":"crossbow","name":"Crossbowmen","cost":30,"role":"support"},{"key":"pikemen","name":"Pikemen","cost":25,"role":"guard"},{"key":"mangonel","name":"Mangonel","cost":35,"role":"indirect"},{"key":"trebuchet","name":"Trebuchet","cost":55,"role":"siege"},{"key":"hobelars","name":"Hobelars","cost":40,"role":"fast"},{"key":"knights","name":"Knights","cost":55,"role":"heavy"}],"cells":[[null,[1,1,1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,1],[-1,-1,-1]],[[-1,-1,-1],null,[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,-1],[-1,-1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,-1],[1,1,1],[1,1,1],null]],"wins":[2,4,5,2,3,4,3,5]}];
+
+};
+return { T: require('./tactics.js'), ER: require('./eras.js'), SC: require('./scenarios.js'), G3: require('./general3.js'), MX: require('./eras-matrix.js') }; })();
+const HT = HGM.T, HER = HGM.ER, HSC = HGM.SC, HG3 = HGM.G3, HMX = HGM.MX;
+/* ---------- Skirmish mode: a base, three resources, production queues and an enemy general, on the Lab build's own battle ----------
+   Added inside the interface script (it uses battle, startLevel, LEVELS, T, ERA ...). The battle simulation itself is not changed:
+   units are added with Battle.add() and ordered with Battle.command()/stance(), exactly as the campaign does. */
+const SK = { on: false };
+const SKR = { start: { mp: 150, st: 80, fu: 20 }, income: { hq: { mp: 2.5, st: 1.2, fu: 0.4 }, depot: { mp: 0.8, st: 0.6, fu: 0.3 } }, upkeep: { sq: { mp: 0.04 }, veh: { fu: 0.05, st: 0.02 } },
+  pop: { base: 12, per: 8 }, bld: { barracks: { mp: 60, st: 30, fu: 0, time: 18, max: 2, hp: 800 }, factory: { mp: 40, st: 110, fu: 15, time: 30, max: 1, hp: 1000 }, depot: { mp: 50, st: 30, fu: 0, time: 14, max: 4, hp: 300 } }, depotR: 25, nearHQ: 26, spacing: 7,
+  queueMax: 5, vp: 1600, lossVP: 5, capR: 9, capS: 10, hold: 75, band: 7, sight: 34, perH: 1.5,
+  supply: { hq: 32, point: 22, grace: 10, drain: 1.5, reinforceR: 14, quiet: 8, perMan: 2.5 }, points: [[-36, 0], [0, 0], [36, 0]], pointIncome: { mp: 0.6, st: 0.3, fu: 0.1 }, capture: { r: 8, seconds: 10 } };
+const SK_LBL = { ww: ['Manpower', 'Steel', 'Fuel', 'Headquarters', 'Barracks', 'Vehicle Factory', 'Supply Depot'], rome: ['Manpower', 'Iron', 'Grain', 'Praetorium', 'Barracks', 'Siege Workshop', 'Granary'],
+  nap: ['Manpower', 'Iron', 'Fodder', 'Headquarters', 'Barracks', 'Artillery Park', 'Supply Depot'], med: ['Manpower', 'Iron', 'Food', 'Keep', 'Muster Yard', 'Siege Workshop', 'Granary'] };
+const SK_VEH = { tank: 1, acar: 1, htrack: 1, stug: 1, mammoth: 1 }, SK_GUN = { arty: 1, mortar: 1, gunner: 1 }, SK_SKIP = { mine: 1, pit: 1, para: 1, fort: 1, bunker: 1, aa: 1 };
+const skQ = new URLSearchParams(location.search), SK_TMAX = +(skQ.get('sk') || 900), SK_AI = skQ.get('ai') || 'normal', SK_TEST = skQ.has('test');
+const skCls = t => SK_VEH[t] ? 'veh' : t === 'cav' ? 'cav' : SK_GUN[t] ? 'gun' : 'inf';
+function skPriceLive(t) { const c = Math.round(T[t].cost * 1.1), k = skCls(t), s = { inf: [1, 0, 0], gun: [0.4, 0.6, 0], cav: [0.6, 0, 0.4], veh: [0.15, 0.6, 0.25] }[k], st = Math.round(c * s[1]), fu = Math.round(c * s[2]);
+  return { mp: c - st - fu, st, fu, pop: { inf: 2, gun: 2, cav: 3, veh: 4 }[k], time: Math.round(5 + T[t].cost * 0.18), from: k === 'veh' || t === 'arty' ? 'factory' : 'barracks' }; }
+const skLive = u => u && u.alive && u.type !== 'mine';
+const kOf = u => u.eng ? u.eng.type : u.type, skName = k => SK.E0 && SK.E0.units[k] ? SK.E0.units[k].name : T[k].name;
+function skPrice(k) { const u = SK.E0 && SK.E0.units[k]; if (!u) return skPriceLive(k); return { mp: u.price.manpower, st: u.price.steel, fu: u.price.fuel, pop: u.pop, time: u.buildTime, from: u.from === 'factory' ? 'factory' : 'barracks' }; }
+const skVeh = u => SK.cfg && u.eng ? !!SK.cfg.units[u.eng.type].vehicle : !!SK_VEH[u.type];
+/* ---------- The engine bridge: in Skirmish, combat runs in tactics.js; each engine squad is paired with a live unit the game draws ---------- */
+function skSpawn(b, side, key, x, z) {
+  const slot = key === 'hq' ? 'bunker' : SK.E0.units[key].slot, e = SK.eng.api.add({ side, type: key, x, z, order: 'hold' }), u = b.add(side, slot, x, z);
+  u.order = 'hold'; u.eng = e; e.live = u; SK.pair.set(e.id, u);
+  if (key === 'hq') { u.hp = u.max = 1800; u.skHQ = 1; SK.sources.push({ side, x, z, r: SKR.supply.hq, unit: e.id }); }
+  return u;
+}
+function skBridge(b) {
+  const E = SK.eng, now = E.t;
+  for (const [id, u] of SK.pair) { if (!u.alive) continue; const e = E.byId.get(id), tp = SK.cfg.units[e.type];
+    if (!e.alive || e.gone) { u.alive = false; u.hp = 0; b.ev.push({ k: 'die', id: u.id, x: u.x, z: u.z }); continue; }
+    u.x = e.x; u.z = e.z; u.y = b.h(e.x, e.z); u.face = u.cf = e.face; u.moving = e.moving; u.firing = now - e.lastShot < 0.5;
+    u.hp = Math.max(1, e.hp / tp.hp * u.max); u.rout = e.state === 'routing'; u.mor = e.M; u.dug = e.cover !== 'open'; }
+  for (const sh of E.fx.shots) { const a = SK.pair.get(sh.a), t = SK.pair.get(sh.t), ea = E.byId.get(sh.a); if (!a || !t || now - (ea.fxT || -9) < 0.7) continue; ea.fxT = now; b.ev.push({ k: 'shot', a: a.id, b: t.id, ty: a.type }); }
+  for (const sh of E.fx.shots) { const t = E.byId.get(sh.t); if (!t || !SK.cfg.units[t.type].bld || now - (t.fxT || -9) < 1.2) continue; t.fxT = now; b.ev.push({ k: 'boom', x: t.x + (Math.random() - 0.5) * 3, z: t.z + (Math.random() - 0.5) * 3, r: 1.2, src: '' }); }
+  for (const sh of E.fx.shells) b.ev.push({ k: 'boom', x: sh.x, z: sh.z, r: sh.r, src: '' });
+}
+function skMeshes() { // one instanced mesh per building kind: 3 draw calls however many are built
+  const box = (w, h, d, x, y, z, c) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); const n = g.attributes.position.count, col = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) col.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
+  const merge = gs => { const out = new THREE.BufferGeometry(), keys = ['position', 'normal', 'color']; for (const k of keys) { const parts = gs.map(g => (g.index ? g.toNonIndexed() : g).attributes[k].array), len = parts.reduce((n, a) => n + a.length, 0), arr = new Float32Array(len); let o = 0; for (const a of parts) { arr.set(a, o); o += a.length; } out.setAttribute(k, new THREE.BufferAttribute(arr, k === 'normal' || k === 'position' || k === 'color' ? 3 : 1)); } return out; };
+  const G = { barracks: merge([box(10, 2.6, 4.4, 0, 1.3, 0, 0x8a8a7c), box(10.4, 0.5, 4.8, 0, 2.85, 0, 0x5e5b52), box(1.2, 1.8, 0.2, 0, 0.9, 2.3, 0x3e3a30)]),
+    factory: merge([box(10, 5, 8, 0, 2.5, 0, 0x8c8577), box(10.6, 0.7, 8.6, 0, 5.3, 0, 0x5e5a52), box(1, 6, 1, 3.6, 5, -2.4, 0x6a5a4a), box(5, 3.4, 0.2, 0, 1.7, 4.05, 0x3d3b35)]),
+    depot: merge([box(2, 1.4, 2, -1.4, 0.7, 0, 0x7d6748), box(2, 1.4, 2, 1.1, 0.7, 0.4, 0x8a7452), box(2, 1.4, 2, -0.2, 2.1, 0.2, 0x7d6748), box(6.5, 0.12, 4.2, 0, 2.95, 0, 0x6a7058)]) };
+  SK.mesh = {}; for (const k in G) { const m = new THREE.InstancedMesh(G[k], new THREE.MeshLambertMaterial({ vertexColors: true }), 12); m.count = 0; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(36), 3); m.visible = false; unitsG.add(m); SK.mesh[k] = m; }
+}
+function skDrawBuildings(b) { const o = new THREE.Object3D(), C = new THREE.Color(); const n = { barracks: 0, factory: 0, depot: 0 };
+  const put = (k, x, z, sd, sy, hp) => { const m = SK.mesh[k], i = n[k]++; if (i >= 12) return; o.position.set(x, b.h(x, z), z); o.rotation.set(0, sd === 'P' ? Math.PI : 0, 0); o.scale.set(1, sy, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); C.set(sd === 'P' ? 0xc8d4e6 : 0xe6cbc4).multiplyScalar(0.55 + 0.45 * hp); m.setColorAt(i, C); };
+  for (const B of SK.blds) if (B.e.alive) put(B.k, B.e.x, B.e.z, B.sd, 1, B.e.hp / SK.cfg.units[B.k].hp);
+  for (const sd of ['P', 'E']) { const c = SK.S[sd].building; if (c) put(c.type, c.x, c.z, sd, Math.max(0.12, 1 - c.left / SKR.bld[c.type].time), 1); }
+  for (const k in SK.mesh) { const m = SK.mesh[k]; m.count = Math.min(12, n[k]); m.visible = m.count > 0; // an empty kind costs no draw call (Task 20)
+    m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
+function skEngineAttach(b) {
+  const cfg = HER.eraConfig(ERA), E0 = HER.ERAS[ERA]; Object.assign(SK, { cfg, E0, pair: new Map(), sources: [], acc: 0, blds: [], placing: null });
+  for (const k in SKR.bld) cfg.units[k] = { cost: SKR.bld[k].mp + SKR.bld[k].st, cls: k === 'depot' ? 'LIGHT' : 'FORT', wpn: 'SMALL', men: 1, hp: SKR.bld[k].hp, dps: 0, range: 0, speed: 0, supp: 0, vehicle: 1, bld: 1 };
+  skMeshes();
+  const mx = HMX.find(m => m.id === ERA), ix = Object.fromEntries(mx.units.map((u, i) => [u.key, i])); SK.beats = (a, c) => { const r = mx.cells[ix[a]] && mx.cells[ix[a]][ix[c]]; return r ? r[1] : 0; };
+  SK.eng = HT.createBattle({ dt: 0.1, endless: true, bounds: { x: FX + 4, z: SIM.FZ + 4 }, height: (x, z) => b.h(x, z), units: [], sight: true, fx: true,
+    supply: { sources: SK.sources, points: SKR.points.map(([x, z]) => ({ x, z })), pay: (side, eu) => { const s = SK.S[side], k = E0.units[eu.type], c = Math.max(1, Math.round(k.price.manpower / k.men)); if (s.res.mp < c) return false; s.res.mp -= c; s.reinf = (s.reinf || 0) + 1; return true; } } }, cfg);
+  SK.eng.points.forEach((q, i) => Object.defineProperty(q, 'owner', { get: () => SK.pts3 ? SK.pts3[i].owner : null, set: () => {} })); // Task 19: capture follows the Skirmish rules
+  // the game's own order calls become engine orders
+  const ord = (u, cmd) => { if (u && u.eng && u.eng.alive) HT.applyOrder(u.eng, cmd, cfg); return true; };
+  b.command = (u, x, z, face, hold, append) => ord(u, { do: 'attackMove', to: [clamp(x, -FX + 2, FX - 2), clamp(z, -SIM.FZ + 2, SIM.FZ - 2)], queue: !!append });
+  b.stance = (u, o) => ord(u, o === 'advance' ? { do: 'charge' } : { do: 'hold' });
+  b.attack = (u, id) => { const t = b.by.get(id); return ord(u, t && t.eng ? { do: 'attack', target: t.eng.id } : { do: 'stop' }); };
+  b.setForm = (u, f) => { ord(u, { do: 'formation', form: f }); return true; };
+  b.step = dt => { if (b.phase !== 'battle') return; const t0 = performance.now(); skDrawBuildings(b); b.t += dt; SK.acc += dt; while (SK.acc >= SK.eng.dt - 1e-9) { SK.acc -= SK.eng.dt; SK.eng.step(); skBridge(b); } if (SK.on && SK.b === b) skTick(b, dt); SK.simMs = (SK.simMs || 0) + performance.now() - t0; };
+}
+const skAfford = (s, c) => s.res.mp >= c.mp && s.res.st >= c.st && s.res.fu >= c.fu;
+const skPay = (s, c) => { s.res.mp -= c.mp; s.res.st -= c.st; s.res.fu -= c.fu; };
+function skPop(b, sd) { const s = SK.S[sd]; let n = 0; for (const u of b.units) if (u.side === sd && skLive(u) && !u.skHQ) n += skPrice(kOf(u)).pop; for (const k of ['barracks', 'factory']) for (const q of s.q[k]) n += skPrice(q.type).pop; return n; }
+const skCap = sd => SKR.pop.base + SKR.pop.per * SK.S[sd].b.depot;
+/* ---------- Buildings: engine units with hit points, placed on the ground; a depot supplies 25 units round it ---------- */
+function skCanPlace(sd, k, x, z) {
+  const hq = SK.S[sd].hq, near = (a, r) => Math.hypot(x - a.x, z - a.z) <= r;
+  if (Math.abs(x) > FX - 4 || Math.abs(z) > SIM.FZ - 2) return 'Outside the field';
+  if ([...SK.eng.units].some(e => e.alive && (e.type === 'hq' || SKR.bld[e.type]) && Math.hypot(e.x - x, e.z - z) < SKR.spacing) || (SK.S[sd].building && Math.hypot(SK.S[sd].building.x - x, SK.S[sd].building.z - z) < SKR.spacing)) return 'Too close to another building';
+  if (k !== 'depot') return near(hq, SKR.nearHQ) ? true : 'Build it near your ' + (SK_LBL[ERA] || SK_LBL.ww)[3];
+  const own = SK.sources.filter(q => q.side === sd && (!q.unit || (SK.eng.byId.get(q.unit) || {}).alive)).concat(SK.eng.points.filter(p => p.owner === sd).map(p => ({ x: p.x, z: p.z, r: 22 })));
+  return own.some(q => near(q, q.r)) ? true : 'A depot must go inside your supply area';
+}
+function skBuild(sd, k, x, z) { const s = SK.S[sd], c = SKR.bld[k]; if (s.building || s.b[k] >= c.max || !skAfford(s, c)) return false;
+  if (x === undefined) { if (sd !== 'P') return false; SK.placing = k; toast('Click the ground to place the ' + (SK_LBL[ERA] || SK_LBL.ww)[{ barracks: 4, factory: 5, depot: 6 }[k]] + ' (Esc cancels)'); return true; }
+  const ok = skCanPlace(sd, k, x, z); if (ok !== true) { if (sd === 'P') toast(ok, 1); return false; }
+  skPay(s, c); s.building = { type: k, left: c.time / (SK_TEST && !skQ.has('auto') && sd === 'P' ? 3 : 1), x, z }; return true; }
+function skFinishBuilding(sd, k, x, z) {
+  const e = SK.eng.api.add({ side: sd, type: k, x, z, order: 'hold' }); SK.blds.push({ e, sd, k });
+  if (k === 'depot') SK.sources.push({ side: sd, x, z, r: SKR.depotR, unit: e.id });
+}
+function skTrain(sd, t) { const s = SK.S[sd], c = skPrice(t), q = s.q[c.from]; if (!s.b[c.from] || q.length >= SKR.queueMax || !skAfford(s, c) || skPop(battle, sd) + c.pop > skCap(sd)) return false; skPay(s, c); q.push({ type: t, left: c.time }); return true; }
+
+function skStart() {
+  const base = LEVELS[0], L = JSON.parse(JSON.stringify(base));
+  Object.assign(L, { id: 'skirmish', name: 'Skirmish', mode: 'defense', supply: 0, tr: 0, etr: 0, es0: 0, ecalls: [], callins: [], waves: [[]], time: 1e7, enemy: [], boss: null, bossWin: false, grand: 0, fz: 44, hqz: 35, reserves: [], goal: 'Take and hold more of the three points, or destroy the enemy headquarters', tip: '', intel: '' });
+  L.terrain = [{ t: 'ridge', z: 0, w: 9, h: 6 }, { t: 'hill', x: -38, z: -20, rx: 10, rz: 9, h: 3 }, { t: 'hill', x: 38, z: 20, rx: 10, rz: 9, h: 3 }];
+  L.woods = [{ x: -42, z: 8, r: 7 }, { x: 42, z: -8, r: 7 }]; L.roads = [[[0, -44], [0, 44]]]; delete L.water; delete L.etrench; delete L.ewire; delete L.epits;
+  SK.units = HER.ERAS[ERA].field.slice(); L.units = [...new Set(SK.units.map(k => HER.ERAS[ERA].units[k].slot))];
+  LEVELS.push(L); startLevel(LEVELS.length - 1); LEVELS.pop();
+  const b = battle; Object.assign(SK, { on: true, b, t: 0, sec: 0, aiS: 2, aiT: 3, post: 'muster', ended: false, rally: { x: 0, z: SIM.HQZ - 14 }, log: [] });
+  const mk = () => ({ res: { ...SKR.start }, b: { barracks: 0, factory: 0, depot: 0 }, building: null, q: { barracks: [], factory: [] }, pts: 0, vp: SKR.vp, hq: null, built: 0, lost: 0 });
+  SK.S = { P: mk(), E: mk() }; if (SK_TEST && !skQ.has('auto')) SK.S.P.res = { mp: 3000, st: 3000, fu: 3000 };
+  skEngineAttach(b); SK.gen = { E: HG3.createGeneral3('E', SK_AI) }; if (SK_TEST && skQ.has('auto')) SK.gen.P = HG3.createGeneral3('P', skQ.get('auto') || 'normal');
+  SK.priceMap = Object.fromEntries(SK.units.map(k => [k, skPrice(k)])); SK.roleMap = Object.fromEntries(SK.units.map(k => [k, SK.E0.units[k].role]));
+  const line = SK.units.find(k => SK.E0.units[k].role === 'line');
+  for (const sd of ['P', 'E']) { const g = sd === 'P' ? 1 : -1; SK.S[sd].hq = skSpawn(b, sd, 'hq', 0, g * (SIM.HQZ + 4)); for (const x of [-5, 5]) skSpawn(b, sd, line, x, g * (SIM.HQZ - 6)); }
+  SK.pts3 = SKR.points.map(([x, z], i) => ({ x, z, name: ['the west point', 'the ridge centre', 'the east point'][i], owner: null, hold: 0, by: null }));
+  { // the three capture rings are one instanced mesh: one draw call (Task 20)
+    const g = new THREE.RingGeometry(7.2, 8, 48); g.rotateX(-Math.PI / 2); const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }), SK.pts3.length), o = new THREE.Object3D(), C = new THREE.Color(0xe9c46a);
+    SK.pts3.forEach((q, i) => { o.position.set(q.x, b.h(q.x, q.z) + 0.25, q.z); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, C); q.ring = i; });
+    m.renderOrder = 3; m.frustumCulled = false; unitsG.add(m); SK.ringMesh = m; }
+  b.start(); try { tutGo(-1); } catch (e) { /* no tutorial running */ } sel = null; selU.clear(); hideRet(); paintZone(null); renderTray();
+  $('hudMode').textContent = 'skirmish'; $('hudName').textContent = 'Skirmish';
+  document.body.classList.add('skm'); skPanel(); $('skEnd').hidden = true; toast('Skirmish: build a barracks, train troops, hold more points than the enemy');
+}
+
+function skTick(b, dt) {
+  if (SK.ended) return; SK.t += dt;
+  for (const sd of ['P', 'E']) { const s = SK.S[sd], was = { ...s.b }; s.b = { barracks: 0, factory: 0, depot: 0 }; for (const B of SK.blds) if (B.sd === sd && B.e.alive) s.b[B.k]++;
+    for (const k in was) if (s.b[k] < was[k]) { s.lostB = (s.lostB || 0) + was[k] - s.b[k]; if (sd === 'P') toast((SK_LBL[ERA] || SK_LBL.ww)[{ barracks: 4, factory: 5, depot: 6 }[k]] + ' destroyed', 1); } }
+  for (const sd of ['P', 'E']) {
+    const s = SK.S[sd], g = sd === 'P' ? 1 : -1; let up = { mp: 0, st: 0, fu: 0 };
+    for (const u of b.units) if (u.side === sd && skLive(u) && !u.skHQ) { const k = skVeh(u) ? SKR.upkeep.veh : SKR.upkeep.sq; for (const r in k) up[r] += k[r]; }
+    const owned = SK.pts3.filter(q => q.owner === sd).length;
+    for (const r of ['mp', 'st', 'fu']) s.res[r] = Math.max(0, s.res[r] + (SKR.income.hq[r] + SKR.income.depot[r] * s.b.depot + SKR.pointIncome[r] * owned - up[r]) * dt);
+    if (s.building && (s.building.left -= dt) <= 0) { skFinishBuilding(sd, s.building.type, s.building.x, s.building.z); if (sd === 'P') toast(SK_LBL[ERA][s.building.type === 'barracks' ? 4 : s.building.type === 'factory' ? 5 : 6] + ' ready'); s.building = null; }
+    for (const k of ['barracks', 'factory']) { const q = s.q[k]; if (!q.length || !s.b[k]) continue; q[0].left -= dt * s.b[k];
+      if (q[0].left <= 0) { const t = q.shift().type, u = skSpawn(b, sd, t, (Math.random() - 0.5) * 16, g * (SIM.HQZ - 6)); s.built++;
+        if (sd === 'P' && SK.cfg.units[t].speed) b.command(u, clamp(SK.rally.x + (Math.random() - 0.5) * 14, -FX + 4, FX - 4), SK.rally.z, u.face, true); } }
+  }
+  for (const u of b.units) if (!u.alive && !u.skDead && u.type !== 'mine') { u.skDead = 1; if (!u.skHQ) { SK.S[u.side].lost++; SK.S[u.side].vp -= SKR.lossVP; } }
+  skSupply(b);
+  if ((SK.sec += dt) >= 1) { SK.sec -= 1;
+    // a point is taken by holding it alone for 10 s with 2+ squads that can take ground (not artillery, siege engines or buildings)
+    const takes = e => e.alive && !e.gone && e.type !== 'hq' && e.state !== 'routing' && !SK.cfg.units[e.type].bld && SK.cfg.units[e.type].cls !== 'FORT' && !HG3.GUNS[(SK.E0.units[e.type] || {}).role];
+    for (const q of SK.pts3) { const n = sd => SK.eng.units.filter(e => e.side === sd && takes(e) && Math.hypot(e.x - q.x, e.z - q.z) <= SKR.capR).length, a = n('P'), e = n('E'), who = a >= 2 && !e ? 'P' : e >= 2 && !a ? 'E' : null;
+      if (who && who !== q.owner) { q.hold = q.by === who ? q.hold + 1 : 1; q.by = who; if (q.hold >= SKR.capS) { q.owner = who; q.hold = 0; toast((who === 'P' ? 'We took ' : 'The enemy took ') + q.name, who !== 'P'); } } else if (!who) { q.by = null; q.hold = 0; } }
+    const own = sd => SK.pts3.filter(q => q.owner === sd).length, d = own('P') - own('E'); if (d > 0) { SK.S.E.vp -= d; SK.S.P.pts++; } else if (d < 0) { SK.S.P.vp += d; SK.S.E.pts++; } }
+  for (const sd in SK.gen) skAi3(b, sd, SK.gen[sd]); SK.post = SK.gen.E.posture;
+  const P = SK.S.P, E = SK.S.E, val = sd => b.units.filter(u => u.side === sd && skLive(u) && !u.skHQ).reduce((n, u) => n + SK.cfg.units[kOf(u)].cost * u.hp / u.max, 0);
+  if (b.phase === 'battle') {
+    if (!P.hq.alive) { SK.why = 'Your headquarters is destroyed'; b.finish(false); } else if (!E.hq.alive) { SK.why = 'The enemy headquarters is destroyed'; b.finish(true); }
+    else if (P.vp <= 0) { SK.why = 'You ran out of victory points'; b.finish(false); } else if (E.vp <= 0) { SK.why = 'The enemy ran out of victory points'; b.finish(true); }
+    else if (SK.t >= SK_TMAX) { const d = P.vp - E.vp, w = d ? d > 0 : val('P') >= val('E'); SK.why = (d ? (w ? 'You' : 'The enemy') + ' had more victory points' : (w ? 'Your' : 'The enemy') + ' army was stronger') + ' when time ran out'; b.finish(w); }
+  }
+  if (b.phase === 'over') { SK.ended = true; resultShown = true; if (!SK.why) SK.why = b.result && b.result.win ? 'The enemy army is destroyed' : 'Your base was overrun'; setTimeout(skEndScreen, 700); }
+}
+
+/* The enemy general: the same rules as the player. It builds and trains with what it has, counters what its troops have seen,
+   gathers, takes the ridge and holds it, and attacks only when its army is clearly stronger. No extra income, no map vision. */
+/* Fog of war: a squad sees an enemy within its sight radius if no ground rises above the line between them (same rule as tactics.js). */
+function skLos(b, a, e) { const ha = b.h(a.x, a.z) + 1.8, he = b.h(e.x, e.z) + 1.2, d = Math.hypot(e.x - a.x, e.z - a.z), n = Math.max(1, Math.floor(d / 1.5));
+  for (let i = 1; i < n; i++) { const f = i / n; if (b.h(a.x + (e.x - a.x) * f, a.z + (e.z - a.z) * f) > ha + (he - ha) * f) return false; } return true; }
+/* Supply and territory: the HQ supplies 32 units round it, a captured point 22. Cut off for 10 s, a squad's morale drains.
+   In supply, near the HQ and out of action for 8 s, a squad gets men back, paying Manpower per man. */
+function skSupply(b) { // supply, capture points and reinforcement run in the engine (tactics.js); this reads them for the panel and rings
+  SK.eng.points.forEach((p, i) => { const q = SK.pts3[i]; if (p.owner !== q.owner && p.owner) toast((p.owner === 'P' ? 'We took ' : 'The enemy took ') + q.name, p.owner !== 'P'); q.owner = p.owner; });
+  SK.outP = SK.eng.units.filter(e => e.side === 'P' && e.alive && !e.gone && e.type !== 'hq' && e.outFor > SK.cfg.supply.grace).length;
+  if (SK.ringMesh) { const C = new THREE.Color(); for (const q of SK.pts3) SK.ringMesh.setColorAt(q.ring, C.setHex(q.owner === 'P' ? 0x5da9ff : q.owner === 'E' ? 0xff6b5a : 0xe9c46a)); SK.ringMesh.instanceColor.needsUpdate = true; }
+}
+const skSees = (b, side, e) => b.units.some(a => a.side === side && skLive(a) && Math.hypot(a.x - e.x, a.z - e.z) <= SKR.sight + SKR.perH * b.h(a.x, a.z) && skLos(b, a, e));
+function skSeen(b) { return [...SK.eng.seen.E.keys()].map(id => SK.pair.get(id)).filter(u => u && skLive(u) && !u.skHQ); }
+function skFog(b) { let hid = 0, shown = 0; SK.hide = new Set(); for (const u of b.units) { if (u.side !== 'E' || !skLive(u)) continue; const see = u.skHQ || (u.eng && SK.eng.seen.P.has(u.eng.id)); if (!see) SK.hide.add(u.id); if (!u.skHQ) see ? shown++ : hid++; } SK.fog = { shown, hidden: hid }; }
+// The interface redraws every unit each frame, so the fog is applied right after it does.
+{ const sync0 = syncUnits; syncUnits = function (dt) { if (!(SK.on && battle === SK.b && SK.hide && SK.hide.size)) return sync0(dt);
+  const all = battle.units; battle.units = all.filter(u => !SK.hide.has(u.id)); try { sync0(dt); } finally { battle.units = all; } }; } // draw only what the player's troops can see
+const SK_SLOT = { barracks: [[-14, 6], [14, 6]], factory: [[0, 12]], depot: [[0, 22], [-24, 6], [24, 6], [-12, 16]] }; // offsets from the HQ toward the field
+function skSlots(pos, n, spacing = 3.2, depth = 3.5, perRank = 8) { const fx = Math.sin(pos.facing), fz = Math.cos(pos.facing), rx = fz, rz = -fx, cols = [0, 1, -1, 2, -2, 3, -3, 4];
+  return Array.from({ length: n }, (_, i) => { const c = cols[i % perRank] * spacing, r = Math.floor(i / perRank) * depth; return { x: clamp(pos.x + rx * c - fx * r, -FX + 3, FX - 3), z: pos.z + rz * c - fz * r }; }); }
+function skAi3(b, sd, gen) { // general 3 (Task 18/19) drives a side through the engine; it sees only what its squads see
+  const s = SK.S[sd], E = SK.eng, g = sd === 'P' ? 1 : -1, ehq = SK.S[sd === 'P' ? 'E' : 'P'].hq, ok = u => u && u.alive && !u.gone && !SK.cfg.units[u.type].bld;
+  const view = { t: SK.t, side: sd, res: s.res, b: s.b, building: s.building, queues: s.q, pop: skPop(b, sd), cap: skCap(sd), mine: E.units.filter(u => u.side === sd && ok(u)),
+    seen: [...E.seen[sd].keys()].map(id => E.byId.get(id)).filter(ok), cfg: SK.cfg, roster: SK.units, price: SK.priceMap, role: SK.roleMap, beats: SK.beats,
+    points: SK.pts3.map(q => ({ x: q.x, z: q.z, owner: q.owner, facing: Math.atan2(ehq.x - q.x, ehq.z - q.z) })), objective: { x: 0, z: 0 }, home: { x: 0, z: g * (SIM.HQZ - 10) }, enemyHQ: { x: ehq.x, z: ehq.z }, slots: skSlots };
+  gen.decide(view, { build: k => { for (const [dx, dz] of SK_SLOT[k]) if (skBuild(sd, k, s.hq.x + dx, s.hq.z - g * dz)) return true; return false; }, train: k => skTrain(sd, k), order: (u, cmd) => { E.order([u.id], cmd); return true; } });
+}
+function skAiStrategic(b) {
+  const s = SK.S.E, want = [['barracks', 1], ['depot', 1], ['factory', 1], ['depot', 2], ['barracks', 2], ['depot', 3], ['depot', 4]];
+  const SLOT = { barracks: [[-14, 6], [14, 6]], factory: [[0, 12]], depot: [[0, 22], [-24, 6], [24, 6], [-12, 16]] }, hq = s.hq; // offsets from the HQ toward the field
+  if (!s.building) for (const [k, n] of want) { if (s.b[k] >= n) continue; if (k === 'factory' && !SK.units.some(t => skPrice(t).from === 'factory')) continue;
+    for (const [dx, dz] of SLOT[k]) if (skBuild('E', k, hq.x + dx, hq.z + dz)) break; break; }
+  const MIX = ['line', 'line', 'support', 'shock', 'indirect', 'line', 'heavy', 'breaker', 'fast', 'guard', 'siege', 'raider', 'screen'];
+  for (const from of ['barracks', 'factory']) { if (!s.b[from]) continue;
+    for (let k = 0; k < 2 && s.q[from].length < 2; k++) { let pick = null; for (let n = 0; n < MIX.length && !pick; n++) { const role = MIX[(SK.mix = (SK.mix || 0) + 1) % MIX.length]; pick = SK.units.find(t => SK.E0.units[t].role === role && skPrice(t).from === from) || null; }
+      if (!pick || !skTrain('E', pick)) break; } }
+}
+function skAiTactical(b) {
+  const army = b.units.filter(u => u.side === 'E' && skLive(u) && !u.skHQ && SK.cfg.units[kOf(u)].speed && !u.rout), seen = skSeen(b);
+  const pow = l => l.reduce((n, u) => n + SK.cfg.units[kOf(u)].cost * u.hp / u.max, 0), ep = pow(army), pp = pow(seen);
+  if (SK.post === 'muster' && army.length >= 6) SK.post = 'ridge';
+  if (SK.post === 'ridge' && army.length >= 8 && SK.t > 120 && ep >= 1.4 * Math.max(pp, 60)) SK.post = 'attack';
+  if (SK.post !== 'muster' && army.length < 4) SK.post = 'muster';
+  if (SK.post === 'attack' && ep < 0.8 * pp) SK.post = 'ridge';
+  army.sort((a, b2) => a.x - b2.x).forEach((u, i) => {
+    const key = SK.post + ':' + i + '/' + army.length; if (u.skGoal === key) return; u.skGoal = key;
+    if (SK.post === 'attack') { b.stance(u, 'advance'); return; }
+    const flank = SK.post === 'ridge' && army.length >= 6 && (i === 0 || i === army.length - 1) && !SK_GUN[u.type] ? SK.pts3[i === 0 ? 0 : 2] : null;
+    const x = flank ? flank.x : clamp((i - (army.length - 1) / 2) * 5, -FX + 6, FX - 6), z = flank ? flank.z - 2 : SK.post === 'ridge' ? -3 - (SK_GUN[u.type] ? 8 : 0) : -(SIM.HQZ - 12);
+    b.command(u, x, z, 0, true);
+  });
+}
+
+/* ---------- Skirmish panel and end screen ---------- */
+function skPanel() {
+  let el = $('skPanel');
+  if (!el) {
+    const css = document.createElement('style');
+    css.textContent = `.skm #tray,.skm #trayMore,.skm .chipbox:has(#hudTimer),.skm .chipbox:has(#hudSupply),.skm #resBox{display:none!important}
+#skPanel{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);width:318px;background:rgba(13,22,28,.92);border:1px solid rgba(233,196,106,.35);border-radius:10px;padding:9px 10px;color:#e4ebee;font:12px/1.3 inherit;z-index:30}
+#skPanel h4{margin:6px 0 4px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#9fb1ba;display:flex;justify-content:space-between}
+#skPanel .rs{display:flex;gap:4px}#skPanel .rs div{flex:1;background:rgba(255,255,255,.05);border-radius:6px;padding:3px 6px}#skPanel .rs i{display:block;font-style:normal;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#9fb1ba}#skPanel .rs b{font-size:15px}#skPanel .rs u{text-decoration:none;font-size:9px;color:#9fd39a;margin-left:3px}
+#skPanel .g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#skPanel button{font:inherit;font-size:11px;text-align:left;color:#e4ebee;background:#18303c;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:4px 6px;cursor:pointer}#skPanel button:disabled{opacity:.38;cursor:default}#skPanel button small{display:block;color:#9fb1ba;font-size:9.5px}
+#skPanel .bar{height:3px;background:rgba(255,255,255,.1);margin-top:4px}#skPanel .bar i{display:block;height:100%;background:#e9c46a;width:0}#skPanel .pts{display:flex;gap:6px;align-items:center;margin-top:6px}#skPanel .pts .m{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}#skPanel .pts .m i{display:block;height:100%}
+#skEnd{position:fixed;inset:0;background:rgba(6,11,14,.7);display:flex;align-items:center;justify-content:center;z-index:40}#skEnd[hidden]{display:none}#skEnd .box{background:rgba(13,22,28,.96);border:1px solid rgba(233,196,106,.4);border-radius:12px;padding:24px 34px;text-align:center;min-width:420px}#skEnd h2{margin:0;font-size:44px;letter-spacing:.16em;text-transform:uppercase}#skEnd .st{display:grid;grid-template-columns:auto auto auto;gap:3px 18px;margin:14px auto;width:max-content;text-align:left}`;
+    document.head.append(css);
+    el = document.createElement('div'); el.id = 'skPanel'; document.body.append(el);
+    const end = document.createElement('div'); end.id = 'skEnd'; end.hidden = true; end.innerHTML = '<div class="box"><h2 id="skT"></h2><div id="skW" style="color:#9fb1ba;font-size:15px"></div><div class="st" id="skS"></div><button class="btn" id="skAgain">Play again</button> <button class="btn ghost" id="skMap">Map</button></div>'; document.body.append(end);
+    $('skAgain').onclick = () => { $('skEnd').hidden = true; skStart(); }; $('skMap').onclick = () => { $('skEnd').hidden = true; SK.on = false; showMap(); };
+  }
+  const L = SK_LBL[ERA] || SK_LBL.ww, cost = c => [c.mp && c.mp + ' ' + L[0].slice(0, 2).toLowerCase(), c.st && c.st + ' ' + L[1].slice(0, 2).toLowerCase(), c.fu && c.fu + ' ' + L[2].slice(0, 2).toLowerCase()].filter(Boolean).join(' · ');
+  el.innerHTML = `<div class="rs"><div><i>${L[0]}</i><b id="skMp"></b><u id="skIm"></u></div><div><i>${L[1]}</i><b id="skSt"></b><u id="skIs"></u></div><div><i>${L[2]}</i><b id="skFu"></b><u id="skIf"></u></div><div><i>Army</i><b id="skPop"></b></div></div>
+    <div class="pts"><b id="skPp" style="color:#7fc0ff;min-width:20px">0</b><div class="m"><i id="skPm" style="background:#7fc0ff;margin-left:auto"></i></div><b id="skClk">0:00</b><div class="m"><i id="skEm" style="background:#ff8a7a"></i></div><b id="skEp" style="color:#ff8a7a;min-width:20px">0</b></div>
+    <div id="skFogL" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9fb1ba;text-align:center"></div>
+    <div id="skRidge" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9fb1ba;text-align:center;margin-top:2px"></div>
+    <h4><span>Build</span><span id="skBld"></span></h4><div class="g">${['barracks', 'factory', 'depot'].map((k, i) => `<button id="skb-${k}">${L[4 + i]} <span id="skn-${k}"></span><small>${cost(SKR.bld[k])}</small></button>`).join('')}</div><div class="bar"><i id="skBp"></i></div>
+    <h4><span>Train</span><span id="skNote"></span></h4><div class="g">${SK.units.map(t => `<button id="skt-${t}">${skName(t)}<small>${cost(skPrice(t))}</small></button>`).join('')}</div><div id="skQ" style="color:#9fb1ba;margin-top:6px"></div>`;
+  for (const k of ['barracks', 'factory', 'depot']) $('skb-' + k).onclick = () => { if (!skBuild('P', k)) toast('Cannot build that now', 1); skHud(); };
+  for (const t of SK.units) $('skt-' + t).onclick = () => { if (!skTrain('P', t)) toast(SK.S.P.b[skPrice(t).from] ? 'Not enough resources or army at its limit' : 'Build a ' + (skPrice(t).from === 'factory' ? L[5] : L[4]) + ' first', 1); skHud(); };
+  el.hidden = false; skHud();
+}
+function skHud() {
+  if (!SK.on || !$('skPanel')) return; const s = SK.S.P, b = SK.b, L = SK_LBL[ERA] || SK_LBL.ww;
+  const up = { mp: 0, st: 0, fu: 0 }; for (const u of b.units) if (u.side === 'P' && skLive(u) && !u.skHQ) { const k = SK_VEH[u.type] ? SKR.upkeep.veh : SKR.upkeep.sq; for (const r in k) up[r] += k[r]; }
+  for (const [id, r, i] of [['skMp', 'mp', 'skIm'], ['skSt', 'st', 'skIs'], ['skFu', 'fu', 'skIf']]) { $(id).textContent = Math.floor(s.res[r]); const v = SKR.income.hq[r] + SKR.income.depot[r] * s.b.depot - up[r]; $(i).textContent = (v >= 0 ? '+' : '') + v.toFixed(1) + '/s'; }
+  $('skPop').textContent = skPop(b, 'P') + '/' + skCap('P'); $('skPp').textContent = Math.max(0, s.vp); $('skEp').textContent = Math.max(0, SK.S.E.vp); $('skPm').style.width = Math.max(0, s.vp / SKR.vp * 100) + '%'; $('skEm').style.width = Math.max(0, SK.S.E.vp / SKR.vp * 100) + '%';
+  if (SK.fog) $('skFogL').textContent = 'In sight: ' + SK.fog.shown + ' · hidden: ' + SK.fog.hidden + ' · points: you ' + SK.pts3.filter(q => q.owner === 'P').length + ', enemy ' + SK.pts3.filter(q => q.owner === 'E').length + (SK.outP ? ' · ' + SK.outP + ' cut off' : '');
+  const left = Math.max(0, SK_TMAX - SK.t); $('skClk').textContent = Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0');
+  { const own = sd => SK.pts3.filter(q => q.owner === sd).length, p = own('P'), e = own('E'); $('skRidge').textContent = 'Victory points · points held: you ' + p + ', enemy ' + e + (p > e ? ' · enemy losing ' + (p - e) + '/s' : e > p ? ' · you are losing ' + (e - p) + '/s' : ''); }
+  for (const k of ['barracks', 'factory', 'depot']) { const c = SKR.bld[k]; $('skb-' + k).disabled = !!s.building || s.b[k] >= c.max || !skAfford(s, c); $('skn-' + k).textContent = s.b[k] + '/' + c.max; }
+  $('skBld').textContent = s.building ? L[{ barracks: 4, factory: 5, depot: 6 }[s.building.type]] + ' ' + Math.round((1 - s.building.left / SKR.bld[s.building.type].time) * 100) + '%' : ''; $('skBp').style.width = s.building ? (1 - s.building.left / SKR.bld[s.building.type].time) * 100 + '%' : '0';
+  for (const t of SK.units) { const c = skPrice(t); $('skt-' + t).disabled = !s.b[c.from] || s.q[c.from].length >= SKR.queueMax || !skAfford(s, c) || skPop(b, 'P') + c.pop > skCap('P'); }
+  $('skNote').textContent = skPop(b, 'P') >= skCap('P') ? 'army at its limit: build a ' + L[6].toLowerCase() : '';
+  $('skQ').innerHTML = ['barracks', 'factory'].filter(k => s.b[k]).map(k => { const q = s.q[k], p = q.length ? (1 - q[0].left / skPrice(q[0].type).time) * 100 : 0; return `<div>${L[k === 'barracks' ? 4 : 5]}: ${q.length ? q.map(x => skName(x.type)).join(', ') : 'idle'}<div class="bar"><i style="width:${p}%"></i></div></div>`; }).join('');
+}
+function skEndScreen() {
+  const r = SK.b.result || { win: false }, P = SK.S.P, E = SK.S.E, row = (k, a, b) => `<span style="color:#9fb1ba">${k}</span><b>${a}</b><b>${b}</b>`;
+  $('skT').textContent = r.win ? 'Victory' : 'Defeat'; $('skT').style.color = r.win ? '#e9c46a' : '#ef8a74';
+  $('skW').textContent = SK.why + ' · ' + Math.floor(SK.t / 60) + ':' + String(Math.round(SK.t % 60)).padStart(2, '0');
+  $('skS').innerHTML = row('', 'You', 'Enemy') + row('Troops trained', P.built, E.built) + row('Troops lost', P.lost, E.lost) + row('Victory points left', Math.max(0, P.vp), Math.max(0, E.vp)) + row('Seconds ahead on points', P.pts, E.pts) + row('Buildings', P.b.barracks + P.b.factory + P.b.depot, E.b.barracks + E.b.factory + E.b.depot);
+  $('skEnd').hidden = false;
+}
+setInterval(() => { const live = SK.on && battle === SK.b && screen === 'game'; if ($('skPanel')) $('skPanel').hidden = !live; document.body.classList.toggle('skm', live); if (live) { skFog(SK.b); skHud(); } }, 250);
+// placing a building: the next click on the ground, before the game's own click handling sees it
+cv.addEventListener('pointerdown', e => { if (!(SK.on && SK.placing && battle === SK.b)) return; e.stopImmediatePropagation(); e.preventDefault();
+  const p = pick(e.clientX, e.clientY), k = SK.placing; SK.placing = null; if (p && skBuild('P', k, p.x, p.z)) toast((SK_LBL[ERA] || SK_LBL.ww)[{ barracks: 4, factory: 5, depot: 6 }[k]] + ' under construction'); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && SK.placing) { SK.placing = null; toast('Placement cancelled'); } });
+// read-only: where a ground point is on screen (for scripted input-only playthroughs; changes nothing)
+window.HG_SK_SCREEN = (x, z) => { const v = new THREE.Vector3(x, SK.b.h(x, z), z).project(camera), r = cv.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
+// test mode only (?test=1): knock down the first building of a kind, to test destruction. Not available in normal play.
+if (SK_TEST) window.HG_SK_TEST = { spawn: (perSide, types, sides) => { const b = SK.b, ks = types || SK.units.filter(k => SK.cfg.units[k].speed && !SK.cfg.units[k].vehicle); let n = 0;
+    for (const sd of sides || ['P', 'E']) { const g = sd === 'P' ? 1 : -1; for (let i = 0; i < perSide; i++) { const x = -FX + 8 + (i % 12) * ((2 * FX - 16) / 11), z = g * (4 + Math.floor(i / 12) * 4); skSpawn(b, sd, ks[i % ks.length], x, z); n++; } } return n; },
+  counts: () => { let men = 0, squads = 0; for (const e of SK.eng.units) if (e.alive && !e.gone && e.type !== 'hq' && !SK.cfg.units[e.type].bld) { const tp = SK.cfg.units[e.type]; squads++; men += Math.ceil(e.hp / tp.hp * tp.men - 1e-9); }
+    let inst = 0, meshes = 0; scene.traverse(o => { if (o.isInstancedMesh && o.visible) { meshes++; inst += o.count; } }); return { squads, men, instancedMeshes: meshes, instances: inst }; },
+  freeze: () => { SK.b.phase = 'frozen'; }, parts: () => ({ rings: [SK.ringMesh], blds: Object.values(SK.mesh) }), era: e => { setEra(e); return ERA; }, fast: (sec) => { const b = SK.b, end = SK.t + sec, t0 = performance.now(); while (b.phase === 'battle' && SK.t < end) { b.step(1 / 30); b.ev.length = 0; } return { t: SK.t, phase: b.phase, why: SK.why || null, win: b.result ? b.result.win : null, vp: { P: SK.S.P.vp, E: SK.S.E.vp }, owners: SK.pts3.map(q => q.owner), lost: { P: SK.S.P.lost, E: SK.S.E.lost }, built: { P: SK.S.P.built, E: SK.S.E.built }, ms: performance.now() - t0 }; }, place: (sd, k, x, z) => { const ok = skCanPlace(sd, k, x, z); if (ok !== true) return ok; skFinishBuilding(sd, k, x, z); return true; }, destroy: (sd, k) => { const B = SK.blds.find(x => x.sd === sd && x.k === k && x.e.alive); if (!B) return false; B.e.hp = 0; B.e.alive = false; return true; },
+  buildings: () => SK.blds.filter(B => B.e.alive).map(B => ({ side: B.sd, type: B.k, x: B.e.x, z: B.e.z, hp: B.e.hp })), drawn: () => Object.fromEntries(Object.entries(SK.mesh).map(([k, m]) => [k, m.count])), screen: (x, z) => { const v = new THREE.Vector3(x, SK.b.h(x, z) + 1, z).project(camera); const r = cv.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; } };
+{ const bar = document.querySelector('#map .mapbar'), btn = document.createElement('button'); btn.className = 'ib'; btn.id = 'mSkirm'; btn.textContent = 'Skirmish'; btn.title = 'Base, production and an enemy general on one field';
+  bar.insertBefore(btn, $('mSet')); btn.onclick = () => skStart();
+  const r0 = $('btnRestart').onclick; $('btnRestart').onclick = () => SK.on && battle === SK.b ? confirmTap($('btnRestart'), 'Restart', skStart) : r0(); }
+// Read-only state for automated play-testing. It changes nothing.
+window.HG_SK = () => SK.on ? { t: SK.t, phase: SK.b.phase, ended: SK.ended, why: SK.why || null, win: SK.b.result ? SK.b.result.win : null, res: { ...SK.S.P.res }, b: { ...SK.S.P.b }, building: SK.S.P.building && { ...SK.S.P.building },
+  pop: skPop(SK.b, 'P'), cap: skCap('P'), pts: { P: SK.S.P.pts, E: SK.S.E.pts }, post: SK.post, units: SK.units, army: { P: SK.b.units.filter(u => u.side === 'P' && skLive(u) && !u.skHQ).length, E: SK.b.units.filter(u => u.side === 'E' && skLive(u) && !u.skHQ).length },
+  ebld: { ...SK.S.E.b }, placing: SK.placing, hq: SK.S.P.hq && { x: SK.S.P.hq.x, z: SK.S.P.hq.z }, simMs: SK.simMs || 0, fog: SK.fog || null, points: SK.pts3.map(q => q.owner), outP: SK.outP || 0, reinf: { P: SK.S.P.reinf || 0, E: SK.S.E.reinf || 0 }, men: SK.b.units.filter(u => skLive(u)).length } : null;
+// Read-only: draw calls and triangles for one frame of the current view.
+// Read-only: the 10 proof battles of Task 2, run by the copy of tactics.js inside this page.
+window.HG_PROOFS = () => HSC.cases.map(c => { const r = HT.simulate(c.scn()); return [c.id, r.winner, r.t, r.P.men, r.E.men]; });
+window.HG_SK_PERF = () => { renderer.info.autoReset = false; renderer.info.reset(); drawScene(); const r = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; renderer.info.autoReset = true; return r; };
+
 })();
 </script>
 
