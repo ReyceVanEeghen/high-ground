@@ -29,7 +29,7 @@ const ERAS = {
       cav:     { role: 'fast',     cost: [25, 5, 15],  pop: 3, time: 20, from: 'bar', free: 3 },
       sniper:  { role: 'support',  cost: [25, 10, 0],  pop: 1, time: 18, from: 'bar', free: 2 },
       mortar:  { role: 'indirect', cost: [25, 25, 0],  pop: 3, time: 24, from: 'bar', free: 2 },
-      acar:    { role: 'raider',   cost: [15, 35, 10], pop: 4, time: 22, from: 'fac', free: 3 },
+      acar:    { role: 'raider',   cost: [20, 45, 20], pop: 4, time: 22, from: 'fac', free: 2 },
       tank:    { role: 'heavy',    cost: [15, 65, 35], pop: 5, time: 40, from: 'fac', free: 2 },
       arty:    { role: 'siege',    cost: [30, 55, 5],  pop: 5, time: 40, from: 'fac', free: 1 },
     },
@@ -87,11 +87,11 @@ const LEVELS = {
   easy:   { name: 'Easy',     think: 18, act: 5,   orders: 4,  plots: 3, adapt: 0,   contest: .85, push: 1.2, refit: .2,  horn: 20, focus: 0 },
   medium: { name: 'Standard', think: 11, act: 3.4, orders: 5,  plots: 3, adapt: .15, contest: .9,  push: 1.2, refit: .2,  horn: 17, focus: 0 },
   normal: { name: 'Normal',   think: 8,  act: 2.7, orders: 7,  plots: 3, adapt: .35, contest: 1,   push: 1.4, refit: .3,  horn: 14, focus: 0 },
-  hard:   { name: 'Hard',     think: 3,  act: 1,   orders: 99, plots: 4, adapt: 1,   contest: 1,   push: 1.4, refit: .35, horn: 10, focus: 0 },
+  hard:   { name: 'Hard',     think: 6,  act: 1,   orders: 99, plots: 4, adapt: .5,  contest: 1.25, push: 1.6, refit: .35, horn: 10, focus: 0 },
 };
 /* Each era's general: building order and army plan (share of army value by troop). */
 const GENERALS = {
-  ww:   { name: 'The Armored Fist',  build: ['fac', 'dep', 'bar', 'dep'], mix: { rifle: .22, tank: .26, mortar: .14, acar: .12, assault: .1, rocket: .08, cav: .04, sniper: .04 } },
+  ww:   { name: 'The Armored Fist',  build: ['fac', 'dep', 'bar', 'dep'], mix: { rifle: .22, tank: .26, mortar: .14, acar: .12, assault: .1, rocket: .14, cav: .04, sniper: .04 } },
   rome: { name: 'The Hammer',        build: ['dep', 'fac', 'bar', 'dep'], mix: { assault: .4, rifle: .22, mortar: .12, sapper: .1, tank: .08, cav: .05, arty: .03 } },
   nap:  { name: 'The Grand Battery', build: ['dep', 'fac', 'bar', 'dep'], mix: { rifle: .28, arty: .2, mortar: .12, assault: .2, sniper: .08, cav: .12 } },
   med:  { name: 'The Lance',         build: ['dep', 'bar', 'fac', 'dep'], mix: { rifle: .4, cav: .14, sniper: .16, assault: .2, mortar: .07, arty: .03 } },
