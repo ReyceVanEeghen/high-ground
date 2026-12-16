@@ -167,6 +167,8 @@ class BaseBattle extends SIM.Battle {
   shuffle() { const a = this.units; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } }
   /** Base Battle drills both sides itself (drill() below), so the campaign's drill stands aside. */
   get selfDrill() { return !!this.R.forms; }
+  /** Regiment names follow the nation each side leads: playing the British, your regiments are Foot and Light Dragoons. */
+  facSide(s) { return this.nat && this.nat.P && this.nat.P.name === 'British' ? FOE[s] : s; }
   /** The campaign only drills in WWII. An era with `forms` drills here too, by the same speeds, firepower and cavalry rules. */
   setForm(u, f) {
     const own = this.R.forms && !this._auto; if (own && u.side === 'E') return false; /* the campaign's own drill for the enemy: this battle drills both sides itself */

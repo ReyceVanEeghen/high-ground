@@ -7,7 +7,7 @@ const { SIM, HGV, LEVELS, T, THREE, $, TEAM, vis, selU, snd } = K, RULES = windo
 if (!RULES || !window.HG_BASE) return;
 const E = window.HG_BASE(SIM, RULES), { SHARED: H, ERAS, MAPS, FIELD, NATIONS } = RULES, LV = RULES.LEVELS, KINDS = ['bar', 'fac', 'dep'];
 const ERANAME = { rome: 'Roman', med: 'Knights', nap: 'Napoleonic', ww: 'WWII' }, hyp = Math.hypot;
-let cfg = { map: 'ridge', level: 'medium' }; try { Object.assign(cfg, JSON.parse(localStorage.getItem('high-ground-base') || '{}')); } catch (e) {}
+let cfg = { map: 'ridge', level: 'medium', nat: 'fr' }; try { Object.assign(cfg, JSON.parse(localStorage.getItem('high-ground-base') || '{}')); } catch (e) {}
 if (!MAPS[cfg.map]) cfg.map = 'ridge'; if (!LV[cfg.level]) cfg.level = 'medium';
 const keep = () => { try { localStorage.setItem('high-ground-base', JSON.stringify(cfg)); } catch (e) {} };
 const on = () => !!(K.battle && K.battle.L && K.battle.L.base && K.battle.eco);
@@ -62,18 +62,19 @@ const mb = el('button', 'mBase', 'Base battle'); mb.className = 'ib on'; documen
 function openSetup() {
   K.initAudio(); const era = ERANAME[K.ERA] ? K.ERA : 'ww', row = (name, key, list, cur) => '<div><div class="k">' + name + '</div><div class="bseg" role="group" aria-label="' + name + '">' + list.map(([k, t]) => '<button data-g="' + key + '" data-v="' + k + '"' + (k === cur ? ' class="on" aria-pressed="true"' : '') + '>' + t + '</button>').join('') + '</div></div>';
   setup.innerHTML = '<div class="sheet"><h2>Base battle</h2><p class="sub">Put up buildings, train an army and take the ridge. Hold it until you lead by ' + H.score.lead + ' points, or destroy the enemy headquarters.</p>' +
-    row('Era', 'era', Object.entries(ERANAME), era) + row('Ground', 'map', Object.entries(MAPS).map(([k, m]) => [k, m.name]), cfg.map) + (NATIONS[era] ? '<p class="sub bsay">You lead the French: training the same troop again and again speeds up more. The British shoot harder in line and hold their nerve longer.</p>' : '') + row('Enemy general', 'level', Object.entries(LV).map(([k, m]) => [k, m.name]), cfg.level) +
+    row('Era', 'era', Object.entries(ERANAME), era) + row('Ground', 'map', Object.entries(MAPS).map(([k, m]) => [k, m.name]), cfg.map) + (NATIONS[era] ? row('You lead', 'nat', Object.entries(NATIONS[era]).map(([k, n]) => [k, n.name]), NATIONS[era][cfg.nat] ? cfg.nat : Object.keys(NATIONS[era])[0]) + '<p class="sub bsay">' + (NATIONS[era][cfg.nat] || Object.values(NATIONS[era])[0]).say + '</p>' : '') + row('Enemy general', 'level', Object.entries(LV).map(([k, m]) => [k, m.name]), cfg.level) +
     '<p class="sub">At every level the enemy pays the same prices and earns the same income as you. A harder general just plays better.</p><div class="go"><button class="btn ghost" id="bsBack">Back</button><button class="btn" id="bsGo">Start battle</button></div></div>';
   setup.hidden = false;
   setup.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; if (g === 'era') K.setEra(v); else { cfg[g] = v; keep(); } openSetup(); });
-  $('bsBack').onclick = () => { setup.hidden = true; }; $('bsGo').onclick = () => { setup.hidden = true; LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level); K.startLevel('base'); };
+  $('bsBack').onclick = () => { setup.hidden = true; }; $('bsGo').onclick = () => { setup.hidden = true; LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level, cfg.nat); K.startLevel('base'); };
 }
 
 /* ---------- Starting and leaving ---------- */
 const start0 = K.startLevel, map0 = K.showMap, result0 = K.showResult, tray0 = K.renderTray, hud0 = K.updateHud, tap0 = K.tapAt, vis0 = K.makeVis;
 K.startLevel = function (i) {
   if (i !== 'base') { leave(); return start0(i); }
-  if (!LEVELS.base || LEVELS.base.era !== K.ERA) LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level);
+  if (!LEVELS.base || LEVELS.base.era !== K.ERA) LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level, cfg.nat);
+  if (K.swapSides) K.swapSides(LEVELS.base.nat && LEVELS.base.nat.P === 'br'); /* the British wear red: your army takes their uniform and flag */
   start0(i); const L = LEVELS.base, b0 = K.battle; if (!b0 || b0.L !== L || b0.eco) return; /* still loading the art: the page calls this again when it is ready */
   const b = new E.BaseBattle(L, (Date.now() & 0xffff) + 1); b.idx = 'base'; b.general = new E.General(b, 'E', L.level); b.phase = 'battle'; b.supply = 1e9; K.battle = b;
   b.onSpawn = u => { if (u.side === 'P') { snd('place', u.x, u.z); K.ringFx(u.x, u.z, 1.8, 0x5fd07a, K.clock, .9, false); } }; b.onHorn = () => snd('charge');
@@ -83,7 +84,7 @@ K.startLevel = function (i) {
   K.hint('Tap a troop card to train it. Press Rally, then tap the ground, to choose where new troops gather. Three different troops side by side fight much better than three of a kind.');
 };
 K.showMap = function () { leave(); map0(); };
-function leave() { document.body.classList.remove('bm'); rally = false; setup.hidden = true; if (marks) { K.scene.remove(marks.g); marks = null; } }
+function leave() { if (K.swapSides) K.swapSides(false); document.body.classList.remove('bm'); rally = false; setup.hidden = true; if (marks) { K.scene.remove(marks.g); marks = null; } }
 
 /* ---------- Training cards ---------- */
 const coins = (c, r, up) => c.map((v, i) => v ? '<span class="' + (r && r[i] < v ? 'no' : up ? 'up' : '') + '">' + RI(i) + v + '</span>' : '').join('');

@@ -666,7 +666,7 @@ class Battle{
       dest:null,ch:null,cht:0,hit:{},post:{x,z},tr:null,focus:0,follow:0,route:null,run:0,mor:100,form:'line',rf:0,hitT:-9,flk:-9,rout:false};
     if(type==='htrack'&&ERA_ID!=='sea')u.cargo=1;if(o.f!==undefined)u.face=u.cf=o.f;if(ERA_ID==='sea'){u.sv=0;u.tcd=3+this.rand()*4;if(type==='mammoth'&&this.L.bossK){u.max=Math.round(u.max*this.L.bossK);u.hp=u.max;u.bk=this.L.bossK;}}
     if(tp.boss){this.boss=u;if(this.phase==='battle')this.ev.push({k:'alert',msg:'The '+tp.name+' has arrived. Destroy it before it reaches your flag.',bad:1});}
-    const nk=side+type;this.nm[nk]=(this.nm[nk]||0)+1;u.name=side==='E'&&this.L.en&&this.L.en[type]?ORD(this.nm[nk])+' '+this.L.en[type]:FAC&&FAC[side][type]?ORD(this.nm[nk])+' '+FAC[side][type][0]:ORD(this.nm[nk])+' '+NAME[type];
+    const nk=side+type;this.nm[nk]=(this.nm[nk]||0)+1;u.name=side==='E'&&this.L.en&&this.L.en[type]?ORD(this.nm[nk])+' '+this.L.en[type]:FAC&&FAC[this.facSide?this.facSide(side):side][type]?ORD(this.nm[nk])+' '+FAC[this.facSide?this.facSide(side):side][type][0]:ORD(this.nm[nk])+' '+NAME[type];
     if(side==='P'&&this.orders[type])u.order=this.orders[type];
     this.units.push(u);this.by.set(u.id,u);return u;
   }
@@ -1395,6 +1395,8 @@ const PAL={
  frost:{sky:0xd3e8f7,low:0xa9c6d6,high:0xffffff,rock:0x8fa3b3,tree:0x2f6b5e,kind:'pine',snow:1}
 };
 let ERA='ww';const TEAM={P:{main:0x2f5d3a,dark:0x1c3a25,light:0xa9d18e},E:{main:0xbfa06c,dark:0x8a6e42,light:0xf3e3bd}};
+/* swapSides(true): your army wears the enemy's uniform, colours and flag (Base Battle, playing the British). Undone on leaving */
+let SWAP=false;const VS=s=>SWAP?(s==='P'?'E':'P'):s;function swapSides(on){on=!!on;if(on===SWAP)return;SWAP=on;const p=TEAM.P;TEAM.P=TEAM.E;TEAM.E=p;if(window.HGV)HGV.swap=on;}
 const G={box:new THREE.BoxGeometry(1,1,1),sph:new THREE.SphereGeometry(1,8,6),cyl:new THREE.CylinderGeometry(1,1,1,10),
   cone:new THREE.ConeGeometry(1,1,7),ico:new THREE.IcosahedronGeometry(1,0),dome:new THREE.SphereGeometry(1,10,5,0,Math.PI*2,0,Math.PI/2)};
 const mats={};const mat=c=>mats[c]||(mats[c]=HGV.on?new THREE.MeshStandardMaterial({color:c,roughness:.8}):new THREE.MeshLambertMaterial({color:c}));
@@ -1853,7 +1855,7 @@ const FLAGT=t=>((ERA==='rome'||ERA==='med')&&t==='assault')||(ERA==='nap'&&(t===
 function deadFn(c,kind){return()=>{eraBody(c,kind,'idle',false);sub(-.1,HIP,0,0,1,()=>eraLeg(c,kind));sub(.1,HIP,0,0,1,()=>eraLeg(c,kind));};}
 const HGK={leg:['leg_','shield'],archer:['archer_','bow'],velite:['velite_','jav'],maa:['maa','shield'],longbow:['longbow','bow'],xbow:['xbow','xbow'],line:['line_','gun'],gren:['gren_','gun'],skirm:['skirm_','gun'],crew:['','crew']};
 /** what the drawing engine needs to know about a company: its figure, how it fights and where it is in its volley */
-function hgEra(u){const s=u.side,hue=TEAM[s].main;if(u.type==='cav')return{k:'e_'+(ERA==='rome'?'eques_'+s:ERA==='med'?'knight':'hussar'),hue,lance:ERA!=='nap',bard:ERA==='med'};const kd=kindOf(u.type),K=HGK[kd]||HGK.crew,tp=T[u.type],t=battle?battle.t:clock;let k=K[0];if(kd==='crew')k=ERA==='rome'?'rcrew_'+s:ERA==='med'?'mcrew':'ncrew';else if(k.endsWith('_'))k+=s;
+function hgEra(u){const s=VS(u.side),hue=TEAM[u.side].main;if(u.type==='cav')return{k:'e_'+(ERA==='rome'?'eques_'+s:ERA==='med'?'knight':'hussar'),hue,lance:ERA!=='nap',bard:ERA==='med'};const kd=kindOf(u.type),K=HGK[kd]||HGK.crew,tp=T[u.type],t=battle?battle.t:clock;let k=K[0];if(kd==='crew')k=ERA==='rome'?'rcrew_'+s:ERA==='med'?'mcrew':'ncrew';else if(k.endsWith('_'))k+=s;
   let mel=false;if(K[1]==='gun'&&u.firing&&u.tgt){const e=battle.by.get(u.tgt);mel=!!e&&Math.hypot(e.x-u.x,e.z-u.z)<4.2;}return{k:'e_'+k,fam:K[1],hue,flag:FLAGT(u.type),vol:(tp.volley||4)/PACE,q:tp.volley?((t+(s==='E'?tp.volley*.5:0))/tp.volley)%1:undefined,mel};}
 function drawEraInf(u,v){
   if(HGV.on&&HGV.eras&&ERA!=='scifi'){hgA.torch=isNight()?hgTorch:null;return HGV.foot(u,v,hgDt,hgA,hgEra(u));}
@@ -3546,7 +3548,7 @@ $('tHow').onclick=()=>info('How to play','<p><b>Deploy.</b> Pick a unit card, th
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='game'&&battle&&battle.phase==='battle'&&!paused)togglePause();});
 /* Base Battle (base/): its screen gets this page's functions here and swaps in its own versions only while a base battle runs. */
 if(window.HG_MOMENTS&&HGV.on)MO=HG_MOMENTS({THREE,HGV,$,vis,hqVis,cam,cs,scene,puff,reduced,toast,get ERA(){return ERA;},get battle(){return battle;},get screen(){return screen;},get curH(){return curH;},get muted(){return muted;},get comp(){return comp;},get planning(){return planning;},get intro(){return intro;},get halt(){return paused||planning||intro>0;},bus(send,x,z){const o=sndP;sndP=x===undefined?null:[x,z];const b=mkBus(send);sndP=o;return b;},shake(v){if(cfg.shake)shake=Math.max(shake,v);},ring:(x,z,r,c,d)=>ringFx(x,z,r,c,clock,d,false),sparks:(x,y,z,n,v,c)=>sparks(x,y,z,coarse?n>>1:n,v,c,.9,0,0,1,clock,.7),boom:(x,z,r)=>boom(x,z,r,clock),tag:(u,t,g)=>tagFx(u,t,g),fire:(x,y,z,r)=>fireS(x,y,z,r,.6+Math.random()*.4,clock)});
-if(window.HG_BASE_UI)HG_BASE_UI({SIM,HGV,LEVELS,T,THREE:window.THREE,$,TEAM,vis,selU,snd,preQ,scene,unitsG,VM,mat,bake,G,US,svg,hint,toast,logMsg,trayCue,ringFx,endIntro,initAudio,fmt,setEra,paintZone,IC,get ERA(){return ERA;},get screen(){return screen;},get clock(){return clock;},get curH(){return curH;},get battle(){return battle;},get startLevel(){return startLevel;},get showMap(){return showMap;},get showResult(){return showResult;},get renderTray(){return renderTray;},get renderCmd0(){return renderCmd0;},get updateHud(){return updateHud;},get tapAt(){return tapAt;},get makeVis(){return makeVis;},set battle(v){battle=v;},set startLevel(v){startLevel=v;},set showMap(v){showMap=v;},set showResult(v){showResult=v;},set renderTray(v){renderTray=v;},set renderCmd0(v){renderCmd0=v;},set updateHud(v){updateHud=v;},set tapAt(v){tapAt=v;},set makeVis(v){makeVis=v;}});
+if(window.HG_BASE_UI)HG_BASE_UI({SIM,HGV,LEVELS,T,THREE:window.THREE,$,TEAM,swapSides,vis,selU,snd,preQ,scene,unitsG,VM,mat,bake,G,US,svg,hint,toast,logMsg,trayCue,ringFx,endIntro,initAudio,fmt,setEra,paintZone,IC,get ERA(){return ERA;},get screen(){return screen;},get clock(){return clock;},get curH(){return curH;},get battle(){return battle;},get startLevel(){return startLevel;},get showMap(){return showMap;},get showResult(){return showResult;},get renderTray(){return renderTray;},get renderCmd0(){return renderCmd0;},get updateHud(){return updateHud;},get tapAt(){return tapAt;},get makeVis(){return makeVis;},set battle(v){battle=v;},set startLevel(v){startLevel=v;},set showMap(v){showMap=v;},set showResult(v){showResult=v;},set renderTray(v){renderTray=v;},set renderCmd0(v){renderCmd0=v;},set updateHud(v){updateHud=v;},set tapAt(v){tapAt=v;},set makeVis(v){makeVis=v;}});
 applyCfg();showMap();resize();requestAnimationFrame(frame);
 })();
 </script>

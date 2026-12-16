@@ -48,3 +48,7 @@ Nerve lost to hits is now 0.8 of before in Base Battle only (`SHARED.calm`; the 
 | Knights | 49 → 40 → 36% | 73 → 59 → 50 |
 
 0.8 is a modest step. 0.65 calms it more, but at 24 matches the side win rates swing too much (17 to 63%) to tell whether it is safe; it needs 60+ matches an era first.
+
+## Playing the British in Base Battle
+
+The setup sheet has a "You lead" choice in the Napoleonic era. Picking the British hands your army the red coats, the Union Jack and the British regiment names (Foot, Light Dragoons); the enemy becomes the French. Leaving Base Battle puts the campaign back to French in blue. Checked in the real page both ways: `NAT=br node tools/base/page.cjs <dir> nap`.

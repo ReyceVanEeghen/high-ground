@@ -14,7 +14,9 @@ const { start } = require('./harness.cjs'), path = require('path'), fs = require
       const click = s => page.evaluate(q => { const b = document.querySelector(q); if (!b) throw Error('no ' + q); b.click(); }, s);
       await click('#mBase'); await click('[data-g="era"][data-v="' + era + '"]'); await page.evaluate(() => __step(2)); if (process.env.SETUP) await shot('setup');
       if (era !== 'ww') { await page.evaluate(() => HGV.on && HGV.needEras()); await page.waitForFunction(() => !HGV.on || HGV.eras, null, { timeout: 180000, polling: 200 }); }
+      if (process.env.NAT && era === 'nap') { await click('[data-g="nat"][data-v="' + process.env.NAT + '"]'); if (process.env.SETUP) await shot('setup-' + process.env.NAT); }
       await click('[data-g="level"][data-v="' + (process.env.LEVEL || 'medium') + '"]'); await click('#bsGo'); await step(6);
+      if (era === 'nap') { const w = await page.evaluate(() => ({ you: __T.battle.nat && __T.battle.nat.P && __T.battle.nat.P.name, swap: !!HGV.swap, red: (HGV.team.P.main >> 16) > (HGV.team.P.main & 255) })); const br = process.env.NAT === 'br'; ok('you lead the ' + (br ? 'British, in red' : 'French, in blue'), w.swap === br && w.red === br && w.you === (br ? 'British' : 'French'), w); }
       const st = () => page.evaluate(() => { const b = __T.battle, e = b.eco.P; return { t: +b.t.toFixed(1), res: e.res.map(Math.round), net: e.net.map(Math.round), used: e.used, army: b.army('P').length, foe: b.army('E').length, plots: e.plots.map(p => p && p.k + (p.up ? '' : '*')), q: b.producers('P').map(p => [p.k, p.cur && p.cur.k, p.queue.join()]), score: [e.score, b.eco.E.score].map(Math.round), own: b.points.map(p => p.owner), phase: b.phase }; });
       ok('battle starts from the setup sheet', (await st()).phase === 'battle', await st());
       await shot('1-start');
@@ -38,7 +40,8 @@ const { start } = require('./harness.cjs'), path = require('path'), fs = require
       ok('result sheet', /Ridge points/.test(await page.evaluate(() => document.getElementById('result').textContent)));
       await click('#brAgain'); await step(4); ok('fight again', (await st()).t < 1); await page.evaluate(() => { document.getElementById('btnExit').click(); document.getElementById('btnExit').click(); }); await step(2);
       const after = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => /progress/.test(k)).map(k => [k, localStorage[k]]))); ok('campaign progress untouched', before === after, [before, after]);
-      ok('campaign still has 15 battles', await page.evaluate(() => __T.LEVELS.length) === 15); await page.evaluate(() => { __T.startLevel(0); __step(5); }); ok('campaign screen is back to normal', await page.evaluate(() => !document.body.classList.contains('bm') && !__T.battle.eco && !document.getElementById('btnStart').hidden));
+      ok('campaign still has 15 battles', await page.evaluate(() => __T.LEVELS.length) === 15); await page.evaluate(() => { __T.startLevel(0); __step(5); }); if (era === 'nap') { const w = await page.evaluate(() => ({ swap: !!HGV.swap, blue: (HGV.team.P.main & 255) > (HGV.team.P.main >> 16), name: __T.battle.units.find(u => u.side === 'P' && u.type === 'rifle')?.name })); ok('campaign: you are the French again, in blue', !w.swap && w.blue && /Ligne$/.test(w.name || 'Ligne'), w); }
+      ok('campaign screen is back to normal', await page.evaluate(() => !document.body.classList.contains('bm') && !__T.battle.eco && !document.getElementById('btnStart').hidden));
     } catch (e) { bad++; log('FAIL', e.message.slice(0, 400)); }
     const er = X.errors.filter(e => !/fonts|ERR_FAILED|GPU stall|Failed to load resource/.test(e)); ok('no page errors', !er.length, er.slice(0, 4)); await X.close();
   }
