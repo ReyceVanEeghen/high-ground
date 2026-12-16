@@ -1,0 +1,29 @@
+# Art sources and licences
+
+Everything below is CC0 (public domain dedication). Nothing was bought and no attribution is required; it is recorded here so it can be checked.
+
+| Source | Licence | Where it is stated |
+|---|---|---|
+| Poly Haven | CC0 | https://polyhaven.com/license |
+| Quaternius | CC0 1.0 | https://quaternius.com/packs/universalbasecharacters.html |
+| Mesh2Motion | art, rigs and animation CC0 (its code is MIT) | https://github.com/Mesh2Motion/mesh2motion-app (README, LICENSE-CC0.MD) |
+
+Files were fetched from GitHub copies, because the build machine cannot reach the art sites directly: `zhangjiashu210303/cc0-assets-cn` (Poly Haven), `Dallolz/moorfall-assets` (Quaternius, LICENSE.md CC0 1.0) and `Mesh2Motion/mesh2motion-app`.
+
+## Poly Haven
+- **Ground:** Rocky Terrain 02, Grass Ground, Brown Mud 03, Dry Mud Field 001, Forest Leaves 02, Forest Floor, Rock Face 03, Rock Face 04, Ganges River Pebbles, Farm Soil, Aerial Beach 01, Gravelly Sand, Red Laterite Soil Stones, Cliff Side, Mud Cracked Dry Riverbed 002, Burned Ground 01, Snow 02, Snow 03, Withered Grass
+- **Surfaces:** Rustic Stone Wall, Worn Plaster Wall, Roof Tiles 14, Weathered Planks, Hessian 230, Green Metal Rust, Rust Coarse 01, Thatch Roof Angled, Brown Leather, Bark Brown 02, Denim Fabric 02, Metal Plate
+- **Models:** Island Tree 01, Tree Small 02, Fir Sapling Medium, Rock Moss Set 01, Tree Stump 01, Dead Tree Trunk 02, Old Military Crate, Wooden Military Crate, Wooden Barrels 01, Metal Jerrycan Green, Ammo Box, Old Tyre, Bolt Action Rifle 7.62, Grass Medium 01 and 02, Dandelion 01, Weed Plant 02, Nettle Plant, Fern 02
+
+## Quaternius
+- Male Peasant (Modular Character Outfits) and Superhero Male (Universal Base Characters): the body, head, hands and clothing under every soldier's kit
+
+## Mesh2Motion
+- Human clips: rifle idle, walk, run, fire and reload; bow pull and release; shield idle; one-hand slash; spear thrust and throw; grenade throw; kneel; walk; jog; idle; mounted idle; fixing while kneeling; cheer; hit; four deaths
+- Horse model with idle, walk, trot, run, rear and death
+
+## Made for this game
+Helmets, armour, shields, bows, crossbows, muskets, swords, lances, uniforms and packs, horse trappers, flags, tents, houses, fences, sandbags, vehicles, guns, sky, water, smoke and fire.
+
+## Code
+three.js r128 (MIT), loaded from cdnjs as before.

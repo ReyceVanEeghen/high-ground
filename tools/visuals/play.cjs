@@ -1,0 +1,8 @@
+// play.cjs dir label : plays whole battles with a fixed seed and no drawing; prints the outcome of each
+const {start}=require('./harness.cjs');(async()=>{const[,,dir,lab,eras,lvls]=process.argv;const H=await start({dir,w:480,h:300});const{page}=H;
+await page.evaluate(()=>{window.__noDraw=true;Date.now=()=>1750000012345;});await page.waitForFunction(()=>!window.HGV||!HGV.on||HGV.ready,null,{timeout:120000,polling:200});
+for(const e of eras.split(',')){await page.evaluate(e=>{__T.setEra(e);},e);await page.evaluate(()=>window.HGV&&HGV.on&&HGV.needEras());await page.waitForFunction(()=>!window.HGV||!HGV.on||HGV.eras,null,{timeout:60000,polling:200});
+ for(const spec of lvls.split(',')){const weak=spec.endsWith('w'),l=parseInt(spec);await page.evaluate(([l,w])=>{const t=document.getElementById('title');if(t)t.hidden=true;__T.startLevel(l);__step(2);if(!w)__T.applyPlan(0);else __T.battle.place('rifle',0,20);__step(2);document.getElementById('btnStart').click();__T.endIntro();},[l,weak]);
+  let r;for(let k=0;k<80;k++){r=await page.evaluate(()=>{__step(400,48);const b=__T.battle;return{ph:b.phase,res:b.result||b.win||b.outcome||b.won,t:+b.t.toFixed(2),P:b.units.filter(u=>u.alive&&u.side==='P').length,E:b.units.filter(u=>u.alive&&u.side==='E').length,hp:+b.units.filter(u=>u.alive).reduce((a,u)=>a+u.hp,0).toFixed(1)};});if(r.ph!=='battle')break;}
+  await page.waitForTimeout(1100);const txt=await page.evaluate(()=>{const r=document.getElementById('result');return r&&!r.hidden?r.innerText.replace(/\s+/g,' ').slice(0,60):'(no panel)';});console.log(lab,e,'L'+spec,JSON.stringify(r),'|',txt);}}
+const er=H.errors.filter(e=>!/ReadPixels/.test(e));console.log(lab,'errors',er.length,er.slice(0,3).join('\n'));await H.close();})();
