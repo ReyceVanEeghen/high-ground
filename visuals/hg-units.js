@@ -88,7 +88,7 @@ H.squad=(u,v,dt,A)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.max
    if(m.shot>0&&(m.shot-=dt)<=0){m.shot=0;m.f=1;m.rl=k==='rifle'?.5+m.lag*.25:0;if(A.muz&&Math.random()<.8)A.muz(m.x+Math.sin(face)*1.05*SC+Math.cos(face)*.1,A.gy(m.x,m.z)-low+(kn?1.02:1.42)*SC,m.z+Math.cos(face)*1.05*SC-Math.sin(face)*.1,face,k);}
    if(m.rl>0&&(m.rl-=dt)<=0&&!kn&&k==='rifle')an.play('reload',.18,.15,true);if(!(an.c==='reload'&&!an.done()))an.play(act,.22,m.lag);}
   else if(an.c!=='idle2'||an.t>6+m.lag*6){const go=m.idl<.16&&k!=='flame'?'idle2':'idle';if(an.c!==go&&(an.c!=='idle'||an.t>8)){an.play(go,.35,m.lag*5);m.idl=Math.random();}else if(an.c==='idle'&&an.t>9){m.idl=Math.random();an.t=0;}}
-  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*7);const y=A.gy(m.x,m.z)-low,gain=m.sp>.3?cl(m.sp*.025,0,.10):0,lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,setT(u.side,k,m.tn),gain-m.f*.07+(m.hit>0?-.18*m.hit:0));
+  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*7);const chq=H.cheerK?H.cheerK(u):0,y=A.gy(m.x,m.z)-low+(chq>0&&m.sp<.8?Math.abs(Math.sin(performance.now()*.0075+m.lag*6))*.3*chq:0),gain=m.sp>.3?cl(m.sp*.025,0,.10):0,lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,setT(u.side,k,m.tn),gain-m.f*.07+(m.hit>0?-.18*m.hit:0));
   if(i===0&&v.flag&&!u.rout&&!tr)H.flags.push([m.x,y,m.z,m.yaw,u.side]);}};
 /* ---------- Roman, medieval and Napoleonic foot ----------
    E: {k: mesh, fam: how he fights, hue: team colour, flag, vol: seconds between volleys on the battle clock, q: where this company is in its volley} */
@@ -96,10 +96,11 @@ const FAM={shield:['sidle','swalk','srun'],jav:['jidle','jwalk','jrun'],bow:['bi
 H.foot=(u,v,dt,A,E)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.max*n)),rot=v.rot,men=v.men||(v.men=[]);while(men.length<n){const m=man(men.length);m.an=new Anim(eclips);m.an.c=FAM[E.fam][0];men.push(m);}
  if(v.px===undefined||Math.hypot(u.x-v.px,u.z-v.pz)>5){v.svx=v.svz=0;}else if(dt>0){const a=Math.min(1,dt*10);v.svx+=((u.x-v.px)/dt-v.svx)*a;v.svz+=((u.z-v.pz)/dt-v.svz)*a;}v.px=u.x;v.pz=u.z;
  if(show<v.shown)for(let i=show;i<v.shown;i++)H.fell(men[i],u,'foot',A,v,E);v.shown=show;const fir=u.firing&&!u.moving,quiet=Math.hypot(v.svx,v.svz)<.06,svx=quiet?0:v.svx,svz=quiet?0:v.svz,P=pool(E.k),c=Math.cos(rot),s=Math.sin(rot),F=FAM[E.fam],base=tint0.copy(eHue(E.hue)),loose=E.fam==='jav'||E.k.includes('skirm');if(v.fz===undefined||v.fzn!==n){v.fzn=n;v.fz=-1e9;for(const p of v.slots)v.fz=Math.max(v.fz,p[1]);}
- const T0=A.clock;for(let i=0;i<show;i++){const m=men[i],p=A.slot(u,v,i,show,rot,null),k=loose?1.6:.55,jx=m.jx*k,jz=m.jz*k;steer(m,p[0]+jx*c+jz*s,p[1]-jx*s+jz*c,svx,svz,rot,dt,{w:4.6,a:13,mt:.7,tr:7,tm:6.5});
+ const T0=A.clock,ch=H.cheerK?H.cheerK(u):0;for(let i=0;i<show;i++){const m=men[i],p=A.slot(u,v,i,show,rot,null),k=loose?1.6:.55,jx=m.jx*k,jz=m.jz*k;steer(m,p[0]+jx*c+jz*s,p[1]-jx*s+jz*c,svx,svz,rot,dt,{w:4.6,a:13,mt:.7,tr:7,tm:6.5});
   const an=m.an,front=Math.abs(v.slots[i][1]-v.fz)<.2,bearer=E.flag&&i===0;let rate=1;m.hit=Math.max(0,m.hit-dt);
   if(m.sp>(an.c===F[2]?2.5:3.0)){an.play(F[2],.22,m.lag);const K=eclips[F[2]],st=F[2]==='run'?RS:2.75*SC;rate=m.sp/st*K[1]/K[2];}
   else if(m.sp>(an.c===F[1]?.20:.42)){an.play(F[1],.2,m.lag*1.2);const K=eclips[F[1]],st=F[1]==='walk'?WS:1.38*SC;rate=Math.max(.35,m.sp/st*K[1]/K[2]);}
+  else if(ch>.15&&!bearer&&(E.fam==='shield'||E.fam==='jav')){const id=E.fam==='jav'?'jthrow':'scut';if(an.c!==id||an.done())an.play(id,.14,m.lag*.2,true);rate=.9+m.lag*.3;}
   else if(bearer||!fir){const id=F[0];if(E.fam==='crew')an.play(i%2?'work':'idle2',.35,m.lag*6);else{an.play(id,.35,m.lag*5);}}
   else if(E.fam==='shield'){const act=front||i<7||m.lag>.7;if(!act)an.play('sidle',.25,m.lag*2);else if(an.c==='sslash'||an.c==='scut'){if(an.t*eclips[an.c][2]>=eclips[an.c][1]-1)an.play(Math.random()<.5?'sidle':an.c==='sslash'?'scut':'sslash',.18,0,true);}else if(an.c!=='sidle')an.play('sidle',.2,m.lag);else if((m.w=(m.w===undefined?m.lag*.8:m.w)-dt)<=0){m.w=.25+Math.random()*.9;an.play(Math.random()<.55?'sslash':'scut',.14,0,true);rate=1.1+m.lag*.3;}if(an.once)rate=1.1+m.lag*.25;}
   else if(E.fam==='jav'){if(an.c==='jthrow'){if(an.done())an.play('jidle',.25,m.lag);}else{if(an.c!=='jidle')an.play('jidle',.25,m.lag);if((m.w=(m.w===undefined?m.lag*2.4:m.w)-dt)<=0){m.w=3.4+Math.random()*1.6;an.play('jthrow',.2,0,true);}}}
@@ -107,7 +108,7 @@ H.foot=(u,v,dt,A,E)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.ma
   else if(E.fam==='xbow'){const q=((E.q||0)+(m.lag-.5)*.06+1)%1;an.play(q<.12||q>.62?'aim':'reload',.28,q<.12||q>.62?m.lag:0);}
   else if(E.fam==='gun'){if(E.mel)an.play('stab',.16,m.lag);else{const q=loose?((T0+m.lag*3.6)%3.6)/3.6:((E.q||0)+(m.lag-.5)*.05+1)%1,up=q<.10||q>.74;if(up&&q<.1&&m.lq>.5)m.f=1;m.lq=q;an.play(up?(front&&!loose?'kaim':'aim'):'reload',.26,up?m.lag:.1);}}
   else if(E.fam==='crew')an.play(i===0||m.lag>.3?'work':'idle2',.35,m.lag*6);
-  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*6);const y=A.gy(m.x,m.z),lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,tint.copy(base).multiplyScalar(m.tn),(m.sp>.3?cl(m.sp*.025,0,.10):0)-m.f*.07+(m.hit>0?-.18*m.hit:0));
+  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*6);const y=A.gy(m.x,m.z)+(ch>0&&m.sp<.8?Math.abs(Math.sin(performance.now()*.0075+m.lag*6))*.34*ch:0),lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,tint.copy(base).multiplyScalar(m.tn),(m.sp>.3?cl(m.sp*.025,0,.10):0)-m.f*.07+(m.hit>0?-.18*m.hit:0));
   if(bearer&&!u.rout)H.flags.push([m.x,y,m.z,m.yaw,u.side]);if(A.torch&&i===(E.flag?1:0)&&E.fam!=='crew')A.torch(m.x-Math.cos(m.yaw)*.34,y,m.z+Math.sin(m.yaw)*.34);}};
 H.fellAll=(u,v,A,E)=>{if(!v.men)return;if(u.type==='cav'){for(let i=0;i<v.shown;i++)H.fellHorse(u,v,i,A,E);return;}for(let i=0;i<v.shown;i++)H.fell(v.men[i],u,'foot',A,v,E);};
 const tint0=new T.Color();
