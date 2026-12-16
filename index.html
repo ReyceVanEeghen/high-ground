@@ -793,6 +793,11 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       else this.ev.push({k:'alert',msg:n>=2?'Your AA guns shot down the enemy bombers.':n?'Your AA gun broke up the enemy raid.':'Enemy bombers inbound. AA guns would stop them.',bad:n?0:1});
     }
   }
+  /* a broken unit runs for its own flag but swerves round the enemy instead of through them; ef is the way back to the fight */
+  flee(u,hz){const hx=clamp(u.x*.7,-FX+2,FX-2);let dx=hx-u.x,dz=hz-u.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;let near=1e9,ef=null,rx=0,rz=0;
+    for(const e of this.units){if(!e.alive||e.side===u.side||e.type==='mine'||e.type==='pit')continue;const ex=u.x-e.x,ez=u.z-e.z,de=Math.hypot(ex,ez)||.01;if(de<near){near=de;ef=Math.atan2(-ex,-ez);}if(de<12){const w=(12-de)/12*1.6;rx+=ex/de*w;rz+=ez/de*w;}}
+    if(ef===null)ef=u.side==='P'?Math.PI:0;let fx=dx+rx,fz=dz+rz;if(rx||rz){const lat=rx*dz-rz*dx,sg=Math.abs(lat)>.05?Math.sign(lat):(u.id%2?1:-1),bl=Math.max(0,-(rx*dx+rz*dz));fx+=dz*sg*(.6+bl);fz+=-dx*sg*(.6+bl);}const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;const k=Math.min(8,d);
+    return{x:clamp(u.x+fx*k,-FX+2,FX-2),z:clamp(u.z+fz*k,-FZ+2,FZ-2),near,ef};}
   setForm(u,f){if((f!=='line'&&ERA_ID!=='ww')||!FRM[u.type]||u.form===f||u.rout||!FDPS[f])return false;u.form=f;u.rf=2.5;this.ev.push({k:'form',id:u.id,f});return true;}
   march(u,tp,best,bd,dt){const melee=tp.melee||(tp.range||0)<5;
     if(u.type==='arty'||u.type==='mortar'){if(best&&bd<(tp.range||30)*.92){u.moving=false;return;}let fr=1e9;for(const q of this.units)if(q.alive&&q.side==='P'&&q.order==='advance'&&q.type!=='arty'&&q.type!=='mortar'&&T[q.type].speed>0)fr=Math.min(fr,q.z);if(fr<1e9&&u.z<fr+10){u.moving=false;return;}}
@@ -809,7 +814,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       this.hurt(e,(T[a.type].impact||40)*m*(a.rb>this.t?1.25:1));if(MORT[e.type]&&e.alive){e.mor=Math.max(0,e.mor-14);e.hitT=this.t;}
       this.ev.push({k:'impact',x:(a.x+e.x)/2,z:(a.z+e.z)/2});if(a.type==='tank'||a.type==='mammoth')this.ride({run:12,id:a.id},e,-fx/fd,-fz/fd,false);}}}
   flushDQ(){if(!this.dq||!this.dq.length)return;for(let i=this.dq.length-1;i>=0;i--){const q=this.dq[i];if(q.t<=this.t){this.dq.splice(i,1);const e=this.by.get(q.id);if(e&&e.alive)this.hurt(e,q.d);}}}
-  hurt(u,d){u.hp-=d;u.hurtT=this.t;if(MORT[u.type]&&u.alive){u.mor=Math.max(0,u.mor-d/u.max*(u.tr||u.dug?50:105)*(this.t-u.flk<.6?1.7:1)*(u.form==='square'?.7:1)*(u.rf>0?1.3:1));u.hitT=this.t;}
+  hurt(u,d){u.hp-=d;u.hurtT=this.t;if(MORT[u.type]&&u.alive){u.mor=Math.max(0,u.mor-d/u.max*(u.tr||u.dug?50:105)*(this.t-u.flk<.6?1.7:1)*(u.form==='square'?.7:1)*(u.rf>0?1.3:1)*(u.stdy>this.t?.6:1));u.hitT=this.t;}
     if(u.hp<=0&&u.alive){for(const q of this.units)if(q.alive&&q!==u&&q.side===u.side&&MORT[q.type]&&Math.hypot(q.x-u.x,q.z-u.z)<14){q.mor=Math.max(0,q.mor-11);q.hitT=this.t;}}
     if(u.hp<=0&&u.alive){u.alive=false;if(T[u.type].boss)this.ev.push({k:'alert',msg:u.type==='radar'?'The Radar Station is destroyed. Your aircraft are cleared to fly.':'The '+T[u.type].name+' is destroyed.'});const b=Math.round(T[u.type].cost*.4);
     if(u.side==='E'){this.supply+=b;this.kills++;this.ev.push({k:'coin',x:u.x,z:u.z,n:b});}else{this.es+=b*.6;if(u.type!=='mine')this.ev.push({k:'alert',msg:u.name+' has been destroyed.',bad:1});}
@@ -1005,8 +1010,9 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       if(MORT[u.type]){const hz=(u.side==='P'?1:-1)*(HQZ-5),nearHQ=Math.abs(u.z-hz)<12;if(this.t-u.hitT>3)u.mor=Math.min(100,u.mor+(nearHQ?12:u.rout?7:4.5)*dt);
         if(u.mor<60&&!u.shk){u.shk=1;this.tag(u,'shaken');}else if(u.mor>=72)u.shk=0;
         if(ERA_ID!=='sea'&&!u.rout&&u.mor<22){u.rout=true;u.dest=null;u.focus=0;u.follow=0;u.ch=null;u.dug=false;u.form=FRM[u.type]?'line':u.form;this.ev.push({k:'tag',id:u.id,tag:'broken'});if(u.side==='P')this.ev.push({k:'alert',msg:u.name+' has broken and is falling back to the flag.',bad:1});else this.ev.push({k:'alert',msg:'Enemy '+T[u.type].name.toLowerCase()+' have broken and are running.'});}
-        if(u.rout){if(u.mor>=52){u.rout=false;u.post={x:u.x,z:u.z};this.ev.push({k:'tag',id:u.id,tag:'rally'});if(u.side==='P')this.ev.push({k:'alert',msg:u.name+' has rallied.'});}
-          else{this.moveTo(u,clamp(u.x*.7,-FX+2,FX-2),hz,dt,1);continue;}}
+        if(u.rout){const fl=this.flee(u,hz);
+          if(u.mor>=52&&(fl.near>11||nearHQ)){u.rout=false;u.post={x:u.x,z:u.z};u.stdy=this.t+6;u.face=u.cf=fl.ef;this.ev.push({k:'tag',id:u.id,tag:'rally'});if(u.side==='P')this.ev.push({k:'alert',msg:u.name+' has rallied.'});}
+          else{this.moveTo(u,fl.x,fl.z,dt,1);continue;}}
         if(u.side==='E'&&FRM[u.type]&&u.rf<=0&&!u.tr&&!u.dug){let cavN=false,eN=1e9;for(const e of us)if(e.alive&&e.side!==u.side&&e.type!=='mine'){const d=Math.hypot(e.x-u.x,e.z-u.z);if(d<eN)eN=d;if(e.type==='cav'&&d<15)cavN=true;}
           const want=u.type==='cav'?(eN<34?'wedge':'column'):cavN?'square':u.order==='advance'&&eN>30?'column':'line';if(want!==u.form)this.setForm(u,want);}}
       if(u.type==='jagd'){let tg=null,ts=1e9;for(const e of us){if(!e.alive||e.side===u.side||e.type==='mine')continue;const d=Math.hypot(e.x-u.x,e.z-u.z);if(d>tp.range||(((e.smk||u.smk)&&d>5)||(e.hid&&!e.spot)))continue;const sc=d-(VEH[e.type]?40:e.type==='arty'?12:0);if(sc<ts){ts=sc;tg=e;}}
