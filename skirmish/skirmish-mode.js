@@ -123,7 +123,7 @@ function skTick(b, dt) {
     if (s.building && (s.building.left -= dt) <= 0) { skFinishBuilding(sd, s.building.type, s.building.x, s.building.z); if (sd === 'P') toast(SK_LBL[ERA][s.building.type === 'barracks' ? 4 : s.building.type === 'factory' ? 5 : 6] + ' ready'); s.building = null; }
     for (const k of ['barracks', 'factory']) { const q = s.q[k]; if (!q.length || !s.b[k]) continue; q[0].left -= dt * s.b[k];
       if (q[0].left <= 0) { const t = q.shift().type, u = skSpawn(b, sd, t, (Math.random() - 0.5) * 16, g * (SIM.HQZ - 6)); s.built++;
-        if (sd === 'P' && SK.cfg.units[t].speed) b.command(u, clamp(SK.rally.x + (Math.random() - 0.5) * 14, -FX + 4, FX - 4), SK.rally.z, u.face, true); } }
+        if (sd === 'P' && !(SK.gen && SK.gen.P) && SK.cfg.units[t].speed) b.command(u, clamp(SK.rally.x + (Math.random() - 0.5) * 14, -FX + 4, FX - 4), SK.rally.z, u.face, true); } }
   }
   for (const u of b.units) if (!u.alive && !u.skDead && u.type !== 'mine') { u.skDead = 1; if (!u.skHQ) { SK.S[u.side].lost++; SK.S[u.side].vp -= SKR.lossVP; } }
   skSupply(b);
@@ -169,7 +169,7 @@ function skAi3(b, sd, gen) { // general 3 (Task 18/19) drives a side through the
   const view = { t: SK.t, side: sd, res: s.res, b: s.b, building: s.building, queues: s.q, pop: skPop(b, sd), cap: skCap(sd), mine: E.units.filter(u => u.side === sd && ok(u)),
     seen: [...E.seen[sd].keys()].map(id => E.byId.get(id)).filter(ok), cfg: SK.cfg, roster: SK.units, price: SK.priceMap, role: SK.roleMap, beats: SK.beats,
     points: SK.pts3.map(q => ({ x: q.x, z: q.z, owner: q.owner, facing: Math.atan2(ehq.x - q.x, ehq.z - q.z) })), objective: { x: 0, z: 0 }, home: { x: 0, z: g * (SIM.HQZ - 10) }, enemyHQ: { x: ehq.x, z: ehq.z }, slots: skSlots };
-  gen.decide(view, { build: k => { for (const [dx, dz] of SK_SLOT[k]) if (skBuild(sd, k, s.hq.x + dx, s.hq.z - g * dz)) return true; return false; }, train: k => skTrain(sd, k), order: (u, cmd) => { E.order([u.id], cmd); return true; } });
+  gen.decide(view, { build: k => { for (const [dx, dz] of SK_SLOT[k]) if (skBuild(sd, k, s.hq.x + g * dx, s.hq.z - g * dz)) return true; return false; }, train: k => skTrain(sd, k), order: (u, cmd) => { E.order([u.id], cmd); return true; } });
 }
 function skAiStrategic(b) {
   const s = SK.S.E, want = [['barracks', 1], ['depot', 1], ['factory', 1], ['depot', 2], ['barracks', 2], ['depot', 3], ['depot', 4]];

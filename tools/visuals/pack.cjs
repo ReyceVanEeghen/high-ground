@@ -11,3 +11,5 @@ const webp=async(p,q,size,opt)=>'data:image/webp;base64,'+(await(size?sharp(p).r
   const s='HGV.load("units",'+JSON.stringify(D)+');';fs.writeFileSync(O+'art-units.js',s);console.log('units',(s.length/1e6).toFixed(2),'MB');}
 })();
 (()=>{const which=process.argv[2]||'eras';if(!which.includes('eras'))return;const D=JSON.parse(fs.readFileSync(B+'units/eras.json'));if(fs.existsSync(B+'units/elephant.json'))D.ele=JSON.parse(fs.readFileSync(B+'units/elephant.json'));const s='HGV.load("eras",'+JSON.stringify(D)+');';fs.writeFileSync(O+'art-eras.js',s);console.log('eras',(s.length/1e6).toFixed(2),'MB');})();
+
+if((process.argv[2]||'').includes('veh')){const s='HGV.load("veh",'+fs.readFileSync(B+'units/vehicles.json','utf8')+');';fs.writeFileSync(O+'art-veh.js',s);console.log('veh',(s.length/1e6).toFixed(2),'MB');}

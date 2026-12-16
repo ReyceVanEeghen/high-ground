@@ -29,4 +29,4 @@ Helmets, armour, shields, bows, crossbows, muskets, swords, lances, uniforms and
 three.js r128 (MIT), loaded from cdnjs as before.
 
 ## Made for this game (original, no outside source)
-War elephant (`tools/visuals/elephant.py`), stone keep, command tents and pavilions, trenches, barbed wire, palisades, gabions, hedge bushes, title stills (rendered from the game itself).
+WWII vehicles, field gun, flak gun and the Mammoth (`tools/visuals/vehicles.py`), all flags, the Napoleonic battery, war elephant (`tools/visuals/elephant.py`), stone keep, command tents and pavilions, trenches, barbed wire, palisades, gabions, hedge bushes, title stills (rendered from the game itself).

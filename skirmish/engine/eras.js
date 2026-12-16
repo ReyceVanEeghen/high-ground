@@ -67,7 +67,7 @@
       units: {
         longbow:   { name: 'Longbowmen',   slot: 'rifle',   role: 'line',     from: 'barracks', cost: 20, cls: 'INF',  wpn: 'SMALL',   men: 12, hp: 110, dps: 7,  range: 18,  speed: 4.5, supp: 8 },
         menatarms: { name: 'Men-at-Arms',  slot: 'assault', role: 'shock',    from: 'barracks', cost: 30, cls: 'INF',  wpn: 'ASSAULT', men: 12, hp: 320, dps: 25, range: 2.6, speed: 4.2, supp: 4 },
-        crossbow:  { name: 'Crossbowmen',  slot: 'sniper',  role: 'support',  from: 'barracks', cost: 30, cls: 'INF',  wpn: 'MG',      men: 8,  hp: 110, dps: 12, range: 20,  speed: 4.2, supp: 28 },
+        crossbow:  { name: 'Crossbowmen',  slot: 'sniper',  role: 'support',  from: 'barracks', cost: 30, cls: 'INF',  wpn: 'SMALL',   men: 8,  hp: 110, dps: 12, range: 20,  speed: 4.2, supp: 14 }, // Task 21: was the MG class (supp 28): beat every non-siege unit. Still beats knights; hobelars and siege beat it
         pikemen:   { name: 'Pikemen',      slot: 'assault', role: 'guard',    from: 'barracks', cost: 25, cls: 'INF',  wpn: 'ASSAULT', men: 12, hp: 260, dps: 14, range: 2.8, speed: 4.2, supp: 2, form: 'square' }, // stands in a hedge of pikes
         mangonel:  { name: 'Mangonel',     slot: 'mortar',  role: 'indirect', from: 'factory',  cost: 35, cls: 'GUN',  wpn: 'HE',      men: 3,  hp: 120, range: 26, minRange: 5, speed: 2.5, shell: { dmg: 34, r: 3.2, reload: 2.4, supp: 30 } },
         trebuchet: { name: 'Trebuchet',    slot: 'arty',    role: 'siege',    from: 'factory',  cost: 55, cls: 'GUN',  wpn: 'HE',      men: 4,  hp: 117, range: 42, minRange: 12, speed: 1.5, shell: { dmg: 80, r: 3.5, reload: 6, supp: 50 } },

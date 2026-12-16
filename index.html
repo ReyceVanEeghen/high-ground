@@ -2059,7 +2059,7 @@ function eraVis(u,g,v,c,s){if(ERA==='sea')return seaVis(u,g,v,c,s);const ty=u.ty
         for(const[x,z,w,dd]of[[0,.64,1.62,.1],[0,-1.04,1.62,.1],[.74,-.2,.1,1.78],[-.74,-.2,.1,1.78]])Pm('box',WOOD2,w,.07,dd,x,4.48,z);
         for(const d of[-1,1])for(let i=0;i<3;i++){Pm('cyl',c.main,.29,.05,.29,d*.81,4.12,-.78+i*.58,0,0,Math.PI/2);Pm('cyl',GOLD,.31,.03,.31,d*.795,4.12,-.78+i*.58,0,0,Math.PI/2);Pm('sph',BRASS,.08,.08,.08,d*.84,4.12,-.78+i*.58);}
         for(const d of[-1,1]){Pl(0x4a3626,[d*.74,3.66,.5],[d*1.0,2.7,.62],.045);Pl(0x4a3626,[d*.74,3.66,-.9],[d*1.0,2.7,-1.02],.045);}
-        Pl(WOOD2,[.7,3.7,-1.0],[.7,6.0,-1.0],.035);Pm('box',c.main,.04,.62,.85,.7,5.6,-1.44);Pm('box',GOLD,.045,.07,.85,.7,5.31,-1.44);Pm('sph',GOLD,.07,.1,.07,.7,6.05,-1.0);},1));
+        Pl(WOOD2,[.7,3.7,-1.0],[.7,6.0,-1.0],.035);Pm('sph',GOLD,.07,.1,.07,.7,6.05,-1.0);},1));
         body.add(part('eleS'+s,()=>{sub(-.3,3.72,.1,0,.95,()=>soldierParts(c,false,'rifle'));sub(.3,3.72,-.5,.5,.95,()=>soldierParts(c,false,'rifle'));sub(0,2.62,1.22,0,.92,()=>soldierParts(c,false,'mahout'));},1));}else{
       body.add(part('eleB'+s,()=>{Pm('sph',gr,1.0,1.0,1.55,0,2.55,0);Pm('sph',gr,.95,.95,.8,0,2.7,.9);Pm('sph',gr,.72,.78,.66,0,2.95,1.75);Pm('sph',gr,.85,.9,.7,0,2.55,-1.0);
         for(const d of[-1,1]){Pm('box',0x7d7a75,.06,1.0,.85,d*.65,2.95,1.45,0,d*.45,0);Pl(0xf2ead6,[d*.28,2.5,2.2],[d*.3,2.2,2.85],.09,.09,'cone');}
@@ -2080,13 +2080,13 @@ function eraVis(u,g,v,c,s){if(ERA==='sea')return seaVis(u,g,v,c,s);const ty=u.ty
           Fr4(E?0x6a5a3a:0xa0402e,3.6,3.6,.05,1.3,0,6.1,0);for(const[x,z]of[[-1.35,-1.35],[1.35,-1.35],[-1.35,1.35],[1.35,1.35]])Pl(WOOD2,[x,4.4,z],[x,5.5,z],.1);
           Pl(WOOD,[1.7,0,.8],[1.4,4.4,.6],.06);Pl(WOOD,[1.7,0,.3],[1.4,4.4,.1],.06);for(let i=0;i<8;i++)Pl(WOOD,[1.66-i*.035,.5*i+.3,.78],[1.66-i*.035,.5*i+.3,.28],.04);
           for(let i=0;i<22;i++){const a=i/22*6.283;Pl(WOOD2,[Math.sin(a)*3,0,Math.cos(a)*3],[Math.sin(a)*3,1.5,Math.cos(a)*3],.16,.16,'cyl');Pm('cone',WOOD,.16,.3,.16,Math.sin(a)*3,1.65,Math.cos(a)*3);}
-          sub(0,4.5,.4,0,.9,()=>soldierParts(c,false,'rifle'));Pl(WOOD2,[1.3,5.5,-1.3],[1.3,7.4,-1.3],.05);Pm('box',c.main,.04,.6,.9,1.3,7.0,-.85);},1));
-      else if(ERA==='med')g.add(part('tower'+s,()=>{const st=E?0x8a837a:0x9a958c;if(HGV.on&&HGV.kitL){CUR.add(HGV.keep(E));Pl(WOOD2,[0,5.4,0],[0,8.6,0],.07);Pm('box',c.main,.04,.9,1.3,0,8.0,.65);Pm('box',c.light,.045,.9,.22,0,8.0,.65);for(const[x,z]of[[.7,.8],[-.8,.5],[.1,-.9]])sub(x,5.46,z,Math.atan2(x,z),.9,()=>soldierParts(c,false,'sniper'));return;}Fr(st,2.0,2.3,5.2,14,0,2.6,0);Fr(0x7d786f,2.25,2.25,.3,14,0,5.25,0);for(let i=0;i<10;i++){const a=i/10*6.283;Pm('box',st,.55,.65,.4,Math.sin(a)*2.05,5.7,Math.cos(a)*2.05,0,a,0);}
+          sub(0,4.5,.4,0,.9,()=>soldierParts(c,false,'rifle'));Pl(WOOD2,[1.3,5.5,-1.3],[1.3,7.4,-1.3],.05);if(!HGV.on)Pm('box',c.main,.04,.6,.9,1.3,7.0,-.85);},1));
+      else if(ERA==='med')g.add(part('tower'+s,()=>{const st=E?0x8a837a:0x9a958c;if(HGV.on&&HGV.kitL){CUR.add(HGV.keep(E));Pl(WOOD2,[0,5.4,0],[0,8.6,0],.07);for(const[x,z]of[[.7,.8],[-.8,.5],[.1,-.9]])sub(x,5.46,z,Math.atan2(x,z),.9,()=>soldierParts(c,false,'sniper'));return;}Fr(st,2.0,2.3,5.2,14,0,2.6,0);Fr(0x7d786f,2.25,2.25,.3,14,0,5.25,0);for(let i=0;i<10;i++){const a=i/10*6.283;Pm('box',st,.55,.65,.4,Math.sin(a)*2.05,5.7,Math.cos(a)*2.05,0,a,0);}
           Pm('box',0x2a2420,.5,.9,.1,0,1.1,2.25);Pm('box',0x2a2420,.18,.45,.1,0,3.5,2.15);Pm('box',0x2a2420,.18,.45,.1,1.5,3.6,1.5,0,.8,0);Pm('box',0x2a2420,.18,.45,.1,-1.5,3.6,1.5,0,-.8,0);
           Pl(WOOD2,[0,5.4,0],[0,8.2,0],.07);Pm('box',c.main,.04,.9,1.3,0,7.6,.65);Pm('box',c.light,.045,.9,.22,0,7.6,.65);sub(.6,5.4,.6,0,.9,()=>soldierParts(c,false,'sniper'));},1));
-      else g.add(part('redoubt'+s,()=>{for(let i=0;i<20;i++){const a=i/20*6.283;Pm('box',0x7a6a4a,1.4,1.2,1.1,Math.sin(a)*3.2,.5,Math.cos(a)*3.2,0,a,0);}
+      else g.add(part('redoubt'+s,()=>{if(HGV.on&&HGV.kitL){CUR.add(HGV.redoubt());Pl(WOOD2,[-1.5,0,-1.5],[-1.5,5,-1.5],.06);sub(1.2,.12,-.6,.4,.95,()=>soldierParts(c,false,true));sub(-1,.12,-.4,-.4,.95,()=>soldierParts(c,false,true));sub(.5,.12,-1.7,.1,.95,()=>soldierParts(c,false,true));return;}for(let i=0;i<20;i++){const a=i/20*6.283;Pm('box',0x7a6a4a,1.4,1.2,1.1,Math.sin(a)*3.2,.5,Math.cos(a)*3.2,0,a,0);}
           for(let i=0;i<12;i++){const a=(i-5.5)/12*2.4;Pm('cyl',0x9a8456,.32,.75,.32,Math.sin(a)*2.6,1.45,Math.cos(a)*2.6);Pm('cyl',0x7a6a3a,.33,.05,.33,Math.sin(a)*2.6,1.83,Math.cos(a)*2.6);}
-          Pm('cyl',0xb08d3a,.16,1.6,.16,0,1.55,2.2,Math.PI/2);Pm('box',0x4a5638,1.0,.5,1.3,0,1.0,1.2);Pl(WOOD2,[-1.5,0,-1.5],[-1.5,5,-1.5],.06);Pm('box',c.main,.04,.7,1.0,-1.5,4.5,-.95);sub(1.2,0,-.6,.4,.95,()=>soldierParts(c,false,true));sub(-1,0,.6,-.4,.95,()=>soldierParts(c,false,true));},1));
+          Pm('cyl',0xb08d3a,.16,1.6,.16,0,1.55,2.2,Math.PI/2);Pm('box',0x4a5638,1.0,.5,1.3,0,1.0,1.2);Pl(WOOD2,[-1.5,0,-1.5],[-1.5,5,-1.5],.06);if(!HGV.on)Pm('box',c.main,.04,.7,1.0,-1.5,4.5,-.95);sub(1.2,0,-.6,.4,.95,()=>soldierParts(c,false,true));sub(-1,0,.6,-.4,.95,()=>soldierParts(c,false,true));},1));
       return true;}
     return false;}
   /* sci-fi */
@@ -2428,12 +2428,12 @@ function renderCmd(){
     else h+='<button class="ord" data-g="all">'+(ERA==='sea'?'All ships':'All troops')+'<b>'+mob.length+'</b></button>';
     h+='<button class="ord cmd" data-c="adv">Advance</button><button class="ord cmd" data-c="hold">Hold</button><button class="ord cmd" data-c="reform">Re-form</button>'+(s.length?'<button class="ord cmd" data-c="clear">Done</button>':'');
     if(s.length&&!sel)hint(ERA==='sea'?'Tap open water to sail there, or tap an enemy ship to attack it. Ships fight on the move, keep their distance and fire hardest side-on.':'Tap where they should go, or tap an enemy to attack it. Melee troops charge straight there; archers and gunners shoot on the way.');}
-  else if(dep&&s.length){h+='<span class="ord lab">'+(s.length===1?s[0].name:s.length+' units')+'</span><button class="ord cmd" data-c="clear">Done</button>';if(!sel)hint('Tap the blue zone to move the selected troops there.');}
+  else if(dep&&s.length){h+='<span class="ord lab">'+(s.length===1?s[0].name:s.length+' units')+'</span><button class="ord cmd" data-c="clear">Done</button>';if(!sel)hint('Tap the marked zone to move the selected troops there.');}
   if(!s.length&&!sel&&lastSelN)renderTray();
   lastSelN=s.length;$('orders').innerHTML=h;
   $('orders').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(b.dataset.p==='x'){clearPlan();renderTray();cmdSig='';renderCmd();}else applyPlan(+b.dataset.p);});
   $('orders').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(!battle)return;selU.clear();sel=null;hideRet();for(const u of mob)selU.add(u.id);renderTray();cmdSig='';});
-  $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,list=s.length?s:mob;
+  $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(!battle)return;const c=b.dataset.c,list=s.length?s:mob;
     if(c==='clear')selU.clear();else if(c==='reform')reformArmy(list);else{for(const u of list){if(T[u.type].speed>0){battle.stance(u,c==='adv'?'advance':'hold');u.hf=c==='hold'?1:0;u.lx=u.x;}}snd('place');logMsg((s.length===1?s[0].name:s.length?s.length+' units':ERA==='sea'?'All ships':'All troops')+(c==='adv'?': advancing.':': holding position.'));}cmdSig='';});
 }
 
@@ -2467,6 +2467,7 @@ function wwFig(c,flag,kind){
   else{Pl(WOOD,[.17,1.1,-.2],[.105,1.11,.56],.044,.062);Pl(GUNM,[.11,1.118,.3],[.06,1.126,.96],.02,.02,'cyl');Pm('box',GUNM,.022,.03,.1,.14,1.14,.12);Pl(0xb9bec6,[.06,1.126,.96],[.04,1.13,1.2],.014,.008);Pl(WEB,[.15,1.07,-.1],[.09,1.08,.5],.008,.02);}
 }
 function legParts(){sub(0,0,0,0,WK,()=>{Pl(TROU,[0,0,0],[0,-.37,.03],.076,.073,'cyl');Pm('sph',TROU,.064,.06,.064,0,-.37,.03);Pl(TROU,[0,-.37,.03],[0,-.57,.005],.061,.061,'cyl');Pl(0x6a674e,[0,-.5,.01],[0,-.63,0],.066,.066,'cyl');Pl(BOOT,[0,-.61,0],[0,-.7,-.005],.064,.064,'cyl');Pm('box',BOOT,.1,.065,.21,0,-.71,.04);Pm('sph',BOOT,.054,.036,.07,0,-.715,.13);});}
+const VP=(c,...ks)=>{for(const k of ks)for(const m of HGV.vehPart(k,c))CUR.add(m);},VO=()=>HGV.on&&HGV.art.veh;
 let crewN=0;function posedMan(c,kind,clip,fr){const sd=c===TEAM.E?'E':'P';CUR.add(new THREE.Mesh(HGV.poseGeo(sd,clip,fr,kind,kind&&c.main),mat(0xffffff)));}
 function soldierParts(c,flag,elite){if(HGV.on&&HGV.eras&&(ERA==='rome'||ERA==='med'||ERA==='nap')){crewN++;const sd=c===TEAM.E?'E':'P',bow=elite==='rifle'||elite==='sniper';if(elite==='mahout')posedMan(c,'e_rcrew_'+sd,'mount',8);else if(bow&&ERA!=='nap')posedMan(c,ERA==='rome'?'e_archer_'+sd:'e_longbow',crewN%3?'bidle':'bdraw',crewN%3?(crewN*5)%16:9);else posedMan(c,'e_'+(ERA==='rome'?'rcrew_'+sd:ERA==='med'?'mcrew':'ncrew'),crewN%2?'idle2':'work',crewN%2?3:(crewN*7)%40);return;}
 if(ERA!=='ww'){const k=elite===true||elite===false||elite===undefined?'crew':kindOf(elite);eraBody(c,k,'idle',flag);sub(-.1,HIP,0,0,1,()=>eraLeg(c,k));sub(.1,HIP,0,0,1,()=>eraLeg(c,k));return;}if(HGV.on&&(ERA==='ww'||HGV.eras)){crewN++;const sd=c===TEAM.E?'E':'P',ek=ERA==='ww'?undefined:'e_'+(ERA==='rome'?'rcrew_'+sd:ERA==='med'?'mcrew':'ncrew'),m=new THREE.Mesh(HGV.poseGeo(sd,crewN%2?'kaim':'work',crewN%2?3:(crewN*7)%40,ek,ek&&c.main),mat(0xffffff));CUR.add(m);return;}soldierBody(c,flag,elite);sub(-.1*WK,WHIP,0,0,1,legParts);sub(.1*WK,WHIP,0,0,1,legParts);}
@@ -2550,12 +2551,14 @@ function trenchMesh(t){if(HGV.on&&HGV.kitL&&!t.wire&&!t.stk&&(ERA==='rome'||ERA=
     const b=mk('box',0x6b5236,.3,.3,sl+.1,x-t.nx*.9,y+.14,z-t.nz*.9,g);b.rotation.y=ang;
     if(i%2===0){const s=mk('box',0x6b4a2e,.12,.9,.12,x+t.nx*.75,y+.4,z+t.nz*.75,g);s.rotation.y=ang;}}
   unitsG.add(g);return g;}
+/* reinforcements are modelled one at a time while you place troops, so nothing has to be built mid-battle; the copies never enter the scene */
+const preQ=[];let hgFr=0;function preBuild(){const q=preQ.shift();if(!q||q[2]!==battle)return;HGV.lazy=2;const v=makeVis({type:q[0],side:q[1],face:0,cf:0,x:0,z:0,id:-1,hp:1,max:1});HGV.lazy=1;if(v&&v.g&&v.g.parent)v.g.parent.remove(v.g);}
 function makeVis(u){
   const g=new THREE.Group(),c=TEAM[u.side],s=u.side,form=!!FV[u.type]&&ERA!=='sea',v={g,ph:0,type:u.type,dust:0,kick:0,form,rot:T[u.type].speed?u.face:u.cf};
   if(u.type==='mortar'&&ERA!=='ww'){eraMortarVis(u,g,v,c,s);}else if(u.type==='mortar'){const tb=part('mortarT2',()=>{Pm('cyl',0x2b2f36,.5,.08,.5,0,.05,.2);for(let i=0;i<8;i++){const a=i/8*6.283;Pm('box',0x15171a,.05,.05,.46,Math.sin(a)*.24,.1,.2+Math.cos(a)*.24,0,a,0);Pm('box',0x9aa0a8,.05,.05,.05,Math.sin(a)*.44,.1,.2+Math.cos(a)*.44);}Pm('sph',0x2b2f36,.14,.14,.14,0,.14,.2);Pm('cyl',0x2b2f36,.15,.1,.15,0,1.1,.64,.42);Pm('box',0x2b2f36,.7,.04,.04,0,.72,.82);Pm('cyl',0x2b2f36,.02,.7,.02,0,.5,.92,0,0,Math.PI/2);Pm('cyl',0x9aa0a8,.05,.05,.05,-.32,.04,1.08);Pm('cyl',0x9aa0a8,.05,.05,.05,.32,.04,1.08);Pm('box',0x15171a,.1,.16,.1,-.2,1.2,.66);Pm('cyl',0x9fd8ff,.03,.08,.03,-.2,1.3,.7,.42);Pm('cyl',0x15171a,.03,.2,.03,-.3,.95,.6,0,0,Math.PI/2);Pm('cyl',0xf2efe6,.02,1.1,.02,.2,.55,2.6);Pm('box',0xc0473a,.1,.14,.02,.2,1,2.6);Pm('box',0x6b5236,.7,.34,.45,1.35,.51,.38,0,.25);Pm('box',0x5a4630,.74,.04,.49,1.3,.36,.3);Pm('box',0x56603f,.5,.3,.36,-1.3,.15,.5,0,-.3);Pm('box',0x15171a,.3,.05,.2,-1.3,.32,.5,0,-.3);for(let i=0;i<4;i++){Pm('cyl',0x5b6b3f,.06,.34,.06,-.9-i*.16,.07,-.2,Math.PI/2);Pm('cone',0xb9a04a,.06,.12,.06,-.9-i*.16,.07,.03,Math.PI/2);}for(let i=0;i<5;i++)Pm('box',i%2?0xcdb98a:0xbfa977,.7,.3,.4,Math.sin((i-2)*.5)*2.1,.15,1.5+Math.cos((i-2)*.5)*.7,0,(i-2)*.5,0);Pm('cyl',0x8a6a45,.025,.9,.025,-1.6,.05,-.5,Math.PI/2,0,.4);Pm('box',0x4a505a,.2,.03,.24,-1.78,.05,-.08,0,.4);Pm('cyl',0x44522f,.13,1.7,.13,0,.82,.52,.42);Pm('cyl',0x2b2f36,.16,.12,.16,0,1.58,.86,.42);Pm('cyl',0x2b2f36,.03,1.3,.03,-.32,.6,.95,.2,0,.28);Pm('cyl',0x2b2f36,.03,1.3,.03,.32,.6,.95,.2,0,-.28);Pm('box',0x6b5236,.7,.34,.45,1.3,.17,.3);for(const x of[1.12,1.3,1.48]){Pm('cyl',0x5b6b3f,.06,.3,.06,x,.5,.3);Pm('cone',0x5b6b3f,.06,.14,.06,x,.72,.3);}},1.2);g.add(tb);v.tube=tb;}
   if(ERA!=='ww'&&!form&&eraVis(u,g,v,c,s)){}else if(form){v.slots=slotsFor(u.type);v.shown=v.slots.length;v.cols=u.type==='mortar'?2:u.type==='sniper'||u.type==='rocket'?1:u.type==='flame'||u.type==='sapper'||(u.type==='assault'&&ERA!=='rome')||u.type==='escort'?3:6;if(u.men)v.slots=v.slots.slice(0,u.men);v.slots=v.slots.map(p=>p.slice());v.fm='line';v.shown=v.slots.length;if(u.type!=='cav'){const sb=u.type==='sniper'||u.type==='rocket'?part('bagS',()=>{for(let i=0;i<3;i++)Pm('box',0xbfa977,.78,.36,.44,(i-1)*.8,.18,1);Pm('box',0xcdb98a,.78,.36,.44,-.4,.53,1);Pm('box',0xcdb98a,.78,.36,.44,.4,.53,1);}):part('bagwall',bagWall);sb.visible=false;g.add(sb);v.bags=sb;}}
   else if(u.type==='tank'){
-    g.add(part('pz3H'+s,()=>{const tk=0x23262b,st=0x4a505a,bo=0x9aa0a8;
+    g.add(part('pz3H'+s,()=>{if(VO()){VP(c,'tankH','gearM');return;}const tk=0x23262b,st=0x4a505a,bo=0x9aa0a8;
       Pm('box',c.main,1.9,.62,3.7,0,.82,0);Pm('box',c.main,2.3,.46,2.1,0,1.33,-.05);Pm('box',c.main,1.9,.08,1,0,1.1,1.6,.52);Pm('box',c.dark,1.9,.08,.72,0,.72,1.98,-.78);
       Pm('box',c.main,1.9,.08,1,0,1.2,-1.5,-.3);Pm('box',c.dark,1.9,.6,.08,0,.85,-1.88);Pm('box',c.main,2.3,.08,.5,0,1.42,1.08,.9);
       Pm('box',c.dark,.56,.2,.06,-.5,1.36,1.02);Pm('box',0x15171a,.4,.07,.07,-.5,1.38,1.03);Pm('sph',c.dark,.15,.15,.12,.52,1.34,1.03);Pm('cyl',0x24272d,.035,.5,.035,.52,1.34,1.3,Math.PI/2);
@@ -2574,7 +2577,7 @@ function makeVis(u){
       Pm('box',0x4a505a,.2,.14,.5,1.22,1.2,-1.3);Pm('cyl',0x2b2f36,.05,.3,.05,1.22,1.32,-1.3);Pm('box',0x6b5236,.34,.2,.6,1.22,1.23,-.6);Pm('cyl',0x8a6a45,.025,1.2,.025,1.22,1.16,.6,Math.PI/2);Pm('box',0x4a505a,.2,.03,.26,1.22,1.16,1.3);
       Pm('cyl',0x2b2f36,.03,1.9,.03,-1.02,1.16,.6,Math.PI/2);for(const x of[-.3,.05])Pm('box',0x56603f,.26,.42,.16,x,1.5,-1.88);
       Pm('cyl',0x2b2f36,.018,1.9,.018,-1.05,2.1,-.6);Pm('cyl',0x2b2f36,.05,.24,.05,-1.05,1.25,-.6);Pm('box',0x8a6a45,.08,.06,1.5,-1.12,1.6,.1);}));
-    const tg=new THREE.Group();tg.add(part('pz3T'+s,()=>{const bo=0x9aa0a8;
+    const tg=new THREE.Group();tg.add(part('pz3T'+s,()=>{if(VO()){VP(c,'tankT');sub(-.05,-.50,-.42,0,.84,()=>posedMan(c,undefined,'idle',4));return;}const bo=0x9aa0a8;
       Fr4(c.main,1.6,1.8,.8,.62,0,0,-.05);Pm('box',c.main,1.2,.5,.1,0,0,.86,-.18);Pm('box',c.dark,.95,.46,.26,0,.02,1.02);Pm('cyl',c.dark,.2,.9,.2,0,.02,1.08,0,0,Math.PI/2);
       for(const d of[-1,1]){Pm('box',c.dark,.05,.38,.62,d*.75,.02,-.1,0,0,d*-.16);Pm('box',0x15171a,.06,.02,.62,d*.76,.02,-.1,0,0,d*-.16);Pm('box',bo,.06,.07,.05,d*.77,.1,.15);Pm('box',c.dark,.05,.12,.24,d*.74,.08,.5,0,0,d*-.16);Pm('box',0x15171a,.06,.04,.16,d*.75,.08,.5,0,0,d*-.16);
         bolts(bo,d*.79,-.28,.7,d*.79,-.28,-.8,7,.04);Pm('box',bo,.05,.08,.1,d*.55,.34,.55);}
@@ -2582,10 +2585,10 @@ function makeVis(u){
       Pm('box',c.dark,.3,.03,.5,-.36,.6,-.42,0,0,1.1);Pm('box',c.dark,.3,.03,.5,.26,.6,-.42,0,0,-1.1);Pm('box',c.dark,.34,.3,.24,-.05,.66,-.42);if(HGV.on)sub(-.05,-.52,-.42,0,.86,()=>posedMan(c,undefined,'idle',4));else{Pm('sph',0xf1c9a5,.14,.15,.14,-.05,.9,-.42);Pm('cyl',0x2b2f36,.16,.08,.16,-.05,1.01,-.42);Pm('box',0x15171a,.34,.05,.06,-.05,.93,-.42);}
       Pm('box',c.dark,1.1,.42,.5,0,.02,-1.2);Pm('box',0x15171a,1.12,.03,.52,0,.14,-1.2);Pm('box',bo,.08,.1,.04,-.3,.02,-1.46);Pm('box',bo,.08,.1,.04,.3,.02,-1.46);Pm('box',c.light,.5,.26,.02,0,-.02,-1.46);
       Fr(c.dark,.12,.14,.08,8,.4,.34,.2);Pm('cyl',0x2b2f36,.015,1.5,.015,.62,1,-.75);bolts(bo,-.5,.32,.72,.5,.32,.72,6,.04);}));
-    const bg=part('pz3G',()=>{Pm('cyl',0x2b2f36,.1,2.1,.1,0,.02,2.1,Math.PI/2);Pm('cyl',c.dark,.16,.7,.16,0,.02,1.35,Math.PI/2);Pm('cyl',0x23262b,.13,.14,.13,0,.02,3.12,Math.PI/2);Pm('cyl',0x24272d,.035,.7,.035,.3,.02,1.3,Math.PI/2);});
+    const bg=part('pz3G'+s,()=>{if(VO()){VP(c,'tankG');return;}Pm('cyl',0x2b2f36,.1,2.1,.1,0,.02,2.1,Math.PI/2);Pm('cyl',c.dark,.16,.7,.16,0,.02,1.35,Math.PI/2);Pm('cyl',0x23262b,.13,.14,.13,0,.02,3.12,Math.PI/2);Pm('cyl',0x24272d,.035,.7,.035,.3,.02,1.3,Math.PI/2);});
     tg.add(bg);tg.position.y=1.87;g.add(tg);v.turret=tg;v.barrel=bg;
   }else if(u.type==='jagd'){
-    g.add(part('jagH'+s,()=>{const tk=0x23262b,st=0x4a505a,bo=0x9aa0a8,cam=0x6b5a3a;
+    g.add(part('jagH'+s,()=>{if(VO()){VP(c,'jagH','gearJ');sub(-.75,1.80,.5,0,.88,()=>posedMan(c,undefined,'idle',8));return;}const tk=0x23262b,st=0x4a505a,bo=0x9aa0a8,cam=0x6b5a3a;
       Pm('box',c.main,3.1,.8,6.3,0,.95,0);Fr4(c.main,3.3,4.3,.76,1.3,0,2,.15);Pm('box',c.main,3.05,.12,2.5,0,1.68,2.75,.62);Pm('box',c.dark,3.05,.12,1,0,.78,3.5,-.82);Pm('box',c.main,3.1,.12,1.7,0,1.55,-2.75,-.2);Pm('box',c.dark,3.1,1,.12,0,.95,-3.2,-.18);
       for(const[x,y,z,w,d,ry]of[[-.9,2.3,1.9,1.1,.9,.3],[.8,2.1,1.2,1.3,.7,-.4],[-1.5,1.9,-.4,.3,1.6,0],[1.5,2,-1.1,.3,1.4,0],[.2,2.67,-.3,1.4,1.1,.5],[-.7,1.75,2.9,1,.8,.2]])Pm('box',x>0?cam:c.dark,w,.04,d,x,y,z,x===-.7||x===-.9||x===.8?.62:0,ry,0);
       Pm('sph',c.dark,.55,.46,.62,0,2,2.38);Pm('cyl',c.dark,.5,.5,.5,0,2,2.05,Math.PI/2);bolts(bo,-.42,2.42,2.3,.42,2.42,2.3,5,.06);bolts(bo,-.42,1.58,2.3,.42,1.58,2.3,5,.06);
@@ -2604,11 +2607,11 @@ function makeVis(u){
       for(const x of[-.75,.75]){Fr(0x15171a,.5,.5,.04,12,x,1.9,-2.5,-.2);for(let i=0;i<4;i++)Pm('box',c.dark,.9,.03,.06,x,1.92+i*.02,-2.8+i*.2,-.2);}Pm('box',0x15171a,.9,.04,1.1,0,1.86,-2.6,-.2);for(let i=0;i<6;i++)Pm('box',c.dark,.9,.03,.05,0,1.95-i*.035,-2.15-i*.17,-.2);
       Pm('box',0x4a505a,.6,.24,.3,0,1.2,-3.4);Pm('cyl',0x2b2f36,.06,.5,.06,0,1.36,-3.4,0,0,Math.PI/2);Pm('box',c.light,.7,.34,.02,-1.66,2.2,-.9,0,0,-.33);Pm('box',c.light,.7,.34,.02,1.66,2.2,-.9,0,0,.33);
       for(let i=0;i<5;i++)Pm('box',0x15171a,.5,.08,.24,-1+i*.5,1.5,3.05,.62);}));
-    const bg=part('jagG',()=>{Pm('cyl',0x2b2f36,.15,5.4,.15,0,2,5.3,Math.PI/2);Pm('cyl',c.dark,.22,1.3,.22,0,2,3.2,Math.PI/2);Pm('cyl',0x23262b,.26,.6,.26,0,2,8.2,Math.PI/2);Pm('cyl',0x15171a,.3,.08,.3,0,2,8,Math.PI/2);Pm('cyl',0x15171a,.3,.08,.3,0,2,8.42,Math.PI/2);Pm('cyl',0x23262b,.19,.3,.19,0,2,6.4,Math.PI/2);});
+    const bg=part('jagG'+s,()=>{if(VO()){VP(c,'jagG');return;}Pm('cyl',0x2b2f36,.15,5.4,.15,0,2,5.3,Math.PI/2);Pm('cyl',c.dark,.22,1.3,.22,0,2,3.2,Math.PI/2);Pm('cyl',0x23262b,.26,.6,.26,0,2,8.2,Math.PI/2);Pm('cyl',0x15171a,.3,.08,.3,0,2,8,Math.PI/2);Pm('cyl',0x15171a,.3,.08,.3,0,2,8.42,Math.PI/2);Pm('cyl',0x23262b,.19,.3,.19,0,2,6.4,Math.PI/2);});
     g.add(bg);v.barrel=bg;
   }else if(u.type==='arty'){
     const od=c.main,od2=c.dark,bo=0x9aa0a8,st=0x2b2f36;
-    g.add(part('pak'+s,()=>{
+    g.add(part('pak'+s,()=>{if(VO()){VP(c,'fgB');sub(1.75,0,-1.5,0,.95,()=>soldierParts(c,false,true));sub(.62,0,-2.1,-.3,.95,()=>soldierParts(c,false,true));return;}
       Pm('box',od2,1.3,.3,1.5,0,.34,0);Pm('cyl',od2,.5,.5,.5,0,.7,0);Pm('cyl',st,.56,.08,.56,0,.96,0);for(let i=0;i<10;i++){const a=i/10*6.283;Pm('box',bo,.06,.06,.06,Math.sin(a)*.5,1.01,Math.cos(a)*.5);}
       for(const[sx,sz]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const ry=sx*sz*.62,L=sz>0?2.5:2.9,ex=sx*Math.sin(.62)*L,ez=sz*Math.cos(.62)*L;
         Pm('box',od,.3,.26,L,ex/2,.3,ez/2,0,ry,0);Pm('box',od2,.34,.06,L*.8,ex/2,.44,ez/2,0,ry,0);bolts(bo,ex*.2,.48,ez*.2,ex*.85,.48,ez*.85,6,.05);
@@ -2624,7 +2627,7 @@ function makeVis(u){
       Pm('box',od2,.5,.5,.9,0,1.08,-.2);Pm('box',od2,.16,.6,.5,-.36,1.2,-.1);Pm('box',od2,.16,.6,.5,.36,1.2,-.1);
       Pm('box',0x6b5236,.75,.36,.5,-1.95,.18,-1.5);Pm('cyl',0xb9a04a,.1,.55,.1,-1.95,.46,-1.6,0,0,Math.PI/2);Pm('cyl',0xb9a04a,.1,.55,.1,-1.95,.46,-1.38,0,0,Math.PI/2);Pm('box',0x6b5236,.6,.3,.44,-2.1,.15,-.7,0,.4,0);
       sub(1.75,0,-1.5,0,.95,()=>soldierParts(c,false,true));sub(.5,0,-2.3,-.3,.95,()=>soldierParts(c,false,true));}));
-    const gb=part('pakG'+s,()=>{const A=(t,n)=>[0,1.3+.17*t+.985*(n||0),.1+.985*t-.17*(n||0)],C=(col,r,h,t,n,r2)=>{const p=A(t,n);Pm('cyl',col,r,h,r2||r,p[0],p[1],p[2],1.4);};
+    const gb=part('pakG'+s,()=>{if(VO()){VP(c,'fgG');return;}const A=(t,n)=>[0,1.3+.17*t+.985*(n||0),.1+.985*t-.17*(n||0)],C=(col,r,h,t,n,r2)=>{const p=A(t,n);Pm('cyl',col,r,h,r2||r,p[0],p[1],p[2],1.4);};
       C(od2,.12,5,2.7);C(od,.19,1.7,1.1);C(od2,.21,.12,1.98);C(od2,.16,.5,2.5);
       C(st,.2,.62,5.3);C(od2,.22,.06,5);C(od2,.22,.06,5.6);for(let r=0;r<3;r++)for(let i=0;i<6;i++){const a=i/6*6.283+r*.5,p=A(5.12+r*.18);Pm('box',0x0c0d0f,.07,.07,.07,p[0]+Math.sin(a)*.19,p[1]+Math.cos(a)*.19*.985,p[2]-Math.cos(a)*.19*.17);}
       C(od2,.09,1.9,1,.27);C(st,.06,.5,2.1,.27);C(od2,.08,1.5,.9,-.26);C(od,.26,.5,.15);
@@ -2633,7 +2636,7 @@ function makeVis(u){
     g.add(gb);v.gun=gb;v.gax=[0,-.17,-.985];
     const ld=part('ldr'+s,()=>soldierParts(c,false,true),.95);ld.position.set(-1.75,0,-1);ld.rotation.y=.95;g.add(ld);v.ldr=ld;const ls=part('shellR',shellParts);ls.scale.setScalar(.8);ls.visible=false;g.add(ls);v.lsh=ls;
   }else if(u.type==='stug'){
-    g.add(part('stugH'+s,()=>{const tk=0x23262b,st=0x4a505a,bo=0x9aa0a8,cam=0x6b5a3a;
+    g.add(part('stugH'+s,()=>{if(VO()){VP(c,'stugH','gearM');sub(-.55,.96,-.25,0,.84,()=>posedMan(c,undefined,'idle',12));return;}const tk=0x23262b,st=0x4a505a,bo=0x9aa0a8,cam=0x6b5a3a;
       Pm('box',c.main,1.9,.62,3.9,0,.82,0);Pm('box',c.main,1.9,.08,1.1,0,1.1,1.62,.5);Pm('box',c.dark,1.9,.08,.74,0,.72,2.05,-.78);Pm('box',c.main,1.9,.08,1.3,0,1.16,-1.5,-.12);Pm('box',c.dark,1.9,.62,.08,0,.85,-1.98);
       Fr4(c.main,2.36,2.5,.8,.62,0,1.44,.2);Pm('box',c.main,1.5,.1,.5,0,1.5,1.36,-1.1);Pm('box',c.dark,2.3,.1,2.3,0,1.76,.15);
       for(const[x,y,z,w,d]of[[-.6,1.82,.5,.8,.7],[.5,1.82,-.3,.9,.6],[-.2,1.13,1.7,.8,.5],[.6,1.2,-1.5,.7,.6]])Pm('box',cam,w,.03,d,x,y,z,y<1.3?(z>0?.5:-.12):0);
@@ -2656,7 +2659,7 @@ function makeVis(u){
       for(const x of[-.45,.45]){Pm('cyl',0x30343b,.27,.1,.27,x,1.34,-1.9,.2);Pm('cyl',c.main,.17,.12,.17,x,1.35,-1.9,.2);}
       Pm('cyl',0x5a3a2a,.17,1.5,.17,0,.98,-2.14,0,0,Math.PI/2);Pm('box',0x6b5236,.34,.2,.6,1.22,1.23,.5);Pm('cyl',0x8a6a45,.025,1.2,.025,-1.22,1.16,.5,Math.PI/2);Pm('box',0x4a505a,.2,.03,.26,-1.22,1.16,1.2);
       Pm('cyl',0x2b2f36,.018,1.9,.018,.95,2.7,-.85);Pm('cyl',0x2b2f36,.05,.24,.05,.95,1.85,-.85);for(let i=0;i<4;i++)Pm('box',0x15171a,.34,.06,.2,-.6+i*.4,1.2,1.55,.5);}));
-    const bg=part('stugG',()=>{Pm('cyl',0x2b2f36,.1,2.5,.1,.14,1.42,3.2,Math.PI/2);Pm('cyl',c.dark,.15,.7,.15,.14,1.42,2.3,Math.PI/2);Pm('cyl',0x23262b,.17,.4,.17,.14,1.42,4.5,Math.PI/2);for(const z of[4.3,4.5,4.7])Pm('cyl',0x15171a,.2,.05,.2,.14,1.42,z,Math.PI/2);});
+    const bg=part('stugG'+s,()=>{if(VO()){VP(c,'stugG');return;}Pm('cyl',0x2b2f36,.1,2.5,.1,.14,1.42,3.2,Math.PI/2);Pm('cyl',c.dark,.15,.7,.15,.14,1.42,2.3,Math.PI/2);Pm('cyl',0x23262b,.17,.4,.17,.14,1.42,4.5,Math.PI/2);for(const z of[4.3,4.5,4.7])Pm('cyl',0x15171a,.2,.05,.2,.14,1.42,z,Math.PI/2);});
     g.add(bg);v.barrel=bg;
   }else if(u.type==='fort'){
     g.add(part('fortB'+s,()=>{const cc=0x9da3a8,cd=0x7e858b,bo=0x9aa0a8;
@@ -2666,7 +2669,7 @@ function makeVis(u){
       Pm('box',0x5c4a36,.8,1.1,.16,0,.75,-2.9);Pm('box',cd,1.2,.16,.6,0,.1,-3.4);Pm('box',cd,1.2,.3,.4,0,.17,-3.1);Pm('box',cd,1.1,.14,.3,0,1.36,-2.95);
       for(let i=0;i<5;i++)Pm('box',0xbfa977,.8,.36,.46,-1.7+i*.85,.18,3.5);for(let i=0;i<4;i++)Pm('box',0xcdb98a,.8,.36,.46,-1.28+i*.85,.52,3.5);
       for(const[x,z,r]of[[2.2,2.2,.5],[-2.4,1.9,.4],[2.6,-1.6,.45]])Pm('ico',0x8a8478,r,r*.6,r,x,.2,z);
-      Pm('cyl',0x6b4a2e,.04,2.2,.04,-2,3,-1.6);Pm('box',c.main,.8,.46,.04,-1.58,3.8,-1.6);Pm('box',0x6b5236,.7,.4,.5,2.2,.2,-2.6);Pm('cyl',0xb9a04a,.11,.6,.11,2.2,.5,-2.6,0,0,Math.PI/2);}));
+      Pm('cyl',0x6b4a2e,.04,2.2,.04,-2,3,-1.6);if(!HGV.on)Pm('box',c.main,.8,.46,.04,-1.58,3.8,-1.6);Pm('box',0x6b5236,.7,.4,.5,2.2,.2,-2.6);Pm('cyl',0xb9a04a,.11,.6,.11,2.2,.5,-2.6,0,0,Math.PI/2);}));
     const tg=new THREE.Group();tg.add(part('fortT'+s,()=>{const bo=0x9aa0a8;
       Fr(c.main,1.3,1.7,.75,12,0,.37,0);Fr(c.dark,.85,1.3,.22,12,0,.85,0);Pm('box',c.dark,1.3,.7,.6,0,.38,1.4);Pm('box',0x15171a,.5,.5,.1,0,.38,1.71);
       for(let i=0;i<12;i++){const a=i/12*6.283;Pm('box',bo,.06,.06,.06,Math.sin(a)*1.68,.06,Math.cos(a)*1.68);Pm('box',bo,.05,.05,.05,Math.sin(a)*1.3,.76,Math.cos(a)*1.3);}
@@ -2676,7 +2679,7 @@ function makeVis(u){
     const bg=part('fortG',()=>{Pm('cyl',0x2b2f36,.19,3.6,.19,0,.38,3.4,Math.PI/2);Pm('cyl',c.dark,.28,1.2,.28,0,.38,2.2,Math.PI/2);Pm('cyl',0x23262b,.3,.6,.3,0,.38,5.3,Math.PI/2);for(const z of[5.05,5.3,5.55])Pm('cyl',0x15171a,.33,.06,.33,0,.38,z,Math.PI/2);Pm('cyl',0x23262b,.23,.2,.23,0,.38,4,Math.PI/2);});
     tg.add(bg);tg.position.y=2.02;g.add(tg);v.turret=tg;v.barrel=bg;
   }else if(u.type==='acar'){
-    g.add(part('k222H'+s,()=>{const bo=0x9aa0a8;
+    g.add(part('k222H'+s,()=>{if(VO()){VP(c,'acarH');for(const d of[-1,1])for(const z of[1.28,-1.22]){const g2=new THREE.Group(),pp=CUR;g2.position.set(d*.98,.56,z);if(d<0)g2.rotation.y=Math.PI;pp.add(g2);CUR=g2;VP(c,'tyre');CUR=pp;}return;}const bo=0x9aa0a8;
       Fr4(c.main,1.3,3.1,1.3,.56,0,.94,-.05);Fr4(c.main,1.7,3.3,.66,.62,0,1.53,-.15);Pm('box',c.main,1.2,.08,1.05,0,1.24,1.78,.62);Pm('box',c.dark,1.15,.08,.62,0,.9,2,-.7);Pm('box',c.main,1.15,.08,1.2,0,1.42,-1.88,-.5);
       for(let i=0;i<5;i++)Pm('box',0x15171a,.85,.03,.07,0,1.68-i*.1,-1.62-i*.17,-.5);Pm('box',c.dark,1.1,.5,.08,0,.95,-2.05,-.25);
       for(const d of[-1,1])for(const z of[1.28,-1.22]){wheel(d*.98,.56,z,.56,.32,0x4a505a,true);Pm('cyl',c.main,.18,.4,.18,d*.98,.56,z,0,0,Math.PI/2);for(let i=0;i<3;i++){const a=i/3*6.283+.5;Pm('box',bo,.05,.07,.07,d*1.17,.56+Math.sin(a)*.14,z+Math.cos(a)*.14);}
@@ -2691,17 +2694,17 @@ function makeVis(u){
       Pm('box',c.dark,.36,.18,.05,-.3,1.56,1.3,.5);Pm('box',0x15171a,.24,.05,.06,-.3,1.57,1.32,.5);Pm('box',c.dark,.36,.18,.05,.3,1.56,1.3,.5);Pm('box',0x15171a,.24,.05,.06,.3,1.57,1.32,.5);
       Pm('box',0x2b2f36,1.5,.09,.09,0,.72,2.22);Pm('box',0xf2efe6,.42,.15,.02,-.36,.95,2.17,-.7);Pm('cyl',0x2b2f36,.018,2.6,.018,-.72,2.9,-1.15);Pm('cyl',0x2b2f36,.06,.34,.06,-.72,1.72,-1.15);Pm('cone',0x2b2f36,.05,.2,.05,-.72,1.98,-1.15);
       bolts(bo,-.52,1.48,1.5,.52,1.48,1.5,7,.045);bolts(bo,-.5,1.86,-1.5,.5,1.86,-1.5,6,.045);bolts(bo,-.48,1.02,2.2,.48,1.02,2.2,6,.045);Pm('box',0x6b5236,.6,.3,.3,0,1.2,-2.12,-.25);}));
-    const tg=new THREE.Group();tg.add(part('k222T'+s,()=>{const bo=0x9aa0a8,ms=0x8a8f98;Fr(c.main,.6,.84,.42,10,0,0,0);Fr(0x15171a,.54,.54,.02,10,0,.2,0);for(let i=0;i<10;i++){const a=i/10*6.283;Pm('box',bo,.05,.05,.05,Math.sin(a)*.82,-.16,Math.cos(a)*.82);Pm('box',bo,.04,.04,.04,Math.sin(a)*.62,.17,Math.cos(a)*.62);}
+    const tg=new THREE.Group();tg.add(part('k222T'+s,()=>{if(VO()){VP(c,'acarT');sub(-.18,-.92,-.12,0,.82,()=>posedMan(c,undefined,'idle',4));return;}const bo=0x9aa0a8,ms=0x8a8f98;Fr(c.main,.6,.84,.42,10,0,0,0);Fr(0x15171a,.54,.54,.02,10,0,.2,0);for(let i=0;i<10;i++){const a=i/10*6.283;Pm('box',bo,.05,.05,.05,Math.sin(a)*.82,-.16,Math.cos(a)*.82);Pm('box',bo,.04,.04,.04,Math.sin(a)*.62,.17,Math.cos(a)*.62);}
       Pm('box',c.dark,.3,.2,.06,0,.02,.74);Pm('box',0x15171a,.2,.06,.07,0,.03,.75);
       const flap=d=>{const pp=CUR,g2=new THREE.Group();g2.position.set(d*.56,.2,-.05);g2.rotation.z=d*.82;pp.add(g2);CUR=g2;
         Pm('box',ms,.035,.035,1.16,0,0,0);Pm('box',ms,.035,.035,1.16,0,.7,0);Pm('box',ms,.035,.7,.035,0,.35,.58);Pm('box',ms,.035,.7,.035,0,.35,-.58);
         for(let i=1;i<7;i++)Pm('box',bo,.012,.012,1.14,0,i*.1,0);for(let i=1;i<12;i++)Pm('box',bo,.012,.7,.012,0,.35,-.58+i*.097);CUR=pp;};Pm('box',c.dark,.5,.3,.05,0,.34,.5,-.3);Pm('box',0x15171a,.2,.14,.06,0,.3,.52,-.3);
       Pm('sph',0xf1c9a5,.13,.14,.13,-.18,.3,-.15);Pm('sph',0x2b2f36,.17,.11,.17,-.18,.4,-.15);Pm('box',c.dark,.3,.24,.3,0,.12,.3);}));
-    const bg=part('k222G',()=>{Pm('cyl',0x2b2f36,.045,1.7,.045,0,.26,1.15,Math.PI/2);Pm('cyl',0x30343b,.075,.8,.075,0,.26,.85,Math.PI/2);for(let i=0;i<6;i++)Pm('cyl',0x15171a,.08,.03,.08,0,.26,.52+i*.13,Math.PI/2);Pm('cyl',0x23262b,.07,.2,.07,0,.26,2,Math.PI/2);for(let i=0;i<3;i++)Pm('cyl',0x15171a,.075,.02,.075,0,.26,1.94+i*.05,Math.PI/2);
+    const bg=part('k222G'+s,()=>{if(VO()){VP(c,'acarG');return;}Pm('cyl',0x2b2f36,.045,1.7,.045,0,.26,1.15,Math.PI/2);Pm('cyl',0x30343b,.075,.8,.075,0,.26,.85,Math.PI/2);for(let i=0;i<6;i++)Pm('cyl',0x15171a,.08,.03,.08,0,.26,.52+i*.13,Math.PI/2);Pm('cyl',0x23262b,.07,.2,.07,0,.26,2,Math.PI/2);for(let i=0;i<3;i++)Pm('cyl',0x15171a,.075,.02,.075,0,.26,1.94+i*.05,Math.PI/2);
       Pm('cyl',0x24272d,.03,.9,.03,.2,.22,.75,Math.PI/2);Pm('box',0x30343b,.36,.16,.4,.06,.2,.3);});
     tg.add(bg);tg.position.y=1.88;g.add(tg);v.turret=tg;v.barrel=bg;
   }else if(u.type==='htrack'){
-    g.add(part('htH'+s,()=>{Pm('box',c.main,1.9,.7,4.6,0,.98,-.2);Pm('box',0x2b2f36,1.6,.05,2.9,0,1.34,-.9);
+    g.add(part('htH'+s,()=>{if(VO()){VP(c,'htH','gearH');return;}Pm('box',c.main,1.9,.7,4.6,0,.98,-.2);Pm('box',0x2b2f36,1.6,.05,2.9,0,1.34,-.9);
       for(const d of[-1,1]){Pm('box',c.main,.08,.78,3.1,d*1.02,1.66,-.9,0,0,d*.24);Pm('box',c.light,.03,.1,2.7,d*1.1,1.5,-.9);
         Pm('cyl',0x1d1f24,.5,.32,.5,d*1.04,.5,1.75,0,0,Math.PI/2);Pm('cyl',0x8a8f98,.2,.34,.2,d*1.04,.5,1.75,0,0,Math.PI/2);Pm('box',c.dark,.52,.08,1.35,d*1.04,1.06,1.75);Pm('sph',0xfff2a8,.1,.1,.1,d*.95,1.2,2.3);
         Pm('box',0x23262b,.44,.6,3.1,d*1.04,.42,-.95);Pm('box',c.dark,.52,.06,3.2,d*1.04,.76,-.95);for(let i=0;i<6;i++)Pm('cyl',i%2?0x5a606a:0x4a505a,.36,i%2?.46:.4,.36,d*(i%2?1.02:1.07),.42,-2.3+i*.54,0,0,Math.PI/2);
@@ -2720,8 +2723,8 @@ function makeVis(u){
       Pm('cyl',0x7a6a4a,.2,1.5,.2,0,2.1,-2.5,0,0,Math.PI/2);Pm('box',0x3a2d22,.05,.42,.05,-.4,2.1,-2.5);Pm('box',0x3a2d22,.05,.42,.05,.4,2.1,-2.5);
       Pm('box',0x15171a,.3,.4,.05,-.4,1.4,-2.56,.22);Pm('box',0x15171a,.3,.4,.05,.4,1.4,-2.56,.22);Pm('box',0x2b2f36,.5,.08,.2,0,.75,-2.6);Pm('cyl',0x2b2f36,.05,.2,.05,0,.75,-2.72,0,0,Math.PI/2);
       Pm('box',0x56603f,.4,.3,.3,-.5,1.52,.2);Pm('cyl',0x2b2f36,.014,.5,.014,-.6,1.9,.2);}));
-    const cg=part('htC'+s,()=>{for(const d of[-1,1])for(let i=0;i<3;i++){Pm('sph',0xf1c9a5,.17,.18,.17,d*.48,1.86,-.3-i*.7);Pm('sph',c.dark,.22,.15,.22,d*.48,1.98,-.3-i*.7);Pm('box',0x3a2d22,.05,.6,.05,d*.72,1.9,-.3-i*.7);}});g.add(cg);v.cargo=cg;
-    const t=part('htT'+s,()=>{Pm('box',c.dark,.75,.5,.06,0,.2,.2,-.15);Pm('cyl',0x24272d,.06,1,.06,0,.2,.7,Math.PI/2);Pm('sph',0xf1c9a5,.16,.17,.16,0,.2,-.2);Pm('sph',c.dark,.21,.14,.21,0,.32,-.2);});t.position.set(0,1.95,.35);g.add(t);v.turret=t;
+    const cg=part('htC'+s,()=>{if(VO()){for(const d of[-1,1])for(let i=0;i<3;i++)sub(d*.46,.92,-.55-i*.62,-d*.35,.80,()=>posedMan(c,undefined,'idle',2+i*6+(d>0?3:0)));return;}for(const d of[-1,1])for(let i=0;i<3;i++){Pm('sph',0xf1c9a5,.17,.18,.17,d*.48,1.86,-.3-i*.7);Pm('sph',c.dark,.22,.15,.22,d*.48,1.98,-.3-i*.7);Pm('box',0x3a2d22,.05,.6,.05,d*.72,1.9,-.3-i*.7);}});g.add(cg);v.cargo=cg;
+    const t=part('htT'+s,()=>{if(VO()){VP(c,'htT');sub(0,-.86,-.5,0,.86,()=>posedMan(c,undefined,'aim',4));return;}Pm('box',c.dark,.75,.5,.06,0,.2,.2,-.15);Pm('cyl',0x24272d,.06,1,.06,0,.2,.7,Math.PI/2);Pm('sph',0xf1c9a5,.16,.17,.16,0,.2,-.2);Pm('sph',c.dark,.21,.14,.21,0,.32,-.2);});t.position.set(0,1.95,.35);g.add(t);v.turret=t;
   }else if(u.type==='radar'){
     g.add(part('radarB'+s,()=>{Pm('box',0x7e858b,5.6,.3,5.6,0,.15,0);Pm('box',0x8f969c,5,1,5,0,.7,0);Pm('box',0x6f767c,2.4,1.7,2.2,-4,.85,1.4);Pm('box',c.main,2.5,.2,2.3,-4,1.8,1.4);Pm('cyl',0x2b2f36,.12,1.5,.12,-3.3,2.5,1.4);Pm('box',0x5c4a36,.7,1.1,.1,-4,.55,2.55);
       for(const[x,z]of[[-1,-1],[1,-1],[-1,1],[1,1]])Pm('box',0x4a505a,.2,5,.2,x,3.7,z);for(const y of[2.2,3.6,5])for(const[x,z,w,d]of[[0,-1,2.2,.1],[0,1,2.2,.1],[-1,0,.1,2.2],[1,0,.1,2.2]])Pm('box',0x4a505a,w,.1,d,x,y,z);
@@ -2748,11 +2751,11 @@ function makeVis(u){
     const gb=part('gusG',()=>{Pm('cyl',0x30343b,.62,13,.62,0,8.8,4.3,.95);Pm('cyl',0x23262b,.78,1.3,.78,0,12.2,9.05,.95);Pm('cyl',0x3a3f47,.98,3.6,.98,0,5.9,.2,.95);Pm('cyl',0x23262b,.7,5,.7,0,7.1,1.9,.95);Pm('box',0x23262b,1.7,1.7,1.5,0,5.1,-.9);for(const t of[-4.6,-2.2,.2,2.6,4.8])Pm('cyl',0x23262b,.72,.3,.72,0,8.8+.582*t,4.3+.813*t,.95);
       for(const x of[-.42,.42])Pm('cyl',0x4a505a,.24,5.2,.24,x,8.8-.582*3+.813*.82,4.3-.813*3-.582*.82,.95);Pm('cyl',0x1d1f24,.5,.1,.5,0,12.57,9.58,.95);Pm('box',0x3a3f47,2.3,.5,2.3,0,4.2,-.9);});g.add(gb);v.gun=gb;v.gax=[0,-.582,-.813];
   }else if(u.type==='mammoth'){
-    g.add(part('mamH'+s,()=>{Pm('box',c.main,4.2,1.1,7.4,0,1.5,0);Pm('box',c.dark,3.8,.7,5,0,2.4,-.5);Pm('box',c.main,4.2,.6,1.8,0,1.9,3.3,.5);Pm('box',c.light,4.25,.15,.7,0,1.7,-2.4);
+    g.add(part('mamH'+s,()=>{if(VO()){VP(c,'mamH','gearX');return;}Pm('box',c.main,4.2,1.1,7.4,0,1.5,0);Pm('box',c.dark,3.8,.7,5,0,2.4,-.5);Pm('box',c.main,4.2,.6,1.8,0,1.9,3.3,.5);Pm('box',c.light,4.25,.15,.7,0,1.7,-2.4);
       for(const d of[-1,1]){Pm('box',0x23262b,1,1.4,8,d*2.6,.8,0);Pm('box',c.dark,1.15,.1,8.2,d*2.6,1.56,0);for(let i=0;i<8;i++)Pm('cyl',0x4a505a,.6,1.04,.6,d*2.62,.7,-3.3+i*.95,0,0,Math.PI/2);for(let i=0;i<14;i++)Pm('box',0x15171a,1.08,.1,.3,d*2.6,1.52,-3.8+i*.58);Pm('box',c.dark,.2,.5,6,d*3.15,1.3,0);}
       for(const x of[-1.2,1.2])Pm('cyl',0x56603f,.4,1.2,.4,x,2.9,-3.2,0,0,Math.PI/2);Pm('box',0x6b5236,1,.5,.8,0,3,-2.6);for(const x of[-1.6,1.6]){Pm('sph',0xfff2a8,.18,.18,.18,x,2,3.75);Pm('cyl',0x2b2f36,.14,.9,.14,x*1.06,3,-3.6);}
       for(const x of[-1.3,1.3]){Pm('cyl',c.dark,.5,.5,.5,x,2.95,2);Pm('cyl',0x2b2f36,.07,1.3,.07,x,3,2.8,Math.PI/2);}}));
-    const t=part('mamT'+s,()=>{Pm('box',c.main,3,1.2,3.4,0,0,0);Pm('box',c.dark,2.2,.4,2.2,0,.75,-.2);for(const x of[-.6,.6]){Pm('cyl',0x2b2f36,.24,4.6,.24,x,.05,3.6,Math.PI/2);Pm('cyl',0x2b2f36,.34,.6,.34,x,.05,5.7,Math.PI/2);}
+    const t=part('mamT'+s,()=>{if(VO()){VP(c,'mamT');sub(0,.40,-1.28,0,.92,()=>posedMan(c,undefined,'idle',4));sub(.80,.70,-.42,0,.92,()=>posedMan(c,undefined,'aim',5));return;}Pm('box',c.main,3,1.2,3.4,0,0,0);Pm('box',c.dark,2.2,.4,2.2,0,.75,-.2);for(const x of[-.6,.6]){Pm('cyl',0x2b2f36,.24,4.6,.24,x,.05,3.6,Math.PI/2);Pm('cyl',0x2b2f36,.34,.6,.34,x,.05,5.7,Math.PI/2);}
       Pm('box',c.dark,1.9,.9,.6,0,.05,1.75);Pm('cyl',c.dark,.5,.25,.5,.7,1,-.4);Pm('sph',0xf1c9a5,.2,.22,.2,.7,1.3,-.4);Pm('sph',0x2b2f36,.26,.16,.26,.7,1.42,-.4);Pm('cyl',0x2b2f36,.03,2,.03,-1.1,1.8,-1.2);Pm('box',c.light,.7,.4,.03,-.72,2.6,-1.2);});t.position.y=3.1;g.add(t);v.turret=t;
   }else if(u.type==='gunner'){
     g.add(part('nest'+s,()=>{bagParts(1.95,13,0,5.8);if(!HGV.on){Pm('cyl',0x6b4a2e,.05,2.4,.05,-1.3,1.2,-1.1);Pm('box',c.main,.8,.5,.05,-.88,2.1,-1.1);}Pm('box',0x56603f,.5,.3,.35,.9,.15,-.6);sub(1,0,-.9,.5,.95,()=>soldierParts(c,false));}));
@@ -2763,8 +2766,8 @@ function makeVis(u){
       Pm('box',0x1b1e22,1.7,.26,.3,0,.95,1.85);Pm('box',0x1b1e22,.26,.26,1.2,1.75,.95,.6,0,.5);Pm('box',0x1b1e22,.26,.26,1.2,-1.75,.95,.6,0,-.5);Pm('box',0x5c4a36,.7,1,.15,0,.6,-2.05);Pm('box',0x1b1e22,.26,.26,1.2,1.75,.95,-.6,0,-.5);Pm('box',0x1b1e22,.26,.26,1.2,-1.75,.95,-.6,0,.5);Pm('box',0x1b1e22,.5,.26,.3,.75,.95,-1.75);Pm('box',0x1b1e22,.5,.26,.3,-.75,.95,-1.75);
       if(!HGV.on){Pm('cyl',0x6b4a2e,.04,1.8,.04,0,2.7,0);Pm('box',c.main,.7,.42,.04,.36,3.3,0);}}));
   }else if(u.type==='aa'){
-    g.add(part('aaB'+s,()=>{Pm('cyl',0x4a505a,1.3,.25,1.3,0,.13,0);Pm('cyl',0x30343b,.35,.9,.35,0,.7,0);bagParts(1.9,4,2.2,4.1);sub(-1.3,0,-.6,.5,.95,()=>soldierParts(c,false));}));
-    const t=part('aaT'+s,()=>{Pm('box',c.main,1.1,.6,.9,0,0,0);Pm('box',c.light,1.12,.1,.92,0,.2,0);for(const x of[-.28,.28]){Pm('cyl',0x24272d,.09,2.4,.09,x,.75,.75,.6);Pm('cyl',0x24272d,.13,.3,.13,x,1.62,1.36,.6);}});
+    g.add(part('aaB'+s,()=>{if(VO()){VP(c,'flB');bagParts(2.45,4,2.2,4.1);sub(-1.5,0,-.8,.5,.95,()=>soldierParts(c,false));return;}Pm('cyl',0x4a505a,1.3,.25,1.3,0,.13,0);Pm('cyl',0x30343b,.35,.9,.35,0,.7,0);bagParts(1.9,4,2.2,4.1);sub(-1.3,0,-.6,.5,.95,()=>soldierParts(c,false));}));
+    const t=part('aaT'+s,()=>{if(VO()){VP(c,'flT');for(const d of[-1,1])sub(d*.74,-.98,-.72,0,.86,()=>posedMan(c,undefined,'mount',6+d*4));return;}Pm('box',c.main,1.1,.6,.9,0,0,0);Pm('box',c.light,1.12,.1,.92,0,.2,0);for(const x of[-.28,.28]){Pm('cyl',0x24272d,.09,2.4,.09,x,.75,.75,.6);Pm('cyl',0x24272d,.13,.3,.13,x,1.62,1.36,.6);}});
     t.position.y=1.35;g.add(t);v.turret=t;v.spin=1;
   }else{g.add(part('mine',()=>{Pm('cyl',0x2b2f36,.5,.16,.5,0,.1,0);Pm('sph',0xff4d3d,.14,.14,.14,0,.24,0);}));if(u.side==='E')g.visible=false;}
   if(u.type!=='mine'){
@@ -2790,7 +2793,7 @@ function hgWreck(u,v){v.wreck=1;burnt=burnt||HGV.kitMat({color:0x2b2623});v.g.tr
   const w={g:v.g,x:v.g.position.x,z:v.g.position.z,y:v.g.position.y,t:0,e:0,big:u.type==='mammoth'?1.8:tr?1:.6};wrecks.push(w);HGV.mark(w.x,w.z,Math.random()*6,2.6*w.big,2.6*w.big,1,.8);if(wrecks.length>14)unitsG.remove(wrecks.shift().g);}
 function hgWrecks(dt){for(let i=wrecks.length-1;i>=0;i--){const w=wrecks[i];w.t+=dt;if(w.t>70){w.g.position.y=w.y-(w.t-70)*.12;if(w.t>90){unitsG.remove(w.g);wrecks.splice(i,1);}continue;}if(w.t>34||fx.length>FXCAP*.6)continue;w.e-=dt;if(w.e<=0){const f=1-w.t/34;w.e=.14+.16*(1-f);const ox=(Math.random()-.5)*1.1*w.big,oz=(Math.random()-.5)*1.1*w.big;if(w.t<20)fireS(w.x+ox,w.y+1*w.big,w.z+oz,.75*w.big*(.5+f*.6),.5);smokeS(w.x+ox,w.y+1.6*w.big,w.z+oz,.7*w.big,3.6+Math.random()*1.6,nc(0x25211f),(Math.random()-.5)*.4,1.9,(Math.random()-.5)*.4,.78*f+.1,clock,2.6);}}}
 function syncUnits(dt){
-  if(HGV.on){if(!HGV.ready)return;HGV.hq={P:hqVis.P&&hqVis.P.pole,E:hqVis.E&&hqVis.E.pole};const st=paused||planning||intro>0;hgDt=st&&battle&&battle.phase==='battle'?0:dt*(battle&&battle.phase==='battle'?speed:1);HGV.era=ERA;HGV.team=TEAM;HGV.unitsBegin();}
+  if(HGV.on){if(!HGV.ready)return;HGV.hq={P:hqVis.P&&hqVis.P.pole,E:hqVis.E&&hqVis.E.pole};const st=paused||planning||intro>0;hgDt=st&&battle&&battle.phase==='battle'?0:dt*(battle&&battle.phase==='battle'?speed:1);HGV.era=ERA;HGV.team=TEAM;HGV.poles=[];HGV.lazy=screen==='game'&&battle?1:0;if(HGV.lazy&&!HGV.weatherTick(battle.phase==='battle'?3:7)&&preQ.length&&hgFr++%3===0)preBuild();HGV.unitsBegin();}
   for(const k in pools)pools[k].count=0;
   const ids=new Set(),tids=new Set();
   if(battle){for(const t of battle.trenches){tids.add(t.id);if(!trVis.has(t.id))trVis.set(t.id,trenchMesh(t));}
@@ -2811,6 +2814,7 @@ function syncUnits(dt){
       const tp=T[u.type];let hx=u.x,hz=u.z;if(HGV.on&&!v.form){if(v.rx===undefined||Math.hypot(u.x-v.rx,u.z-v.rz)>4){v.rx=u.x;v.rz=u.z;}const k=1-Math.exp(-dt*16);v.rx+=(u.x-v.rx)*k;v.rz+=(u.z-v.rz)*k;hx=v.rx;hz=v.rz;if(tp.speed||u.type==='arty')hgSusp(u,v,dt);}v.g.position.set(hx,gy(hx,hz),hz);
       if(v.sel){v.mark.visible=selU.has(u.id);v.sel.visible=v.mark.visible&&selU.size<=6;}if(v.cargo)v.cargo.visible=u.cargo>0;if(v.tube){v.tube.visible=!u.moving;v.tube.position.y=-v.kick*.12;}
       let d=(v.fixed?v.rot:(tp.speed>0?u.face:u.cf))-v.rot;if(v.form&&!u.moving&&Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<.45&&ERA!=='ww')d=0;d=Math.atan2(Math.sin(d),Math.cos(d));if(HGV.on){const w=v.form?3.2:tp.speed?(u.type==='acar'||u.type==='htrack'?2.6:1.7):3,a=clamp(d*(v.form?3:4.5),-w,w);v.rw=(v.rw||0)+(a-(v.rw||0))*Math.min(1,dt*9);let q=v.rw*dt;if(Math.abs(q)>Math.abs(d))q=d;v.rot+=q;}else v.rot+=d*Math.min(1,dt*(v.form?2.1:9));v.g.rotation.y=v.rot;
+      if(HGV.on){const fp=ERA==='ww'?(u.type==='fort'?[-2,3.78,-1.6,.72]:0):ERA==='med'?(u.type==='bunker'?[0,8.05,0,1.15]:0):ERA==='rome'?(u.type==='tank'?[.7,5.55,-1.0,.85]:u.type==='bunker'?[1.3,7.0,-1.3,.9]:0):ERA==='nap'&&u.type==='bunker'?[-1.5,4.55,-1.5,1]:0;if(fp){const k=v.g.scale.x,a=Math.cos(v.rot)*k,b=Math.sin(v.rot)*k,p=v.g.position;HGV.poles.push([p.x+fp[0]*a+fp[2]*b,p.y+fp[1]*k,p.z-fp[0]*b+fp[2]*a,u.side,fp[3]*k]);}}
       v.kick=Math.max(0,v.kick-dt*5);
       if(v.gun){v.rec=Math.max(0,(v.rec||0)-dt*(u.type==='gustav'?.8:1.5));const r2=v.rec*v.rec,ax=v.gax||[0,-.315,-.949],tr=u.type==='gustav'?2.6:1.6;v.gun.position.set(0,ax[1]*r2*tr,ax[2]*r2*tr);
         if(u.type==='arty'){v.g.position.x-=Math.sin(v.rot)*r2*.22;v.g.position.z-=Math.cos(v.rot)*r2*.22;v.g.position.y+=r2*.1;}}
@@ -3239,13 +3243,13 @@ function showBrief(i){
   b.innerHTML='<div class="sheet"><div><span class="pill '+L.mode+'">'+L.mode+'</span></div><h2>'+L.name+'</h2><p class="sub">'+L.place+'</p>'+
     '<div><div class="k">Orders</div><p>'+L.goal+'</p></div><div><div class="k">Scout report</div><p>'+L.intel+'</p></div><div><div class="k">Advice</div><p>'+L.tip+'</p></div>'+(L.nw?'<div><div class="k">New on this front</div><p>'+L.nw+'</p></div>':'')+'<div><div class="k">How battles are won</div><p>'+(ERA==='sea'?'A ship fires hardest side-on and weakest bow-on. Armour matters: destroyer guns barely scratch a battleship, but destroyer torpedoes hurt anything big. Carriers launch strikes by themselves and you can order extra ones; ships near the target shoot some planes down. Only destroyers can find a submarine.':'High ground shoots farther and hits harder. Fire from the side or rear hurts more. Enemy infantry shoot at a tank first, so troops behind one are shielded. Supply is your only limit on troops, and a reserve column arrives mid-battle.')+'</p></div>'+
     '<div class="go"><button class="btn ghost" id="bBack">Back</button><button class="btn" id="bGo">Deploy</button></div></div>';
-  b.hidden=false;$('bBack').onclick=()=>{b.hidden=true;};$('bGo').onclick=()=>startLevel(i);
+  b.hidden=false;$('bBack').onclick=()=>{b.hidden=true;};$('bGo').onclick=()=>{if(!HGV.on||!HGV.ready)return startLevel(i);b.hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;setTimeout(()=>{$('loading').hidden=true;startLevel(i);},60);};
 }
-function startLevel(i){
+function startLevel(i){if(HGV.on)HGV.lazy=0;
   if(HGV.on&&HGV.ready&&ERA!=='ww'&&ERA!=='scifi'&&ERA!=='sea'&&!HGV.eras&&!startLevel.tried){startLevel.tried=1;$('brief').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;HGV.needEras(()=>{$('loading').hidden=true;startLevel(i);});return;}
   if(HGV.on&&!HGV.ready){$('brief').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;HGV.wait=()=>{$('loading').hidden=true;startLevel(i);};return;}
   const L=LEVELS[i];$('brief').hidden=true;$('result').hidden=true;$('map').hidden=true;$('hud').hidden=false;
-  screen='game';clearFx();if(HGV.on){HGV.clearUnits();if(HGV.ready)HGV.warm(ERA);for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;}buildWorld(L);battle=new Battle(L,(Date.now()&0xffff)+1);battle.idx=i;sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
+  screen='game';clearFx();if(HGV.on){HGV.clearUnits();if(HGV.ready)HGV.warm(ERA);for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;}buildWorld(L);battle=new Battle(L,(Date.now()&0xffff)+1);battle.idx=i;preQ.length=0;if(HGV.on&&HGV.ready){const seen={},add=(t,s)=>{if(!seen[s+t]&&T[t]){seen[s+t]=1;preQ.push([t,s,battle]);}};for(const m of(JSON.stringify([L.waves,L.reserves,L.estart])||'').matchAll(/"type":"(\w+)"/g))add(m[1],'E');for(const t of L.units||[])add(t,'P');}sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
   drone=false;resetCam();cam.yaw=0;Object.assign(cs,cam);paintZone('rifle');
   $('hudMode').className='pill '+L.mode;$('hudMode').textContent=L.mode;$('hudName').textContent=L.name;
   $('timeLbl').textContent=L.mode==='attack'?'Time left':'Hold for';$('spdV').textContent='1x';$('btnPause').classList.remove('on');$('pauseIc').setAttribute('d','M3 2h4v12H3zM9 2h4v12H9z');
@@ -3263,7 +3267,7 @@ function renderTray(){
     paintZone(sel&&sel.kind!=='call'&&!(sel.key==='para'&&!dep)?(sel.kind==='trench'?(sel.key==='wire'?'mine':'rifle'):sel.key):dep?'rifle':null);renderTray();});
   $('btnStart').hidden=$('btnUndo').hidden=!dep;trayCue();
   if(sel)hint((sel.kind==='unit'?T[sel.key]:sel.kind==='trench'?SIM[TK[sel.key]]:C[sel.key]).blurb+(sel.kind==='unit'?(sel.key==='para'&&!dep?' Press anywhere and release to drop them. ':' Press to place one, or press and slide to place a row. '):sel.kind==='trench'?' ':' Press, slide to aim, release to fire. ')+'Tap the card again to put it away.');
-  else hint(dep?'Pick a card, then press on the blue zone to place one unit, or press and slide to lay down a whole row. Tap a placed unit, then the zone, to move it. Drag to pan, scroll to zoom, right-drag to rotate and tilt.':
+  else hint(dep?'Pick a card, then press on the marked zone to place one unit, or press and slide to lay down a whole row. Tap a placed unit, then the zone, to move it. Drag to pan, scroll to zoom, right-drag to rotate and tilt.':
     ERA==='sea'?'Your ships pick their own targets and manoeuvre to fire side-on, and carriers fly their own strikes. To redirect them, tap a ship or a group button, then tap open water or an enemy.':'Your troops fight on their own. To redirect them, tap a unit or a group button, then tap a spot or an enemy. Select troops and press Re-form line to put them in one straight row facing the enemy. Regroup at base brings everyone back to the flag.');
 }
 let cmdSig='',lastSelN=0;
@@ -3280,7 +3284,7 @@ function renderCmd0(){
   if(us.length&&battle.phase!=='over'){h+='<button class="ord" data-g="all">Army<b>'+us.length+'</b></button>'+types.map(t=>'<button class="ord" data-g="'+t+'">'+T[t].name+'<b>'+us.filter(u=>u.type===t).length+'</b></button>').join('');}
   if(s.length){h+='<span class="ord lab">'+(s.length===1?s[0].name:s.length+' units')+'</span>'+(dep?'':'<button class="ord cmd" data-c="line">Re-form line</button><button class="ord cmd" data-c="hold">Hold here</button>'+(battle.role==='attack'?'<button class="ord cmd" data-c="adv">Advance</button>':''))+'<button class="ord cmd" data-c="clear">Done</button>';
     const fu=s.filter(q=>q.type==='rifle'||q.type==='para'||q.type==='assault'||q.type==='cav');if(fu.length&&!dep)h+='<span class="frmset" role="group" aria-label="Formation">'+['column','line','wedge'].map(f=>'<button class="ord cmd frm'+(fu.every(q=>q.form===f)?' cur':'')+'" data-f="'+f+'" aria-label="'+FNAME[f]+'" title="'+FTIP[f]+'"><svg viewBox="0 0 24 17" width="24" height="17" fill="currentColor" aria-hidden="true">'+FICON[f]+'</svg><i>'+FNAME[f]+'</i></button>').join('')+'</span>';
-    if(!sel)hint(dep?'Tap the blue zone to move the selected troops there.':(ERA==='sea'?'Tap open water to sail there, or tap an enemy ship to attack it. Ships fight on the move, keep their distance and fire hardest side-on.':'Tap where they should go, or tap an enemy to attack it. March to move fast, Fight to shoot, Charge to break through. Press Plan to freeze time and draw a route.'));}
+    if(!sel)hint(dep?'Tap the marked zone to move the selected troops there.':(ERA==='sea'?'Tap open water to sail there, or tap an enemy ship to attack it. Ships fight on the move, keep their distance and fire hardest side-on.':'Tap where they should go, or tap an enemy to attack it. March to move fast, Fight to shoot, Charge to break through. Press Plan to freeze time and draw a route.'));}
   else if(!sel&&lastSelN)renderTray();
   lastSelN=s.length;
   $('orders').innerHTML=h;
@@ -3291,7 +3295,7 @@ function renderCmd0(){
       const face=e?Math.atan2(e.x-cx,e.z-cz):Math.PI;for(const[u,d]of lineUp(lo,{x:cx,z:cz},face))battle.command(u,d[0],d[1],face,true);logMsg('All units: re-forming the line.');}
     else{for(const[u,d]of lineUp(mob,{x:0,z:HQZ-10},Math.PI))battle.command(u,d[0],d[1],Math.PI,true);logMsg('All units: regrouping at the flag.');}
     snd('place');cmdSig='';});
-  $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,us=selList();
+  $('orders').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(!battle)return;const c=b.dataset.c,us=selList();
     if(c==='clear')selU.clear();else if(c==='line')reformLine(us);else if(c==='tl'||c==='tr'){for(const u of us)battle.turn(u,c==='tl'?Math.PI/4:-Math.PI/4);snd('place');}
     else{for(const u of us)battle.stance(u,c==='adv'?'advance':'hold');snd('place');logMsg((us.length===1?us[0].name:us.length+' units')+(c==='adv'?': advancing.':': holding position.'));}cmdSig='';});
 }
@@ -3313,7 +3317,9 @@ function tutTick(){if(tut<0||!battle)return;if(battle.phase==='over'){tutGo(-2);
   if(s.hl)document.querySelectorAll(s.hl).forEach(e=>e.classList.add('pulse'));}
 $('tutNext').onclick=()=>tutGo(tut+1);$('tutSkip').onclick=()=>tutGo(-2);
 $('btnUndo').onclick=()=>{if(battle)battle.undo();};
-$('btnStart').onclick=()=>{if(!battle.placed.some(u=>u.type)){toast('Place at least one unit first',1);return;}initAudio();battle.start();startIntro();sel=null;selU.clear();hideRet();paintZone(null);renderTray();};
+/* no battle, no orders: buttons left over on a hidden battle screen do nothing */
+for(const k of['orders','tray','btnStart'])if($(k))$(k).addEventListener('click',e=>{if(!battle){e.stopImmediatePropagation();e.preventDefault();}},true);
+$('btnStart').onclick=()=>{if(!battle)return;if(!battle.placed.some(u=>u.type)){toast('Place at least one unit first',1);return;}initAudio();battle.start();startIntro();sel=null;selU.clear();hideRet();paintZone(null);renderTray();};
 function confirmTap(btn,label,fn){const off=()=>{delete btn.dataset.arm;btn.textContent=label;btn.classList.remove('arm');};
   if(!battle||battle.phase!=='battle'||btn.dataset.arm){off();fn();return;}btn.dataset.arm='1';btn.textContent=label+'?';btn.classList.add('arm');setTimeout(()=>{if(btn.dataset.arm)off();},2800);}
 $('btnExit').onclick=()=>confirmTap($('btnExit'),'Map',showMap);$('btnRestart').onclick=()=>confirmTap($('btnRestart'),'Restart',()=>{if(battle)startLevel(battle.idx);});
@@ -4146,7 +4152,7 @@ defs['./eras.js'] = function (module, exports, require) {
       units: {
         longbow:   { name: 'Longbowmen',   slot: 'rifle',   role: 'line',     from: 'barracks', cost: 20, cls: 'INF',  wpn: 'SMALL',   men: 12, hp: 110, dps: 7,  range: 18,  speed: 4.5, supp: 8 },
         menatarms: { name: 'Men-at-Arms',  slot: 'assault', role: 'shock',    from: 'barracks', cost: 30, cls: 'INF',  wpn: 'ASSAULT', men: 12, hp: 320, dps: 25, range: 2.6, speed: 4.2, supp: 4 },
-        crossbow:  { name: 'Crossbowmen',  slot: 'sniper',  role: 'support',  from: 'barracks', cost: 30, cls: 'INF',  wpn: 'MG',      men: 8,  hp: 110, dps: 12, range: 20,  speed: 4.2, supp: 28 },
+        crossbow:  { name: 'Crossbowmen',  slot: 'sniper',  role: 'support',  from: 'barracks', cost: 30, cls: 'INF',  wpn: 'SMALL',   men: 8,  hp: 110, dps: 12, range: 20,  speed: 4.2, supp: 14 }, // Task 21: was the MG class (supp 28): beat every non-siege unit. Still beats knights; hobelars and siege beat it
         pikemen:   { name: 'Pikemen',      slot: 'assault', role: 'guard',    from: 'barracks', cost: 25, cls: 'INF',  wpn: 'ASSAULT', men: 12, hp: 260, dps: 14, range: 2.8, speed: 4.2, supp: 2, form: 'square' }, // stands in a hedge of pikes
         mangonel:  { name: 'Mangonel',     slot: 'mortar',  role: 'indirect', from: 'factory',  cost: 35, cls: 'GUN',  wpn: 'HE',      men: 3,  hp: 120, range: 26, minRange: 5, speed: 2.5, shell: { dmg: 34, r: 3.2, reload: 2.4, supp: 30 } },
         trebuchet: { name: 'Trebuchet',    slot: 'arty',    role: 'siege',    from: 'factory',  cost: 55, cls: 'GUN',  wpn: 'HE',      men: 4,  hp: 117, range: 42, minRange: 12, speed: 1.5, shell: { dmg: 80, r: 3.5, reload: 6, supp: 50 } },
@@ -4233,7 +4239,7 @@ defs['./general3.js'] = function (module, exports, require) {
 const LEVELS = {
   easy:   { think: 8, orders: 2, counter: false, ground: false, withdraw: false, attackAt: 3, ratio: 0,   focus: false },
   normal: { think: 4, orders: 4, counter: false, ground: true,  withdraw: true,  attackAt: 6, ratio: 1.3, focus: false },
-  hard:   { think: 2, orders: 8, counter: true,  ground: true,  withdraw: true,  attackAt: 7, ratio: 1.5, focus: true, blend: 3, dig: true, wM: 45, wBack: 65 }, // Task 19
+  hard:   { think: 2, orders: 8, counter: true,  ground: true,  withdraw: true,  attackAt: 7, ratio: 1.5, focus: true, blend: 3, dig: true, wM: 45, wBack: 65, strat: true }, // Task 19; strat (memory, weakest point, scout, defend): Task 22
 };
 const MIX = ['line', 'line', 'support', 'shock', 'indirect', 'line', 'heavy', 'breaker', 'fast', 'guard', 'siege', 'raider', 'screen'];
 const WANT = [['barracks', 1], ['depot', 1], ['factory', 1], ['depot', 2], ['barracks', 2], ['depot', 3], ['depot', 4]];
@@ -4263,10 +4269,16 @@ function createGeneral3(side, spec) {
     if (posture !== 'attack' && ok.length >= L.attackAt && v.t > 90 && (!L.ratio || mine >= L.ratio * Math.max(theirs, 60))) posture = 'attack';
     else if (posture === 'attack' && ok.length < Math.ceil(L.attackAt / 2)) posture = L.ground ? 'hold' : 'gather';
     else if (posture === 'gather' && L.ground && ok.length >= 3) posture = 'hold';
+    // Task 22 (strat): remember what was seen, judge each point by the enemy strength remembered near it
+    if (L.strat) { g.mem = g.mem || new Map(); g.look = g.look || {}; for (const e of v.seen) if (e.type !== 'hq') g.mem.set(e.id, { x: e.x, z: e.z, w: v.cfg.units[e.type].cost * (v.cfg.units[e.type].vehicle ? 1 : e.hp / v.cfg.units[e.type].hp), t: v.t });
+      for (const [id, m] of g.mem) if (v.t - m.t > 45) g.mem.delete(id);
+      v.points.forEach((p, i) => { if (v.mine.some(u => Math.hypot(u.x - p.x, u.z - p.z) < 22)) g.look[i] = v.t; }); }
+    const foeNear = (p, r = 14) => { let w = 0; if (g.mem) for (const m of g.mem.values()) if (Math.hypot(m.x - p.x, m.z - p.z) < r) w += m.w; return w; };
+    const ownNear = (p, r = 14) => power(ok.filter(u => Math.hypot(u.x - p.x, u.z - p.z) < r));
     const send = (u, key, cmd) => { if (u.goal === key || budget <= 0) return; budget--; u.goal = key; act.order(u, cmd); };
     if (L.withdraw) for (const u of ok) { if (u.M < (L.wM || 30) && u.goal !== 'rest') send(u, 'rest', { do: 'fallBack', to: [u.x, v.home.z] }); else if (u.goal === 'rest' && u.M > (L.wBack || 72)) u.goal = null; }
     const avail = ok.filter(u => u.goal !== 'rest'), guns = avail.filter(u => GUNS[v.role[u.type]]), line = avail.filter(u => !GUNS[v.role[u.type]]);
-    const P = v.points, dHome = p => Math.hypot(p.x - v.home.x, p.z - v.home.z), byHome = P.map((p, i) => i).sort((a, b) => dHome(P[a]) - dHome(P[b]));
+    const P = v.points, dHome = p => Math.hypot(p.x - v.home.x, p.z - v.home.z), mir = Math.sign(v.home.z) || 1, byHome = P.map((p, i) => i).sort((a, b) => (dHome(P[a]) - dHome(P[b])) || (P[a].x - P[b].x) * mir); // ties broken mirror-symmetrically (Task 21)
     const goTo = (u, i, key, n, k) => { const sl = v.slots(P[i], n)[k] || P[i]; send(u, key, { do: 'attackMove', to: [sl.x, sl.z], leash: 9 }); };
     const nearest = (u, list) => list.slice().sort((a, b) => Math.hypot(P[a].x - u.x, P[a].z - u.z) - Math.hypot(P[b].x - u.x, P[b].z - u.z))[0];
     if (!L.ground && posture !== 'attack') { line.forEach((u, i) => send(u, 'gather' + i, { do: 'attackMove', to: [(i - (line.length - 1) / 2) * 5, v.home.z] })); }
@@ -4276,7 +4288,10 @@ function createGeneral3(side, spec) {
       if (L.two && owned.length >= 2 && mine < 2 * Math.max(theirs, 60)) targets = []; // two of three is a majority: only reach for the third with twice their strength
       for (const i of owned) { const near = line.filter(u => !keep.includes(u)).sort((a, b) => Math.hypot(a.x - P[i].x, a.z - P[i].z) - Math.hypot(b.x - P[i].x, b.z - P[i].z)).slice(0, 2); near.forEach((u, k) => { keep.push(u); goTo(u, i, 'garrison' + i + '/' + k, 2, k); }); }
       const rest = line.filter(u => !keep.includes(u));
-      if (targets.length) { const tgt = nearest(rest[0] || v.home, targets);
+      if (targets.length) { let tgt = nearest(rest[0] || v.home, targets);
+        if (L.strat) { const cx = rest.length ? rest.reduce((a, u) => a + u.x, 0) / rest.length : v.home.x, cz = rest.length ? rest.reduce((a, u) => a + u.z, 0) / rest.length : v.home.z;
+          const score = i => foeNear(P[i]) + 0.8 * Math.hypot(P[i].x - cx, P[i].z - cz); let best = targets[0]; for (const i of targets) if (score(i) < score(best)) best = i;
+          tgt = g.tgt !== undefined && targets.includes(g.tgt) && !(foeNear(P[best]) < 0.6 * foeNear(P[g.tgt]) - 10) ? g.tgt : best; g.tgt = tgt; }
         if (L.mass) { // gather short of the point, go in together once most of the group is there
           const p = P[tgt], d = dHome(p) || 1, st = { x: p.x + (v.home.x - p.x) / d * 16, z: p.z + (v.home.z - p.z) / d * 16 }, near = rest.filter(u => Math.hypot(u.x - st.x, u.z - st.z) < 9 || (u.goal || '').startsWith('take'));
           g.go = g.go && g.goT === tgt && rest.length >= 2 ? true : near.length >= Math.max(3, Math.ceil(rest.length * 0.75)); g.goT = tgt;
@@ -4290,6 +4305,15 @@ function createGeneral3(side, spec) {
     }
     // guns: behind the nearest point the side owns or is going for, 12 back toward home
     guns.forEach((u, k) => { const i = nearest(u, byHome.slice(0, 2)), p = P[i], d = dHome(p) || 1, bx = p.x + (v.home.x - p.x) / d * 12 + (k % 3 - 1) * 4, bz = p.z + (v.home.z - p.z) / d * 12; send(u, 'gun' + i + '/' + k, { do: 'attackMove', to: [bx, bz], leash: 6 }); });
+    if (L.strat && posture !== 'gather') {
+      // scout: one fast squad looks at the point we have not seen for longest, if over 30 s
+      const stale = P.map((p, i) => i).filter(i => v.t - (g.look[i] || -99) > 30).sort((a, b) => (g.look[a] || -99) - (g.look[b] || -99))[0];
+      const fast = avail.filter(u => v.cfg.units[u.type].speed >= 7 && !GUNS[v.role[u.type]]).sort((a, b) => b.hp - a.hp)[0];
+      if (stale !== undefined && fast && budget > 0) { const p = P[stale], d = Math.hypot(p.x - fast.x, p.z - fast.z) || 1; send(fast, 'scout' + stale, { do: 'move', to: [p.x - (p.x - fast.x) / d * 8, p.z - (p.z - fast.z) / d * 8] }); }
+      // defend: an owned point under a stronger attack gets up to two squads from elsewhere
+      for (const i of byHome) { if (P[i].owner !== v.side) continue; const foe = foeNear(P[i], 18), mine = ownNear(P[i], 14); if (foe <= 1.2 * mine || foe < 40) continue;
+        const help = line.filter(u => Math.hypot(u.x - P[i].x, u.z - P[i].z) > 18 && !(u.goal || '').startsWith('garrison')).sort((a, b) => Math.hypot(a.x - P[i].x, a.z - P[i].z) - Math.hypot(b.x - P[i].x, b.z - P[i].z)).slice(0, 2);
+        help.forEach((u, k) => goTo(u, i, 'defend' + i + '/' + k, 2, k)); break; } }
     if (L.dig) for (const u of line) { if (budget <= 0) break; if (u.goal && /^(hold|garrison)/.test(u.goal) && !u.moving && !u.path.length && u.cover === 'open' && !u.digging && !v.cfg.units[u.type].vehicle && v.cfg.units[u.type].speed && u.digT !== u.goal) { u.digT = u.goal; budget--; act.order(u, { do: 'digIn' }); } }
     if (L.focus) { const tg = v.seen.filter(e => e.type !== 'hq').sort((a, b) => a.hp - b.hp)[0]; if (tg) for (const u of avail) { if (budget <= 0) break; if (u.tgt !== tg.id && Math.hypot(u.x - tg.x, u.z - tg.z) <= v.cfg.units[u.type].range) { budget--; act.order(u, { do: 'target', target: tg.id }); } } }
   };
@@ -4299,7 +4323,7 @@ module.exports = { createGeneral3, LEVELS, GUNS };
 
 };
 defs['./eras-matrix.js'] = function (module, exports, require) {
-module.exports = [{"id":"ww","name":"World War II","units":[{"key":"rifle","name":"Riflemen","cost":20,"role":"line"},{"key":"assault","name":"Assault Squad","cost":30,"role":"shock"},{"key":"mg","name":"Machine-Gun Nest","cost":40,"role":"support"},{"key":"at","name":"Anti-Tank Gun","cost":30,"role":"breaker"},{"key":"mortar","name":"Mortar Team","cost":35,"role":"indirect"},{"key":"arty","name":"Field Gun","cost":55,"role":"siege"},{"key":"cav","name":"Cavalry","cost":40,"role":"fast"},{"key":"acar","name":"Armored Car","cost":55,"role":"raider"},{"key":"tank","name":"Tank","cost":85,"role":"heavy"}],"cells":[[null,[-1,-1,-1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],null,[-1,-1,-1],[1,1,1],[1,-1,-1],[-1,-1,-1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1]],[[1,1,1],[-1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null,[-1,1,1],[-1,-1,1],[-1,-1,-1]],[[-1,-1,1],[-1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,-1,-1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],[-1,-1,1],[-1,-1,-1],[1,1,1],[1,1,-1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null]],"wins":[2,2,5,2,4,6,3,5,7]},{"id":"rome","name":"Rome","units":[{"key":"archers","name":"Archers","cost":20,"role":"line"},{"key":"legion","name":"Legionaries","cost":30,"role":"shock"},{"key":"scorpion","name":"Scorpion","cost":40,"role":"support"},{"key":"velites","name":"Velites","cost":28,"role":"breaker"},{"key":"onager","name":"Onager","cost":35,"role":"indirect"},{"key":"ballista","name":"Ballista","cost":55,"role":"siege"},{"key":"equites","name":"Equites","cost":40,"role":"fast"},{"key":"elephant","name":"War Elephant","cost":90,"role":"heavy"}],"cells":[[null,[-1,1,1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,1],[-1,-1,-1]],[[1,-1,-1],null,[1,-1,-1],[1,1,1],[1,1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[1,1,1],[-1,1,1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,-1],[-1,-1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null]],"wins":[2,4,4,1,3,4,4,6]},{"id":"nap","name":"Napoleonic","units":[{"key":"line","name":"Line Infantry","cost":20,"role":"line"},{"key":"grenadiers","name":"Grenadiers","cost":30,"role":"shock"},{"key":"skirmishers","name":"Rifle Skirmishers","cost":30,"role":"screen"},{"key":"horsegun","name":"Horse Artillery","cost":40,"role":"support"},{"key":"howitzer","name":"Howitzer","cost":35,"role":"indirect"},{"key":"cannon","name":"12-pounder Cannon","cost":55,"role":"siege"},{"key":"hussars","name":"Hussars","cost":40,"role":"fast"},{"key":"cuirassiers","name":"Cuirassiers","cost":55,"role":"heavy"}],"cells":[[null,[-1,-1,-1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,-1,-1]],[[1,1,1],null,[1,1,1],[-1,-1,-1],[1,1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[-1,1,1],[-1,-1,-1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,1,1]],[[1,1,1],[1,1,1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null,[0,0,-1]],[[-1,1,1],[1,1,1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[0,0,1],null]],"wins":[1,5,3,3,4,4,4,3]},{"id":"med","name":"Knights","units":[{"key":"longbow","name":"Longbowmen","cost":20,"role":"line"},{"key":"menatarms","name":"Men-at-Arms","cost":30,"role":"shock"},{"key":"crossbow","name":"Crossbowmen","cost":30,"role":"support"},{"key":"pikemen","name":"Pikemen","cost":25,"role":"guard"},{"key":"mangonel","name":"Mangonel","cost":35,"role":"indirect"},{"key":"trebuchet","name":"Trebuchet","cost":55,"role":"siege"},{"key":"hobelars","name":"Hobelars","cost":40,"role":"fast"},{"key":"knights","name":"Knights","cost":55,"role":"heavy"}],"cells":[[null,[1,1,1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,1],[-1,-1,-1]],[[-1,-1,-1],null,[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,-1],[-1,-1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,-1],[1,1,1],[1,1,1],null]],"wins":[2,4,5,2,3,4,3,5]}];
+module.exports = [{"id":"ww","name":"World War II","units":[{"key":"rifle","name":"Riflemen","cost":20,"role":"line"},{"key":"assault","name":"Assault Squad","cost":30,"role":"shock"},{"key":"mg","name":"Machine-Gun Nest","cost":40,"role":"support"},{"key":"at","name":"Anti-Tank Gun","cost":30,"role":"breaker"},{"key":"mortar","name":"Mortar Team","cost":35,"role":"indirect"},{"key":"arty","name":"Field Gun","cost":55,"role":"siege"},{"key":"cav","name":"Cavalry","cost":40,"role":"fast"},{"key":"acar","name":"Armored Car","cost":55,"role":"raider"},{"key":"tank","name":"Tank","cost":85,"role":"heavy"}],"cells":[[null,[-1,-1,-1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],null,[-1,-1,-1],[1,1,1],[1,-1,-1],[-1,-1,-1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1]],[[1,1,1],[-1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null,[-1,1,1],[-1,-1,1],[-1,-1,-1]],[[-1,-1,1],[-1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,-1,-1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[1,1,1],[-1,-1,1],[-1,-1,-1],[1,1,1],[1,1,-1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null]],"wins":[2,2,5,2,4,6,3,5,7]},{"id":"rome","name":"Rome","units":[{"key":"archers","name":"Archers","cost":20,"role":"line"},{"key":"legion","name":"Legionaries","cost":30,"role":"shock"},{"key":"scorpion","name":"Scorpion","cost":40,"role":"support"},{"key":"velites","name":"Velites","cost":28,"role":"breaker"},{"key":"onager","name":"Onager","cost":35,"role":"indirect"},{"key":"ballista","name":"Ballista","cost":55,"role":"siege"},{"key":"equites","name":"Equites","cost":40,"role":"fast"},{"key":"elephant","name":"War Elephant","cost":90,"role":"heavy"}],"cells":[[null,[-1,1,1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,1],[-1,-1,-1]],[[1,-1,-1],null,[1,-1,-1],[1,1,1],[1,1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[1,1,1],[-1,1,1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,-1],[-1,-1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null]],"wins":[2,4,4,1,3,4,4,6]},{"id":"nap","name":"Napoleonic","units":[{"key":"line","name":"Line Infantry","cost":20,"role":"line"},{"key":"grenadiers","name":"Grenadiers","cost":30,"role":"shock"},{"key":"skirmishers","name":"Rifle Skirmishers","cost":30,"role":"screen"},{"key":"horsegun","name":"Horse Artillery","cost":40,"role":"support"},{"key":"howitzer","name":"Howitzer","cost":35,"role":"indirect"},{"key":"cannon","name":"12-pounder Cannon","cost":55,"role":"siege"},{"key":"hussars","name":"Hussars","cost":40,"role":"fast"},{"key":"cuirassiers","name":"Cuirassiers","cost":55,"role":"heavy"}],"cells":[[null,[-1,-1,-1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,-1,-1]],[[1,1,1],null,[1,1,1],[-1,-1,-1],[1,1,-1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[-1,1,1],[-1,-1,-1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,1,1]],[[1,1,1],[1,1,1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[1,1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[-1,-1,-1],[-1,-1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,1],null,[0,0,-1]],[[-1,1,1],[1,1,1],[1,-1,-1],[-1,-1,-1],[-1,-1,-1],[1,1,1],[0,0,1],null]],"wins":[1,5,3,3,4,4,4,3]},{"id":"med","name":"Knights","units":[{"key":"longbow","name":"Longbowmen","cost":20,"role":"line"},{"key":"menatarms","name":"Men-at-Arms","cost":30,"role":"shock"},{"key":"crossbow","name":"Crossbowmen","cost":30,"role":"support"},{"key":"pikemen","name":"Pikemen","cost":25,"role":"guard"},{"key":"mangonel","name":"Mangonel","cost":35,"role":"indirect"},{"key":"trebuchet","name":"Trebuchet","cost":55,"role":"siege"},{"key":"hobelars","name":"Hobelars","cost":40,"role":"fast"},{"key":"knights","name":"Knights","cost":55,"role":"heavy"}],"cells":[[null,[1,1,1],[-1,-1,-1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,1],[-1,-1,-1]],[[-1,-1,-1],null,[-1,-1,1],[1,1,1],[1,1,1],[1,1,1],[1,1,-1],[-1,-1,-1]],[[1,1,1],[1,1,-1],null,[1,1,1],[-1,-1,-1],[-1,-1,-1],[-1,-1,1],[1,1,1]],[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],null,[-1,-1,-1],[-1,-1,-1],[1,1,1],[1,1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1],[-1,-1,1]],[[1,1,1],[-1,-1,-1],[1,1,1],[1,1,1],[1,1,1],null,[-1,-1,-1],[-1,-1,-1]],[[1,1,-1],[-1,-1,1],[1,1,-1],[-1,-1,-1],[1,1,1],[1,1,1],null,[-1,-1,-1]],[[1,1,1],[1,1,1],[-1,-1,-1],[-1,-1,-1],[1,1,-1],[1,1,1],[1,1,1],null]],"wins":[2,4,4,2,3,4,4,5]}];
 
 };
 return { T: require('./tactics.js'), ER: require('./eras.js'), SC: require('./scenarios.js'), G3: require('./general3.js'), MX: require('./eras-matrix.js') }; })();
@@ -4429,7 +4453,7 @@ function skTick(b, dt) {
     if (s.building && (s.building.left -= dt) <= 0) { skFinishBuilding(sd, s.building.type, s.building.x, s.building.z); if (sd === 'P') toast(SK_LBL[ERA][s.building.type === 'barracks' ? 4 : s.building.type === 'factory' ? 5 : 6] + ' ready'); s.building = null; }
     for (const k of ['barracks', 'factory']) { const q = s.q[k]; if (!q.length || !s.b[k]) continue; q[0].left -= dt * s.b[k];
       if (q[0].left <= 0) { const t = q.shift().type, u = skSpawn(b, sd, t, (Math.random() - 0.5) * 16, g * (SIM.HQZ - 6)); s.built++;
-        if (sd === 'P' && SK.cfg.units[t].speed) b.command(u, clamp(SK.rally.x + (Math.random() - 0.5) * 14, -FX + 4, FX - 4), SK.rally.z, u.face, true); } }
+        if (sd === 'P' && !(SK.gen && SK.gen.P) && SK.cfg.units[t].speed) b.command(u, clamp(SK.rally.x + (Math.random() - 0.5) * 14, -FX + 4, FX - 4), SK.rally.z, u.face, true); } }
   }
   for (const u of b.units) if (!u.alive && !u.skDead && u.type !== 'mine') { u.skDead = 1; if (!u.skHQ) { SK.S[u.side].lost++; SK.S[u.side].vp -= SKR.lossVP; } }
   skSupply(b);
@@ -4475,7 +4499,7 @@ function skAi3(b, sd, gen) { // general 3 (Task 18/19) drives a side through the
   const view = { t: SK.t, side: sd, res: s.res, b: s.b, building: s.building, queues: s.q, pop: skPop(b, sd), cap: skCap(sd), mine: E.units.filter(u => u.side === sd && ok(u)),
     seen: [...E.seen[sd].keys()].map(id => E.byId.get(id)).filter(ok), cfg: SK.cfg, roster: SK.units, price: SK.priceMap, role: SK.roleMap, beats: SK.beats,
     points: SK.pts3.map(q => ({ x: q.x, z: q.z, owner: q.owner, facing: Math.atan2(ehq.x - q.x, ehq.z - q.z) })), objective: { x: 0, z: 0 }, home: { x: 0, z: g * (SIM.HQZ - 10) }, enemyHQ: { x: ehq.x, z: ehq.z }, slots: skSlots };
-  gen.decide(view, { build: k => { for (const [dx, dz] of SK_SLOT[k]) if (skBuild(sd, k, s.hq.x + dx, s.hq.z - g * dz)) return true; return false; }, train: k => skTrain(sd, k), order: (u, cmd) => { E.order([u.id], cmd); return true; } });
+  gen.decide(view, { build: k => { for (const [dx, dz] of SK_SLOT[k]) if (skBuild(sd, k, s.hq.x + g * dx, s.hq.z - g * dz)) return true; return false; }, train: k => skTrain(sd, k), order: (u, cmd) => { E.order([u.id], cmd); return true; } });
 }
 function skAiStrategic(b) {
   const s = SK.S.E, want = [['barracks', 1], ['depot', 1], ['factory', 1], ['depot', 2], ['barracks', 2], ['depot', 3], ['depot', 4]];
