@@ -3,12 +3,13 @@
 (function (root) {
 'use strict';
 function create(SIM, RULES) {
-const { SHARED: H, ERAS, LEVELS, GENERALS, MAPS, FIELD } = RULES, T = SIM.T, M = SIM.M, RAD = SIM.RAD, FX = SIM.FX;
+const { SHARED: H, ERAS, LEVELS, GENERALS, NATIONS, MAPS, FIELD } = RULES, T = SIM.T, M = SIM.M, RAD = SIM.RAD, FX = SIM.FX;
 const clamp = SIM.clamp, hyp = Math.hypot, BT = { hq: 'bhq', bar: 'bbar', fac: 'bfac', dep: 'bdep' }, ISB = { bhq: 'hq', bbar: 'bar', bfac: 'fac', bdep: 'dep' };
 const BRAD = { bhq: 4.6, bbar: 3.6, bfac: 4, bdep: 3 }, SG = { P: 1, E: -1 }, FOE = { P: 'E', E: 'P' }, K3 = [0, 1, 2];
 const HORSE = { cav: 1 }, GUN = { arty: 1, mortar: 1 }, BACK = { arty: 1, mortar: 1, sniper: 1 }, VEHICLE = { tank: 1, acar: 1 };
 const CW = { arty: .5, sniper: .6, rifle: .8, sapper: .8, mortar: .6, assault: .9, rocket: .8, cav: 1 }; // who cavalry goes for first, as in the campaign
 const sum = a => a[0] + a[1] + a[2];
+const FOOT = { rifle: 1, assault: 1 }, NERVE = { rifle: 1, para: 1, assault: 1, cav: 1, sniper: 1, rocket: 1, mortar: 1 }; // the troops that can break, as in the campaign
 
 /** Buildings are units that never move, so every gun, shell and order in the game already works on them. */
 function install(era) {
@@ -20,9 +21,10 @@ function install(era) {
     for (const a in M) if (M[a] && typeof M[a] === 'object') M[a][b] = M[a].bunker === undefined ? .6 : clamp(M[a].bunker, .3, 1.6);
   }
 }
-function makeLevel(era, map, level) {
+function makeLevel(era, map, level, you) {
   const E = ERAS[era], mp = MAPS[map], pal = { ww: 'meadow', rome: 'meadow', med: 'meadow', nap: 'autumn' }[era], i = Object.keys(MAPS).indexOf(map);
-  return { base: 1, era, map, level, id: 'base-' + map, name: mp.name, place: 'Base battle', mode: 'attack', time: H.score.clock, supply: 0, tr: 0, pal, rough: 0 /* the ground's random bumps aren't symmetric, and they decided close fights */, fz: FIELD.fz, hqz: FIELD.hqz, units: Object.keys(E.units), callins: [], ecalls: [], etr: 0, ereinf: 0,
+  const N = NATIONS[era], me = N && (N[you] ? you : Object.keys(N)[0]);
+  return { base: 1, nat: N ? { P: me, E: Object.keys(N).find(k => k !== me) } : null, era, map, level, id: 'base-' + map, name: mp.name, place: 'Base battle', mode: 'attack', time: H.score.clock, supply: 0, tr: 0, pal, rough: 0 /* the ground's random bumps aren't symmetric, and they decided close fights */, fz: FIELD.fz, hqz: FIELD.hqz, units: Object.keys(E.units), callins: [], ecalls: [], etr: 0, ereinf: 0,
     terrain: mp.terrain, woods: mp.woods, roads: [[[0, -FIELD.hqz], [i ? 6 : 0, -18], [0, 0], [i ? -6 : 0, 18], [0, FIELD.hqz]]], enemy: [], goal: 'Own the ridge until you lead by ' + H.score.lead + ' points, or destroy the enemy ' + E.names.hq + '.', intel: '', tip: '' };
 }
 
@@ -31,9 +33,10 @@ class BaseBattle extends SIM.Battle {
     install(L.era); super(L, seed);
     this.R = ERAS[L.era]; this.era = L.era; this.phase = 'deploy'; this.cap = 0; this.horn = null; this.arms = { P: 0, E: 0 };
     this.points = FIELD.points.map((p, i) => ({ x: p[0], z: p[1], r: i ? H.capture.supply : H.capture.ridge, ridge: !i, owner: null, by: null, prog: 0 }));
+    this.nat = {}; for (const s of ['P', 'E']) this.nat[s] = L.nat ? NATIONS[L.era][L.nat[s]] : null;
     this.eco = {}; this.lastRidge = { P: -99, E: -99 };
     for (const s of ['P', 'E']) {
-      const R = this.R, e = this.eco[s] = { res: R.start.slice(), net: [0, 0, 0], plots: FIELD.plots.map(() => null), hqLine: { k: 'hq', queue: [], cur: null, idle: 0, up: true }, rally: null, score: 0, upkeep: 0, lost: [0, 0, 0], earned: [0, 0, 0], made: {}, blocked: 0, waiting: 0, busy: 0, up: 0, kills: 0 };
+      const R = this.R, e = this.eco[s] = { res: R.start.slice(), net: [0, 0, 0], plots: FIELD.plots.map(() => null), hqLine: { k: 'hq', queue: [], cur: null, idle: 0, up: true }, rally: null, score: 0, upkeep: 0, lost: [0, 0, 0], earned: [0, 0, 0], made: {}, blocked: 0, waiting: 0, busy: 0, up: 0, kills: 0, broke: 0, rallied: 0 };
       e.rally = { x: 0, z: SG[s] * (FIELD.hqz - 20) };
       e.hq = this.addB(s, 'hq', 0, SG[s] * FIELD.hqz); this.raise(s, 'bar', 0, true);
       const list = []; for (const k in R.army) for (let i = 0; i < R.army[k]; i++) list.push(k);
@@ -80,7 +83,7 @@ class BaseBattle extends SIM.Battle {
   setRepeat(b, k) { b.repeat = k || null; return true; }
   setRally(s, x, z) { this.eco[s].rally = { x: clamp(x, -FX + 3, FX - 3), z: clamp(z, -FIELD.fz + 3, FIELD.fz - 3) }; return true; }
   /* ----- every step ----- */
-  trainSpeed(s, b, U) { let v = b.k === 'hq' ? H.hqTrain : 1; const rg = this.points[0]; if (rg.owner === FOE[s] && this.t - this.lastRidge[s] < H.reserves.window) v *= H.reserves.speed; const d = this.R.drill; if (d && b.cur && b.cur.drill) v *= 1 + b.cur.drill; return v; }
+  trainSpeed(s, b, U) { let v = b.k === 'hq' ? H.hqTrain : 1; const rg = this.points[0]; if (rg.owner === FOE[s] && this.t - this.lastRidge[s] < H.reserves.window) v *= H.reserves.speed; if (this.R.drill && b.cur && b.cur.drill) v *= 1 + b.cur.drill; return v; }
   refresh(dt) {
     const R = this.R;
     for (const s of ['P', 'E']) {
@@ -109,7 +112,7 @@ class BaseBattle extends SIM.Battle {
         b.wait = null; if (b.cur) continue; if (!b.queue.length) { if (b.repeat) b.queue.push(b.repeat); else continue; }
         const k = b.queue[0], U = R.units[k], c = this.price(s, k), q = this.short(s, c);
         if (this.slots(s) + U.pop > R.pop) { b.wait = 'army limit'; e.blocked += dt; continue; } if (q) { b.wait = q; e.waiting += dt; continue; }
-        this.pay(s, c); b.queue.shift(); let time = U.time, drill = 0; if (R.drill) { b.run = b.last === k ? b.run + 1 : 0; b.last = k; drill = Math.min(R.drill.most, R.drill.per * b.run); }
+        this.pay(s, c); b.queue.shift(); let time = U.time, drill = 0; if (R.drill) { const D = this.nat[s] ? this.nat[s].drill : R.drill; b.run = b.last === k ? b.run + 1 : 0; b.last = k; drill = Math.min(D.most, D.per * b.run); }
         if (R.muster && b.k !== 'hq') time -= Math.min(this.t - b.idle, R.muster.bank, time * R.muster.most);
         b.cur = { k, left: time, total: time, paid: c, drill };
       }
@@ -126,7 +129,7 @@ class BaseBattle extends SIM.Battle {
   }
   /** Troops of three different jobs fighting close together cover for each other. Recounted twice a second. */
   combined() {
-    for (const u of this.units) { if (!u.alive || u.bld) continue; const r = this.R.units[u.type], seen = {}; if (!r) continue; let n = 0; for (const q of this.units) { if (!q.alive || q.side !== u.side || q.bld || q.rout) continue; const w = this.R.units[q.type]; if (!w || seen[w.role] || hyp(q.x - u.x, q.z - u.z) > H.arms.near) continue; seen[w.role] = 1; n++; } u.arms = n >= H.arms.need; }
+    for (const u of this.units) { if (!u.alive || u.bld) continue; const r = this.R.units[u.type], seen = {}; if (!r) continue; if (this.noArms === u.side) { u.arms = false; continue; } let n = 0; for (const q of this.units) { if (!q.alive || q.side !== u.side || q.bld || q.rout) continue; const w = this.R.units[q.type]; if (!w || seen[w.role] || hyp(q.x - u.x, q.z - u.z) > H.arms.near) continue; seen[w.role] = 1; n++; } u.arms = n >= H.arms.need; }
   }
   refit(dt) {
     for (const u of this.units) {
@@ -136,38 +139,69 @@ class BaseBattle extends SIM.Battle {
     if (this.R.hungry) for (const s of ['P', 'E']) if (this.eco[s].dry) for (const u of this.units) if (u.alive && u.side === s && u.mor < 100 && !u.bld) u.mor = Math.max(0, u.mor - 2.7 * dt);
   }
   hurt(u, d) {
-    const was = u.alive, n = this.ev.length, atk = this._src; if (atk && atk.arms && atk.side !== u.side) d *= H.arms.dmg; super.hurt(u, d);
+    const was = u.alive, n = this.ev.length, atk = this._imp ? this.striker(u) : this._src; if (atk && atk.side !== u.side) d *= atk.edge || this.edge(atk); if (u.arms) d *= H.arms.guard; const m0 = u.mor; super.hurt(u, d); const nt = this.nat[u.side]; if (nt && nt.nerve !== 1 && NERVE[u.type] && u.alive && u.mor < m0) u.mor = m0 - (m0 - u.mor) * nt.nerve;
     if (!was || u.alive) return; const s = FOE[u.side], e = this.eco[s];
     if (u.bld) { const o = this.eco[u.side]; this.ev.push({ k: 'boom', x: u.x, z: u.z, r: 5 }); if (u.bld === 'hq') { this._real = true; this.done(u.side === 'E', 'hq'); } else { const i = o.plots.findIndex(b => b && b.id === u.id); if (i >= 0) o.plots[i] = null; this.ev.push({ k: 'alert', msg: u.side === 'P' ? 'Your ' + this.R.names[u.bld] + ' has fallen.' : 'You destroyed an enemy ' + this.R.names[u.bld] + '.', bad: u.side === 'P' ? 1 : 0 }); } for (let i = n; i < this.ev.length; i++) if (this.ev[i].k === 'coin') this.ev.splice(i--, 1); return; }
     const r = this.R.units[u.type]; if (!r || !e) return; e.kills++; const g = Math.round(sum(r.cost) * H.killPay * (this.points[0].owner === u.side ? H.killPayBehind : 1)); e.res[1] += g; e.earned[1] += g;
     for (let i = n; i < this.ev.length; i++) if (this.ev[i].k === 'coin') this.ev[i].n = g;
   }
-  fire(u, tp, inb, ind, dt) { this._src = u; super.fire(u, tp, inb, ind, dt); this._src = null; }
-  explode(p) { this._src = p.armed ? { side: p.side, arms: true } : null; super.explode(p); this._src = null; }
+  /** How much harder a squad hits: mixed troops, and Britain's infantry in line. */
+  edge(a) { const n = this.nat[a.side]; return (a.arms ? H.arms.dmg : 1) * (n && n.line !== 1 && a.type === 'rifle' && a.form === 'line' && !(a.rf > 0) ? n.line : 1); }
+  /** Riding men down is the campaign's rule. `trample` scales it here: lost nerve, the moment on the ground and the shove. */
+  ride(u, e, hx, hz, f) { const k = H.trample; if (!k) return; if (k === 1) return super.ride(u, e, hx, hz, f); const m = e.mor, z = e.daze || 0; super.ride(u, e, hx, hz, f); if (!e.alive) return; e.mor = m - (m - e.mor) * k; if ((e.daze || 0) > this.t) e.daze = Math.max(z, this.t + (e.daze - this.t) * k); }
+  /** A squad that breaks shakes the friends around it. */
+  panic() {
+    const P = H.panic; for (const u of this.units) { if (!u.alive || u.bld || !!u.rout === !!u.wasR) continue; u.wasR = u.rout; if (!u.rout) { this.eco[u.side].rallied++; continue; } u.formSet = false; this.eco[u.side].broke++;
+      for (const q of this.units) { if (q === u || !q.alive || q.side !== u.side || q.rout || !NERVE[q.type] || hyp(q.x - u.x, q.z - u.z) > P.near) continue; const n = this.nat[q.side], l = P.loss * (q.arms || q.form === 'square' ? P.firm : 1) * (n ? n.nerve : 1); if (q.mor > P.floor) { q.mor = Math.max(P.floor, q.mor - l); q.hitT = this.t; } } }
+  }
+  fire(u, tp, inb, ind, dt) { const n = this.dq ? this.dq.length : 0; this._src = u; super.fire(u, tp, inb, ind, dt); this._src = null; if (this.dq) for (let i = n; i < this.dq.length; i++) this.dq[i].src = { side: u.side, edge: this.edge(u) }; }
+  /* arrows and musket balls land later, so they remember who loosed them */
+  flushDQ() { const D = this.dq; if (!D) return; for (let i = D.length - 1; i >= 0; i--) { const q = D[i]; if (q.t > this.t) continue; D.splice(i, 1); const e = this.by.get(q.id); if (e && e.alive) { this._src = q.src || null; this.hurt(e, q.d); this._src = null; } } }
+  cavHit(u) { this._src = u; super.cavHit(u); this._src = null; }
+  /* the campaign doesn't say who struck a melee blow, but it stamps the attacker just before the hit */
+  impacts() { this._imp = true; super.impacts(); this._imp = false; }
+  striker(u) { for (const a of this.units) if (a.side !== u.side && a.imp && a.imp[u.id] === this.t) { const s = a.impS || (a.impS = {}); if (s[u.id] !== this.t) { s[u.id] = this.t; return a; } } return null; }
+  explode(p) { this._src = p.armed ? { side: p.side, edge: H.arms.dmg } : null; super.explode(p); this._src = null; }
   ai() {}
   /** Whoever stands first in the list moves and shoots first, so the list is reshuffled every second. */
   shuffle() { const a = this.units; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } }
-  setForm(u, f) { if (u.side === 'P' && !this._auto) u.formSet = true; return super.setForm(u, f); }
-  /** Squads that hold a spot fight back the same way on both sides; the campaign only gives this reflex to the player. */
+  /** The campaign only drills in WWII. An era with `forms` drills here too, by the same speeds, firepower and cavalry rules. */
+  setForm(u, f) {
+    const own = this.R.forms && !this._auto; if (own && u.side === 'E') return false; /* the campaign's own drill for the enemy: this battle drills both sides itself */
+    if (u.side === 'P' && !this._auto) u.formSet = true;
+    if (!this.R.forms) return super.setForm(u, f); if (!(FOOT[u.type] || u.type === 'cav') || u.form === f || u.rout || !{ line: 1, column: 1, wedge: 1, square: 1 }[f]) return false;
+    u.form = f; u.rf = 1.6; u.fmT = this.t; this.ev.push({ k: 'form', id: u.id, f }); return true;
+  }
+  drill() {
+    const D = H.drill; for (const u of this.units) {
+      if (!u.alive || u.bld || u.rout || u.formSet || !(FOOT[u.type] || u.type === 'cav')) continue; let horse = 1e9, foe = 1e9, want;
+      for (const e of this.units) { if (!e.alive || e.side === u.side || e.type === 'mine') continue; const d = hyp(e.x - u.x, e.z - u.z); if (e.type === 'cav' && !e.rout) { if (d < horse) horse = d; } else if (!e.bld && d < foe) foe = d; }
+      if (u.type === 'cav') want = Math.min(horse, foe) < D.wedge ? 'wedge' : 'line';
+      else want = horse < D.square ? 'square' : u.dest && foe > D.clear && horse > D.clear && hyp(u.dest.x - u.x, u.dest.z - u.z) > D.march ? 'column' : u.form === 'column' && u.dest && foe > D.clear - 6 && horse > D.clear - 6 ? 'column' : 'line';
+      if (want === u.form || (want !== 'square' && this.t - (u.fmT === undefined ? -9 : u.fmT) < D.hold)) continue; this._auto = true; this.setForm(u, want); this._auto = false;
+    }
+  }
+  /** Squads that hold a spot fight back by one rule for both sides. The campaign's own version is for the player only, so it is switched off here (hf 2) and this one runs instead. */
   reflex() {
     const us = this.units;
     for (const u of us) {
-      if (!u.alive || u.side !== 'E' || u.bld) continue; const tp = T[u.type]; if (!tp.speed || u.rout || u.focus || u.dest || u.follow || u.hf || u.order !== 'hold' || GUN[u.type] || u.ch) continue;
+      if (!u.alive || u.bld || u.hf === 1) continue; const tp = T[u.type]; if (!tp.speed || u.rout || u.focus || u.dest || u.follow || u.hf || u.order !== 'hold' || GUN[u.type] || u.ch) continue;
       if (u.type === 'cav') {
         if (this.t - (u.hurtT === undefined ? -9 : u.hurtT) < 2.5 && (u.rsT || 0) < this.t) { u.rsT = this.t + 1; let b = null, s = 48; for (const e of us) { if (!e.alive || e.side === u.side || e.type === 'mine') continue; const d = hyp(e.x - u.x, e.z - u.z); if (d < s) { s = d; b = e; } } if (b) { u.focus = b.id; continue; } }
         let b = null, s = 1e9; for (const e of us) { if (!e.alive || e.side === u.side || e.bld || e.type === 'tank' || e.type === 'acar' || e.type === 'bunker' || e.type === 'mine') continue; const d = hyp(e.x - u.x, e.z - u.z); if (d > 30 || hyp(e.x - u.post.x, e.z - u.post.z) > 34) continue; const w = d * (CW[e.type] || 1); if (w < s) { s = w; b = e; } }
-        if (b) { const dx = b.x - u.x, dz = b.z - u.z, d = hyp(dx, dz) || 1; u.ch = { x: clamp(b.x + dx / d * 8, -FX, FX), z: clamp(b.z + dz / d * 8, -FIELD.fz, FIELD.fz) }; u.cht = d / T.cav.speed + 2.5; if (this.t - (u.lastCh || -9) > 3.5) { u.lastCh = this.t; this.ev.push({ k: 'charge', id: u.id, side: 'E' }); } }
+        if (b) { const dx = b.x - u.x, dz = b.z - u.z, d = hyp(dx, dz) || 1; u.ch = { x: clamp(b.x + dx / d * 8, -FX, FX), z: clamp(b.z + dz / d * 8, -FIELD.fz, FIELD.fz) }; u.cht = d / T.cav.speed + 2.5; if (this.t - (u.lastCh || -9) > 3.5) { u.lastCh = this.t; this.ev.push({ k: 'charge', id: u.id, side: u.side }); } }
         continue; }
       if ((u.auT || 0) > this.t) continue; u.auT = this.t + 1.2; const rg = tp.range || 0, hot = this.t - (u.hurtT === undefined ? -9 : u.hurtT) < 2.5; let b = null, q = tp.melee ? (hot ? 48 : 26) : rg + (hot ? 18 : 14);
       for (const e of us) { if (!e.alive || e.side === u.side || e.type === 'mine') continue; const d = hyp(e.x - u.x, e.z - u.z); if (d < q && (hot || hyp(e.x - u.post.x, e.z - u.post.z) < 38)) { q = d; b = e; } }
       if (b && q > rg * .95 && q >= (tp.minRange || 0)) u.focus = b.id;
     }
     /* the campaign gives these drills to the enemy only: squares against cavalry, cavalry in column on the road and in a wedge to charge. Here yours do it too, until you pick a formation yourself. */
+    if (this.R.forms) return this.drill();
     for (const u of us) { if (!u.alive || u.side !== 'P' || u.bld || u.rf > 0 || u.rout || u.formSet || !(u.type === 'rifle' || u.type === 'assault' || u.type === 'cav')) continue; let near = false, en = 1e9; for (const e of us) if (e.alive && e.side === 'E' && e.type !== 'mine') { const d = hyp(e.x - u.x, e.z - u.z); if (d < en) en = d; if (e.type === 'cav' && d < 15) near = true; }
       const want = u.type === 'cav' ? (en < 34 ? 'wedge' : 'column') : near ? 'square' : 'line'; if (want !== u.form) { this._auto = true; this.setForm(u, want); this._auto = false; } }
   }
   step(dt) {
-    if (this.phase !== 'battle') return; const p0 = this.pending.length; this.shT = (this.shT || 0) - dt; if (this.shT <= 0) { this.shT = 1; this.shuffle(); } this.reflex(); super.step(dt); this.cap = 0; this.ever = false; if (this.phase !== 'battle') return;
+    if (this.phase !== 'battle') return; const p0 = this.pending.length; this.shT = (this.shT || 0) - dt; if (this.shT <= 0) { this.shT = 1; this.shuffle(); } this.reflex(); for (const u of this.units) if (u.side === 'P' && !u.hf) u.hf = 2; super.step(dt); for (const u of this.units) if (u.hf === 2) u.hf = 0; this.panic(); this.cap = 0; this.ever = false; if (this.phase !== 'battle') return;
     for (let i = Math.min(p0, this.pending.length); i < this.pending.length; i++) { const p = this.pending[i]; if (p.dmg && p.armed === undefined) { p.armed = false; for (const u of this.units) if (u.alive && u.arms && u.side === p.side && u.cd > 0 && GUN[u.type] && hyp(u.x - p.x, u.z - p.z) <= (T[u.type].range || 0) + 4 && Math.abs(u.cd - (T[u.type].shell ? T[u.type].shell.reload : 0)) < .05) { p.armed = true; break; } } }
     if (this.R.burn) for (const u of this.units) if (u.alive && VEHICLE[u.type] && this.eco[u.side].dry && u.moving) { const b = u.px === undefined ? null : [u.px, u.pz]; if (b) { u.x = (u.x + b[0]) / 2; u.z = (u.z + b[1]) / 2; } }
     for (const u of this.units) if (VEHICLE[u.type]) { u.px = u.x; u.pz = u.z; }

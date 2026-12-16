@@ -12,7 +12,12 @@ const SHARED = {
   refit: { perSec: .05, price: .5, unhurt: 5 }, hqTrain: .5,
   capture: { secs: 6, ridge: 10, supply: 8 },
   score: { from: 60, lead: 140, clock: 420 },
-  arms: { near: 15, need: 3, dmg: 1.12 },                     // combined arms: three jobs fighting close together hit harder
+  arms: { near: 18, need: 3, dmg: 1.15, guard: .85 },                     // combined arms: three different troops close together deal 15% more and take 15% less
+  /* When a squad breaks, friends near it lose nerve. Mixed groups and squares lose half. Panic alone can shake a squad down to `floor`
+     but never break it (a squad breaks under 22), so one bad moment can't run down the whole line by itself. */
+  trample: 1, panic: { near: 12, loss: 7, firm: .5, floor: 26 },
+  /* Napoleon drills, the same for both sides: march in column, fight in line, form square when horse is close. */
+  drill: { square: 18, march: 14, clear: 30, hold: 2.5, wedge: 34 },
 };
 const B = (bar, fac, dep) => ({ bar, fac, dep });
 const ERAS = {
@@ -54,7 +59,7 @@ const ERAS = {
     res: ['Manpower', 'Iron', 'Fodder'], names: { hq: 'HQ', bar: 'Barracks', fac: 'Artillery Park', dep: 'Depot' },
     start: [100, 100, 20], army: { rifle: 4, sniper: 1 },
     income: { hq: [290, 90, 12], dep: [20, 20, 0], point: [0, 0, 30], ridge: [-150, 0, 0] },
-    pop: 50, free: 12, freeDep: 5, upkeep: [5, 0, 0], store: [250, 200, 100], storeDep: [50, 50, 25], drill: { per: .15, most: .3 },
+    pop: 50, free: 12, freeDep: 5, upkeep: [5, 0, 0], store: [250, 200, 100], storeDep: [50, 50, 25], drill: { per: .15, most: .3 }, forms: 1,
     build: B({ cost: [30, 30, 0], time: 14 }, { cost: [40, 80, 0], time: 30 }, { cost: [30, 40, 0], time: 16 }),
     units: {
       rifle:   { role: 'line',     cost: [20, 5, 0],   pop: 2, time: 11, from: 'bar', free: 6 },
@@ -96,12 +101,21 @@ const GENERALS = {
   nap:  { name: 'The Grand Battery', build: ['dep', 'fac', 'bar', 'dep'], mix: { rifle: .28, arty: .2, mortar: .12, assault: .2, sniper: .08, cav: .12 } },
   med:  { name: 'The Lance',         build: ['dep', 'bar', 'fac', 'dep'], mix: { rifle: .4, cav: .14, sniper: .16, assault: .2, mortar: .07, arty: .03 } },
 };
-/* Three point-symmetric fields, so neither side starts with better ground. */
+/* Four point-symmetric fields, so neither side starts with better ground. */
 const MAPS = {
   ridge: { name: 'The Long Ridge', terrain: [{ t: 'ridge', z: 0, w: 9, h: 6.5 }, { t: 'hill', x: -38, z: -26, rx: 11, rz: 9, h: 3 }, { t: 'hill', x: 38, z: 26, rx: 11, rz: 9, h: 3 }], woods: [{ x: -46, z: 24, r: 8 }, { x: 46, z: -24, r: 8 }] },
   hill:  { name: 'The Lone Hill',  terrain: [{ t: 'hill', x: 0, z: 0, rx: 20, rz: 13, h: 8 }, { t: 'hill', x: -42, z: 22, rx: 9, rz: 8, h: 2.5 }, { t: 'hill', x: 42, z: -22, rx: 9, rz: 8, h: 2.5 }], woods: [{ x: -40, z: -14, r: 9 }, { x: 40, z: 14, r: 9 }] },
   low:   { name: 'Open Ground',    terrain: [{ t: 'hill', x: 0, z: 0, rx: 26, rz: 12, h: 2.6 }, { t: 'hill', x: -30, z: -30, rx: 12, rz: 9, h: 2 }, { t: 'hill', x: 30, z: 30, rx: 12, rz: 9, h: 2 }], woods: [{ x: -24, z: 16, r: 7 }, { x: 24, z: -16, r: 7 }, { x: 48, z: 4, r: 7 }, { x: -48, z: -4, r: 7 }] },
+  twin:  { name: 'Twin Hills',     terrain: [{ t: 'hill', x: 0, z: 0, rx: 12, rz: 10, h: 1.6 }, { t: 'hill', x: -25, z: 0, rx: 10, rz: 11, h: 6 }, { t: 'hill', x: 25, z: 0, rx: 10, rz: 11, h: 6 }], woods: [{ x: -10, z: -24, r: 7 }, { x: 10, z: 24, r: 7 }] },
 };
-const RULES = { SHARED, ERAS, LEVELS, GENERALS, MAPS, FIELD: { hqz: 50, fz: 66, points: [[0, 0], [-34, 10], [34, -10]], plots: [[-15, 1], [15, 1], [-28, -2], [28, -2], [0, 10]] } };
+/* Who fights in the Napoleon era. Same troops, prices and income. What differs is how they are used:
+   France keeps a production line running, Britain stands in line and shoots. */
+const NATIONS = {
+  nap: {
+    fr: { name: 'French',  drill: { per: .2, most: .6 }, line: 1, nerve: 1, say: 'Training the same troops again and again speeds up more. March and mass.' },
+    br: { name: 'British', drill: { per: .15, most: .3 }, line: 1.12, nerve: .85, say: 'Infantry in line shoot 12% harder and hold their nerve longer.' },
+  },
+};
+const RULES = { SHARED, ERAS, LEVELS, GENERALS, NATIONS, MAPS, FIELD: { hqz: 50, fz: 66, points: [[0, 0], [-34, 10], [34, -10]], plots: [[-15, 1], [15, 1], [-28, -2], [28, -2], [0, 10]] } };
 if (typeof module !== 'undefined' && module.exports) module.exports = RULES; else root.HG_BASE_RULES = RULES;
 })(typeof window !== 'undefined' ? window : globalThis);
