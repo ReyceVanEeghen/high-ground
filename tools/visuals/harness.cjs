@@ -25,7 +25,7 @@ async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1}){
     if(/fonts\.googleapis/.test(u)){const F=(fam,pkg,ws)=>ws.map(wt=>`@font-face{font-family:'${fam}';font-weight:${wt};src:url(data:font/woff2;base64,${fs.readFileSync(`${DEPS}/@fontsource/${pkg}/files/${pkg}-latin-${wt}-normal.woff2`).toString('base64')}) format('woff2');}`).join('');
       return rt.fulfill({contentType:'text/css',body:F('Saira Condensed','saira-condensed',[500,700])+F('Inter','inter',[500,600,700])});}
     return rt.abort();});
-  await page.addInitScript(()=>{const q=[];window.__raf=q;window.__t=1000;window.__auto=false;const real=window.requestAnimationFrame.bind(window);
+  await page.addInitScript(()=>{window.__glCheck=1;const q=[];window.__raf=q;window.__t=1000;window.__auto=false;const real=window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame=f=>{if(window.__auto)return real(f);q.push(f);return q.length;};
     performance.now=()=>window.__t;
     window.__step=(n,ms)=>{for(let i=0;i<n;i++){window.__t+=ms||33.34;const a=q.splice(0);for(const f of a)f(window.__t);}};});

@@ -1,0 +1,6 @@
+// audit.cjs out eras : deployment view of every campaign map plus how varied the picture is
+const {start}=require('./harness.cjs');const fs=require('fs');(async()=>{const[,,out,eras,lv]=process.argv;fs.mkdirSync(out,{recursive:true});const H=await start({dir:require('path').join(__dirname,'..','..'),w:960,h:600});const{page}=H;
+await page.evaluate(()=>{window.__noDraw=true;});await page.waitForFunction(()=>HGV.ready,null,{timeout:120000,polling:200});
+for(const E of eras.split(',')){await page.evaluate(E=>{__T.setEra(E);if(E!=='ww')HGV.needEras();},E);if(E!=='ww')await page.waitForFunction(()=>HGV.eras,null,{timeout:60000,polling:200});
+for(const i of lv?lv.split(',').map(Number):[...Array(15).keys()]){const L=await page.evaluate(i=>{document.getElementById('title').hidden=true;HGV.lockQ=1;__T.startLevel(i);HGV.setQ(2);__step(3,16);window.__noDraw=false;__step(2,16);window.__noDraw=true;const L=__T.LEVELS[i];return[L.name,L.pal,L.fx||'',(L.roads||[]).length,(L.woods||[]).length,L.water!==undefined];},i);await page.screenshot({path:`${out}/${E}_${String(i+1).padStart(2,'0')}.jpg`,type:'jpeg',quality:85});console.log(E,i+1,L.join(' | '));}}
+console.log('errors',H.errors.filter(e=>!/ReadPixels/.test(e)).length);await H.close();})();

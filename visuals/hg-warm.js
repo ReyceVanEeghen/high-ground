@@ -1,0 +1,45 @@
+/* High Ground visual engine, part 4: no freezes.
+   A graphics driver needs 50 to 500 ms to compile a shader, and three.js asks for each one the first time something is drawn, in the middle of a battle.
+   It also throws a shader away when its last user is gone, so a one-second shock ring used to be compiled again for every explosion.
+   Here (1) every compiled program is kept and handed back when the same source is asked for again, and (2) after a battlefield is built, all of
+   its programs are compiled side by side behind the loading screen, then everything is drawn once before the player sees it. */
+(()=>{const H=window.HGV,T=window.THREE;if(!H||!H.on)return;
+let gl,R,raw={},ext=null,dry=false,state=0,t0=0,cb=null,wait=[];const memo=new Map(),src=new WeakMap(),stat=H.warmStat={programs:0,reused:0,late:[],ms:0};
+H.warmGL=r=>{R=r;gl=r.getContext();if(!gl.createProgram||H.noWarm)return;ext=gl.getExtension('KHR_parallel_shader_compile');
+ // the page's own shaders are checked by the tests; asking for the log makes the browser wait for the driver on every single one
+ if(!window.__glCheck)r.debug.checkShaderErrors=false;
+ const own=['createProgram','attachShader','bindAttribLocation','linkProgram','compileShader','shaderSource','getProgramParameter','getProgramInfoLog','getActiveUniform','getActiveAttrib','getUniformLocation','getAttribLocation','useProgram','deleteProgram','drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'];
+ for(const k of own)if(gl[k])raw[k]=gl[k].bind(gl);
+ gl.createProgram=()=>({sh:[],at:[],e:null,dry});
+ gl.shaderSource=(s,t)=>{src.set(s,t);raw.shaderSource(s,t);};
+ gl.compileShader=s=>{if(window.__glCheck)raw.compileShader(s);};
+ gl.attachShader=(p,s)=>{p.sh.push(s);};
+ gl.bindAttribLocation=(p,i,n)=>{p.at.push([i,n]);};
+ gl.linkProgram=p=>{const key=p.sh.map(s=>src.get(s)).join('\u0001')+'\u0001'+p.at.join();let l=memo.get(key);if(!l)memo.set(key,l=[]);let e=l.find(q=>!q.used);
+  if(e)stat.reused++;else{e={p:raw.createProgram(),used:false,done:!ext};for(const s of p.sh){if(!window.__glCheck)raw.compileShader(s);gl.__proto__.attachShader.call(gl,e.p,s);}for(const[i,n]of p.at)raw.bindAttribLocation(e.p,i,n);raw.linkProgram(e.p);l.push(e);stat.programs++;if(state===0&&stat.ms)stat.late.push(key.slice(0,60));if(!e.done)wait.push(e);}
+  e.used=true;p.e=e;p.sh=[];};
+ gl.deleteProgram=p=>{if(p&&p.e){p.e.used=false;p.e=null;}};
+ gl.getProgramParameter=(p,k)=>p.dry&&(k===gl.ACTIVE_UNIFORMS||k===gl.ACTIVE_ATTRIBUTES)?0:raw.getProgramParameter(p.e.p,k);
+ for(const k of['getProgramInfoLog','getActiveUniform','getActiveAttrib','getUniformLocation','getAttribLocation'])gl[k]=(p,a)=>raw[k](p.e.p,a);
+ gl.useProgram=p=>{if(!dry)raw.useProgram(p?p.e.p:null);};
+ for(const k of['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'])if(raw[k])gl[k]=(...a)=>{if(!dry)raw[k](...a);};
+};
+/* one small example of everything a battle can throw up later: bars, labels, rings, tracers, sparks, debris */
+let spec=null;function specimens(){if(spec)return spec;spec=new T.Group();const c=document.createElement('canvas');c.width=c.height=2;const map=new T.CanvasTexture(c),g=new T.PlaneGeometry(1,1),B=o=>new T.MeshBasicMaterial(o),add=(m,s)=>{const o=s?new T.Sprite(m):new T.Mesh(g,m);o.scale.setScalar(.001);o.castShadow=o.receiveShadow=!s;spec.add(o);};
+ for(const m of[undefined,map])for(const d of[true,false])for(const s of[true,false])add(new T.SpriteMaterial({...(m?{map:m}:{}),transparent:true,depthTest:d,sizeAttenuation:s}),1);
+ for(const d of[true,false])for(const side of[T.FrontSide,T.DoubleSide])for(const m of[undefined,map])add(B({...(m?{map:m}:{}),transparent:true,depthTest:d,depthWrite:false,side}));
+ add(B({}));add(B({side:T.DoubleSide}));for(const side of[T.FrontSide,T.DoubleSide]){for(const flatShading of[false,true])add(new T.MeshStandardMaterial({side,flatShading}));add(new T.MeshLambertMaterial({side}));}
+ add(new T.MeshLambertMaterial({transparent:true}));return spec;}
+const show=(on)=>{const l=document.getElementById('loading');if(l){if(on)l.textContent='Preparing the battlefield';l.hidden=!on;}};
+let held=[];function open(){const S=H.x.scene,s=specimens();s.position.set(0,-30,0);S.add(s);held=[];S.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;held.push(o);}});H._fw=0;}
+function shut(){for(const o of held)o.frustumCulled=true;held=[];if(spec&&spec.parent)spec.parent.remove(spec);}
+const each=draw=>{for(let i=0;i<2;i++){H.mark(0,0,0,.001,.001,0,0);H.warmPut();draw();}};
+H.warmUp=()=>{if(!R||!raw.useProgram||H.noWarm)return;state=1;t0=Date.now();};
+/** called before each frame; true means the frame is still ours */
+H.warming=draw=>{if(!state)return false;
+ if(state===1){show(true);state=2;return true;}
+ if(state===2){if(!ext){state=4;return true;}const seen=new Set(),P=R.properties,get=P.get;P.get=m=>{if(m&&m.isMaterial)seen.add(m);return get(m);};dry=true;open();try{each(draw);}finally{dry=false;P.get=get;shut();}
+  for(const m of seen){const q=get(m).programs;let d=false;if(q)q.forEach(p=>{if(p.program&&p.program.dry)d=true;});if(d)m.dispose();}R.resetState();state=3;return true;}
+ if(state===3){wait=wait.filter(e=>!(e.done=raw.getProgramParameter(e.p,0x91B1)));if(wait.length&&Date.now()-t0<15000)return true;wait=[];state=4;return true;}
+ open();try{each(draw);}finally{shut();}state=0;stat.ms=Date.now()-t0;show(false);return false;};
+})();
