@@ -1646,12 +1646,12 @@ function worldRest(L,P,h,S0){const woods=L.woods||[],roads=L.roads||[],roadD=(x,
 function worldHQ(L){
   for(const side of['P','E']){
     const q={x:0,z:side==='P'?HQZ:-HQZ},gq=new THREE.Group(),tc=TEAM[side];
-    if(HGV.on&&ERA==='ww'){const big=L.base?1:1.45,tm=new THREE.Mesh(HGV.tent(side),VM);tm.castShadow=tm.receiveShadow=true;tm.scale.setScalar(big);gq.add(tm);const fl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),VM);const pv=new THREE.Group();gq.add(pv);const ring=new THREE.Mesh(new THREE.RingGeometry(5.7,5.9,56),new THREE.MeshBasicMaterial({color:side==='P'?0x9fb060:0xd8a860,transparent:true,opacity:.35,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.35;gq.add(ring);gq.position.set(q.x,curH(q.x,q.z),q.z);world.add(gq);hqVis[side]={flag:pv,ring,pole:[q.x-3.6*big,curH(q.x,q.z)+(L.base?3.35:6.1),q.z,L.base?2.1:3]};continue;}
+    if(HGV.on&&ERA==='ww'){const big=L.base?1:1.45,tm=new THREE.Mesh(HGV.tent(side),VM);tm.castShadow=tm.receiveShadow=true;tm.scale.setScalar(big);gq.add(tm);const fl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),VM);const pv=new THREE.Group();gq.add(pv);const ring=new THREE.Mesh(new THREE.RingGeometry(5.7,5.9,56),new THREE.MeshBasicMaterial({color:side==='P'?0x9fb060:0xd8a860,transparent:true,opacity:.35,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.35;ring.visible=false;gq.add(ring);gq.position.set(q.x,curH(q.x,q.z),q.z);world.add(gq);hqVis[side]={flag:pv,ring,pole:[q.x-3.6*big,curH(q.x,q.z)+(L.base?3.35:6.1),q.z,L.base?2.1:3]};continue;}
     gq.add(part('hq'+side,()=>{if(ERA!=='ww'){eraHQ(tc,side);return;}Pm('cone',0xe9e2cf,2.4,2.2,2.4,0,1.1,0);Pm('cone',tc.main,1.3,1.1,1.3,0,2.3,0);Pm('cyl',0x6b4a2e,.09,7,.09,2.8,3.5,0);
       Pm('box',0x8a6a45,.8,.6,.8,-2.4,.3,1);Pm('box',0x7a5c3a,.7,.5,.7,-2.2,.25,-.6);Pm('box',0x8a6a45,.6,.5,.6,-2.5,.85,.9);Pm('cyl',0x4a4f5c,.4,.8,.4,1.6,.4,1.8);}));
     const fl=mk('box',tc.main,2.6,1.5,.06,1.3,6.1,0);const pv=new THREE.Group();pv.position.set(2.8,0,0);pv.add(fl);gq.add(pv);const era3=HGV.on&&(ERA==='rome'||ERA==='med'||ERA==='nap');if(era3)fl.visible=false;
     const ring=new THREE.Mesh(new THREE.RingGeometry(5.6,6,40),new THREE.MeshBasicMaterial({color:tc.main,transparent:true,opacity:.5,depthWrite:false}));
-    ring.rotation.x=-Math.PI/2;ring.position.y=.3;gq.add(ring);
+    ring.rotation.x=-Math.PI/2;ring.position.y=.3;ring.visible=!HGV.on;gq.add(ring);
     gq.position.set(q.x,curH(q.x,q.z),q.z);world.add(gq);hqVis[side]={flag:pv,ring};if(era3){const big=L.base?1:1.45;gq.children[0].scale.setScalar(big);hqVis[side].pole=[q.x+2.83*big,curH(q.x,q.z)+(L.base?3:5.8),q.z,L.base?2.1:3];}
   }
 }
@@ -3160,7 +3160,7 @@ function frameOn(us,min,max,lead){if(!us.length)return false;let x0=1e9,x1=-1e9,
 const VIEWS=['Field','Close','Map'];
 /** the three set views: your line, down among the troops, the whole map */
 function setView(n,quiet){viewN=n;tiltU=0;cam.yaw=Math.round(cam.yaw/6.2832)*6.2832;const mine=battle?battle.units.filter(u=>u.side==='P'&&u.alive&&u.type!=='mine'):[],s=selList();
-  if(n===0){if(!frameOn(s.length?s:mine.filter(u=>T[u.type].speed>0||u.type==='gunner'),50,88,-3)){cam.tx=0;cam.tz=HQZ-20;cam.dist=70;setTilt();}}
+  if(n===0){if(!frameOn(s.length?s:mine.filter(u=>T[u.type].speed>0||u.type==='gunner'),56,88,battle&&battle.role==='defense'?-3:-11)){cam.tx=0;cam.tz=HQZ-20;cam.dist=70;setTilt();}}
   else if(n===1){/* go to where your men are nearest the enemy */const foe=battle?battle.units.filter(u=>u.side==='E'&&u.alive&&!T[u.type].fly):[],lo=mine.filter(u=>!T[u.type].arty&&u.type!=='arty'&&u.type!=='aa'),q=s.length?s:lo.length?lo:mine;if(q.length){let c=q[0],bd=1e9;for(const u of q){let d=foe.length?1e9:Math.abs(u.x);for(const w of foe)d=Math.min(d,Math.hypot(u.x-w.x,u.z-w.z));d+=Math.abs(u.x)*.05;if(d<bd){bd=d;c=u;}}cam.tx=c.x;cam.tz=c.z-2;}cam.dist=21;setTilt();}
   else{cam.tx=0;cam.tz=FZ>50?9:4;cam.dist=defaultDist()*(FZ>50?1.36:1.12);cam.pitch=1.06;}
   const b=$('cvN');if(b)b.textContent=VIEWS[n];if(!quiet)snd('place');}
