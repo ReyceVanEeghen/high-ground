@@ -16,7 +16,7 @@ const make={
  musket:b=>{b.box('planks',WOOD,.06,.07,.9,0,.04,-.22);b.box('plate',DARK,.035,.035,1.1,0,.06,.28);b.box('planks',WOOD,.06,.13,.26,0,.03,-.72);b.box('plate',IRON,.02,.02,.4,0,.06,1);},
  rifle:b=>{b.box('planks',WOOD,.06,.07,.72,0,.04,-.08);b.box('plate',DARK,.032,.032,.62,0,.06,.4);b.box('planks',WOOD,.06,.13,.24,0,.03,-.5);b.box('plate',DARK,.05,.05,.2,0,.09,-.08);},
  tin:b=>{b.cyl('paint',0xffffff,.27,.2,.06,12,0,.03,0);b.cyl('paint',0xffffff,.19,.09,.16,12,0,.13,0);},
- pack:b=>{b.box('hessian',0xb8a070,.42,.2,.34,0,.1,0);b.cyl('cloth',0x8a8460,.09,.09,.46,8,0,.24,0,0,0,Math.PI/2);}};
+ pack:b=>{b.box('leather',0x4a3a26,.4,.16,.32,0,.08,0);b.box('leather',0x5c4830,.36,.07,.28,0,.19,0);b.box('leather',0x2e2418,.05,.02,.34,-.1,.235,0);b.box('leather',0x2e2418,.05,.02,.34,.1,.235,0);b.cyl('cloth',0x5a5840,.08,.08,.44,8,0,.13,-.22,0,0,Math.PI/2);}};
 /* what each army drops: [thing, colour for your side, colour for theirs] */
 const KIT={rome:[['scutum',0xb02a20,0],['round',0,0x3c6a48],['sword'],['helm'],['spear']],med:[['kite',0x2c4fa8,0xb03428],['sword'],['greathelm'],['spear']],nap:[['musket'],['shako'],['musket'],['pack']],ww:[['rifle'],['tin',0x5a6440,0x9a8660],['rifle'],['pack']]};
 const P={};let mat=null;const pool=(k,n)=>{if(P[k])return P[k];mat=mat||H.kitMat();const m=new T.InstancedMesh(geo(k,make[k]),mat,n);m.castShadow=k!=='arrow';m.receiveShadow=true;m.frustumCulled=false;m.userData.lay=1;m.setColorAt(0,col.set(0xffffff));o.position.set(0,-400,0);o.rotation.set(0,0,0);o.scale.setScalar(1);o.updateMatrix();m.setMatrixAt(0,o.matrix);m.count=1;H.x.scene.add(m);return P[k]={m,n,i:1,c:1};};
