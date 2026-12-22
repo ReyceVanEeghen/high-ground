@@ -59,7 +59,7 @@ class Anim{constructor(set){this.set=set;this.c='idle';this.t=Math.random()*9;th
  fr(c,t,once,o){const k=this.set[c],x=t*k[2];let a,b,f;if(once){const y=Math.min(x,k[1]-1);a=Math.floor(y);b=Math.min(a+1,k[1]-1);f=y-a;}else{const y=((x%k[1])+k[1])%k[1];a=Math.floor(y);b=(a+1)%k[1];f=y-a;}P7[o]=k[0]+a;P7[o+1]=k[0]+b;P7[o+2]=f;}
  pose(){this.fr(this.c,this.t,this.once,0);if(this.b>0&&this.p){this.fr(this.p,this.pt,this.pOnce,3);const s=this.b;P7[6]=s*s*(3-2*s);}else{P7[3]=P7[0];P7[4]=P7[1];P7[5]=0;P7[6]=0;}return P7;}}
 const WS=1.69*SC0,RS=2.30*SC0,cam=new T.Vector3();
-const lod=(x,y,z)=>{const d=Math.hypot(x-cam.x,y-cam.y,z-cam.z);return d<(H.coarse?20:36)?0:d<(H.coarse?55:88)?1:2;};
+const lod=(x,y,z)=>{const d=Math.hypot(x-cam.x,y-cam.y,z-cam.z);const q=H.q||0;return d<(H.coarse?10:[18,15,12,10][q])?0:d<(H.coarse?50:[84,76,66,58][q])?1:2;};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- men ---------- */
 const corpses=[];H.clearUnits=()=>{corpses.length=0;H.riders.length=H.ridOld.length=0;H.tramp={};};
