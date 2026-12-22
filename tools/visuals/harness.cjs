@@ -30,6 +30,7 @@ async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1}){
     performance.now=()=>window.__t;
     window.__step=(n,ms)=>{for(let i=0;i<n;i++){window.__t+=ms||33.34;const a=q.splice(0);for(const f of a)f(window.__t);}};});
   await page.goto('http://127.0.0.1:'+P+'/index.html',{waitUntil:'load',timeout:120000});
+  if(!process.env.WARM)await page.evaluate(()=>{if(window.HGV)HGV.noWarm=1;}); // tests draw at once and compile as they go; WARM=1 keeps the loading screen
   return{page,browser,srv,errors,port:P,async close(){await browser.close();srv.close();}};
 }
 module.exports={start};

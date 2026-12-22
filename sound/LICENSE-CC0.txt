@@ -120,3 +120,6 @@ express Statement of Purpose.
     party to this document and has no duty or obligation with respect to
     this CC0 or use of the Work.
 
+
+
+The files in music/ are original compositions rendered by tools/sound/music.py; no third-party recordings are used in them.

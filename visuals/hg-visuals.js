@@ -40,6 +40,8 @@ shadow=(HGT(.30,.12)+HGT(-.42,.36)+HGT(.06,-.62)+HGT(.70,-.30)+HGT(-.78,-.28)+HG
 `+c.slice(b);}
 const inj=H.inj=s=>{for(const k in U)if(!s.uniforms[k])s.uniforms[k]=U[k];};
 T.Material.prototype.onBeforeCompile=function(s){inj(s);};let key0=0;
+/* a level's seed: campaign battles are numbered, Base Battle maps are named */
+H.sid=Lv=>{if(typeof Lv.id==='number')return Lv.id;let h=17;for(const c of String(Lv.id))h=(h*31+c.charCodeAt(0))%997;return h;};
 const hook=H.hook=(m,f,key)=>{const k=key||'hgv'+(++key0);m.onBeforeCompile=s=>{inj(s);f(s);};m.customProgramCacheKey=()=>k;return m;};
 
 /* ---------- noise ---------- */
@@ -115,7 +117,7 @@ let acM=null,acT=null;function ambCube(tx){if(!acM){const dec=tx.encoding===T.RG
 const GX=100,GZ=96,GS=.5,NX=GX*2/GS+1,NZ=GZ*2/GS+1;let hg=new Float32Array(NX*NZ),fine=()=>0,craters=[],marks=null,terr=null,zoneT=null;
 const height=H.height=(x,z)=>{const u=(x+GX)/GS,v=(z+GZ)/GS;if(u<0||v<0||u>=NX-1||v>=NZ-1)return fine(x,z);const i=u|0,j=v|0,f=u-i,g=v-j,o=i+j*NX,a=hg[o],b=hg[o+1],c=hg[o+NX],d=hg[o+NX+1];return a+(b-a)*f+(c-a)*g+(a-b-c+d)*f*g;};
 const nrm=(x,z,e)=>{const a=height(x-e,z)-height(x+e,z),b=height(x,z-e)-height(x,z+e),l=Math.hypot(a,2*e,b);return[a/l,2*e/l,b/l];};
-function setHeights(Lv,h0,X){const rd=(Lv.roads||[]).concat(H.xroads||[]),r=rng(Lv.id*7919+13),hq=X.HQZ,w=Lv.water;craters=[];const sg=[];for(const p of rd)for(let i=0;i<p.length-1;i++)sg.push({x1:p[i][0],z1:p[i][1],x2:p[i+1][0],z2:p[i+1][1]});const roadD=H.roadD=(x,z)=>{let m=99;for(let i=0;i<sg.length;i++)m=Math.min(m,X.segD(x,z,sg[i]));return m;};
+function setHeights(Lv,h0,X){const rd=(Lv.roads||[]).concat(H.xroads||[]),r=rng(H.sid(Lv)*7919+13),hq=X.HQZ,w=Lv.water;craters=[];const sg=[];for(const p of rd)for(let i=0;i<p.length-1;i++)sg.push({x1:p[i][0],z1:p[i][1],x2:p[i+1][0],z2:p[i+1][1]});const roadD=H.roadD=(x,z)=>{let m=99;for(let i=0;i<sg.length;i++)m=Math.min(m,X.segD(x,z,sg[i]));return m;};
  const n=X.era==='rome'||X.era==='med'?0:X.era==='nap'?10:34;for(let i=0;i<n*3&&craters.length<n;i++){const x=(r()-.5)*(X.FX*2+30),z=(r()-.5)*(X.FZ*2+24),q=1+r()*r()*2.1;if(Math.hypot(x,Math.abs(z)-hq)<9||roadD(x,z)<q+1.5||(w!==undefined&&h0(x,z)<w+1))continue;craters.push([x,z,q]);}
  fine=(x,z)=>{const rr=Math.max(Math.abs(x)-X.FX-14,Math.abs(z)-X.FZ-14,0),o=ss(0,150,rr);let y=h0(x,z)*mix(1,.5,o);y+=(fbm(x*.11+4,z*.11+9)-.5)*.9+(fbm(x*.42+1,z*.42+6)-.5)*.28;if(B.dune)y+=Math.pow(Math.abs(Math.sin(x*.05+z*.028+fbm(x*.03,z*.03)*5)),1.6)*1.1*ss(8,0,Math.abs(y-1)-9);
   if(rr>0){const hl=B.hill,e=fbm(x*.0105+40,z*.0105+11),m=Math.hypot(x,z);y+=o*(e-.40)*hl*1.1;const R1=1-Math.abs(vn(x*.0052+9,z*.0052+3)*2-1),R2=1-Math.abs(vn(x*.013+2,z*.013+30)*2-1);y+=ss(230,950,m)*(hl*2.6*R1*R1+hl*.9*R2*R1+fbm(x*.03,z*.03)*hl*.3);if(w!==undefined)y=Math.max(y,mix(y,w+.6,0));}
@@ -227,7 +229,7 @@ function bushGeo(t,keep,grow){const g=t.l0,ix=g.index.array,P=g.attributes.posit
  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,on={};for(const r in C)on[r]=C[r][4]&&rnd()<keep;
  for(let i=0;i<n;i++){const c=C[fd(i)];for(let k=0;k<3;k++){const m=c[k]/c[3];out[i*3+k]=m+(P.array[i*3+k]-m)*grow;}}
  const I=[];for(let i=0;i<ix.length;i+=3)if(on[fd(ix[i])])I.push(ix[i],ix[i+1],ix[i+2]);const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setAttribute('position',new T.BufferAttribute(out,3));q.setIndex(new T.BufferAttribute(new Uint16Array(I),1));return q;}
-function trees(Lv,X){const r=rng(Lv.id*977+5),P={};const add=(k,x,z,s,l,dy=0)=>{const y=height(x,z)-dy;if(Lv.water!==undefined&&y+dy<Lv.water+.5)return;const a=(P[k+l]=P[k+l]||{k,l,A:[],B:[]});a.A.push(x,y-.12,z,r()*6.283);a.B.push(s,r(),r(),0);};const sz=k=>(k==='fir'?.74:k==='ash'?1.36:1.22);
+function trees(Lv,X){const r=rng(H.sid(Lv)*977+5),P={};const add=(k,x,z,s,l,dy=0)=>{const y=height(x,z)-dy;if(Lv.water!==undefined&&y+dy<Lv.water+.5)return;const a=(P[k+l]=P[k+l]||{k,l,A:[],B:[]});a.A.push(x,y-.12,z,r()*6.283);a.B.push(s,r(),r(),0);};const sz=k=>(k==='fir'?.74:k==='ash'?1.36:1.22);
  H.treeP=[];if(B.tree){for(const w of Lv.woods||[]){const n=w.r*w.r*.17*B.td;const pt=[];for(let i=0;i<n*8&&pt.length<n;i++){const a=r()*6.283,d=Math.sqrt(r())*w.r*.98,x=w.x+Math.cos(a)*d,z=w.z+Math.sin(a)*d;if(pt.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.5))continue;pt.push([x,z]);const k=r()<.68?B.tree:B.tree2;add(k,x,z,sz(k)*(.78+r()*.5),0);H.treeP.push([x,z,1.6]);}}
   for(let i=0;i<70&&H.treeP.length<900;i++){const x=(r()-.5)*(X.FX*2+10),z=(r()-.5)*(X.FZ*2+6);if(H.roadD(x,z)<4||Math.hypot(x,Math.abs(z)-X.HQZ)<10||fbm(x*.05+7,z*.05+2)<.55||r()>.4)continue;const k=r()<.5?B.tree:B.tree2;add(k,x,z,sz(k)*(.8+r()*.5),0);H.treeP.push([x,z,1.7]);}
   for(let i=0;i<(coarse?900:2200)*B.td;i++){const x=(r()-.5)*460,z=(r()-.5)*440,ix=Math.abs(x)-X.FX-5,iz=Math.abs(z)-X.FZ-4;if(ix<0&&iz<0||H.roadD(x,z)<4)continue;const f=fbm(x*.022+70,z*.022+20);if(f<.52-ss(30,130,Math.max(ix,iz))*.10||nrm(x,z,2)[1]<.8)continue;const k=r()<.7?B.tree:B.tree2,near=Math.max(ix,iz)<44;add(k,x,z,sz(k)*(.85+r()*.6),near?0:1);if(near)H.treeP.push([x,z,1.8]);}}
@@ -242,7 +244,7 @@ function bladeGeo(n,seg,w,seed){const r=rng(seed),P=[],N=[],Uv=[],I=[];for(let k
   for(let i=0;i<seg-1;i++){const q=o+i*2;I.push(q,q+1,q+2,q+1,q+3,q+2);}const q=o+(seg-1)*2;I.push(q,q+1,q+2);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(Uv,2));g.setIndex(I);return g;}
 function grass(Lv,X){const q=coarse?.35:1,dens=B.gd*q;if(dens<=0)return;blG=blG||[bladeGeo(44,3,.020,11),bladeGeo(19,2,.036,12),bladeGeo(8,1,.078,13)];
- const r=rng(Lv.id*331+3),bins={},ex=X.FX+26,ez=X.FZ+22,n=Math.round(4*ex*ez*7.4*dens*(X.FZ>50?.85:1)),w=Lv.water,dry=B.cells.length<=2;
+ const r=rng(H.sid(Lv)*331+3),bins={},ex=X.FX+26,ez=X.FZ+22,n=Math.round(4*ex*ez*7.4*dens*(X.FZ>50?.85:1)),w=Lv.water,dry=B.cells.length<=2;
  for(let i=0;i<n;i++){const x=(r()*2-1)*ex,z=(r()*2-1)*ez,m=H.ctlAt(x,z,0),rd=H.ctlAt(x,z,1),fo=H.ctlAt(x,z,2),fa=H.ctlAt(x,z,4),y=height(x,z);if(r()<Math.max(m*1.05,rd*1.5,fo*.72,fa*.45)||(w!==undefined&&y<w+.28))continue;const nn=nrm(x,z,1);if(nn[1]<.80)continue;if(B.grassy&&H.ctlAt(x,z,5)<r())continue;const c=fbm(x*.07+9,z*.07+50),tall=H.ctlAt(x,z,5);if(c<.38&&r()<.5)continue;
   const dr=(tall>.4&&!B.grassy)||dry?1:r()<.10?.8:Math.max(0,(fbm(x*.16+3,z*.16+71)-.46)*1.6),fl=!dry&&r()<(c>.55?.10:.03)?1+Math.floor(r()*3):0,s=(.34+r()*.26+c*.30)*(dr>.7?1.22:1)*(fl?1.12:1)*(1-.35*fa),b=Math.floor((x+ex)/16)+'_'+Math.floor((z+ez)/16);(bins[b]=bins[b]||[[],[]]);bins[b][0].push(x,y-.02,z,r()*6.28);bins[b][1].push(s,dr*.99+fl,r(),Math.round(nn[0]*100)+nn[2]*.49);}
  if(!blM)blM=hook(new T.MeshStandardMaterial({roughness:.78,side:T.DoubleSide}),s=>{Object.assign(s.uniforms,{hgMk:{value:marks.texture},gt:H.gt,hgBox:U.hgBox});s.vertexShader=IV+`uniform sampler2D hgMk,hgNoise;uniform vec4 hgBox;uniform vec3 hgFoc;varying vec4 vQ;varying vec3 vG;varying vec3 vT;
@@ -363,7 +365,7 @@ H.wire=(t,hf)=>{const b=H.builder(),dx=(t.x2-t.x1)/t.len,dz=(t.z2-t.z1)/t.len,an
  for(const[h,d]of[[.34,.16],[.72,-.06],[1.0,0]]){let p=null;for(let i=0;i<=n*3;i++){const[x,z]=pt(i*t.len/(n*3),d*Math.sin(i*1.9)),v=[x,hf(x,z)+h-.05*Math.sin(i%3/3*Math.PI),z];if(p)seg(p,v,.022);p=v;}}
  const tw=Math.round(t.len/.42),st=9;let p=null;for(let i=0;i<=tw*st;i++){const u=i/(tw*st)*t.len,a=i/st*6.283,[x,z]=pt(u,Math.cos(a)*.36),v=[x,hf(x,z)+.42+Math.sin(a)*.36,z];if(p)seg(p,v,.016);p=v;}
  const me=new T.Mesh(b.geo(),kit);me.castShadow=true;me.receiveShadow=true;return me;};
-function props(Lv,X){const r=rng(Lv.id*4241+11),w=Lv.water,pr=tex.prop,ok=(x,z,m)=>!(w!==undefined&&height(x,z)<w+.2)&&Math.hypot(x,Math.abs(z)-X.HQZ)>9&&H.roadD(x,z)>m;const rk=[[],[],[],[],[],[]],rt=B.tree?new T.Color(1.05,1.18,1.42):hex(B.rk).multiplyScalar(4),rocky=B.tree?1:1.9;
+function props(Lv,X){const r=rng(H.sid(Lv)*4241+11),w=Lv.water,pr=tex.prop,ok=(x,z,m)=>!(w!==undefined&&height(x,z)<w+.2)&&Math.hypot(x,Math.abs(z)-X.HQZ)>9&&H.roadD(x,z)>m;const rk=[[],[],[],[],[],[]],rt=B.tree?new T.Color(1.05,1.18,1.42):hex(B.rk).multiplyScalar(4),rocky=B.tree?1:1.9;
  for(let i=0;i<(coarse?220:460)*rocky;i++){const x=(r()-.5)*(X.FX*2+70),z=(r()-.5)*(X.FZ*2+60),n=fbm(x*.06+33,z*.06+12),inn=Math.abs(x)<X.FX&&Math.abs(z)<X.FZ;if(!ok(x,z,2.6)||r()>ss(.42,.62,n)+.12)continue;const s=(r()<(inn?.05:.16)?.75+r()*.9:.1+r()*r()*.42)*(inn?.8:1.25);rk[i%6].push([x,height(x,z)-s*.28,z,r()*6.28,[s,s*(.8+r()*.5),s],(r()-.5)*.5,(r()-.5)*.5]);}
  for(const[x,z,q]of craters)for(let k=0;k<7;k++){const a=r()*6.28,d=q*(.9+r()*.8),s=.07+r()*.13;rk[k%6].push([x+Math.cos(a)*d,height(x+Math.cos(a)*d,z+Math.sin(a)*d)-s*.3,z+Math.sin(a)*d,r()*6,s]);}
  rk.forEach((l,i)=>imesh(pr['rock'+i],l,true,rt));

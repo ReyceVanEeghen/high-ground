@@ -8,7 +8,7 @@ const { start } = require('./harness.cjs'), path = require('path'), fs = require
     const shot = async n => { if (!pics) return; await page.evaluate(() => { window.__noDraw = false; __step(1); window.__noDraw = true; }); await page.screenshot({ path: path.join(out, era + '-' + n + '.png'), timeout: 180000 }); };
     const step = async n => { for (; n > 0; n -= 300) await page.evaluate(m => __step(m), Math.min(n, 300)); };
     try {
-      page.setDefaultTimeout(180000); await page.evaluate(() => { window.__noDraw = true; }); await page.waitForFunction(() => !window.HGV || !HGV.on || HGV.ready, null, { timeout: 180000, polling: 200 });
+      page.setDefaultTimeout(180000); await page.evaluate(() => { window.__noDraw = true; if (window.HGV) HGV.noWarm = 1; }); await page.waitForFunction(() => !window.HGV || !HGV.on || HGV.ready, null, { timeout: 180000, polling: 200 });
       const before = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => /progress/.test(k)).map(k => [k, localStorage[k]])));
       await page.evaluate(() => { __step(2); document.getElementById('btnPlay').click(); document.getElementById('title').hidden = true; __step(2); });
       const click = s => page.evaluate(q => { const b = document.querySelector(q); if (!b) throw Error('no ' + q); b.click(); }, s);
