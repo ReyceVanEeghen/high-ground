@@ -33,8 +33,18 @@ let clips,hclips,saddle,sadY,U=null;const pools={},mesh={};let horseP=null;
 /* the other eras arrive as a second pack, fetched once the first is running */
 /** one piece of the sculpted elephant, dyed in the given colour, ready for the model baker */
 H.elePart=(k,col)=>{const g0=H.ele[k],g=new T.BufferGeometry();for(const a of['position','normal','uv','aL'])g.setAttribute(a,g0.attributes[a]);const c=g0.attributes.color,n=c.count,K=new Float32Array(n*3),t=new T.Color(col);for(let i=0;i<n;i++){K[i*3]=c.getX(i)/255*t.r;K[i*3+1]=c.getY(i)/255*t.g;K[i*3+2]=c.getZ(i)/255*t.b;}g.setAttribute('color',new T.BufferAttribute(K,3));g.userData.raw=1;return new T.Mesh(g);};
+/* a knight's lance flies a tapering pennon and his helm carries a fan crest */
+const lanceKit=g=>{const p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  if(z>2.05&&z<2.4&&y<.02&&Math.abs(x)<.012){const f=Math.max(0,Math.min(1,(z-2.08)/.3));p.setZ(i,1.62+f*.74);if(y<-.07)p.setY(i,-.045-.215*f);}
+  else if(y>1.815&&y<2&&Math.abs(x)<.02&&z>-.14&&z<.12){const t=(y-1.82)/.14;p.setZ(i,-.01+(z+.01)*(.5+1.05*t));p.setY(i,1.80+t*.17);}}
+ p.needsUpdate=true;return g;};
+/* the cut edges of a horse cloth, eased into clean hems */
+const hem=g=>{const p=g.attributes.position,ix=g.index.array,w=new Map(),id=[],P=[];for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1000)).join();if(!w.has(k)){w.set(k,P.length);P.push([p.getX(i),p.getY(i),p.getZ(i)]);}id.push(w.get(k));}
+ const E=new Map(),N={};for(let i=0;i<ix.length;i+=3)for(let j=0;j<3;j++){const a=id[ix[i+j]],b=id[ix[i+(j+1)%3]],k=a<b?a+'_'+b:b+'_'+a;E.set(k,(E.get(k)||0)+1);}for(const[k,n]of E)if(n===1){const[a,b]=k.split('_').map(Number);(N[a]=N[a]||[]).push(b);(N[b]=N[b]||[]).push(a);}
+ for(let r=0;r<9;r++){const Q={};for(const a in N){const v=P[a],m=[0,0,0];for(const b of N[a])for(let k=0;k<3;k++)m[k]+=P[b][k]/N[a].length;Q[a]=v.map((q,k)=>q+(m[k]-q)*.6);}for(const a in Q)P[a]=Q[a];}
+ for(let i=0;i<p.count;i++)if(N[id[i]]){const v=P[id[i]];p.setXYZ(i,v[0]*1.03,v[1],v[2]);}p.needsUpdate=true;return g;};
 let EU=null,eT=null,eclips=null;const eInit=d=>{EU=d;eclips=d.anim.clips;/* unpacked a piece at a time, so the menu behind it never stops */const J=[()=>{eT=boneTex(d.anim);}],ele={};
- for(const k in d.mesh){const a=mesh['e_'+k]=[];d.mesh[k].forEach((m,i)=>J.push(()=>{a[i]=H.geo(m);}));}{const a=mesh.bard=[];d.bard.forEach((m,i)=>J.push(()=>{a[i]=H.geo(m);}));}if(d.ele)for(const k in d.ele)J.push(()=>{ele[k]=H.geo(d.ele[k]).toNonIndexed();});
+ for(const k in d.mesh){const a=mesh['e_'+k]=[];d.mesh[k].forEach((m,i)=>J.push(()=>{a[i]=k==='knight'?lanceKit(H.geo(m)):H.geo(m);}));}{const a=mesh.bard=[];d.bard.forEach((m,i)=>J.push(()=>{a[i]=hem(H.geo(m));}));}if(d.ele)for(const k in d.ele)J.push(()=>{ele[k]=H.geo(d.ele[k]).toNonIndexed();});
  const step=()=>{const t=Date.now(),lim=H.eraWait?400:5;while(J.length){J.shift()();if(Date.now()-t>=lim)break;}if(J.length)return void setTimeout(step,H.eraWait?0:12);if(d.ele)H.ele=ele;H.eras=true;const w=H.eraWait;H.eraWait=null;if(w)w.forEach(f=>f());};step();};
 H.needEras=cb=>{if(H.eras)return cb&&cb();if(cb)(H.eraWait=H.eraWait||[]).push(cb);if(H._ere)return;H._ere=1;const s=document.createElement('script');s.src=H.base+'art-eras.js';s.async=true;s.onerror=()=>{H._ere=0;const w=H.eraWait;H.eraWait=null;if(w)w.forEach(f=>f());};document.head.appendChild(s);};
 const load0=H.load;H.load=(k,d)=>{if(k==='eras'){const go=()=>H.ready?eInit(d):setTimeout(go,60);go();}else load0(k,d);};
