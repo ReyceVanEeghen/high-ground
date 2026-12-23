@@ -7,7 +7,7 @@ const E=()=>K.ERA,seq=(n,c)=>Array.from({length:c},(_,i)=>n+i);
 /* key: [clips, gain, pitch, pitch spread, seconds between] ; a function may choose by era */
 const M={
  rifle:()=>E()==='ww'?[seq('rifle',6),.27,1,.12,.15]:[seq('rifle',6),.3,.74,.12,.2],mg:()=>[seq('mg',2),.34,1,.1,.7],musket:()=>[seq('volley',4),.62,1,.11,.55],
- cannon:()=>[seq('cannon',5),E()==='nap'?.95:.85,E()==='nap'?.9:1.12,.12,.4],arty:()=>[seq('cannon',5),.82,.84,.12,.5],boom:()=>[seq('boom',5),.85,1,.18,.26],fireboom:()=>[seq('boom',5),.7,.8,.16,.35],
+ cannon:()=>[seq('cannon',5),E()==='nap'?.95:.85,E()==='nap'?.9:1.12,.12,.4],arty:()=>[seq('cannon',5),.82,.84,.12,.5],boom:()=>[seq('boom',5),.85,1,.18,.26],grenade:()=>[seq('boom',5),.36,1.55,.2,.12],fireboom:()=>[seq('boom',5),.7,.8,.16,.35],
  clash:()=>[[...seq('clash',7),...seq('shield',3)],.4,1,.2,.42],hit:()=>[[...seq('shield',3),...seq('hit',3)],.5,.9,.18,1.1],thud:()=>[seq('shield',3),.5,.7,.14,.6],bow:()=>[seq('bow',4),.4,1,.18,.6],volley:()=>[[...seq('bow',4),...seq('arrows',2)],.58,1,.16,.6],
  thunk:()=>[seq('thunk',2),.46,1,.2,1.5],twang:()=>[['engine'],.45,1.5,.16,.6],creak:()=>[['engine'],.6,1,.14,.8],ram:()=>[['shield0','clash1'],.8,.9,.1,3],cry:()=>[seq('man',14),.34,1,.16,1.7],
  charge:()=>[seq('charge',2),.5,1,.1,18],horn:()=>[['horn_'+E()],.42,1,.02,32],drum:()=>[['drum_'+E()],.4,1,.02,32],draw:()=>[seq('arrows',2),.28,.8,.12,7],flak:()=>[seq('mg',2),.36,.72,.1,.9],
@@ -40,7 +40,7 @@ const ambience=dt=>{if(!ctx)return;it-=dt;if(it>0)return;it=.4;const b=K.battle,
  if(live&&b.phase==='battle'&&!K.halt){talk(b);drumT-=.4;if(drumT<=0&&heat>.12){drumT=19+R()*9;if(!K.music)play('drum_'+E(),.3+.15*heat,1);}}else drumT=3;};
 /* ---------- score: a calm loop on the map and at deployment, a driving one once the lines meet. Our own music (tools/sound/music.py) ---------- */
 const LEN={calm_rome:58.1818,war_rome:38.4,calm_med:41.7391,war_med:39.2727,calm_nap:45.7143,war_nap:34.2857,calm_ww:54.8571,war_ww:30.4762},trk={};let duck=null,hot=0,hot0=0,hotE='';
-const song=(n,v,fade)=>{let b=trk[n];if(v<=.001&&!b)return;const f='music/'+n,buf=B[f];if(!buf||buf===1){if(v>.001)need(f);return;}if(!duck){duck=ctx.createGain();duck.connect(K.comp);}if(!b){const g=ctx.createGain();g.gain.value=0;g.connect(duck);b=trk[n]={g,next:0,s:[]};}
+const song=(n,v,fade)=>{let b=trk[n];if(v<=.001&&!b)return;const f='music/'+n,buf=B[f];if(!buf||buf===1){if(v>.001)need(f);return;}if(!duck){duck=ctx.createGain();duck.connect(K.mbus);}if(!b){const g=ctx.createGain();g.gain.value=0;g.connect(duck);b=trk[n]={g,next:0,s:[]};}
  b.g.gain.setTargetAtTime(v,ctx.currentTime,fade);const t=ctx.currentTime;if(v<=.001){b.off=(b.off||0)+.4;if(b.off>fade*5&&b.next){for(const s of b.s)try{s.stop();}catch(_){}b.s=[];b.next=0;}return;}b.off=0;
  if(t>b.next-.6){const s=ctx.createBufferSource(),e=ctx.createGain(),t0=Math.max(t+.02,b.next),L=LEN[n];s.buffer=buf;s.connect(e);e.connect(b.g);e.gain.setValueAtTime(b.next?0:1,t0);if(b.next)e.gain.linearRampToValueAtTime(1,t0+.5);e.gain.setValueAtTime(1,t0+L);e.gain.linearRampToValueAtTime(0,t0+L+.5);s.start(t0);s.stop(t0+L+.6);b.s=b.s.slice(-1).concat(s);b.next=t0+L;}};
 /* big guns push the music down for a moment, so they hit harder without being louder */

@@ -146,6 +146,7 @@ H.squad=(u,v,dt,A)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.max
   else if(m.hit>.6&&!tr&&k!=='crew'){m.hit=.6;an.play(pick(HITW,an.c),.08,0,true);}
   else if(mel)rate=swing(m,an,STAB1,AIM,dt,0)+.1;
   else if(k==='crew'){an.play(i===0||u.firing?'work':'idle2',.35,m.lag*6);}
+  else if(m.thr>0){m.thr-=dt;if(an.c!=='throw')an.play('throw',.12,0,true);rate=1.25;}
   else if(k==='sapper'&&u.firing)an.play('throw',.2,m.lag);
   else if(u.firing||(k==='sniper'&&u.still>3)||(u.dug&&A.alert)||u.brc>A.now&&k!=='sapper'){const kn=(front&&!tr&&k!=='flame'&&k!=='rocket'&&v.cols>1)||k==='sniper',act=kn?'kaim':'aim';if(vol&&front===(vr===0))m.shot=.02+m.lag*.24;
    if(m.shot>0&&(m.shot-=dt)<=0){m.shot=0;m.f=1;m.rl=k==='rifle'?.5+m.lag*.25:0;if(A.muz&&Math.random()<.8)A.muz(m.x+Math.sin(face)*1.05*SC+Math.cos(face)*.1,A.gy(m.x,m.z)-low+(kn?1.02:1.42)*SC,m.z+Math.cos(face)*1.05*SC-Math.sin(face)*.1,face,k);}
