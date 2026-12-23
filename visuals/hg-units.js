@@ -75,12 +75,14 @@ const lod=(x,y,z)=>{const d=Math.hypot(x-cam.x,y-cam.y,z-cam.z);const q=H.q||0;r
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- men ---------- */
 const corpses=[];H.clearUnits=()=>{corpses.length=0;H.riders.length=H.ridOld.length=0;H.tramp={};};
-function man(i,horse){return{x:NaN,z:0,vx:0,vz:0,yaw:0,sp:0,an:new Anim(horse?hclips:clips),jx:(Math.random()-.5)*.26,jz:(Math.random()-.5)*.26,lag:Math.random(),s:.965+Math.random()*.07,tn:.86+Math.random()*.28,f:0,idl:Math.random(),lean:0,hit:0};}
+function man(i,horse){return{x:NaN,z:0,vx:0,vz:0,yaw:0,sp:0,an:new Anim(horse?hclips:clips),jx:(Math.random()-.5)*.26,jz:(Math.random()-.5)*.26,lag:Math.random(),s:.95+Math.random()*.095,tn:.86+Math.random()*.28,f:0,idl:Math.random(),lean:0,hit:0};}
 /** critically damped chase of the slot, with limited acceleration and turning */
 function steer(m,tx,tz,tvx,tvz,face,dt,o){if(!(Math.hypot(tx-m.x,tz-m.z)<7)){m.x=tx;m.z=tz;m.vx=m.vz=0;m.yaw=face;return;}
  const w=o.w*(.85+.3*m.lag),ex=tx-m.x,ez=tz-m.z;let ax=w*w*ex+2*w*(tvx-m.vx),az=w*w*ez+2*w*(tvz-m.vz);const a=Math.hypot(ax,az),am=o.a;if(a>am){ax*=am/a;az*=am/a;}m.vx+=ax*dt;m.vz+=az*dt;
  if(Math.hypot(ex,ez)<.05&&Math.hypot(tvx,tvz)<.05&&Math.hypot(m.vx,m.vz)<.16){m.vx*=.5;m.vz*=.5;}m.x+=m.vx*dt;m.z+=m.vz*dt;const sp=Math.hypot(m.vx,m.vz);m.sp+=(sp-m.sp)*Math.min(1,dt*9);
  let want=face;if(m.sp>o.mt)want=face+wrap(Math.atan2(m.vx,m.vz)-face)*cl((m.sp-o.mt)/(o.mt*1.5),0,1);const d=wrap(want-m.yaw),r=cl(d*o.tr,-o.tm,o.tm);m.yaw+=cl(r*dt,-Math.abs(d),Math.abs(d));m.tr=r;}
+/* nobody stands like a tin soldier: at rest each man faces a little his own way, and now and then looks round. Gone the moment he moves, fights or holds a shield line */
+const look=(m,on,k,dt,t)=>{let L=0;if(on&&m.sp<.3&&!(m.kd>0)){const a=t*(.16+.10*m.lag)+m.idl*37,g=Math.sin(a)*Math.sin(a*.37+m.lag*9);L=((m.idl-.5)*.42+(Math.abs(g)>.62?Math.sign(g)*(Math.abs(g)-.62)*1.9:0))*k;}m.lk=(m.lk||0)+(L-(m.lk||0))*Math.min(1,dt*(on?1.8:8));return m.lk;};
 const tint=new T.Color();const setT=(side,kind,k)=>{const t=TINT[side];tint.setHex(t[kind]||t.d);tint.r*=k;tint.g*=k;tint.b*=k*(.96+.08*k);return tint;};
 const KM={rifle:'rifle',para:'assault',escort:'rifle',assault:'assault',mortar:'crew',sniper:'sniper',rocket:'rocket',sapper:'sapper',flame:'flame',crew:'crew',cav:'cav'};
 const key=(k,s)=>k==='sniper'?k:k+s;
@@ -113,7 +115,7 @@ H.squad=(u,v,dt,A)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.max
    if(m.shot>0&&(m.shot-=dt)<=0){m.shot=0;m.f=1;m.rl=k==='rifle'?.5+m.lag*.25:0;if(A.muz&&Math.random()<.8)A.muz(m.x+Math.sin(face)*1.05*SC+Math.cos(face)*.1,A.gy(m.x,m.z)-low+(kn?1.02:1.42)*SC,m.z+Math.cos(face)*1.05*SC-Math.sin(face)*.1,face,k);}
    if(m.rl>0&&(m.rl-=dt)<=0&&!kn&&k==='rifle')an.play('reload',.18,.15,true);if(!(an.c==='reload'&&!an.done()))an.play(act,.22,m.lag);}
   else if(an.c!=='idle2'||an.t>6+m.lag*6){const go=m.idl<.16&&k!=='flame'?'idle2':'idle';if(an.c!==go&&(an.c!=='idle'||an.t>8)){an.play(go,.35,m.lag*5);m.idl=Math.random();}else if(an.c==='idle'&&an.t>9){m.idl=Math.random();an.t=0;}}
-  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*7);const y=A.gy(m.x,m.z)-low+(m.kd>0?m.ky:0)+(chq>0&&m.sp<.8?Math.abs(Math.sin(performance.now()*.006+m.lag*6))*.10*chq:0),gain=m.sp>.3?cl(m.sp*.025,0,.10):0,lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,setT(u.side,k,m.tn),gain-m.f*.07+(m.hit>0?-.18*m.hit:0));
+  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*7);const y=A.gy(m.x,m.z)-low+(m.kd>0?m.ky:0)+(chq>0&&m.sp<.8?Math.abs(Math.sin(performance.now()*.006+m.lag*6))*.10*chq:0),gain=m.sp>.3?cl(m.sp*.025,0,.10):0,lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw+look(m,!u.firing&&!u.moving&&!(chq>.1)&&k!=='crew'&&!(k==='sniper'&&u.still>3)&&!(u.dug&&A.alert),tr?.6:1,dt,T0),an.pose(),SC*m.s,setT(u.side,k,m.tn),gain-m.f*.07+(m.hit>0?-.18*m.hit:0));
   if(i===0&&v.flag&&!u.rout&&!tr)H.flags.push([m.x,y,m.z,m.yaw,u.side]);}};
 /* ---------- Roman, medieval and Napoleonic foot ----------
    E: {k: mesh, fam: how he fights, hue: team colour, flag, vol: seconds between volleys on the battle clock, q: where this company is in its volley} */
@@ -133,7 +135,7 @@ H.foot=(u,v,dt,A,E)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.ma
   else if(E.fam==='xbow'){const q=((E.q||0)+(m.lag-.5)*.06+1)%1;an.play(q<.12||q>.62?'aim':'reload',.28,q<.12||q>.62?m.lag:0);}
   else if(E.fam==='gun'){if(E.mel)an.play('stab',.16,m.lag);else{const q=loose?((T0+m.lag*3.6)%3.6)/3.6:((E.q||0)+(m.lag-.5)*.05+1)%1,up=q<.10||q>.74;if(up&&q<.1&&m.lq>.5)m.f=1;m.lq=q;an.play(up?(front&&!loose?'kaim':'aim'):'reload',.26,up?m.lag:.1);}}
   else if(E.fam==='crew')an.play(i===0||m.lag>.3?'work':'idle2',.35,m.lag*6);
-  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*6);const y=A.gy(m.x,m.z)+(m.kd>0?m.ky:0)+(ch>0&&m.sp<.8&&!(m.kd>0)?Math.abs(Math.sin(performance.now()*.006+m.lag*6))*.10*ch:0),lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,tint.copy(base).multiplyScalar(m.tn),(m.sp>.3?cl(m.sp*.025,0,.10):0)-m.f*.07+(m.hit>0?-.18*m.hit:0));
+  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*6);const y=A.gy(m.x,m.z)+(m.kd>0?m.ky:0)+(ch>0&&m.sp<.8&&!(m.kd>0)?Math.abs(Math.sin(performance.now()*.006+m.lag*6))*.10*ch:0),lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw+look(m,!fir&&!u.moving&&!(ch>.1),bearer?.4:E.fam==='shield'?.55:E.fam==='crew'?0:1,dt,T0),an.pose(),SC*m.s,tint.copy(base).multiplyScalar(m.tn),(m.sp>.3?cl(m.sp*.025,0,.10):0)-m.f*.07+(m.hit>0?-.18*m.hit:0));
   if(bearer&&!u.rout)H.flags.push([m.x,y,m.z,m.yaw,u.side]);if(A.torch&&i===(E.flag?1:0)&&E.fam!=='crew')A.torch(m.x-Math.cos(m.yaw)*.34,y,m.z+Math.sin(m.yaw)*.34);}};
 H.fellAll=(u,v,A,E)=>{if(!v.men)return;if(u.type==='cav'){for(let i=0;i<v.shown;i++)H.fellHorse(u,v,i,A,E);return;}for(let i=0;i<v.shown;i++)H.fell(v.men[i],u,'foot',A,v,E);};
 const tint0=new T.Color();
