@@ -875,9 +875,14 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     if(inside&&!done)for(const e of this.units)if(e.alive&&e.side!==u.side&&e.type!=='mine'&&Math.hypot(e.x-u.x,e.z-u.z)<(T[u.type].range||0)+7){done=true;break;}
     if(done){u.inc=null;if(u.side==='P'||i.hold){u.post={x:i.x,z:i.z};u.home={x:i.x,z:i.z};if(Math.hypot(u.x-i.x,u.z-i.z)>1.5&&T[u.type].speed){u.dest={x:i.x,z:i.z};u.hd=u.dest;}else if(i.dug)u.dug=true;}}}
   setForm(u,f){if((f!=='line'&&!DRILL[ERA_ID])||!FRM[u.type]||u.form===f||u.rout||!FDPS[f])return false;u.form=f;u.rf=f==='square'&&!this.L.base?.7:!this.L.base&&u.side==='P'?1.2:2.5;this.ev.push({k:'form',id:u.id,f});return true;}
+  /** closing with cold steel: when friends already fill the front, strike over their shoulders if near enough, else go round by the emptier side */
+  join(u,tp,e,d,dt,k){const ox=u.x,oz=u.z,D=Math.max(d,.1);let gx=e.x,gz=e.z;if(u.jn>this.t){gx+=(e.z-u.z)/D*u.js*4.6;gz-=(e.x-u.x)/D*u.js*4.6;}
+    this.moveTo(u,gx,gz,dt,k);if(Math.hypot(u.x-ox,u.z-oz)>tp.speed*dt*.35){u.jw=Math.max(0,(u.jw||0)-dt*2);return;}
+    if(d<tp.range+3.6)this.fire(u,tp,e,d,dt*.5);u.jw=(u.jw||0)+dt;if(u.jw>.7){u.jw=0;let l=0,q=0;for(const f of this.units)if(f!==u&&f.alive&&f.side===u.side&&f.type!=='mine'){const fx=f.x-e.x,fz=f.z-e.z;if(fx*fx+fz*fz<110){const c=fx*(e.z-u.z)-fz*(e.x-u.x);if(c>0)l++;else q++;}}
+      u.js=u.jn>this.t-1?-u.js:l<q?1:l>q?-1:u.id%2?1:-1;u.jn=this.t+2.4;}}
   march(u,tp,best,bd,dt){const melee=tp.melee||(tp.range||0)<5;
     if(u.type==='arty'||u.type==='mortar'){if(best&&bd<(tp.range||30)*.92){u.moving=false;return;}let fr=1e9;for(const q of this.units)if(q.alive&&q.side==='P'&&q.order==='advance'&&q.type!=='arty'&&q.type!=='mortar'&&T[q.type].speed>0)fr=Math.min(fr,q.z);if(fr<1e9&&u.z<fr+10){u.moving=false;return;}}
-    if(best&&melee&&bd<=12){this.moveTo(u,best.x,best.z,dt,1.1);return;}
+    if(best&&melee&&bd<=12){if(tp.melee&&!this.L.base)this.join(u,tp,best,bd,dt,1.1);else this.moveTo(u,best.x,best.z,dt,1.1);return;}
     if(u.lx===undefined)u.lx=u.x;
     let rear=-1e9;for(const q of this.units)if(q!==u&&q.alive&&q.side==='P'&&q.order==='advance'&&!q.dest&&!q.firing&&q.type!=='cav'&&q.type!=='arty'&&q.type!=='mortar'&&T[q.type].speed>0)rear=Math.max(rear,q.z);
     if(rear>-1e9&&u.z<rear-6){u.face=u.cf=Math.PI;return;}
@@ -1187,9 +1192,9 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       if(u.order==='advance'&&u.side==='P'&&(ERA_ID!=='ww'||!this.L.base)){this.march(u,tp,best,bd,dt);}
       else if(u.order==='advance'){
         if(u.type==='acar'&&inb&&u.side===this.atk){this.fire(u,tp,inb,ind,dt);const g=this.goal(u);this.moveTo(u,g[0],g[1],dt,.5);}
-        else if(best&&(bd<=tp.range+7||u.side!==this.atk)){if(bd<(tp.minRange||0))continue;this.moveTo(u,best.x,best.z,dt,1);}
+        else if(best&&(bd<=tp.range+7||u.side!==this.atk)){if(bd<(tp.minRange||0))continue;if(tp.melee&&bd<12&&!this.L.base)this.join(u,tp,best,bd,dt,1);else this.moveTo(u,best.x,best.z,dt,1);}
         else if(u.side===this.atk){if(u.side==='P'&&LINEF[u.type]&&this.ahead(u)){u.face=u.cf=Math.PI;}else{const g=this.goal(u);this.moveTo(u,g[0],g[1],dt,Math.min(1,4.5/tp.speed));}}
-      }else if(tp.melee&&best&&bd<13&&u.trig===undefined&&Math.hypot(best.x-u.post.x,best.z-u.post.z)<18){this.moveTo(u,best.x,best.z,dt,1.05);
+      }else if(tp.melee&&best&&bd<13&&u.trig===undefined&&Math.hypot(best.x-u.post.x,best.z-u.post.z)<18){if(!this.L.base)this.join(u,tp,best,bd,dt,1.05);else this.moveTo(u,best.x,best.z,dt,1.05);
       }else if(!u.dug&&!u.tr&&u.type!=='arty'&&u.trig===undefined&&!u.follow){
         if(Math.hypot(u.x-u.post.x,u.z-u.post.z)>1.2)this.moveTo(u,u.post.x,u.post.z,dt,1);
         else u.face=u.cf;
