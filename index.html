@@ -1419,11 +1419,13 @@ let NAME0=null,FAC=null;
    and harder late: CASUAL=1 node tools/balance/camp.cjs. Good orders are what tips it. */
 const COST={ww:{arty:75,tank:90,stug:130,rocket:20},rome:{sapper:35,bunker:70,mortar:30},med:{rifle:18,bunker:70,mortar:30},nap:{mortar:40}};
 const EXTRA={rifle:1,assault:1,para:1,cav:1,sapper:1,flame:1,tank:1,acar:1,rocket:1};
-const LEVELK={ww:[1.29,0.353,1.01,0.78,2.19,0.66,0.31,1.36,1.16,1.707,0.49,1.11,1.34,1.18,1.34],rome:[0.5,0.33,0.7,0.659,0.32,0.34,0.03,0.78,0.32,0.703,0.114,0.627,0.267,0.03,0.581],med:[0.16,0.64,0.24,0.237,0.44,0.133,0.58,0.44,0.56,0.46,0.195,0.19,0.158,0.172,0.28],nap:[0.26,0.48,0.88,0.33,0.43,0.165,0.74,0.68,0.48,0.68,0.098,0.194,0.114,0.26,0.517]};
+const LEVELK={ww:[1.29,0.36,1.01,0.78,2.19,0.66,0.31,1.36,1.16,1.707,0.49,1.11,1.34,1.18,1.34],rome:[0.5,0.33,0.7,0.659,0.32,0.34,0.03,0.78,0.32,0.703,0.114,0.627,0.267,0.03,0.581],med:[0.135,0.64,0.24,0.237,0.44,0.133,0.58,0.44,0.56,0.46,0.165,0.19,0.158,0.172,0.28],nap:[0.26,0.48,0.88,0.33,0.43,0.165,0.74,0.68,0.48,0.68,0.098,0.194,0.114,0.26,0.517]};
 /* night alarms: a small garrison caught asleep, so less of everything */
 const SMALL={med:13,nap:13};
 const MONEY=(i,g)=>Math.round((300+42*i+(g?90:0))/10)*10,CAP=(i,g)=>12+Math.round(i*1.2)+(g?3:0);
-function balance(e){for(const k in COST[e]||{})if(T[k])T[k].cost=COST[e][k];const K=LEVELK[e];if(!K)return;LEVELS.forEach((L,i)=>{const x=K[i]||1,d=x<1;if(L.s0===undefined)L.s0=L.supply;const sm=SMALL[e]===i+1;L.supply=sm?430:MONEY(i,L.grand);L.cap=sm?16:CAP(i,L.grand);if(L.boss==='gustav'&&e==='ww'){L.supply+=150;L.cap+=5;}/* a harder battle means steadier enemies first and only a few more of them */L.eh=d?Math.min(2.1,Math.pow(x,-.32)):Math.max(.4,Math.pow(x,-.42));L.ed=d?Math.min(1.3,Math.pow(x,-.08)):Math.max(.35,Math.pow(x,-.42));L.em=d?Math.min(2.7,Math.pow(x,-.32)):1;});}
+/* battles that stay easy however tough the enemy is get a tighter purse instead */
+const PURSE={rome:{14:.92}};
+function balance(e){for(const k in COST[e]||{})if(T[k])T[k].cost=COST[e][k];const K=LEVELK[e];if(!K)return;LEVELS.forEach((L,i)=>{const x=K[i]||1,d=x<1;if(L.s0===undefined)L.s0=L.supply;const sm=SMALL[e]===i+1;L.supply=sm?430:Math.round(MONEY(i,L.grand)*((PURSE[e]||{})[i+1]||1)/5)*5;L.cap=sm?16:CAP(i,L.grand);if(L.boss==='gustav'&&e==='ww'){L.supply+=150;L.cap+=5;}/* a harder battle means steadier enemies first and only a few more of them */L.eh=d?Math.min(2.1,Math.pow(x,-.32)):Math.max(.4,Math.pow(x,-.42));L.ed=d?Math.min(1.3,Math.pow(x,-.08)):Math.max(.35,Math.pow(x,-.42));L.em=d?Math.min(2.7,Math.pow(x,-.32)):1;});}
 function setEra(e){setEra1(e);balance(ERA_ID);}
 function setEra1(e){
   if(!RAD0)RAD0=Object.assign({},RAD);for(const k in RAD0)RAD[k]=RAD0[k];if(e==='sea')Object.assign(RAD,RADS);
