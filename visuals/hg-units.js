@@ -101,9 +101,11 @@ H.squad=(u,v,dt,A)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.max
  const mel=u.firing&&u.tgt&&(k==='rifle')&&(()=>{const e=A.by.get(u.tgt);return e&&Math.hypot(e.x-u.x,e.z-u.z)<4.4;})(),T0=A.clock,low=tr?.42:0;let vr=-1,vol=false;if(u.firing&&!u.moving&&!mel&&(k==='rifle'||k==='assault')){vr=Math.floor(T0*(k==='rifle'?.85:1.5)+u.id*.37)%2;if(v.vr!==vr){v.vr=vr;vol=true;}}else v.vr=-1;
  const svx=Math.hypot(v.svx,v.svz)<.06?0:v.svx,svz=svx===0&&Math.hypot(v.svx,v.svz)<.06?0:v.svz,P=pool(key(k,u.side)),c=Math.cos(rot),s=Math.sin(rot);
  const nr=nearR(u);for(let i=0;i<show;i++){const m=men[i],p=A.slot(u,v,i,show,rot,tr),jx=tr?0:m.jx,jz=tr?0:m.jz,tx=p[0]+jx*c+jz*s,tz=p[1]-jx*s+jz*c;if(!knock(m,nr,dt,tr||u.form==='square'))steer(m,tx,tz,svx,svz,face,dt,{w:4.6,a:13,mt:.7,tr:7,tm:6.5});
-  const front=i<v.cols,an=m.an;let rate=1;m.hit=Math.max(0,m.hit-dt);
+  const front=i<v.cols,an=m.an,chq=H.cheerK?H.cheerK(u):0;let rate=1;m.hit=Math.max(0,m.hit-dt);
   if(downed(m,'idle')){}else if(m.sp>(an.c==='run'?2.5:3.0)){an.play('run',.22,an.c==='walk'?an.t*.6:m.lag);rate=m.sp/RS*clips.run[1]/clips.run[2];}
   else if(m.sp>(an.c==='walk'?.20:.42)){an.play('walk',.2,an.c==='run'?an.t*1.6:m.lag*1.2);rate=Math.max(.35,m.sp/WS*clips.walk[1]/clips.walk[2]);}
+  else if(chq>.12&&!u.firing&&m.lag<.93){an.play('cheer',.22,m.lag*1.7);rate=.85+m.lag*.4;}
+  else if(m.hit>.5&&!u.firing&&!tr){if(an.c!=='hit')an.play('hit',.08,0,true);}
   else if(mel){an.play('stab',.16,m.lag);rate=1.15+m.lag*.3;}
   else if(k==='crew'){an.play(i===0||u.firing?'work':'idle2',.35,m.lag*6);}
   else if(k==='sapper'&&u.firing)an.play('throw',.2,m.lag);
@@ -111,7 +113,7 @@ H.squad=(u,v,dt,A)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.max
    if(m.shot>0&&(m.shot-=dt)<=0){m.shot=0;m.f=1;m.rl=k==='rifle'?.5+m.lag*.25:0;if(A.muz&&Math.random()<.8)A.muz(m.x+Math.sin(face)*1.05*SC+Math.cos(face)*.1,A.gy(m.x,m.z)-low+(kn?1.02:1.42)*SC,m.z+Math.cos(face)*1.05*SC-Math.sin(face)*.1,face,k);}
    if(m.rl>0&&(m.rl-=dt)<=0&&!kn&&k==='rifle')an.play('reload',.18,.15,true);if(!(an.c==='reload'&&!an.done()))an.play(act,.22,m.lag);}
   else if(an.c!=='idle2'||an.t>6+m.lag*6){const go=m.idl<.16&&k!=='flame'?'idle2':'idle';if(an.c!==go&&(an.c!=='idle'||an.t>8)){an.play(go,.35,m.lag*5);m.idl=Math.random();}else if(an.c==='idle'&&an.t>9){m.idl=Math.random();an.t=0;}}
-  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*7);const chq=H.cheerK?H.cheerK(u):0,y=A.gy(m.x,m.z)-low+(m.kd>0?m.ky:0)+(chq>0&&m.sp<.8?Math.abs(Math.sin(performance.now()*.0075+m.lag*6))*.3*chq:0),gain=m.sp>.3?cl(m.sp*.025,0,.10):0,lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,setT(u.side,k,m.tn),gain-m.f*.07+(m.hit>0?-.18*m.hit:0));
+  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*7);const y=A.gy(m.x,m.z)-low+(m.kd>0?m.ky:0)+(chq>0&&m.sp<.8?Math.abs(Math.sin(performance.now()*.006+m.lag*6))*.10*chq:0),gain=m.sp>.3?cl(m.sp*.025,0,.10):0,lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,setT(u.side,k,m.tn),gain-m.f*.07+(m.hit>0?-.18*m.hit:0));
   if(i===0&&v.flag&&!u.rout&&!tr)H.flags.push([m.x,y,m.z,m.yaw,u.side]);}};
 /* ---------- Roman, medieval and Napoleonic foot ----------
    E: {k: mesh, fam: how he fights, hue: team colour, flag, vol: seconds between volleys on the battle clock, q: where this company is in its volley} */
@@ -119,11 +121,11 @@ const FAM={shield:['sidle','swalk','srun'],jav:['jidle','jwalk','jrun'],bow:['bi
 H.foot=(u,v,dt,A,E)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.max*n)),rot=v.rot,men=v.men||(v.men=[]);while(men.length<n){const m=man(men.length);m.an=new Anim(eclips);m.an.c=FAM[E.fam][0];men.push(m);}
  if(v.px===undefined||Math.hypot(u.x-v.px,u.z-v.pz)>5){v.svx=v.svz=0;}else if(dt>0){const a=Math.min(1,dt*10);v.svx+=((u.x-v.px)/dt-v.svx)*a;v.svz+=((u.z-v.pz)/dt-v.svz)*a;}v.px=u.x;v.pz=u.z;
  if(show<v.shown)for(let i=show;i<v.shown;i++)H.fell(men[i],u,'foot',A,v,E);v.shown=show;const fir=u.firing&&!u.moving,quiet=Math.hypot(v.svx,v.svz)<.06,svx=quiet?0:v.svx,svz=quiet?0:v.svz,P=pool(E.k),c=Math.cos(rot),s=Math.sin(rot),F=FAM[E.fam],base=tint0.copy(eHue(E.hue)),loose=E.fam==='jav'||E.k.includes('skirm');if(v.fz===undefined||v.fzn!==n){v.fzn=n;v.fz=-1e9;for(const p of v.slots)v.fz=Math.max(v.fz,p[1]);}
- const T0=A.clock,ch=H.cheerK?H.cheerK(u):0,nr=nearR(u);for(let i=0;i<show;i++){const m=men[i],p=A.slot(u,v,i,show,rot,null),k=loose?1.6:.55,jx=m.jx*k,jz=m.jz*k;if(!knock(m,nr,dt,u.form==='square'))steer(m,p[0]+jx*c+jz*s,p[1]-jx*s+jz*c,svx,svz,rot,dt,{w:4.6,a:13,mt:.7,tr:7,tm:6.5});
+ const wall=u.tr&&!u.moving?{w:u.tr}:null;const T0=A.clock,ch=H.cheerK?H.cheerK(u):0,nr=nearR(u);for(let i=0;i<show;i++){const m=men[i],p=A.slot(u,v,i,show,rot,wall),k=wall?.18:loose?1.6:.55,jx=m.jx*k,jz=m.jz*k;if(!knock(m,nr,dt,u.form==='square'))steer(m,p[0]+jx*c+jz*s,p[1]-jx*s+jz*c,svx,svz,rot,dt,{w:4.6,a:13,mt:.7,tr:7,tm:6.5});
   const an=m.an,front=Math.abs(v.slots[i][1]-v.fz)<.2,bearer=E.flag&&i===0;let rate=1;m.hit=Math.max(0,m.hit-dt);
   if(downed(m,F[0])){}else if(m.sp>(an.c===F[2]?2.5:3.0)){an.play(F[2],.22,m.lag);const K=eclips[F[2]],st=F[2]==='run'?RS:2.75*SC;rate=m.sp/st*K[1]/K[2];}
   else if(m.sp>(an.c===F[1]?.20:.42)){an.play(F[1],.2,m.lag*1.2);const K=eclips[F[1]],st=F[1]==='walk'?WS:1.38*SC;rate=Math.max(.35,m.sp/st*K[1]/K[2]);}
-  else if(ch>.15&&!bearer&&(E.fam==='shield'||E.fam==='jav')){const id=E.fam==='jav'?'jthrow':'scut';if(an.c!==id||an.done())an.play(id,.14,m.lag*.2,true);rate=.9+m.lag*.3;}
+  else if(ch>.12&&!bearer&&!fir&&m.lag<.94){an.play('cheer',.22,m.lag*1.7);rate=.85+m.lag*.4;}
   else if(bearer||!fir){const id=F[0];if(E.fam==='crew')an.play(i%2?'work':'idle2',.35,m.lag*6);else{an.play(id,.35,m.lag*5);}}
   else if(E.fam==='shield'){const act=front||i<7||m.lag>.7;if(!act)an.play('sidle',.25,m.lag*2);else if(an.c==='sslash'||an.c==='scut'){if(an.t*eclips[an.c][2]>=eclips[an.c][1]-1)an.play(Math.random()<.5?'sidle':an.c==='sslash'?'scut':'sslash',.18,0,true);}else if(an.c!=='sidle')an.play('sidle',.2,m.lag);else if((m.w=(m.w===undefined?m.lag*.8:m.w)-dt)<=0){m.w=.25+Math.random()*.9;an.play(Math.random()<.55?'sslash':'scut',.14,0,true);rate=1.1+m.lag*.3;}if(an.once)rate=1.1+m.lag*.25;}
   else if(E.fam==='jav'){if(an.c==='jthrow'){if(an.done())an.play('jidle',.25,m.lag);}else{if(an.c!=='jidle')an.play('jidle',.25,m.lag);if((m.w=(m.w===undefined?m.lag*2.4:m.w)-dt)<=0){m.w=3.4+Math.random()*1.6;an.play('jthrow',.2,0,true);}}}
@@ -131,15 +133,15 @@ H.foot=(u,v,dt,A,E)=>{const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.ma
   else if(E.fam==='xbow'){const q=((E.q||0)+(m.lag-.5)*.06+1)%1;an.play(q<.12||q>.62?'aim':'reload',.28,q<.12||q>.62?m.lag:0);}
   else if(E.fam==='gun'){if(E.mel)an.play('stab',.16,m.lag);else{const q=loose?((T0+m.lag*3.6)%3.6)/3.6:((E.q||0)+(m.lag-.5)*.05+1)%1,up=q<.10||q>.74;if(up&&q<.1&&m.lq>.5)m.f=1;m.lq=q;an.play(up?(front&&!loose?'kaim':'aim'):'reload',.26,up?m.lag:.1);}}
   else if(E.fam==='crew')an.play(i===0||m.lag>.3?'work':'idle2',.35,m.lag*6);
-  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*6);const y=A.gy(m.x,m.z)+(m.kd>0?m.ky:0)+(ch>0&&m.sp<.8&&!(m.kd>0)?Math.abs(Math.sin(performance.now()*.0075+m.lag*6))*.34*ch:0),lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,tint.copy(base).multiplyScalar(m.tn),(m.sp>.3?cl(m.sp*.025,0,.10):0)-m.f*.07+(m.hit>0?-.18*m.hit:0));
+  an.tick(dt,rate);m.f=Math.max(0,m.f-dt*6);const y=A.gy(m.x,m.z)+(m.kd>0?m.ky:0)+(ch>0&&m.sp<.8&&!(m.kd>0)?Math.abs(Math.sin(performance.now()*.006+m.lag*6))*.10*ch:0),lq=lod(m.x,y,m.z);shade(m.x,y,m.z,.62*SC);P.put(lq,m.x,y,m.z,m.yaw,an.pose(),SC*m.s,tint.copy(base).multiplyScalar(m.tn),(m.sp>.3?cl(m.sp*.025,0,.10):0)-m.f*.07+(m.hit>0?-.18*m.hit:0));
   if(bearer&&!u.rout)H.flags.push([m.x,y,m.z,m.yaw,u.side]);if(A.torch&&i===(E.flag?1:0)&&E.fam!=='crew')A.torch(m.x-Math.cos(m.yaw)*.34,y,m.z+Math.sin(m.yaw)*.34);}};
 H.fellAll=(u,v,A,E)=>{if(!v.men)return;if(u.type==='cav'){for(let i=0;i<v.shown;i++)H.fellHorse(u,v,i,A,E);return;}for(let i=0;i<v.shown;i++)H.fell(v.men[i],u,'foot',A,v,E);};
 const tint0=new T.Color();
 H.hitSquad=(v)=>{if(!v||!v.men)return;const n=v.shown||1;for(let k=0;k<2;k++){const m=v.men[Math.random()*n|0];if(m)m.hit=1;}};
 /** a man goes down where he stood: a falling clip, then the body stays a while and sinks */
-H.fell=(m,u,k,A,v,E)=>{if(!m||isNaN(m.x))return;const a=new Anim(E?eclips:clips);a.c='die'+(Math.random()*4|0);if(a.set[m.an.c]){a.p=m.an.c;a.pt=m.an.t;a.b=1;a.bd=.16;}a.t=.06;a.once=true;const q=H.tramp[u.id],th=q&&performance.now()-q.t<600?q:null,tf=th?3+Math.random()*4.5:0;corpses.push({kv:th?2.4+Math.random()*2.6:0,ky:0,x:m.x,z:m.z,vx:th?th.hx*tf+(Math.random()-.5)*3:m.vx*.6,vz:th?th.hz*tf+(Math.random()-.5)*3:m.vz*.6,yaw:m.yaw+(Math.random()-.5)*.5,an:a,k:E?E.k:key(k,u.side),hue:E&&E.hue,side:u.side,kind:k,s:m.s,tn:m.tn*.92,t:0,life:26+Math.random()*16});if(corpses.length>(H.coarse?60:170))corpses.shift();m.x=NaN;};
+H.fell=(m,u,k,A,v,E)=>{if(!m||isNaN(m.x))return;const a=new Anim(E?eclips:clips);a.c='die'+(Math.random()*4|0);if(a.set[m.an.c]){a.p=m.an.c;a.pt=m.an.t;a.b=1;a.bd=.16;}a.t=.06;a.once=true;const q=H.tramp[u.id],th=q&&performance.now()-q.t<600?q:null,tf=th?3+Math.random()*4.5:0;corpses.push({kv:th?2.4+Math.random()*2.6:0,ky:0,x:m.x,z:m.z,vx:th?th.hx*tf+(Math.random()-.5)*3:m.vx*.6,vz:th?th.hz*tf+(Math.random()-.5)*3:m.vz*.6,yaw:m.yaw+(Math.random()-.5)*.5,an:a,k:E?E.k:key(k,u.side),hue:E&&E.hue,side:u.side,kind:k,s:m.s,tn:m.tn*.92,t:0,life:H.coarse?26+Math.random()*16:70+Math.random()*40});if(corpses.length>(H.coarse?60:230))corpses.shift();m.x=NaN;};
 /* ---------- cavalry ---------- */
-H.fellHorse=(u,v,i,A,E)=>{const m=v.men[i];if(!m||isNaN(m.x))return;const a=new Anim(hclips);a.c='die';a.p=m.an.c;a.pt=m.an.t;a.b=1;a.bd=.2;a.once=true;corpses.push({horse:1,x:m.x,z:m.z,vx:m.vx*.7,vz:m.vz*.7,yaw:m.yaw,an:a,s:m.s,coat:COAT[(u.id+i)%5],tn:m.tn,t:0,life:30});H.fell({...m,an:new Anim(E?eclips:clips),x:m.x+Math.cos(m.yaw)*.8,z:m.z-Math.sin(m.yaw)*.8},u,'cav',A,v,E);m.x=NaN;};
+H.fellHorse=(u,v,i,A,E)=>{const m=v.men[i];if(!m||isNaN(m.x))return;const a=new Anim(hclips);a.c='die';a.p=m.an.c;a.pt=m.an.t;a.b=1;a.bd=.2;a.once=true;corpses.push({horse:1,x:m.x,z:m.z,vx:m.vx*.7,vz:m.vz*.7,yaw:m.yaw,an:a,s:m.s,coat:COAT[(u.id+i)%5],tn:m.tn,t:0,life:H.coarse?30:95});H.fell({...m,an:new Anim(E?eclips:clips),x:m.x+Math.cos(m.yaw)*.8,z:m.z-Math.sin(m.yaw)*.8},u,'cav',A,v,E);m.x=NaN;};
 H.horse=(u,v,dt,A,E)=>{horseP=horseP||new Pool(mesh.horse,hT,260);const n=v.slots.length,show=Math.max(1,Math.ceil(u.hp/u.max*n)),rot=v.rot,men=v.men||(v.men=[]);while(men.length<n)men.push(man(0,true));
  if(v.px===undefined||Math.hypot(u.x-v.px,u.z-v.pz)>6){v.svx=v.svz=0;}else if(dt>0){const a=Math.min(1,dt*8);v.svx+=((u.x-v.px)/dt-v.svx)*a;v.svz+=((u.z-v.pz)/dt-v.svz)*a;}v.px=u.x;v.pz=u.z;
  if(show<v.shown)for(let i=show;i<v.shown;i++)H.fellHorse(u,v,i,A,E);v.shown=show;

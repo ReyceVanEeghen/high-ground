@@ -4,7 +4,7 @@
 const G={};const geo=(k,f)=>G[k]||(G[k]=(()=>{const b=H.builder();f(b);return b.geo();})());
 const IRON=0x8e969c,DARK=0x4a5054,WOOD=0x9a7048,GOLD=0xd8a640;
 const make={
- arrow:b=>{b.box('planks',0xd8b98c,.03,.03,.72,0,0,0);b.box('paint',0x6a7074,.05,.022,.1,0,0,.38);b.box('cloth',0xf1ead8,.1,.01,.16,0,0,-.28);b.box('cloth',0xf1ead8,.01,.1,.16,0,0,-.28);},
+ arrow:b=>{b.box('planks',0xa98a60,.022,.022,.74,0,0,0);b.box('paint',0x5a6064,.036,.018,.09,0,0,.38);b.box('cloth',0xb9ab8c,.062,.007,.13,0,0,-.29);b.box('cloth',0x8a7a5c,.007,.062,.13,0,0,-.29);},
  scutum:b=>{for(let i=0;i<5;i++){const a=(i-2)*.24;b.box('paint',0xffffff,.17,.05,1.15,Math.sin(a)*.72,.05+(Math.cos(a)-.88)*.62,0,0,0,-a);}b.cyl('plate',GOLD,.13,.09,.09,10,0,.17,0);b.box('plate',GOLD,.05,.03,.9,0,.16,0);},
  round:b=>{b.cyl('paint',0xffffff,.44,.42,.06,14,0,.05,0);b.cyl('plate',IRON,.13,.06,.1,10,0,.12,0);b.cyl('plate',IRON,.46,.46,.03,14,0,.03,0,0,0,0,.3,false);},
  kite:b=>{b.box('paint',0xffffff,.62,.05,.62,0,.05,-.2);b.box('paint',0xffffff,.46,.05,.3,0,.05,.24);b.box('paint',0xffffff,.24,.05,.24,0,.05,.48);b.box('paint',0xf4efe0,.12,.02,1.1,0,.085,.05);b.box('paint',0xf4efe0,.56,.02,.12,0,.085,-.14);},
@@ -24,7 +24,7 @@ const put=(k,n,x,y,z,yaw,pitch,roll,s,tint)=>{const q=pool(k,n);o.position.set(x
 /** every pool this era can use exists before the battle starts, so nothing is compiled or allocated in the middle of one */
 H.litterReset=era=>{for(const k in P){P[k].i=P[k].c=1;P[k].m.count=1;}pool('arrow',low?160:520);for(const a of KIT[era]||[])pool(a[0],low?30:90);};
 /** an arrow that has landed: buried a hand deep, at the angle it came down */
-H.stick=(x,y,z,dx,dy,dz)=>{const h=Math.hypot(dx,dz)||1;put('arrow',low?160:520,x,y+.2,z,Math.atan2(dx,dz)+(R()-.5)*.2,-Math.atan2(dy,h)*.9+(R()-.5)*.24,0,1.12,0);};
+H.stick=(x,y,z,dx,dy,dz)=>{const h=Math.hypot(dx,dz)||1;put('arrow',low?160:520,x,y+.2,z,Math.atan2(dx,dz)+(R()-.5)*.2,-Math.atan2(dy,h)*.9+(R()-.5)*.3,0,.92+R()*.16,0);};
 const drop=(x,z,side)=>{const L=KIT[H.era0]||KIT.ww;let a=L[R()*L.length|0];if(a.length===3&&!a[side==='P'?1:2])a=L[L.length-1-(R()*2|0)];const c=a.length===3?a[side==='P'?1:2]:0;put(a[0],low?30:90,x,H.height(x,z)+.02,z,R()*6.283,(R()-.5)*.2,(R()-.5)*.24,1.14,c||0xffffff);};
 const f0=H.fell;H.fell=function(m,u){if(m&&!isNaN(m.x)&&u){const n=R()<.62?1:R()<.4?2:0;for(let i=0;i<n;i++){const a=R()*6.283,d=.5+R()*.9;drop(m.x+Math.cos(a)*d,m.z+Math.sin(a)*d,u.side);}}return f0.apply(this,arguments);};
 /* wear: marching feet and hooves tread the grass into a track; a line that stands and fights churns the ground under it */
