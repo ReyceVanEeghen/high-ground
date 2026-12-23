@@ -121,6 +121,11 @@ def bascinet(visor=False):
             lathe([(.86,.01),(.98,-.022),(1.22,-.044),(1.64,-.060),(2.08,-.082),(2.40,-.135),(2.36,-.142)],(0,ty-.20,cz-.045),hx*1.0,hz*.84,'hessian',MAIL,'neck_01',0,26)]
 def hood(team=1): return [lathe([(.02,.128),(.28,.125),(.50,.118),(.68,.104),(.82,.086),(.94,.058),(1.0,.035),(1.08,-.03),(1.02,-.09)],(0,ty-.085,cz-.016),hx*1.13,hz*1.14,'cloth',0xe0e0e0,'head',team,22,lambda a,i,r:(-.05*max(0,-math.cos(a))**.6+.05*max(0,math.cos(a)) if i>5 else 0),-.12),lathe([(.78,.045),(.98,.0),(1.26,-.030),(1.72,-.052),(2.14,-.082),(2.42,-.150),(2.38,-.158)],(0,ty-.20,cz-.045),hx*1.02,hz*.90,'cloth',0xe0e0e0,'spine_03',team,26)]
 def kettle(): return [lathe([(.02,.125),(.24,.121),(.46,.112),(.64,.098),(.78,.08),(.90,.054),(.97,.028),(1.0,.005),(1.26,-.014),(1.52,-.030),(1.54,-.038),(1.0,-.008)],(0,ty-.085,cz-.004),hx*1.14,hz*1.14,'paint',MET,'head',0,26),lathe([(.80,.02),(.98,-.02),(1.24,-.048),(1.62,-.066),(1.98,-.090),(2.2,-.140),(2.16,-.146)],(0,ty-.20,cz-.045),hx*1.0,hz*.86,'cloth',0x8a7a5c,'neck_01',0,24)]
+_cloak=cloak
+def cloak(*a,**k):
+    q=_cloak(*a,**k)
+    for x in q: y=x['P'][:,1]; x["P"][:,2]-=.092*np.clip((y-.95)/.12,0,1)*np.clip((1.50-y)/.07,0,1)
+    return q
 HD=[m for m in prims(sup,'SuperHero_Male')][0]
 def whisk(col,kind='full'):
     """a beard cut from the man's own jaw and swelled into hair: moustache, cheeks and chin"""
