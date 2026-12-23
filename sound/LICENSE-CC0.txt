@@ -123,3 +123,9 @@ express Statement of Purpose.
 
 
 The files in music/ are original compositions rendered by tools/sound/music.py; no third-party recordings are used in them.
+
+----------------------------------------------------------------------
+Voice sources (all CC0 1.0, no credit required, listed for the record)
+- man*, fallen*, and the voices inside charge*/cheer*: Warfork player voices (Team Forbidden, "warfork_assets_cc0.txt") and "80 CC0 creature SFX" (human takes)
+- say_*: Kenney "Voiceover Pack" male war lines (voice: Jeffrey M. Smith), kenney.nl
+Built by tools/sound/voices.py
