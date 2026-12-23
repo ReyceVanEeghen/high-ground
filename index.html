@@ -696,8 +696,10 @@ class Battle{
     this.role=L.mode;this.atk=L.mode==='attack'?'P':'E';this.supply=L.supply;this.es=L.es0||0;this.gT=12;this.smokes=[];this.pits=[];for(const q of L.epits||[])this.pits.push({id:this.nid++,x:q[0],z:q[1],side:'E'});for(const w of L.ewire||[])this.addTrench('E',w[0],w[1],w[2],w[3]).wire=true;this.smT=18;this.hT=30;this.phase='deploy';this.cap=0;this.result=null;this.ever=false;
     this.hqP={x:0,z:HQZ};this.hqE={x:0,z:-HQZ};this.cool={};this.orders={};this.placed=[];this.value=0;this.wi=0;this.wa=0;this.waves=[];this.kills=0;
     this.aiT=3;this.eCool=14;this.eBuy=20;this.rcd=0;this.ri=0;
-    if(L.mode==='attack'){for(const t of L.etrench||[])this.addTrench('E',t[0],t[1],t[2],t[3]);let c=.5;for(const e of L.enemy){this.snap(this.add('E',e.type,e.x,e.z,e));if(L.em>1&&EXTRA[e.type]&&(c+=(L.em-1)*1.3)>=1){c-=1;this.snap(this.add('E',e.type,e.x+(e.x<0?3.4:-3.4),e.z-3.2,{...e,x:e.x+(e.x<0?3.4:-3.4),z:e.z-3.2}));}}}
-    else{const v=L.waves;this.waves=v[Math.floor(this.rand()*v.length)].slice().sort((a,b)=>a.t-b.t);if(L.em>1){let c=.5;this.waves=this.waves.map(w=>{if(!w||!EXTRA[w.type])return w;c+=(w.n||1)*(L.em-1);const k=Math.floor(c);c-=k;return k?{...w,n:(w.n||1)+k}:w;});}}
+    if(L.mode==='attack'){for(const t of L.etrench||[])this.addTrench('E',t[0],t[1],t[2],t[3]);for(const e of L.enemy)this.snap(this.add('E',e.type,e.x,e.z,e));
+      /* a stronger enemy means extra squads, counted per arm; the last one of each arm comes understrength, so difficulty rises smoothly and never by a whole squad at a time */
+      if(L.em>1){const by={};for(const e of L.enemy)if(EXTRA[e.type])(by[e.type]=by[e.type]||[]).push(e);for(const k in by){const a=by[k];let x=a.length*(L.em-1)*1.3;for(let i=0;x>.12&&i<a.length*2;i++,x--){const e=a[(i*2+(i*2>=a.length?1-a.length%2:0))%a.length],d=e.x<0?3.4:-3.4,o={...e,x:e.x+d,z:e.z-3.2-(i>=a.length?3.2:0)},u=this.add('E',e.type,o.x,o.z,o);if(x<1)u.hp=u.max*Math.max(.3,x);this.snap(u);}}}}
+    else{const v=L.waves;this.waves=v[Math.floor(this.rand()*v.length)].slice().sort((a,b)=>a.t-b.t);if(L.em>1){const c={},last={};this.waves.forEach((w,i)=>{if(w&&EXTRA[w.type])last[w.type]=i;});this.waves=this.waves.map((w,i)=>{if(!w||!EXTRA[w.type])return w;const x=(c[w.type]||0)+(w.n||1)*(L.em-1);let k=Math.floor(x),f=0;c[w.type]=x-k;if(last[w.type]===i&&x-k>.12){f=Math.max(.3,x-k);k++;}return k?{...w,n:(w.n||1)+k,hf:f}:w;});}}
   }
   add(side,type,x,z,o={}){
     type=eraType(type);const tp=T[type];
@@ -1092,7 +1094,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     while(this.wi<this.waves.length&&this.waves[this.wi].t-this.lead(this.waves[this.wi].type)<=this.t){const w=this.waves[this.wi++];let ty=w.type,n=w.n;
       if(ty==='adapt'){const c=t=>us.filter(u=>u.alive&&u.side==='P'&&u.type===t).length;
         if(c('bunker')>=2){ty='arty';n=2;}else if(c('gunner')>=2){ty='tank';n=2;}else{ty='cav';n=3;}}
-      this.spawnWave(ty,n,w.x,ty==='arty'?null:w.route,w.z);}
+      {const i0=this.units.length;this.spawnWave(ty,n,w.x,ty==='arty'?null:w.route,w.z);if(w.hf&&this.units.length>i0){const u=this.units[this.units.length-1];if(u.side==='E'&&!T[u.type].boss)u.hp=u.max*w.hf;}}}
     for(let i=this.pending.length-1;i>=0;i--){const p=this.pending[i];if(p.t<=this.t){this.pending.splice(i,1);if(p.tid){const q=this.by.get(p.tid);if(q&&q.alive&&Math.hypot(q.x-p.x,q.z-p.z)<7.5){p.x=q.x+(p.ox||0);p.z=q.z+(p.oz||0);}}
       if(p.spawn){const sd=p.side||'P',u=this.add(sd,p.spawn,p.x,p.z);if(p.half)u.hp=u.max/2;if(sd==='P'){u.order='hold';this.placed.push(u);this.value+=T[p.spawn].cost;}else u.order='advance';this.ev.push({k:'landed',id:u.id});}else this.explode(p);}}
     const RV=L.reserves||[];while(this.ri<RV.length&&RV[this.ri].t<=this.t){const r=RV[this.ri++],c={};

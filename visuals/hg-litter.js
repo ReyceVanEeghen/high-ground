@@ -7,7 +7,10 @@ const make={
  arrow:b=>{b.box('planks',0xa98a60,.022,.022,.74,0,0,0);b.box('paint',0x5a6064,.036,.018,.09,0,0,.38);b.box('cloth',0xb9ab8c,.062,.007,.13,0,0,-.29);b.box('cloth',0x8a7a5c,.007,.062,.13,0,0,-.29);},
  scutum:b=>{for(let i=0;i<5;i++){const a=(i-2)*.24;b.box('paint',0xffffff,.17,.05,1.15,Math.sin(a)*.72,.05+(Math.cos(a)-.88)*.62,0,0,0,-a);}b.cyl('plate',GOLD,.13,.09,.09,10,0,.17,0);b.box('plate',GOLD,.05,.03,.9,0,.16,0);},
  round:b=>{b.cyl('paint',0xffffff,.44,.42,.06,14,0,.05,0);b.cyl('plate',IRON,.13,.06,.1,10,0,.12,0);b.cyl('plate',IRON,.46,.46,.03,14,0,.03,0,0,0,0,.3,false);},
- kite:b=>{b.box('paint',0xffffff,.62,.05,.62,0,.05,-.2);b.box('paint',0xffffff,.46,.05,.3,0,.05,.24);b.box('paint',0xffffff,.24,.05,.24,0,.05,.48);b.box('paint',0xf4efe0,.12,.02,1.1,0,.085,.05);b.box('paint',0xf4efe0,.56,.02,.12,0,.085,-.14);},
+ kite:b=>{const W=t=>t<.34?.30*Math.sqrt(1-Math.pow(1-t/.34,2)*.72):.30*Math.pow(1-(t-.34)/.66,.72),Y=(x)=>.12-x*x*.62,Z=t=>-.56+t*1.18,N=9;/* a curved shield lying face up: painted face, pale cross, raw wooden rim */
+  for(let k=0;k<N;k++){const t0=k/N,t1=(k+1)/N,a=W(t0),c=W(t1),z0=Z(t0),z1=Z(t1);for(let i=0;i<4;i++){const u=i/2-1,v=(i+1)/2-1;b.quad([a*u,Y(a*u),z0],[c*u,Y(c*u),z1],[c*v,Y(c*v),z1],[a*v,Y(a*v),z0],'paint',0xffffff,.3);b.quad([a*v,Y(a*v)-.02,z0],[c*v,Y(c*v)-.02,z1],[c*u,Y(c*u)-.02,z1],[a*u,Y(a*u)-.02,z0],'planks',0x7a5a3a,.8);}
+   for(const s of[-1,1]){const L=Math.hypot(c-a,z1-z0);b.box('leather',0x4a3222,.035,.05,L+.02,s*(a+c)/2,Y((a+c)/2)-.005,(z0+z1)/2,0,s*Math.atan2(c-a,z1-z0),0);}}
+  b.box('paint',0xf4efe0,.075,.012,.98,0,.124,-.03);for(const s of[-1,1])b.box('paint',0xf4efe0,.24,.012,.085,s*.135,.112,-.2,0,0,-s*.17);},
  sword:b=>{b.box('plate',0xb9c0c6,.07,.02,.72,0,.03,.12);b.box('plate',GOLD,.24,.04,.05,0,.035,-.26);b.box('leather',0x5a3a26,.05,.05,.17,0,.035,-.37);},
  spear:b=>{b.cyl('planks',WOOD,.022,.022,2.1,6,0,.03,0,Math.PI/2,0,0);b.box('plate',IRON,.08,.02,.24,0,.03,1.14);},
  helm:b=>{b.cyl('plate',IRON,.2,.17,.12,12,0,.06,0);b.cyl('plate',IRON,.17,.06,.13,12,0,.18,0);b.box('plate',GOLD,.42,.02,.42,0,.02,0);},
@@ -18,9 +21,9 @@ const make={
  tin:b=>{b.cyl('paint',0xffffff,.27,.2,.06,12,0,.03,0);b.cyl('paint',0xffffff,.19,.09,.16,12,0,.13,0);},
  pack:b=>{b.box('leather',0x4a3a26,.4,.16,.32,0,.08,0);b.box('leather',0x5c4830,.36,.07,.28,0,.19,0);b.box('leather',0x2e2418,.05,.02,.34,-.1,.235,0);b.box('leather',0x2e2418,.05,.02,.34,.1,.235,0);b.cyl('cloth',0x5a5840,.08,.08,.44,8,0,.13,-.22,0,0,Math.PI/2);}};
 /* what each army drops: [thing, colour for your side, colour for theirs] */
-const KIT={rome:[['scutum',0xb02a20,0],['round',0,0x3c6a48],['sword'],['helm'],['spear']],med:[['kite',0x2c4fa8,0xb03428],['sword'],['greathelm'],['spear']],nap:[['musket'],['shako'],['musket'],['pack']],ww:[['rifle'],['tin',0x5a6440,0x9a8660],['rifle'],['pack']]};
+const KIT={rome:[['scutum',0x9a2624,0],['round',0,0x4d7a55],['sword'],['helm'],['spear']],med:[['kite',0x2c4fa8,0x8f2a22],['sword'],['greathelm'],['spear']],nap:[['musket'],['shako'],['musket'],['pack']],ww:[['rifle'],['tin',0x8f9a78,0xc4b38c],['rifle'],['pack']]};
 const P={};let mat=null;const pool=(k,n)=>{if(P[k])return P[k];mat=mat||H.kitMat();const m=new T.InstancedMesh(geo(k,make[k]),mat,n);m.castShadow=k!=='arrow';m.receiveShadow=true;m.frustumCulled=false;m.userData.lay=1;m.setColorAt(0,col.set(0xffffff));o.position.set(0,-400,0);o.rotation.set(0,0,0);o.scale.setScalar(1);o.updateMatrix();m.setMatrixAt(0,o.matrix);m.count=1;H.x.scene.add(m);return P[k]={m,n,i:1,c:1};};
-const put=(k,n,x,y,z,yaw,pitch,roll,s,tint)=>{const q=pool(k,n);o.position.set(x,y,z);o.rotation.set(pitch,yaw,roll);o.scale.setScalar(s);o.updateMatrix();q.m.setMatrixAt(q.i,o.matrix);q.m.setColorAt(q.i,col.set(tint||0xffffff).multiplyScalar(.82+R()*.3));q.c=Math.max(q.c,q.i+1);q.m.count=q.c;q.i=q.i+1>=q.n?1:q.i+1;q.m.instanceMatrix.needsUpdate=true;q.m.instanceColor.needsUpdate=true;};
+const put=(k,n,x,y,z,yaw,pitch,roll,s,tint)=>{const q=pool(k,n);o.position.set(x,y,z);o.rotation.set(pitch,yaw,roll);o.scale.setScalar(s);o.updateMatrix();q.m.setMatrixAt(q.i,o.matrix);q.m.setColorAt(q.i,(tint&&tint!==0xffffff?col.set(tint).convertSRGBToLinear():col.set(0xffffff)).multiplyScalar(.82+R()*.3));q.c=Math.max(q.c,q.i+1);q.m.count=q.c;q.i=q.i+1>=q.n?1:q.i+1;q.m.instanceMatrix.needsUpdate=true;q.m.instanceColor.needsUpdate=true;};
 /** every pool this era can use exists before the battle starts, so nothing is compiled or allocated in the middle of one */
 H.litterReset=era=>{for(const k in P){P[k].i=P[k].c=1;P[k].m.count=1;}pool('arrow',low?160:520);for(const a of KIT[era]||[])pool(a[0],low?30:90);};
 /** an arrow that has landed: buried a hand deep, at the angle it came down */
