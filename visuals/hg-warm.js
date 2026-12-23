@@ -21,7 +21,8 @@ H.warmGL=r=>{R=r;gl=r.getContext();if(!gl.createProgram||H.noWarm)return;ext=gl.
  gl.deleteProgram=p=>{if(p&&p.e){p.e.used=false;p.e=null;}};
  gl.getProgramParameter=(p,k)=>p.dry&&(k===gl.ACTIVE_UNIFORMS||k===gl.ACTIVE_ATTRIBUTES)?0:raw.getProgramParameter(p.e.p,k);
  for(const k of['getProgramInfoLog','getActiveUniform','getActiveAttrib','getUniformLocation','getAttribLocation'])gl[k]=(p,a)=>raw[k](p.e.p,a);
- gl.useProgram=p=>{if(!dry)raw.useProgram(p?p.e.p:null);};
+ /* in the rehearsal a program that already exists must really be bound: three.js uploads its new light and exposure values then, and never sends them again */
+ gl.useProgram=p=>{if(!dry||(p&&!p.dry))raw.useProgram(p?p.e.p:null);};
  for(const k of['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'])if(raw[k])gl[k]=(...a)=>{if(!dry)raw[k](...a);};
 };
 /* one small example of everything a battle can throw up later: bars, labels, rings, tracers, sparks, debris */
