@@ -33,11 +33,12 @@ K.fog_pars_fragment='#ifdef USE_FOG\nvarying vec3 vFogV;\n'+COM+'\n#endif';K.fog
 K.lights_fragment_begin=K.lights_fragment_begin.replace('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );','getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );directLight.color*=hgCl;').replace('IncidentLight directLight;','IncidentLight directLight;\nfloat hgCl=hgCloudSh((hgCam*vec4(-vViewPosition,1.)).xyz);');
 K.lights_pars_begin=K.lights_pars_begin+COM+'uniform vec3 hgAC[6];\nvec3 hgAmb(vec3 n){vec3 q=n*n;return q.x*(n.x>0.?hgAC[0]:hgAC[1])+q.y*(n.y>0.?hgAC[2]:hgAC[3])+q.z*(n.z>0.?hgAC[4]:hgAC[5]);}\n';
 K.lights_fragment_maps=K.lights_fragment_maps.replace(/getLightProbeIndirectIrradiance\(\s*geometry,\s*maxMipLevel\s*\)/,'(PI*envMapIntensity*hgAmb(inverseTransformDirection(geometry.normal,viewMatrix)))').replace(/radiance \+= getLightProbeIndirectRadiance\(([^;]*)\);/,(m,a)=>'\n#ifdef HG_CHEAP\nif(material.specularRoughness>.36)radiance+=envMapIntensity*hgAmb(inverseTransformDirection(reflect(-geometry.viewDir,geometry.normal),viewMatrix));else\n#endif\n'+m);
-{const k='shadowmap_pars_fragment',c=K[k],a=c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),b=c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(a>0&&b>a)K[k]=c.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
+{const k='shadowmap_pars_fragment',c=K[k],a=c.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),b=c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(a>0&&b>a)K[k]=(c.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
 vec2 txs=vec2(1.)/shadowMapSize;float an=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float ca=cos(an),sa=sin(an);mat2 rm=mat2(ca,sa,-sa,ca)*shadowRadius;float z=shadowCoord.z;vec2 u0=shadowCoord.xy;
 #define HGT(x,y) texture2DCompare(shadowMap,u0+rm*vec2(x,y)*txs,z)
-shadow=(HGT(.30,.12)+HGT(-.42,.36)+HGT(.06,-.62)+HGT(.70,-.30)+HGT(-.78,-.28)+HGT(.34,.82)+HGT(-.42,.94)+HGT(.98,.42))*.125;
-`+c.slice(b);}
+shadow=HGT(-.42,.36)+HGT(.06,-.62)+HGT(.70,-.30)+HGT(.34,.82);
+if(hgLow>.1)shadow*=.25;else shadow=(shadow+HGT(.30,.12)+HGT(-.78,-.28)+HGT(-.42,.94)+HGT(.98,.42))*.125;
+`+c.slice(b)).replace('#ifdef USE_SHADOWMAP','#ifdef USE_SHADOWMAP\nuniform float hgLow;');if(K[k].indexOf('uniform float hgLow')<0)console.error('shadow chunk');}
 const inj=H.inj=s=>{for(const k in U)if(!s.uniforms[k])s.uniforms[k]=U[k];};
 T.Material.prototype.onBeforeCompile=function(s){inj(s);};let key0=0;
 /* a level's seed: campaign battles are numbered, Base Battle maps are named */
@@ -78,7 +79,7 @@ const un=H.un=b=>{const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.len
 const geo=H.geo=m=>{const g=new T.BufferGeometry(),p=new Int16Array(un(m.p)),P=new Float32Array(p.length);for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++)P[i+k]=p[i+k]/32767*m.s[k]+m.c[k];g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(un(m.q)),3,true));g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(un(m.u)),2,true));
  if(m.uf)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(un(m.u)),2));if(m.l){const a=new Uint8Array(un(m.l));g.setAttribute('aL',new T.BufferAttribute(Float32Array.from(a,x=>x-1),1));}if(m.k)g.setAttribute('color',new T.BufferAttribute(new Uint8Array(un(m.k)),m.kn,true));if(m.si){g.setAttribute('sI',new T.BufferAttribute(new Uint8Array(un(m.si)),4));g.setAttribute('sW',new T.BufferAttribute(new Uint8Array(un(m.sw)),4,true));}g.setIndex(new T.BufferAttribute(m.w?new Uint32Array(un(m.i)):new Uint16Array(un(m.i)),1));return g;};
 const texI=H.texI=(i,srgb,rep)=>{const t=new T.Texture(i);t.flipY=false;t.encoding=srgb?T.sRGBEncoding:T.LinearEncoding;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t;};
-const arr=(list,S)=>{const d=new Uint8Array(S*S*4*list.length);list.forEach((p,i)=>d.set(p,S*S*4*i));const t=new T.DataTexture2DArray(d,S,S,list.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=coarse?2:8;t.needsUpdate=true;return t;};
+const arr=(list,S)=>{const d=new Uint8Array(S*S*4*list.length);list.forEach((p,i)=>d.set(p,S*S*4*i));const t=new T.DataTexture2DArray(d,S,S,list.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=coarse?2:4;t.needsUpdate=true;return t;};
 H.base=base;const PARTS=['land','kit','units','veh'],tex={ground:{},tree:{}};H.tex=tex;
 H.begin=cb=>{let left=PARTS.length;const fail=()=>{try{sessionStorage.setItem('hg-classic','1');}catch(e){}location.reload();};
  H._got=()=>{H.prog=PARTS.filter(p=>H.art[p]).length/PARTS.length*.8;if(H.prog>=.79&&!H._dec){H._dec=1;decode().then(()=>{H.ready=true;H.prog=1;cb();}).catch(e=>{console.error('HGV art failed',e);fail();});}};H.prog=0;
@@ -142,10 +143,13 @@ function control(Lv,X){const W=coarse?640:1024,Hh=Math.round(W*GZ/GX),a=new Uint
 const TFRAG=`
 uniform sampler2DArray hgGA,hgGN;uniform float hgNt,hgZo;uniform sampler2D hgC0,hgC1,hgMk,hgZn;uniform vec4 hgBox;uniform vec3 hgTint[8];uniform vec4 hgLp[8];uniform vec3 hgFar;uniform vec4 hgTm;varying vec3 vW,vWN;
 vec3 hgWN;float hgRo,hgAO;
+/* the usual, level-ground case: the graphics card picks the detail level itself, which is far cheaper. A layer only starts to show above the weight at which it starts to be read, so nothing is seen at the seams */
+void hgLayQ(int i,vec2 p,float bs,float f,out vec4 a,out vec3 n){float s=hgLp[i].x;vec3 u=vec3(p*s,float(i));vec3 v=vec3(mat2(.8,-.6,.6,.8)*p*s*.29+.37,float(i));
+ vec4 A=texture(hgGA,u,bs),D=texture(hgGA,v,bs);a=vec4(mix(A.rgb,sqrt(A.rgb*D.rgb)*.45+D.rgb*.55,f),mix(A.a,D.a,f*.6));vec3 N=texture(hgGN,f>.40?v:u,bs).rgb;n=vec3(mix(vec2(.5),N.rg,f>.40?1.:.86),N.b);}
 void hgLay(int i,vec2 p,vec2 dx,vec2 dy,float f,out vec4 a,out vec3 n){float s=hgLp[i].x;vec3 u=vec3(p*s,float(i));mat2 m=mat2(.8,-.6,.6,.8);vec3 v=vec3(m*p*s*.29+.37,float(i));
  vec4 A=textureGrad(hgGA,u,dx*s,dy*s),D=textureGrad(hgGA,v,m*dx*s*.29,m*dy*s*.29);a=vec4(mix(A.rgb,sqrt(A.rgb*D.rgb)*.45+D.rgb*.55,f),mix(A.a,D.a,f*.6));n=f>.44?textureGrad(hgGN,v,m*dx*s*.29,m*dy*s*.29).rgb:mix(textureGrad(hgGN,u,dx*s,dy*s).rgb,textureGrad(hgGN,v,m*dx*s*.29,m*dy*s*.29).rgb,f*.75);}
 vec3 hgSplat(){vec2 p=vW.xz,uv=(p-hgBox.xy)*hgBox.zw;float ib=step(0.,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));vec2 e=min(uv,1.-uv);float ed=clamp(min(e.x,e.y)*9.,0.,1.)*ib;float dist=length(vW-cameraPosition);
- vec4 c0=texture2D(hgC0,uv)*ed,c1=texture2D(hgC1,uv)*ed,mk=texture2D(hgMk,uv)*ib;vec4 n1=texture2D(hgNoise,p*.0072),n2=texture2D(hgNoise,p*.031+.4),n3=texture2D(hgNoise,p*.19+.1);float bl=1.+.7*smoothstep(35.,115.,dist);vec2 dx=dFdx(p)*bl,dy=dFdy(p)*bl;float hn=n2.g*.5+n3.r*.5;
+ vec4 c0=texture2D(hgC0,uv)*ed,c1=texture2D(hgC1,uv)*ed,mk=texture2D(hgMk,uv)*ib;vec4 n1=texture2D(hgNoise,p*.0072),n2=texture2D(hgNoise,p*.031+.4),n3=texture2D(hgNoise,p*.19+.1);float bl=1.+.7*smoothstep(35.,115.,dist);float bs=log2(bl);float hn=n2.g*.5+n3.r*.5;
  vec4 wa,wb;float alt=smoothstep(.26,.74,n1.r*.42+n2.r*.30+n3.g*.28+(n3.r-.5)*.22);
  #ifdef HG_SNOW
  alt=smoothstep(.45,.75,n1.r*.6+n2.r*.4);
@@ -163,7 +167,7 @@ wa=vec4(1.-alt,alt,0.,0.);wb=vec4(0.);
  float f=clamp(.30+dist/260.,.30,.85);vec3 col=vec3(0.),nr=vec3(0.),ln;vec4 la;float t=0.,hh=0.;
  /* layers too faint to see are skipped, and height decides which of the others sits on top */
  #define WW(i) (i<4?wa[i&3]:wb[i&3])
- #define LY(i) if(WW(i)>.10){if(i==5&&sl>.3){vec2 q=abs(vWN.x)>abs(vWN.z)?vW.zy:vW.xy;hgLay(i,q,dFdx(q),dFdy(q),f,la,ln);}else hgLay(i,p,dx,dy,f,la,ln);float b=exp2((la.a*.7+WW(i))*13.-13.)*smoothstep(.10,.18,WW(i));vec3 c=pow(pow(la.rgb,vec3(2.2))*4.545,vec3(i<2?1.75:1.4))*.9*hgTint[i];col+=c*b;nr+=vec3((ln.rg*2.-1.)*hgLp[i].y,ln.b*hgLp[i].z)*b;hh+=la.a*b;t+=b;}
+ #define LY(i) if(WW(i)>.16){if(i==5&&sl>.3){vec2 q=abs(vWN.x)>abs(vWN.z)?vW.zy:vW.xy;hgLay(i,q,dFdx(q)*bl,dFdy(q)*bl,f,la,ln);}else hgLayQ(i,p,bs,f,la,ln);float b=exp2((la.a*.7+WW(i))*13.-13.)*smoothstep(.16,.25,WW(i));vec3 c=pow(la.rgb,vec3(i<2?3.85:3.08))*(i<2?12.73:7.496)*hgTint[i];col+=c*b;nr+=vec3((ln.rg*2.-1.)*hgLp[i].y,ln.b*hgLp[i].z)*b;hh+=la.a*b;t+=b;}
  LY(0) LY(1) LY(2) LY(3) LY(4) LY(5) LY(6) LY(7) t=max(t,1e-6);col/=t;nr/=t;hh/=t;
  
  #ifdef HG_DRY
@@ -491,19 +495,22 @@ let fcount=0;H.frame=(dt,cs,time)=>{H.camD=cs.dist;U.hgNear.value=cs.dist<70?Mat
 /* ---------- automatic quality: if frames run slow, trade pixels and grass before smoothness ---------- */
 /* The canvas always has the screen's full pixel count, so text, bars and labels are never soft. Only the 3D scene may be drawn smaller, never below `px` scene pixels per CSS pixel on a Retina screen, and the last pass rebuilds it to full size. Grass, shadow detail and distant detail give way first. */
 const QL=[{px:2,gr:.85,sh:4096},{px:1.75,gr:.55,sh:3072},{px:1.6,gr:.36,sh:2048},{px:1.45,gr:.24,sh:2048}];H.q=coarse?1:0;let qt=0,qn=0,qhold=2.5,shS=0;
-H.setQ=l=>{l=H.q=Math.max(H.qMin||0,Math.min(3,l|0));const q=QL[l],n=Math.min(window.devicePixelRatio||1,2),k=coarse?.78:1;if(Math.abs(R.getPixelRatio()-n)>.01)R.setPixelRatio(n);H.scale=Math.min(1,n>1.2?q.px*k/n:[1,1,.94,.88][l]);U.hgLow.value=l/3;const s=coarse?Math.min(2048,q.sh):q.sh;if(s!==shS){shS=s;sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}};
+let deep=0;H.setQ=l=>{deep=l>3?1:0;l=H.q=Math.max(H.qMin||0,Math.min(3,l|0));const q=QL[l],n=Math.min(window.devicePixelRatio||1,2),k=coarse?.78:1;if(Math.abs(R.getPixelRatio()-n)>.01)R.setPixelRatio(n);H.scale=Math.min(1,n>1.2?(deep?1.3:q.px)*k/n:[1,1,.94,.88][l]*(deep?.92:1));U.hgLow.value=l/3;const s=coarse?Math.min(2048,q.sh):q.sh;if(s!==shS){shS=s;sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}};
+/* a very large window (over about 4.3 million real pixels) starts one step down: the last tenth of sharpness is not worth a dropped frame. Choosing High in Settings still gives all of it */
+H.big=()=>{const c=R.domElement;return c.clientWidth*c.clientHeight*Math.pow(Math.min(window.devicePixelRatio||1,2),2)>4.3e6;};H.first=()=>{if(!H.lockQ&&!coarse&&H.q===0&&H.big())H.setQ(1);};
 let grK=-1;H.thin=d=>{if(!G)return;const p=CAM.position,qg=QL[H.q].gr,lw=1-.34*(1-ss(24,52,d)),n0=[17,13,9,6][H.q]*lw,n1=[42,34,25,18][H.q]*lw;for(const o of G.children){const u=o.userData;if(!u.gl)continue;const w=Math.max(0,Math.hypot(p.x-u.gc[0],p.y-u.gc[1],p.z-u.gc[2])-9),l=w<n0?0:w<n1?1:2;if(u.gw!==l){u.gw=l;o.geometry=u.gl[l];}o.geometry.instanceCount=Math.ceil(u.full*qg*(1-.68*ss(34*lw,100*lw,w)));}};
 /* from command height the ground needs a ninth of its triangles; every tile changes together, so no seams */
 let terrL=0;const lodGround=d=>{if(!terr)return;const w=d>(terrL===2?70:76)?2:d>(terrL>=1?44:49)?1:0;if(w!==terrL){terrL=w;for(const t of terr.children)if(t.userData.ti)t.geometry.setIndex(t.userData.ti[w]);}};
 H.lodTrees=()=>{if(!G)return;const p=CAM.position,far=H.q>1?22:H.q?32:46;for(const o of G.children)if(o.userData.tl){const c=o.userData.tc,w0=Math.hypot(p.x-c[0],p.y-c[1],p.z-c[2])-c[3],w=w0>(o.userData.th?(H.q?14:24):far)?(o.userData.tl[2]&&w0>far+(H.q>1?16:40)?2:1):0;if(o.castShadow)shSwap.push(o,o.userData.tl[2]||o.userData.tl[1]);if(o.userData.tw!==w){o.userData.tw=w;o.geometry=o.userData.tl[w];}}};
-const qb=[];let qgood=0,qfail=[0,0,0,0];
-/** judge by the typical frame, so a single hitch never costs resolution; climb back when there is room */
-let qWas=0,qFrom=0,qStop=0;H.qReset=()=>{qb.length=0;qgood=0;qWas=0;qStop=0;qhold=1.2;};
+const qb=[];let qgood=0,qfail=[0,0,0,0,0],qmiss=0;
+/** judge by the typical frame, so a single hitch never costs resolution; climb back when there is room. A steady trickle of missed frames counts too: 55 a second on average feels like stutter, not like 55 */
+let qWas=0,qFrom=0,qStop=0;H.qReset=()=>{qb.length=0;qgood=0;qmiss=0;qWas=0;qStop=0;qhold=1.2;H.first();};
 /* screens refresh in steps (60, 30, 20), so one notch down can look like no gain at all: try every notch before deciding the slowness is not ours, then give the detail back */
-H.tune=ms=>{if(document.hidden||ms>250){qb.length=0;return;}if(qhold>0){qhold-=ms/1000;return;}qb.push(ms);if(qb.length<(ms>21?40:90))return;const n=qb.length;qb.sort((x,y)=>x-y);const p=(()=>{let s=0;const k=Math.max(1,n*.96|0);for(let i=0;i<k;i++)s+=qb[i];return s/k;})(),p9=qb[n*.9|0];qb.length=0;
+H.tune=ms=>{if(document.hidden||ms>250){qb.length=0;return;}if(qhold>0){qhold-=ms/1000;return;}qb.push(ms);if(qb.length<(ms>21?40:90))return;const n=qb.length;qb.sort((x,y)=>x-y);const p=(()=>{let s=0;const k=Math.max(1,n*.96|0);for(let i=0;i<k;i++)s+=qb[i];return s/k;})(),lv=H.q+deep;let late=0;for(const x of qb)if(x>25)late++;late/=n;qb.length=0;
+ qmiss=late>.045?qmiss+1:0;const slow=p>18.7||qmiss>=2;
  if(qWas&&p<qWas*.92){qWas=0;}
- if(p>18.7&&!qStop){if(H.q<3){if(!qWas){qWas=p;qFrom=H.q;}qfail[H.q]++;H.setQ(H.q+1);qhold=.7;}else if(qWas){qWas=0;qStop=1;H.setQ(Math.max(qFrom,2));qhold=2;}qgood=0;}
- else if(p<17.1&&p9<19){qWas=0;if(++qgood>=4&&H.q>(H.qMin||0)&&qfail[H.q-1]<2){H.setQ(H.q-1);qhold=1.2;qgood=0;}}else qgood=0;};
+ if(slow&&!qStop){if(lv<(p>20.5?4:3)){if(!qWas){qWas=p;qFrom=lv;}qfail[lv]++;H.setQ(lv+1);qhold=.7;qmiss=0;}else if(qWas){qWas=0;qStop=1;H.setQ(Math.max(qFrom,2));qhold=2;}qgood=0;}
+ else if(p<17.1&&late<.012){qWas=0;const up=lv-1;if(++qgood>=4&&up>=Math.max(H.qMin||0,H.big()?1:0)&&qfail[up]<2){H.setQ(up);qhold=1.2;qgood=0;}}else qgood=0;};
 })();
 /* Re-cuts the game's primitive models for the new material: bevelled boxes, rounder cylinders, texture projection, material layers. */
 (()=>{const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const hi={};
