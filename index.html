@@ -355,6 +355,9 @@ body.cine #hud{opacity:0;pointer-events:none}#hud{transition:opacity .35s}
 @media (max-height:520px) and (pointer:coarse){#tray.fight .card{min-height:42px}}
 .fin .try p{max-width:none}.fin p,#dOrd p{text-wrap:pretty}#mBase{text-transform:uppercase;letter-spacing:.06em}
 #map>.wnav{position:absolute;z-index:4}
+/* while the general is explaining, nothing else talks */
+body:has(#tut:not([hidden])) #hint,body:has(#tut:not([hidden])) #styBar{display:none!important}
+@media (max-height:520px){#tut{padding:7px 10px;gap:9px;align-items:center;max-width:min(640px,calc(100% - 90px))}#tut svg{width:34px;height:34px}#tut .tb{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}#tut .tb>*{min-width:0}#tut .k{display:none}#tut p{font-size:12.5px;line-height:1.32;flex:1}#tut .go{margin-top:0;flex-wrap:nowrap;flex:none}}
 /* upright phone: the map sits on top with its card underneath, nothing on top of anything */
 @media (orientation:portrait) and (max-width:600px){#map{justify-content:flex-start}#map>#stage{margin-top:calc(64px + env(safe-area-inset-top,0px));margin-bottom:0;overflow:visible;flex:none}#mCard{top:calc(100% + 84px);left:12px;width:auto;right:12px;padding:14px 16px;gap:9px}#map>.wnav{top:calc(64px + env(safe-area-inset-top,0px) + 100vw / 2.164 + 44px)}.mcap,.mlegend{display:none!important}
  #map .mapbar h1{font-size:14px;letter-spacing:.02em;flex:0 1 auto}.mapbar #mProg,.mapbar #mStars{display:none}.mn{scale:.8}#mBase,#mSet{flex:none}#mBase{white-space:nowrap;font-size:13px;padding:0 9px}#mSet{font-size:13px;padding:0 9px}#eraBar span{display:none}#eraBar button{padding:0 10px;font-size:12px}
@@ -3470,7 +3473,9 @@ const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 
 /* ---------- Progress ---------- */
-let prog={unlocked:LEVELS.length,stars:{},tut:1};
+/* someone with no saved game at all gets the short introduction in their first battle; everyone else has seen it */
+const newHere=()=>{try{for(let i=0;i<localStorage.length;i++)if(/^high-ground-lab-progress/.test(localStorage.key(i)||''))return false;return true;}catch(_){return false;}};
+let prog={unlocked:LEVELS.length,stars:{},tut:newHere()?0:1};
 try{const s=JSON.parse(localStorage.getItem('high-ground-lab-progress')||'null');if(s&&s.unlocked)prog=s;}catch(e){}
 prog.unlocked=clamp(prog.unlocked,1,LEVELS.length);
 const save=()=>{try{localStorage.setItem(pkey(),JSON.stringify(prog));}catch(e){}};
@@ -3567,13 +3572,13 @@ const TUT=[
  {t:'Welcome, Commander. Nothing moves until you are ready. Tap a troop card at the bottom, then tap inside the marked zone to place it. Place two or three.',hl:'#tray .card[data-kind="unit"]',ok:b=>b.placed.filter(q=>q.type).length>=2},
  {t:'Good. Add more if you like, but keep some supply for reinforcements. When you are ready, press Start battle.',hl:'#btnStart',ok:b=>b.phase==='battle'},
  {t:'The battle is frozen while I explain. Your troops fight on their own. To give an order, first tap one of your squads, on the field or in the row at the bottom.',hl:'#roster .sq',ok:()=>selU.size>0,pause:1},
- {t:'Now tap the ground to send them there, or tap an enemy to attack it.',ok:b=>b.units.some(q=>q.side==='P'&&(q.dest||q.focus)),pause:1},
- {t:'Re-form puts everyone in a tidy line facing the enemy, and Retreat runs them back to your flag. That is all you need. Good luck.',hl:'.ord.cmd[data-c="reform"]',next:1,last:1,pause:1}
+ {t:'Now tap the ground to send them there, tap an enemy to attack it, or press Advance.',ok:b=>b.units.some(q=>q.side==='P'&&(q.dest||q.focus||q.order==='advance')),pause:1},
+ {t:'With no squad picked, these buttons command the whole army: Advance, Hold, Re-form a tidy line, or Retreat to your flag. Plan, at the top, freezes time whenever you need to think. Good luck.',hl:'#orders .ord.cmd',go:()=>{selU.clear();cmdSig='';},next:1,last:1,pause:1}
 ];
 let tut=-1;
 function tutGo(n){document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
   if(n>=TUT.length||n<0){tut=-1;$('tut').hidden=true;$('hint').hidden=false;$('log').style.top='';if(n>=0||n===-2){prog.tut=1;save();}return;}
-  tut=n;const s=TUT[n];$('tut').hidden=false;$('tutText').textContent=s.t;$('tutNext').hidden=!s.next;$('tutNext').textContent=s.last?'Begin':'Next';$('tutStep').textContent=(n+1)+' of '+TUT.length;$('log').style.top=($('tut').getBoundingClientRect().bottom+8)+'px';}
+  tut=n;const s=TUT[n];if(s.go)s.go();$('tut').hidden=false;$('tutText').textContent=s.t;$('tutNext').hidden=!s.next;$('tutNext').textContent=s.last?'Begin':'Next';$('tutSkip').hidden=!!s.last;$('tutStep').textContent=(n+1)+' of '+TUT.length;$('log').style.top=($('tut').getBoundingClientRect().bottom+8)+'px';}
 function tutTick(){if(tut<0||!battle)return;if(battle.phase==='over'){tutGo(-2);return;}if(battle.phase==='battle'&&tut<2){tutGo(2);return;}
   const s=TUT[tut];if(s.ok&&s.ok(battle)){tutGo(tut+1);return;}
   if(s.hl)document.querySelectorAll(s.hl).forEach(e=>e.classList.add('pulse'));}
@@ -3712,7 +3717,7 @@ const ERAUI={ww:{t:'Invasion of Valdren',b:'Valdren',y:'1944, 15 battles',team:T
 const TEAMFIX=()=>{};const pkey=()=>'high-ground-lab-progress'+(ERA==='ww'?'':'-'+ERA);
 function setEra(e){if(!ERAUI[e]||e===ERA)return;ERA=e;SIM.setEra(e);const U=ERAUI[e];for(const s of['P','E'])Object.assign(TEAM[s],U.team[s]);
   MSN.length=0;MSN.push(...(U.msn||MSN0));MN.length=0;MR.length=0;MFX.length=0;if(U.mn){MN.push(...U.mn);U.mn.forEach((p,i)=>{const q=i?U.mn[i-1]:[p[0]-70,p[1]+6];MR.push([q,[(q[0]+p[0])/2,(q[1]+p[1])/2+(i%2?5:-5)],p]);MFX.push(i?(q[0]+p[0])/2:p[0]-30);});if(MF&&MF.has(e))MR.splice(0,MR.length,...MF.road(MN));}else{MN.push(...MN0);MR.push(...MR0);MFX.push(...MFX0);}BEAT.length=0;BEAT.push(...(U.beat||BEAT0));for(const k in SL)delete SL[k];
-  prog={unlocked:LEVELS.length,stars:{},tut:1};try{const s=JSON.parse(localStorage.getItem(pkey())||'null');if(s&&s.unlocked)prog=s;}catch(_){}prog.unlocked=clamp(prog.unlocked,1,LEVELS.length);
+  prog={unlocked:LEVELS.length,stars:{},tut:newHere()?0:1};try{const s=JSON.parse(localStorage.getItem(pkey())||'null');if(s&&s.unlocked)prog=s;}catch(_){}prog.unlocked=clamp(prog.unlocked,1,LEVELS.length);
   $('mImg').style.filter=MF&&MF.has(e)?'':U.f||'';document.querySelectorAll('#world .th').forEach(p=>{const on=p.dataset.e===ERA;p.classList.toggle('on',on);if(on)p.appendChild($('mapIn'));});const h=document.querySelector('#map h1');if(h)h.textContent=U.t;mapK=-1;renderCampaign();
   document.querySelectorAll('#eraBar button').forEach(b=>b.classList.toggle('cur',b.dataset.e===ERA));}
 const sc=document.createElement('div'),wd=document.createElement('div');sc.id='scroller';wd.id='world';sc.appendChild(wd);
@@ -3766,7 +3771,7 @@ function playBeat(i,done){const cut=$('mCut'),inn=$('mapIn'),x=MN[i][0],y=MN[i][
     full=()=>{n=B[1].length;show();clearInterval(iv);to=setTimeout(end,4200);};
   show();if(reduced)to=setTimeout(end,6000);else iv=setInterval(()=>{n+=2;show();if(n>=B[1].length)full();},26);
   cut.onclick=()=>{if(n<B[1].length)full();else end();};}
-function updateTitle(){const k=wonK(),L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];$('tCont').textContent=k>=LEVELS.length?'Campaign complete. Replay any objective.':k>0||prog.tut?'Continue the campaign: Objective '+L.id+', '+L.name:'Four campaigns. Sixty battles.';$('tStars').textContent=totalStars()+' / '+LEVELS.length*3+' STARS';}
+function updateTitle(){const k=wonK(),L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];$('tCont').textContent=k>=LEVELS.length?'Campaign complete. Replay any objective.':k>0&&prog.tut?'Continue the campaign: Objective '+L.id+', '+L.name:'Four campaigns. Sixty battles.';$('tStars').textContent=totalStars()+' / '+LEVELS.length*3+' STARS';}
 {const L=[...document.querySelectorAll('#tHero i')],small=Math.max(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)<1100;let k=-1,tm=0;const first=({rome:1,med:2,nap:3})[ERA]||0;
   const show=n=>{const el=L[n],src='visuals/hero/'+el.dataset.h+(small?'-s':'')+'.webp',im=new Image();im.onload=()=>{el.style.backgroundImage='url('+src+')';$('title').classList.add('hero');L.forEach((q,i)=>{if(i===n){q.classList.remove('mv');void q.offsetWidth;q.classList.add('on','mv');}else q.classList.remove('on');});k=n;};im.src=src;};
   show(first);tm=setInterval(()=>{if(!$('title').hidden&&!document.hidden&&!reduced)show((k+1+4)%4);},7500);}
