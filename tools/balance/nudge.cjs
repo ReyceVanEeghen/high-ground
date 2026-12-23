@@ -1,0 +1,7 @@
+// Nudges LEVELK towards the wanted win rate, new battles every round, and prints the array. CASUAL=1 node tools/balance/nudge.cjs <era> [rounds] [seeds]
+const{fork}=require('child_process'),path=require('path'),fs=require('fs'),era=process.argv[2],N=+(process.argv[3]||3),S=+(process.argv[4]||3),file=process.env.HTML||path.join(__dirname,'..','..','index.html'),W=[0,1].map(()=>fork(path.join(__dirname,'camp.cjs')));
+const h=fs.readFileSync(file,'utf8'),i=h.indexOf('const LEVELK={'),K=new Function(h.slice(i,h.indexOf('};',i)+2)+'return LEVELK;')()[era].slice();
+const free=[...W],q=[];const pump=()=>{while(free.length&&q.length){const w=free.pop(),j=q.shift();w.once('message',m=>{free.push(w);j.ok(m);pump();});w.send(j.j);}};const run=j=>new Promise(ok=>{q.push({j,ok});pump();});
+(async()=>{const want=l=>.70-.026*l,sum=Array(15).fill(0);let last;for(let r=0;r<N;r++){last=await Promise.all(K.map(async(k,lv)=>{const a=await Promise.all(Array.from({length:4*S},(_,n)=>run({era,lv,pl:n%4,seed:+(process.env.SEED||5003)+r*977+(n>>2)*53+lv*7,k,o:1})));return a.reduce((s,m)=>s+m.win,0)/a.length;}));
+  last.forEach((w,l)=>{const d=w-want(l);if(Math.abs(d)>.09)K[l]=Math.max(.04,Math.min(9,K[l]*Math.exp(-d*(process.env.STEP||(r?1.1:1.6)))));});}
+ console.log(era+':['+K.map(k=>+k.toFixed(2)).join(',')+']','| last win',last.map(b=>Math.round(b*100)).join(' '),'| mean',Math.round(100*last.reduce((a,b)=>a+b,0)/15)+'%');process.exit(0);})();
