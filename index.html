@@ -951,7 +951,9 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     if(SLOW[u.type])for(const t of this.trenches)if(t.side!==u.side&&segD(u.x,u.z,t)<(t.stk?2.2:1.5)){if(t.stk){if(u.type!=='cav')continue;sp*=.15;u.spk=this.t;break;}sp*=t.wire?(u.type==='cav'?.25:.4):SLOW[u.type];break;}
     if((u.type==='cav'||u.type==='tank')&&this.inWood(u.x,u.z))sp*=u.type==='cav'?.6:.7;
     let nx=dx/d,nz=dz/d;const ru=RAD[u.type]||2;
-    for(const b of this.units){if(b===u||!b.alive||b.type==='mine'||b.side!==u.side||(b.moving&&T[b.type].speed>=T[u.type].speed*.8))continue;
+    /* boxed in by its own side for a couple of seconds: it files through the ranks instead */
+    const file=!this.L.base&&u.side==='P'&&((u.stn||0)>=2||u.fil>this.t);if(file&&!(u.fil>this.t)){u.fil=this.t+2.2;u.sdu=0;u.stn=0;}
+    if(!file)for(const b of this.units){if(b===u||!b.alive||b.type==='mine'||b.side!==u.side||(b.moving&&T[b.type].speed>=T[u.type].speed*.8))continue;
       const bx=b.x-u.x,bz=b.z-u.z,md=(ru+(RAD[b.type]||2))*.85,al=bx*dx/d+bz*dz/d;if(al<=0||al>md+3.5)continue;const lat=bx*dz/d-bz*dx/d;if(Math.abs(lat)>=md+.3)continue;
       if(Math.hypot(gx-b.x,gz-b.z)<md){if(Math.hypot(bx,bz)<md+.8)return .5;continue;}if(d<al)continue;
       const sd=Math.abs(lat)<.15?(u.id%2?1:-1):(lat>0?-1:1),k=(1-Math.abs(lat)/(md+.3))*2.2*(1-al/(md+4)*.5);nx+=dz/d*sd*k;nz+=-dx/d*sd*k;
@@ -996,9 +998,10 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     if(tg){const dx=tg.x-u.x,dz=tg.z-u.z,d=Math.hypot(dx,dz)||1;u.ch={x:clamp(tg.x+dx/d*8,-FX,FX),z:clamp(tg.z+dz/d*8,-FZ,FZ)};u.cht=d/tp.speed+2.5;
       if(this.t-(u.lastCh||-9)>3.5){u.lastCh=this.t;this.ev.push({k:'charge',id:u.id,side:u.side});}return;}
     if(u.order==='advance'&&u.side===this.atk){const g=this.goal(u);this.moveTo(u,g[0],g[1],dt,.45);}
+    else if(u.order==='advance'&&u.side==='P'&&!this.L.base){if(u.lx===undefined)u.lx=u.x;this.moveTo(u,u.lx,-FZ+6,dt,.6);}
     else if(u.order==='hold'&&Math.hypot(u.x-u.post.x,u.z-u.post.z)>1.5){this.moveTo(u,u.post.x,u.post.z,dt,1);u.run=0;}
     else if(u.order==='hold'){let b=null,bd=90;for(const e of this.units)if(e.alive&&e.side!==u.side&&e.type!=='mine'){const d=Math.hypot(e.x-u.x,e.z-u.z);if(d<bd){bd=d;b=e;}}if(b)this.turnTo(u,Math.atan2(b.x-u.x,b.z-u.z),dt);u.face=u.cf;
-      if(!this.L.base&&!u.hf&&u.side==='P'){u.idl=(u.idl||0)+dt;if(u.idl>15&&this.role==='attack'&&!u.pl){u.order='advance';u.lx=u.x;u.idl=0;}}}
+      if(!this.L.base&&!u.hf&&u.side==='P'){u.idl=(u.idl||0)+dt;if(u.idl>10&&this.role==='attack'&&!u.pl){u.order='advance';u.lx=u.x;u.idl=0;}}}
   }
   spawnWave(ty,n,x,route,z0){for(let i=0;i<n;i++){const o=(i-(n-1)/2)*5.6,ox=z0===undefined?o+(this.rand()-.5)*1.5:0,
     u=z0===undefined?this.add('E',ty,clamp(x+ox,-FX+1,FX-1),-FZ+1+this.rand()*2):this.add('E',ty,clamp(x,-FX+1,FX-1),clamp(z0+o,-FZ+1,FZ-1));
@@ -1108,7 +1111,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
           /* a friend close by is fighting: help him */
           if(u.idl>2){let h=null,hd=24;for(const q of us)if(q!==u&&q.alive&&q.side===u.side&&q.firing&&q.tgt&&q.type!=='arty'&&q.type!=='mortar'&&q.type!=='sniper'){const d=Math.hypot(q.x-u.x,q.z-u.z),e=this.by.get(q.tgt);if(d<hd&&e&&e.alive&&!e.inc&&this.eff(u,e)>.5&&Math.hypot(e.x-q.x,e.z-q.z)<15&&Math.hypot(e.x-u.x,e.z-u.z)<rg+18){hd=d;h=e;}}if(h){u.focus=h.id;u.au=1;u.idl=0;}}
           /* nobody told it to stay: it moves up with the army */
-          if(!u.focus&&this.role==='attack'&&!u.pl&&u.idl>15){u.order='advance';u.lx=u.x;u.idl=0;}}else u.idl=0;}
+          if(!u.focus&&this.role==='attack'&&!u.pl&&u.idl>10){u.order='advance';u.lx=u.x;u.idl=0;}}else u.idl=0;}
       if(ERA_ID==='sea'){this.seaUnit(u,tp,dt,us);continue;}
       if(u.type==='cav'){this.cavStep(u,dt);continue;}
       if(u.daze>this.t){u.moving=false;u.firing=false;continue;}
@@ -1158,7 +1161,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     /* squads standing on top of each other ease apart, and keep their new places */
     if(!this.L.base&&ERA_ID!=='sea')for(let i=0;i<us.length;i++){const a=us[i];if(!a.alive||a.inc||a.moving||a.dug||a.tr||a.type==='mine'||a.type==='arty'||!T[a.type].speed)continue;
       for(const b of us){if(b===a||!b.alive||b.inc||b.moving||b.side!==a.side||b.type==='mine')continue;let dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);const md=(RAD[a.type]+RAD[b.type])*.92;if(d>=md)continue;if(d<.05){dx=a.id>b.id?1:-1;dz=0;d=1;}const q=Math.min(md-d,1.5*dt);a.x=clamp(a.x+dx/d*q,-FX,FX);a.z=clamp(a.z+dz/d*q,-FZ,FZ);a.post.x+=dx/d*q;a.post.z+=dz/d*q;}}
-    for(let i=0;i<us.length;i++){const a=us[i];if(!a.alive||!a.moving||a.inc||a.type==='cav')continue;
+    for(let i=0;i<us.length;i++){const a=us[i];if(!a.alive||!a.moving||a.inc||a.type==='cav'||a.fil>this.t)continue;
       for(let j=0;j<us.length;j++){const b=us[j];if(i===j||!b.alive||b.side!==a.side||b.type==='mine')continue;
         const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);const md=(RAD[a.type]+RAD[b.type])*.85;if(d<md&&d>.001){const p=(md-d)*.35;a.x+=dx/d*p;a.z+=dz/d*p;}}}
     const hq=this.atk==='P'?this.hqE:this.hqP;let na=0,nd=0,eAlive=0;
@@ -1386,7 +1389,7 @@ let NAME0=null,FAC=null;
    and harder late: CASUAL=1 node tools/balance/camp.cjs. Good orders are what tips it. */
 const COST={ww:{arty:75,tank:90,stug:130,rocket:20},rome:{sapper:35,bunker:70,mortar:30},med:{rifle:18,bunker:70,mortar:30},nap:{mortar:40}};
 const EXTRA={rifle:1,assault:1,para:1,cav:1,sapper:1,flame:1,tank:1,acar:1,rocket:1};
-const LEVELK={ww:[0.98,0.89,1.52,0.851,2.33,1.11,1.13,1.86,2.041,2.2,0.709,1.444,1.78,1.53,1.87],rome:[0.6,0.57,1.081,1.3,0.59,0.44,0.23,1.13,0.662,0.85,0.12,0.83,0.56,0.04,0.809],med:[0.12,1.27,0.37,0.516,0.65,0.17,0.826,0.814,0.59,0.6,0.35,0.34,0.26,0.407,0.34],nap:[0.35,2.25,1.855,0.625,1.21,0.58,1.1,0.91,0.87,0.809,0.14,0.561,0.26,0.41,0.63]};
+const LEVELK={ww:[0.98,0.89,1.52,0.917,2.33,1.11,1.13,1.86,1.966,2.2,0.709,1.197,1.78,1.53,1.7],rome:[0.6,0.57,0.93,1.3,0.59,0.44,0.288,1.13,0.662,0.85,0.12,0.83,0.56,0.04,0.809],med:[0.12,1.178,0.37,0.516,0.65,0.17,0.826,0.814,0.59,0.6,0.35,0.34,0.26,0.407,0.34],nap:[0.35,2.25,1.855,0.625,1.21,0.58,1.1,0.91,0.87,0.809,0.14,0.561,0.26,0.41,0.63]};
 /* night alarms: a small garrison caught asleep, so less of everything */
 const SMALL={med:13,nap:13};
 const MONEY=(i,g)=>Math.round((300+42*i+(g?90:0))/10)*10,CAP=(i,g)=>12+Math.round(i*1.2)+(g?3:0);
