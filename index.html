@@ -355,6 +355,10 @@ body.cine #hud{opacity:0;pointer-events:none}#hud{transition:opacity .35s}
 @media (max-height:520px) and (pointer:coarse){#tray.fight .card{min-height:42px}}
 .fin .try p{max-width:none}.fin p,#dOrd p{text-wrap:pretty}#mBase{text-transform:uppercase;letter-spacing:.06em}
 #map>.wnav{position:absolute;z-index:4}
+/* upright phone: the map sits on top with its card underneath, nothing on top of anything */
+@media (orientation:portrait) and (max-width:600px){#map{justify-content:flex-start}#map>#stage{margin-top:calc(64px + env(safe-area-inset-top,0px));margin-bottom:0;overflow:visible;flex:none}#mCard{top:calc(100% + 84px);left:12px;width:auto;right:12px;padding:14px 16px;gap:9px}#map>.wnav{top:calc(64px + env(safe-area-inset-top,0px) + 100vw / 2.164 + 44px)}.mcap,.mlegend{display:none!important}
+ #map .mapbar h1{font-size:14px;letter-spacing:.02em;flex:0 1 auto}.mapbar #mProg,.mapbar #mStars{display:none}.mn{scale:.8}#mBase,#mSet{flex:none}#mBase{white-space:nowrap;font-size:13px;padding:0 9px}#mSet{font-size:13px;padding:0 9px}#eraBar span{display:none}#eraBar button{padding:0 10px;font-size:12px}
+ #hint{max-width:calc(100% - 56px)}#dOrd{top:calc(env(safe-area-inset-top,0px) + 128px);max-height:calc(100dvh - 140px)}body:has(#dOrd:not([hidden])) #hint{visibility:hidden}#styBar{top:calc(env(safe-area-inset-top,0px) + 132px)}#planBar{top:calc(env(safe-area-inset-top,0px) + 132px);width:calc(100% - 20px);box-sizing:border-box}}
 @media (max-height:520px){#camPad{bottom:70px}#camPad [data-k=q],#camPad [data-k=e]{display:none}}
 </style>
 

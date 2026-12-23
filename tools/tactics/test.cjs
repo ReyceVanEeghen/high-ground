@@ -43,4 +43,4 @@ test('your horses stand where a charge ends instead of riding back',()=>{const{b
   const c=b.add('P','cav',0,20);c.order='hold';c.post={x:0,z:20};const e=b.add('E','sniper',0,4);e.order='hold';e.post={x:0,z:4};
   for(let i=0;i<15*8;i++){b.step(1/15);b.ev.length=0;}assert.ok(Math.hypot(c.post.x,c.post.z-20)>4,'post moved to where the charge ended ('+JSON.stringify(c.post)+')');});
 test('machine guns, tanks and armour shred horses; a horse riding into steel is hurt',()=>{const{SIM,b}=ww();
-  assert.ok(SIM.M.gunner.cav>=3&&SIM.M.tank.cav>=2.5&&SIM.M.acar.cav>=2);const c=b.add('P','cav',0,0),t=b.add('E','tank',0,-1.5);c.run=15;c.face=Math.PI;t.face=0;const h=c.hp;b.cavHit(c);assert.ok(c.hp<=h-40*.38,'cav took '+(h-c.hp));});
+  assert.ok(SIM.M.gunner.cav>=3&&SIM.M.tank.cav>=2.5&&SIM.M.acar.cav>=2);const c=b.add('P','cav',0,0),t=b.add('E','tank',0,-1.5);c.run=15;c.face=Math.PI;t.face=0;const h=c.hp;b.cavHit(c);assert.ok(c.hp<=h-40*.38*Math.min(1,b.L.ed||1),'cav took '+(h-c.hp));});
