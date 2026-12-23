@@ -693,7 +693,7 @@ T.gustav.hp=2800;LEVELS.forEach((l,i)=>{l.time=Math.round(l.time*(i===8?2.1:1.35
   B.waves=B.waves.map(sd=>sd.map(w=>w&&w.n>1?Object.assign({},w,{n:Math.round(w.n*1.3)}):w));
   LEVELS.splice(11,0,A);LEVELS.splice(13,0,B);LEVELS.forEach((l,i)=>l.id=i+1);}
 /* how hard every blow lands. Under 1 the lines hold for longer, so there is time to see a fight going wrong and do something about it */
-const LETH=.38,HACK=.2;
+const LETH=.38,HACK=.42,ORBIT=3.2;
 /* campaign guns: [range, power, blind spot]. Base Battle keeps its own */
 const GUNS={ww:{arty:[66,1.6],mortar:[28,1.5]},nap:{arty:[68,2.1,0],mortar:[32,1.6]},rome:{arty:[64,1.9],mortar:[33,1.4]},med:{arty:[66,1.8],mortar:[34,1.4]}};
 function setGuns(base){const g=GUNS[ERA_ID];if(!g)return;for(const k in g){const t=T[k];if(!t.shell)continue;if(t.r0===undefined){t.r0=t.range;t.d0=t.shell.dmg;t.m0=t.minRange||0;}t.range=base?t.r0:g[k][0];t.shell.dmg=base?t.d0:Math.round(t.d0*g[k][1]);t.minRange=base||g[k][2]===undefined?t.m0:g[k][2];}}
@@ -1014,21 +1014,23 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
         /* guns and skirmishers cannot look after themselves: free squads close by, horse above all, go for the riders */
         if((e.type==='arty'||e.type==='mortar'||e.type==='sniper'||e.type==='rocket')&&!(e.hlp>this.t)){e.hlp=this.t+1.5;let n=0;for(const q of us.filter(q=>q.alive&&q.side===e.side&&T[q.type].speed>0&&!q.hf&&!q.dug&&!q.tr&&!q.dest&&!q.rout&&(!q.focus||q.au)&&!q.inc&&q.type!=='arty'&&q.type!=='mortar'&&q.type!=='sniper'&&q.focus!==c.id&&HY(q.x-e.x,q.z-e.z)<(q.type==='cav'?36:20)).sort((a,b)=>HY(a.x-c.x,a.z-c.z)-HY(b.x-c.x,b.z-c.z))){q.focus=c.id;q.au=1;if(q.ch)q.ch=null;if(++n>=2)break;}}}}}
   /** a rider who has crashed into a formed squad, or arrived without speed, stays and fights hand to hand; after a while he pulls out and comes again */
-  lock(u,e,T0){if(this.L.base||u.dest||u.follow||!e.alive||e.rout||!MORT[e.type]&&e.type!=='arty')return;u.mlT=this.t+T0;u.mlI=e.id;u.ch=null;u.run=0;u.whl=0;}
-  hack(u,dt){const e=this.by.get(u.mlI);if(!e||!e.alive||e.rout||e.inc){u.mlT=0;return false;}const dx=e.x-u.x,dz=e.z-u.z,d=HY(dx,dz)||.1;if(d>9){u.mlT=0;return false;}
-    if(d>3.2){this.moveTo(u,e.x,e.z,dt,.6);return true;}u.face=u.cf=Math.atan2(dx,dz);u.firing=true;u.tgt=e.id;const sq=e.form==='square'&&FRM[e.type];this.hurt(e,T.cav.impact*HACK*dt*(Math.min(1.5,M.cav[AK(e.type)]||1))*(sq?.35:1)*(e.tr||e.dug?.5:1)*(u.mor<60?.75:1)*(u.rb>this.t?1.25:1));
-    if(this.t>u.mlT-.1){/* wheel away for another run */const a=Math.atan2(-dx,-dz)+(u.id%2?.7:-.7);u.mlT=0;u.ch={x:clamp(u.x+Math.sin(a)*15,-FX+1,FX-1),z:clamp(u.z+Math.cos(a)*15,-FZ+1,FZ-1)};u.cht=2.6;u.whl=1;u.hit[e.id]=this.t+1.2;}return true;}
+  lock(u,e,T0){if(this.L.base||u.dest||u.follow||!e.alive||e.rout||!MORT[e.type]&&e.type!=='arty')return;u.mlT=this.t+T0;u.mlI=e.id;u.ch=null;u.whl=0;u.orb=0;}
+  hack(u,dt){const e=this.by.get(u.mlI);if(!e||!e.alive||e.rout||e.inc){u.mlT=0;return false;}const dx=e.x-u.x,dz=e.z-u.z,d=HY(dx,dz)||.1;if(d>12){u.mlT=0;return false;}
+    /* never standing: they ride round and round the enemy at a canter, cutting as they pass */
+    if(!u.orb)u.orb=((u.vx||0)*dz-(u.vz||0)*dx)>=0?-1:1;const R=ORBIT+(RAD[e.type]||2)*.35,a=Math.atan2(-dx,-dz)+u.orb*(d>R+1.5?.55:.95),ox=u.x,oz=u.z;this.moveTo(u,clamp(e.x+Math.sin(a)*R,-FX+1,FX-1),clamp(e.z+Math.cos(a)*R,-FZ+1,FZ-1),dt,.92);if(HY(u.x-ox,u.z-oz)<T.cav.speed*dt*.2&&(u.orT=(u.orT||0)+dt)>.5){u.orT=0;u.orb=-u.orb;}
+    if(d<R+2.4){u.firing=true;u.tgt=e.id;const sq=e.form==='square'&&FRM[e.type];this.hurt(e,T.cav.impact*HACK*dt*(Math.min(1.5,M.cav[AK(e.type)]||1))*(sq?.6:ERA_ID==='nap'?1.25:1)*(e.tr||e.dug?.5:1)*(u.mor<60?.75:1)*(u.rb>this.t?1.25:1));}
+    if(this.t>u.mlT-.1){/* then away, and in again at full tilt */const b=Math.atan2(-dx,-dz)+u.orb*.7;u.mlT=0;u.orb=0;u.ch={x:clamp(u.x+Math.sin(b)*14,-FX+1,FX-1),z:clamp(u.z+Math.cos(b)*14,-FZ+1,FZ-1)};u.cht=2.2;u.whl=1;u.hit[e.id]=this.t+1;}return true;}
   /** foot with horse bearing down on them: turn, close up, hold fire until it counts, and meet them with steel. True while it takes all their attention */
   stand(u,tp,dt){if(!(u.cvT>this.t-.4)||u.rout||u.ret||u.join||!MORT[u.type])return false;const c=this.by.get(u.cvI);if(!c||!c.alive)return false;const d=HY(c.x-u.x,c.z-u.z),busy=u.dest||u.focus&&!u.au;if(d>(busy?13:22))return false;
     const f=Math.atan2(c.x-u.x,c.z-u.z),df=Math.atan2(Math.sin(f-u.face),Math.cos(f-u.face));u.face+=clamp(df,-2.2*dt,2.2*dt);u.cf=u.face;if(u.type==='sniper'||u.type==='rocket'||u.type==='mortar')return false;
     if(Math.abs(df)<.7)u.brc=this.t+.5;u.stn=0;
-    if(d<=(tp.range||0)+1.5){if(tp.volley&&!tp.melee&&d<10&&!(u.rsv>this.t)&&Math.abs(df)<.6){u.rsv=this.t+7;this.hurt(c,tp.dps*tp.volley*((M[u.type]&&M[u.type].cav)||1)*(ERA_ID==='nap'?.8:.5));this.ev.push({k:'volley',a:u.id,b:c.id,ty:u.type,fl:.08});}this.fire(u,tp,c,d,dt);}
+    if(d<=(tp.range||0)+(c.mlT>this.t?2.6:1.5)){if(tp.volley&&!tp.melee&&d<10&&!(u.rsv>this.t)&&Math.abs(df)<.6){u.rsv=this.t+7;this.hurt(c,tp.dps*tp.volley*((M[u.type]&&M[u.type].cav)||1)*(ERA_ID==='nap'?.4:.5));this.ev.push({k:'volley',a:u.id,b:c.id,ty:u.type,fl:.08});}this.fire(u,tp,c,d,dt);}
     else{u.firing=false;/* once the horse has lost its speed, or is past, they go for it instead of watching it */const v=((c.vx||0)*(u.x-c.x)+(c.vz||0)*(u.z-c.z))/(d||1);if((c.mlT>this.t||v<3.5)&&d<(tp.melee?10:6)&&(tp.melee||(tp.range||0)<5)&&!u.hf){const k=this.leash(u),h=u.home||u.post;if(!k||HY(u.x-h.x,u.z-h.z)<k+3)this.moveTo(u,c.x,c.z,dt,1.15);}}return true;}
   cavHit(u){
     for(const e of this.units){if(!e.alive||e.side===u.side||e.type==='mine')continue;if(HY(e.x-u.x,e.z-u.z)>3.4)continue;
       if((u.hit[e.id]||0)>this.t)continue;u.hit[e.id]=this.t+1.5;
       const hx=Math.sin(u.face),hz=Math.cos(u.face),flank=Math.sin(e.face)*-hx+Math.cos(e.face)*-hz<-.25;
-      let m=(this.L.base?M.cav[AK(e.type)]||1:Math.min(M.cav[AK(e.type)]||1,e.type==='arty'||e.type==='mortar'?1.35:9))*(this.L.base||ERA_ID==='med'?1:ERA_ID==='nap'?.68:.72)*clamp(1+(u.y-e.y)*.06,.7,1.5)*clamp(.6+u.run/14,.6,1.4)*this.cover(e,e.x-hx*5,e.z-hz*5,false,true);const met=!flank&&e.brc>this.t&&!this.L.base&&e.form!=='square';if(met){m*=.5;this.hurt(u,e.type==='assault'||T[e.type].melee?48:32);u.run*=.4;}if(e.form==='square'&&FRM[e.type]){m*=ERA_ID==='nap'?.45:.3;this.hurt(u,26);}else if(flank){m*=1.3;e.flk=this.t;this.tag(e,'flank');}if(u.form==='wedge')m*=1.25;
+      let m=(this.L.base?M.cav[AK(e.type)]||1:Math.min(M.cav[AK(e.type)]||1,e.type==='arty'||e.type==='mortar'?1.35:9))*(this.L.base||ERA_ID==='med'?1:ERA_ID==='nap'?.68:.72)*clamp(1+(u.y-e.y)*.06,.7,1.5)*clamp(.6+u.run/14,.6,1.4)*this.cover(e,e.x-hx*5,e.z-hz*5,false,true);const met=!flank&&e.brc>this.t&&!this.L.base&&e.form!=='square';if(met){m*=.6;this.hurt(u,e.type==='assault'||T[e.type].melee?34:22);u.run*=.6;}if(e.form==='square'&&FRM[e.type]){m*=ERA_ID==='nap'?.45:.3;this.hurt(u,26);}else if(flank){m*=1.3;e.flk=this.t;this.tag(e,'flank');}if(u.form==='wedge')m*=1.25;
       this.hurt(e,T.cav.impact*m);if(HARD[e.type])this.hurt(u,HARD[e.type]);this.ev.push({k:'hit',x:e.x,z:e.z,flank:flank&&m>1.3});if(!met)this.ride(u,e,hx,hz,flank);if(!this.L.base&&!u.whl&&(met||e.form==='square'||(u.run||0)<8||e.id===u.focus&&u.hp<u.max*.99&&(u.id+e.id)%2))this.lock(u,e,met?3.6:4.6);if(u.mlT>this.t)return;}
   }
   /* ridden down: foot in the open lose their nerve and their footing for a moment. Squares, trenches and dug-in men hold */
@@ -1108,7 +1110,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       const lx=this.L.base?inb.x:clamp(inb.x+(inb.vx||0)*fl*.85,-FX,FX),lz=this.L.base?inb.z:clamp(inb.z+(inb.vz||0)*fl*.85,-FZ,FZ);
       this.pending.push({t:this.t+fl,x:lx,z:lz,dmg:tp.shell.dmg,r:tp.shell.r,side:u.side,src:tp.shell.src||'shell'});
       this.ev.push({k:'shell',id:u.id,x0:u.x,z0:u.z,x1:lx,z1:lz,t0:this.t,dur:fl,gun:tp.shell.src?0:1,sat:tp.shell.src?1:0,src:tp.shell.src});}}
-    else{let m=((M[u.type]&&M[u.type][AK(inb.type)])||1)*BS;m*=clamp(1+(u.y-inb.y)*.05,.8,1.35)*(tp.burn?(inb.tr||inb.dug?1.3:1):this.cover(inb,u.x,u.z,false,!!tp.melee));if(u.type==='assault'&&(inb.tr||inb.dug))m*=1.6;if(inb.type==='acar'&&inb.moving)m*=.82;
+    else{let m=((M[u.type]&&M[u.type][AK(inb.type)])||1)*BS;m*=clamp(1+(u.y-inb.y)*.05,.8,1.35)*(tp.burn?(inb.tr||inb.dug?1.3:1):this.cover(inb,u.x,u.z,false,!!tp.melee));if(u.type==='assault'&&(inb.tr||inb.dug))m*=1.6;if(inb.type==='cav'&&inb.mlT>this.t)m*=.6;/* a rider on the move is hard to hit */if(inb.type==='acar'&&inb.moving)m*=.82;
       if(inb.type==='jagd'){const jx=u.x-inb.x,jz=u.z-inb.z,jd=HY(jx,jz)||1;if((Math.sin(inb.face)*jx+Math.cos(inb.face)*jz)/jd>.3)m*=.25;else this.tag(inb,'flank');}if(u.y-inb.y>2)this.tag(u,'high');
       m*=(FDPS[u.form]||1)*(u.rf>0?.3:1)*(MORT[u.type]&&u.mor<60?.75:1)*(u.form==='wedge'&&ind<7?1.6:1)*(inb.form==='wedge'?1.15:1)*(inb.rf>0?1.25:1);
       if(MORT[inb.type]&&!inb.tr){const xa=Math.atan2(u.x-inb.x,u.z-inb.z);if(inb.xi!==undefined&&inb.xi!==u.id&&this.t-inb.xt<1.5){const dd=Math.abs(Math.atan2(Math.sin(xa-inb.xa),Math.cos(xa-inb.xa)));if(dd>1.25){m*=1.25;inb.flk=this.t;this.tag(inb,'cross');}}if(inb.xi===u.id||inb.xi===undefined||this.t-inb.xt>.8){inb.xa=xa;inb.xt=this.t;inb.xi=u.id;}}
