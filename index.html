@@ -734,7 +734,7 @@ class Battle{
   }
   add(side,type,x,z,o={}){
     type=eraType(type);const tp=T[type];
-    const hk=side==='E'&&this.L.eh?this.L.eh:1,u={id:this.nid++,side,type,x,z,y:this.h(x,z),hp:tp.hp*hk,max:tp.hp*hk,cd:this.rand()*1.5,fx:0,alive:true,
+    const hk=(side==='E'&&this.L.eh?this.L.eh:1)*(side==='E'&&!this.L.base&&ERA_ID!=='sea'&&!T[type].boss?DIF[SIMD.d].hp||1:1),u={id:this.nid++,side,type,x,z,y:this.h(x,z),hp:tp.hp*hk,max:tp.hp*hk,cd:this.rand()*1.5,fx:0,alive:true,
       order:side==='P'&&(ERA_ID!=='ww'||!this.L.base)?'hold':(side==='P')===(this.role==='attack')?'advance':'hold',dug:!!o.dug,face:side==='P'?Math.PI:0,cf:side==='P'?Math.PI:0,moving:false,firing:false,tgt:0,trig:o.trig,
       dest:null,ch:null,cht:0,hit:{},post:{x,z},tr:null,focus:0,follow:0,route:null,run:0,mor:100,form:'line',rf:0,hitT:-9,flk:-9,rout:false};
     if(type==='htrack'&&ERA_ID!=='sea')u.cargo=1;if(o.f!==undefined)u.face=u.cf=o.f;if(ERA_ID==='sea'){u.sv=0;u.tcd=3+this.rand()*4;if(type==='mammoth'&&this.L.bossK){u.max=Math.round(u.max*this.L.bossK);u.hp=u.max;u.bk=this.L.bossK;}}
@@ -833,7 +833,7 @@ class Battle{
   lopsided(th){const c={};let tot=0;for(const u of this.placed)if(u.type&&u.type!=='mine'){const v=T[u.type].cost;c[u.type]=(c[u.type]||0)+v;tot+=v;}if(tot<90)return null;let k=null,s=0;const guns=((c.arty||0)+(c.mortar||0)+(c.aa||0))/tot,nest=((c.bunker||0)+(c.gunner||0)+(c.fort||0))/tot;for(const t in c)if(!GUNK[t]&&c[t]/tot>s){s=c[t]/tot;k=t;}
     const a=[[guns-.40+th,'guns'],[nest-.42+th,'nest'],[s-((BACKB[ERA_ID]||{})[k]||.56)+th,k]].sort((p,q)=>q[0]-p[0])[0];return a[0]>0?{ex:a[0],k:a[1],tot}:null;}
   /** the answer to an army that is all one thing: the arm that beats it, by a road you did not expect. Everyone sees it coming */
-  answer(){const D=DIF[SIMD.d],q=this.lopsided(D.th);if(!q||!D.ans)return false;const M_=ANS[ERA_ID]||ANS.ww,key=M_[q.k]?q.k:'foot',list=M_[key];let ty=list[this.ansN%list.length];if(!T[ty])ty='rifle';const n=clamp(Math.round(q.tot*Math.min(.5,q.ex)*D.ans/T[ty].cost),1,6),sd=this.rand()<.5?-1:1,horse=ty==='cav'||ty==='acar'||ty==='tank';this.ansN++;
+  answer(){const D=DIF[SIMD.d],q=this.lopsided(D.th);if(!q||!D.ans)return false;const M_=ANS[ERA_ID]||ANS.ww,key=M_[q.k]?q.k:'foot',list=M_[key];let ty=list[this.ansN%list.length];if(!T[ty])ty='rifle';const n=clamp(Math.round(q.tot*Math.min(.5,q.ex)*D.ans/T[ty].cost),1,6),sd=this.rand()<.5?-1:1,horse=ty==='cav'||ty==='acar'||ty==='tank';this.ansN++;this.ansK=q.k;
     if(horse)this.spawnWave(ty,n,sd*(FX-4),[[sd*(FX-6),0],[sd*(FX-14),this.role==='attack'?14:24]]);else this.spawnWave(ty,n,sd*(6+this.rand()*16));
     const them=(FAC&&FAC.E[ty]?FAC.E[ty][1]:T[ty].name.toLowerCase()),you=q.k==='guns'?'all those guns':q.k==='nest'?'an army that sits still':'so many '+T[q.k].name;
     this.ev.push({k:'alert',msg:'Their commander has seen '+you+'. He is sending '+them+(horse?' round the '+(sd<0?'west':'east')+' flank.':' forward.'),bad:1});return true;}
@@ -963,6 +963,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
   hurt(u,d){if(u.side==='P'&&this.L.ed)d*=this.L.ed;if(u.type==='cav'&&u.side==='P'&&!this.L.base&&ERA_ID!=='sea')d*=.87;if(!this.L.base&&ERA_ID!=='sea'&&!T[u.type].boss)d*=LETH;u.hp-=d;u.hurtT=this.t;if(MORT[u.type]&&u.alive){u.mor=Math.max(0,u.mor-d/u.max*(u.tr||u.dug?50:105)*(this.t-u.flk<.6?1.7:1)*(u.form==='square'?.7:1)*(u.rf>0?1.3:1)*(u.stdy>this.t?.6:1));u.hitT=this.t;}
     if(u.hp<=0&&u.alive){for(const q of this.units)if(q.alive&&q!==u&&q.side===u.side&&MORT[q.type]&&HY(q.x-u.x,q.z-u.z)<14){q.mor=Math.max(0,q.mor-11);q.hitT=this.t;}}
     if(u.hp<=0&&u.alive){u.alive=false;if(T[u.type].boss)this.ev.push({k:'alert',msg:u.type==='radar'?'The Radar Station is destroyed. Your aircraft are cleared to fly.':'The '+T[u.type].name+' is destroyed.'});const b=Math.round(T[u.type].cost*.4);
+    if(u.side==='P'&&u.type!=='mine'){let k=this.xpl?'guns':null;if(!k){let bd=1e9;for(const e of this.units)if(e.alive&&e.side==='E'&&e.type!=='mine'){const d=HY(e.x-u.x,e.z-u.z)-(e.tgt===u.id?60:0);if(d<bd){bd=d;k=e.type;}}}if(k){this.fell=this.fell||{};this.fell[k]=(this.fell[k]||0)+1;}}
     if(u.side==='E'){this.supply+=b;this.kills++;this.ev.push({k:'coin',x:u.x,z:u.z,n:b});}else{this.es+=b*.6;if(u.type!=='mine')this.ev.push({k:'alert',msg:u.name+' has been destroyed.',bad:1});}
     this.ev.push({k:'die',id:u.id,x:u.x,z:u.z});}}
   cover(e,ax,az,splash,melee){
@@ -976,11 +977,12 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
   explode(p){
     /* on your men the enemy's guns fall a little lighter: they are there to make you move, not to wipe out a line in one go */
     if(p.side==='E'&&!this.L.base&&(p.src==='shell'||p.src==='mort'))p={...p,dmg:p.dmg*.62};
-    this.ev.push({k:'boom',x:p.x,z:p.z,r:p.r,src:p.src});
+    const low=p.side==='P'&&this.laid&&this.role==='attack';
+    this.ev.push({k:'boom',x:p.x,z:p.z,r:p.r,src:p.src});this.xpl=1;
     for(const u of this.units){if(!u.alive||u.side===p.side)continue;const d=HY(u.x-p.x,u.z-p.z);if(d>=p.r)continue;
       if(u.type==='mine'){u.alive=false;this.ev.push({k:'boom',x:u.x,z:u.z,r:2});continue;}if(u.hid&&!u.spot)continue;
-      this.hurt(u,p.dmg*(1-.5*d/p.r)*((M[p.src]&&M[p.src][AK(u.type)])||1)*this.cover(u,p.x,p.z,true)*(u.type==='jagd'?.55:1)*(u.form==='square'?1.5:u.form==='column'?1.25:1));if(MORT[u.type]&&u.alive)u.mor=Math.max(0,u.mor-5);}
-  }
+      this.hurt(u,p.dmg*(1-.5*d/p.r)*((M[p.src]&&M[p.src][AK(u.type)])||1)*this.cover(u,p.x,p.z,true)*(u.type==='jagd'?.55:1)*(u.form==='square'?1.5:u.form==='column'?1.25:1)*(low&&!T[u.type].boss?.22:1));if(p.side==='P')this.shT=this.t;if(MORT[u.type]&&u.alive)u.mor=Math.max(0,u.mor-(low?1:5));}
+    this.xpl=0;}
   sail(u,gx,gz,dt,mult){const tp=T[u.type],dx=gx-u.x,dz=gz-u.z,d=HY(dx,dz);if(d<2.4){u.sv=(u.sv||0)*Math.max(0,1-2.5*dt);return .5;}
     const W=this.L.water,want=Math.atan2(dx,dz);let hd=u.face,df=Math.atan2(Math.sin(want-hd),Math.cos(want-hd));const look=4.5+(RAD[u.type]||2),
       blocked=a=>{for(const k of[.55,1]){const x=u.x+Math.sin(a)*look*k,z=u.z+Math.cos(a)*look*k;if(this.h(x,z)>W-.7)return true;}for(const b of this.units){if(b===u||!b.alive||b.type==='mine')continue;const bx=b.x-u.x,bz=b.z-u.z,q=HY(bx,bz),rr=(RAD[u.type]||2)+(RAD[b.type]||2);if(q>look+rr*.6||q<.01)continue;const w=Math.atan2(bx,bz)-a;if(Math.abs(Math.atan2(Math.sin(w),Math.cos(w)))<Math.atan2(rr*.8,q)+.1)return true;}return false;};
@@ -1127,8 +1129,12 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     if(z0===undefined)this.enter(u,0,u.x,-FZ-22-(i%2)*2);else this.enter(u,0,Math.sign(x||1)*(FX+20),u.z);}}
   /** seconds a wave needs to reach the edge of the field from where it forms up */
   lead(ty){return this.L.base||ERA_ID==='sea'?0:21/Math.max(8,(T[ty]||T.rifle).speed*(MV[ty]||1)*1.7);}
+  /** men who are shelled for a while with nobody coming at them go to ground, and shells do little to them until your troops close in */
+  shelter(P){let near=false;const E=this.units.filter(u=>u.alive&&u.side==='E'&&u.type!=='mine');for(const u of P){if(!T[u.type].speed||u.type==='arty'||u.type==='mortar')continue;for(const e of E)if(HY(e.x-u.x,e.z-u.z)<27){near=true;break;}if(near)break;}
+    if(near){this.layT=0;this.laid=false;return;}if(this.shT!==undefined&&this.t-this.shT<9)this.layT=(this.layT||0)+1;if(!this.laid&&this.layT>=16){this.laid=true;if(!this.laidN){this.laidN=1;this.ev.push({k:'alert',msg:'Their men have gone to ground, and shells do little to them there. Send your troops in while the guns keep their heads down.',bad:1});}}}
   ai(){
     const L=this.L,us=this.units,P=us.filter(u=>u.alive&&u.side==='P'&&u.type!=='mine');if(!P.length)return;
+    if(this.role==='attack'&&!L.base&&ERA_ID!=='sea')this.shelter(P);
     const cnt=t=>P.filter(u=>u.type===t).length,ec=t=>us.filter(u=>u.alive&&u.side==='E'&&u.type===t).length,calls=(L.ecalls||[]).filter(()=>ERA_ID!=='sea'||L.offmapAir);
     if(this.eCool<=0&&calls.length){
       let bt=null,bs=0;for(const u of P){let s=0;for(const v of P)if(HY(u.x-v.x,u.z-v.z)<6)s+=T[v.type].cost*(T[v.type].speed?1:1.4);if(s>bs){bs=s;bt=u;}}
@@ -1183,7 +1189,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
   }
   step(dt){
     if(this.phase!=='battle')return;
-    const L=this.L,us=this.units;this.t+=dt;this.flushDQ();this.supply+=L.tr*dt;this.es+=(L.etr||0)*dt;this.eCool-=dt;this.eBuy-=dt;this.smT-=dt;this.hT-=dt;if(this.smokes.length)this.smokes=this.smokes.filter(k=>k.until>this.t);this.rcd=Math.max(0,this.rcd-dt);
+    const L=this.L,us=this.units;this.t+=dt;this.flushDQ();this.supply+=L.tr*dt;this.es+=(L.etr||0)*dt*(L.base?1:(DIF[SIMD.d].inc||1)*(this.role==='attack'&&this.gen===2?1.6:1));this.eCool-=dt;this.eBuy-=dt;this.smT-=dt;this.hT-=dt;if(this.smokes.length)this.smokes=this.smokes.filter(k=>k.until>this.t);this.rcd=Math.max(0,this.rcd-dt);
     for(const k in this.cool)this.cool[k]=Math.max(0,this.cool[k]-dt);
     while(this.wa<this.waves.length&&this.waves[this.wa].t-8<=this.t){const w=this.waves[this.wa++];
       this.ev.push({k:'alert',msg:'Scouts: '+(w.type==='adapt'?'a fresh column':((this.L.en&&this.L.en[w.type])||(FAC&&FAC.E[w.type]?FAC.E[w.type][1]:T[w.type].name.toLowerCase())))+' approaching on the '+(w.x<-20?'west flank':w.x>20?'east flank':'center')+'.',bad:1});}
@@ -1321,8 +1327,8 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     else{if(this.t>=L.time)return this.finish(true);if(this.wi>=this.waves.length&&!eAlive)return this.finish(true);}
   }
   finish(win){
-    this.phase='over';let alive=0;for(const u of this.placed)if(u.type&&u.type!=='mine'){let q=u;while(q&&!q.alive&&q.mrg)q=this.by.get(q.mrg);if(q&&q.alive)alive+=T[u.type].cost;}
-    const frac=this.value?alive/this.value:0;let stars=0;
+    this.phase='over';let alive=0;for(const u of this.placed)if(u.type&&u.type!=='mine'){let q=u;while(q&&!q.alive&&q.mrg)q=this.by.get(q.mrg);if(q&&q.alive)alive+=u.paid===undefined?T[u.type].cost:u.paid;}
+    const frac=this.value?Math.min(1,alive/this.value):0;let stars=0;
     if(win)stars=1+(frac>=.5?1:0)+((this.role==='attack'?this.t<=this.L.time*.65:!this.ever)?1:0);
     this.result={win,stars,frac,time:this.t,kills:this.kills};
   }
@@ -1564,9 +1570,9 @@ let NAME0=null,FAC=null;
    MONEY and CAP: every campaign starts at 300 supply and room for 12 squads, and climbs to about 1,000 and 32 by the last battle, so there is
    always enough for a real line and never so much that a battle is won by filling the field. Big set-piece battles (grand) sit a step above.
    LEVELK: one number per battle, above 1 is kinder. It only touches the enemy: how much they take and deal, and below 1 how many more of them come
-   (EXTRA types). Set so a casual player (one of the four battle plans, reinforcements and the odd barrage) wins about half the time, easier early
+   (EXTRA types). Set so a casual player (one of the four battle plans, reinforcements and the odd barrage) wins about three times in four, easier early
    and harder late: CASUAL=1 node tools/balance/camp.cjs. Good orders are what tips it. */
-const COST={ww:{arty:75,tank:90,stug:130,rocket:20},rome:{sapper:35,bunker:70,mortar:30},med:{rifle:18,bunker:70,mortar:30},nap:{mortar:40},jp:{rifle:18,bunker:70,mortar:32}};
+const COST={ww:{arty:75,tank:90,stug:130,rocket:20,mortar:28,sniper:26},rome:{sapper:28,bunker:70,mortar:24,cav:36},med:{rifle:18,bunker:70,mortar:24,sniper:25},nap:{mortar:32,sniper:26},jp:{rifle:18,bunker:70,mortar:26,sapper:27}};
 /* [free squads, share of the limit, how much dearer each one after that]. Guns are scarce, a backbone of foot is not */
 const PRC={arty:[2,.10,.34],mortar:[2,.10,.24],aa:[2,.1,.2],bunker:[2,.08,.25],gunner:[3,.14,.22],fort:[1,.04,.4],tank:[2,.14,.22],stug:[2,.1,.22],acar:[3,.14,.18],htrack:[2,.1,.2],cav:[3,.20,.14],rifle:[5,.42,.12],assault:[4,.32,.13],para:[4,.32,.12],sniper:[3,.24,.14],sapper:[3,.16,.16],rocket:[3,.16,.16],flame:[3,.16,.16]},PRCE={rome:{assault:[6,.46,.12]},med:{assault:[4,.36,.14]}};
 const priceN=(ty,n,cap)=>{const q=(PRCE[ERA_ID]||{})[ty]||PRC[ty],c=T[ty].cost;if(!q)return c;const o=n+1-Math.max(q[0],Math.round((cap||20)*q[1]));return o>0?Math.round(c*(1+q[2]*o)):c;};
@@ -1574,9 +1580,9 @@ const GUNK={arty:1,mortar:1,aa:1,bunker:1,gunner:1,fort:1},BACKB={nap:{rifle:.72
 /* who is sent against what */
 const ANS={ww:{guns:['cav','acar'],nest:['arty','flame'],rifle:['tank','mortar'],assault:['sniper','tank'],cav:['rifle','acar'],tank:['rocket','arty'],foot:['tank','rifle']},rome:{guns:['cav'],nest:['mortar','sapper'],assault:['rifle','sniper','cav'],rifle:['cav','assault'],cav:['sniper','assault'],tank:['sniper','rifle'],foot:['cav','rifle']},med:{guns:['cav'],nest:['mortar','sapper'],assault:['sniper','rifle','cav'],rifle:['cav','assault'],cav:['assault','sniper'],foot:['cav','sniper']},jp:{guns:['cav'],nest:['mortar','sapper'],assault:['sniper','rifle','cav'],para:['sniper','assault'],rifle:['cav','assault'],sniper:['cav','para'],cav:['para'],foot:['cav','sniper']},nap:{guns:['cav'],nest:['mortar','sapper'],rifle:['arty','cav'],assault:['rifle','cav'],cav:['rifle'],foot:['cav','rifle']}};
 /* three commanders. They have the same men; they use them better */
-const SIMD={d:1},DIF=[{th:-.12,ans:0,call:1.9,aim:.2,ca:1.8,buy:1.7},{th:0,ans:1.2,call:1,aim:1,ca:1},{th:.07,ans:1.9,call:.55,aim:1,ca:.6,help:1,buy:.8}];
+const SIMD={d:1},DIF=[{th:-.12,ans:0,call:1.9,aim:.2,ca:1.8,buy:1.7,inc:.75,hp:.92},{th:0,ans:1.2,call:1,aim:1,ca:1,inc:1},{th:.07,ans:1.9,call:.55,aim:1,ca:.6,help:1,buy:.8,inc:1.45}];
 const EXTRA={rifle:1,assault:1,para:1,cav:1,sapper:1,flame:1,tank:1,acar:1,rocket:1};
-const LEVELK={ww:[0.452,0.472,0.879,0.603,2.436,0.678,0.537,1.301,1.245,2.114,0.593,1.245,1.286,1.386,1.7],rome:[0.292,0.398,0.82,0.64,0.398,0.222,0.146,0.564,0.428,0.76,0.242,0.805,0.378,0.12,0.72],med:[0.094,0.85,0.262,0.569,0.579,0.198,0.559,0.519,0.861,0.945,0.238,0.312,0.134,0.312,0.831],nap:[0.115,0.6,1.059,0.231,0.532,0.211,0.722,0.291,0.577,0.492,0.135,0.271,0.115,0.366,0.682],jp:[0.35,0.47,1.05,0.34,0.41,0.31,0.165,0.42,0.48,0.61,0.265,0.42,0.255,0.16,0.82]};
+const LEVELK={ww:[0.68,0.472,0.879,0.603,2.15,0.678,0.57,1.5,1.17,2,0.593,1.245,1.5,1.52,1.7],rome:[0.42,0.52,0.82,0.58,0.36,0.26,0.146,0.51,0.428,0.69,0.225,0.73,0.345,0.12,0.72],med:[0.145,0.8,0.37,0.52,0.53,0.18,0.51,0.48,0.79,0.84,0.222,0.312,0.124,0.29,0.831],nap:[0.185,1.05,1.4,0.215,0.55,0.211,0.66,0.291,0.67,0.45,0.135,0.271,0.115,0.335,0.682],jp:[0.4,0.8,1.05,0.41,0.44,0.31,0.18,0.42,0.56,0.56,0.265,0.42,0.29,0.16,0.77]};
 /* night alarms: a small garrison caught asleep, so less of everything */
 const SMALL={med:13,nap:13};
 const MONEY=(i,g)=>Math.round((300+42*i+(g?90:0))/10)*10,CAP=(i,g)=>12+Math.round(i*1.2)+(g?3:0);
@@ -1607,8 +1613,8 @@ function setEra1(e){
 
 balance(ERA_ID);
 /* what your scouts can tell you about the man on the other side: [attack, defence] */
-const GENS=[{n:'the Fox',a:'He does not sit still. Expect him to come out at you early, from the side you are not watching.',d:'He goes round. Expect him on both wings, and very little in the middle.'},{n:'the Hammer',a:'He hits back hard. When he comes out he brings more than you like.',d:'He comes straight down the middle with everything he has.'},{n:'the Mason',a:'He never leaves his works. He calls up reserves instead, so do not take all day.',d:'He keeps to the book: some in the middle, some on the wings.'}];
-return{GENS,DIGS:INF,priceN,SIMD,DIF,setEra,balance,get FAC(){return FAC},LEVELK,T,C,M,RAD,TRENCH,WIRE,STAKES,LEVELS,Battle,heightFn,FX,get FZ(){return FZ},get HQZ(){return HQZ},clamp,segD};
+const GENS=[{n:'the Fox',a:'He does not sit still. Expect him to come out at you early, from the side you are not watching.',d:'He goes round. Expect him on both wings, and very little in the middle.'},{n:'the Hammer',a:'He hits back hard. When he comes out he brings more than you like.',d:'He comes straight down the middle with everything he has.'},{n:'the Mason',a:'He never leaves his works. His reserves come faster than anybody\'s, so do not take all day.',d:'He keeps to the book: some in the middle, some on the wings.'}];
+return{GENS,foeName:t=>FAC&&FAC.E[t]?FAC.E[t][1]:T[t].name.toLowerCase(),DIGS:INF,priceN,SIMD,DIF,setEra,balance,get FAC(){return FAC},LEVELK,T,C,M,RAD,TRENCH,WIRE,STAKES,LEVELS,Battle,heightFn,FX,get FZ(){return FZ},get HQZ(){return HQZ},clamp,segD};
 })();
 if(typeof module!=='undefined')module.exports=SIM;
 </script>
