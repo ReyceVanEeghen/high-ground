@@ -1540,7 +1540,7 @@ let NAME0=null,FAC=null;
    and harder late: CASUAL=1 node tools/balance/camp.cjs. Good orders are what tips it. */
 const COST={ww:{arty:75,tank:90,stug:130,rocket:20},rome:{sapper:35,bunker:70,mortar:30},med:{rifle:18,bunker:70,mortar:30},nap:{mortar:40},jp:{rifle:18,bunker:70,mortar:32}};
 const EXTRA={rifle:1,assault:1,para:1,cav:1,sapper:1,flame:1,tank:1,acar:1,rocket:1};
-const LEVELK={ww:[0.452,0.472,0.879,0.603,2.436,0.678,0.537,1.301,1.245,2.114,0.593,1.245,1.286,1.386,1.456],rome:[0.292,0.398,0.76,0.64,0.398,0.222,0.146,0.564,0.428,0.76,0.242,0.805,0.378,0.12,0.72],med:[0.094,0.717,0.262,0.569,0.579,0.198,0.559,0.519,0.861,0.945,0.238,0.312,0.134,0.312,0.831],nap:[0.115,0.532,1.059,0.231,0.532,0.211,0.722,0.291,0.577,0.492,0.135,0.271,0.115,0.366,0.682],jp:[.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5]};
+const LEVELK={ww:[0.452,0.472,0.879,0.603,2.436,0.678,0.537,1.301,1.245,2.114,0.593,1.245,1.286,1.386,1.456],rome:[0.292,0.398,0.76,0.64,0.398,0.222,0.146,0.564,0.428,0.76,0.242,0.805,0.378,0.12,0.72],med:[0.094,0.717,0.262,0.569,0.579,0.198,0.559,0.519,0.861,0.945,0.238,0.312,0.134,0.312,0.831],nap:[0.115,0.532,1.059,0.231,0.532,0.211,0.722,0.291,0.577,0.492,0.135,0.271,0.115,0.366,0.682],jp:[0.35,0.47,0.93,0.3,0.41,0.31,0.165,0.42,0.48,0.55,0.265,0.42,0.255,0.16,0.7]};
 /* night alarms: a small garrison caught asleep, so less of everything */
 const SMALL={med:13,nap:13};
 const MONEY=(i,g)=>Math.round((300+42*i+(g?90:0))/10)*10,CAP=(i,g)=>12+Math.round(i*1.2)+(g?3:0);
@@ -3921,7 +3921,7 @@ function playBeat(i,done){const cut=$('mCut'),inn=$('mapIn'),x=MN[i][0],y=MN[i][
     full=()=>{n=B[1].length;show();clearInterval(iv);to=setTimeout(end,4200);};
   show();if(reduced)to=setTimeout(end,6000);else iv=setInterval(()=>{n+=2;show();if(n>=B[1].length)full();},26);
   cut.onclick=()=>{if(n<B[1].length)full();else end();};}
-function updateTitle(){const k=wonK(),L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];$('tCont').textContent=k>=LEVELS.length?'Campaign complete. Replay any objective.':k>0&&prog.tut?'Continue the campaign: Objective '+L.id+', '+L.name:'Four campaigns. Sixty battles.';$('tStars').textContent=totalStars()+' / '+LEVELS.length*3+' STARS';}
+function updateTitle(){const k=wonK(),L=LEVELS[Math.min(prog.unlocked,LEVELS.length)-1];$('tCont').textContent=k>=LEVELS.length?'Campaign complete. Replay any objective.':k>0&&prog.tut?'Continue the campaign: Objective '+L.id+', '+L.name:'Five campaigns. Seventy-five battles.';$('tStars').textContent=totalStars()+' / '+LEVELS.length*3+' STARS';}
 {const L=[...document.querySelectorAll('#tHero i')],small=Math.max(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)<1100;let k=-1,tm=0;const first=({rome:1,med:2,jp:3,nap:4})[ERA]||0;
   const show=n=>{const el=L[n],src='visuals/hero/'+el.dataset.h+(small?'-s':'')+'.webp',im=new Image();im.onload=()=>{el.style.backgroundImage='url('+src+')';$('title').classList.add('hero');L.forEach((q,i)=>{if(i===n){q.classList.remove('mv');void q.offsetWidth;q.classList.add('on','mv');}else q.classList.remove('on');});k=n;};im.src=src;};
   show(first);tm=setInterval(()=>{if(!$('title').hidden&&!document.hidden&&!reduced)show((k+1+4)%4);},7500);}
