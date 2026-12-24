@@ -305,7 +305,7 @@ body.done #roster{display:none!important}@media (pointer:coarse){.sq{width:40px;
 .th.on>img,.th.on .thl{display:none}
 .wnav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:44px;height:64px;border:1px solid var(--brass);border-radius:10px;background:var(--panel);color:var(--brass);font-size:30px;line-height:1;cursor:pointer}
 #wPrev{left:8px}#wNext{right:8px}.wnav[hidden]{display:none}
-#eraBar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 6px;background:var(--panel);border:1px solid var(--brass);border-radius:12px;max-width:calc(100% - 20px);overflow-x:auto}
+#map:has(#mCut:not([hidden]))>:is(#eraBar,.wnav),#map:has(#mCut:not([hidden])) .mlegend{visibility:hidden}#eraBar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:4px;padding:4px 6px;background:var(--panel);border:1px solid var(--brass);border-radius:12px;max-width:calc(100% - 20px);overflow-x:auto}
 #eraBar span{font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);padding:0 6px;white-space:nowrap}
 #eraBar button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;cursor:pointer}
 #eraBar button.cur{background:var(--brass);color:var(--on-brass);border-color:var(--brass)}
