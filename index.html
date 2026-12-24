@@ -754,7 +754,7 @@ class Battle{
       for(const q of this.pits)if(q.side==='P'&&HY(q.x-x,q.z-z)<5)return'There is already a gun pit here';
       this.supply-=T.pit.cost;const q={id:this.nid++,x,z,side:'P',pit:1};this.pits.push(q);this.placed.push(q);return q;}
     if(type==='arty'||type==='aa')for(const q of this.pits)if(q.side==='P'&&HY(q.x-x,q.z-z)<4.5&&this.free(q.x,q.z,type)){x=q.x;z=q.z;break;}
-    const c=this.price(type);if(type!=='mine'&&this.full())return'The field is full: '+this.L.cap+' squads at once is your limit here';
+    const c=this.buyPrice(type);if(type!=='mine'&&this.full())return'The field is full: '+this.L.cap+' squads at once is your limit here';
     if(type==='para'&&this.phase==='deploy'&&ERA_ID!=='jp')return'Paratroopers drop in once the battle has begun';
     if(type==='para'&&this.phase==='battle'&&ERA_ID!=='jp'){
       if(this.radarUp())return'Enemy radar is tracking your aircraft. Destroy the Radar Station first.';
@@ -817,8 +817,8 @@ class Battle{
   followCmd(u,id){if(!T[u.type].speed)return T[u.type].name+' cannot move';if(u.id===id)return true;u.join=0;u.pend=null;u.follow=id;u.dest=null;u.focus=0;u.ch=null;return true;}
   stance(u,o){u.gmv=null;u.grd=0;u.join=0;u.pend=null;u.whl=0;u.mlT=0;u.order=o;u.ret=0;u.qk=0;u.au=0;u.gsp=0;u.pl=0;u.idl=0;u.home={x:u.x,z:u.z};u.dest=null;u.focus=0;u.follow=0;u.post={x:u.x,z:u.z};u.cf=u.face;}
   setOrder(type,o){this.orders[type]=o;for(const u of this.units)if(u.side==='P'&&u.type===type)this.stance(u,o);}
-  price(ty){return this.L.base||ERA_ID==='sea'?T[ty].cost:priceN(ty,this.have(ty),this.L.cap);}
-  have(ty){let n=0;for(const u of this.units)if(u.alive&&u.side==='P'&&u.type===ty)n++;return n;}
+  buyPrice(ty){return this.L.base||ERA_ID==='sea'?T[ty].cost:priceN(ty,this.fielded(ty),this.L.cap);}
+  fielded(ty){let n=0;for(const u of this.units)if(u.alive&&u.side==='P'&&u.type===ty)n++;return n;}
   /* what the enemy commander makes of your army: which arm there is far too much of */
   lopsided(th){const c={};let tot=0;for(const u of this.placed)if(u.type&&u.type!=='mine'){const v=T[u.type].cost;c[u.type]=(c[u.type]||0)+v;tot+=v;}if(tot<90)return null;let k=null,s=0;const guns=((c.arty||0)+(c.mortar||0)+(c.aa||0))/tot,nest=((c.bunker||0)+(c.gunner||0)+(c.fort||0))/tot;for(const t in c)if(!GUNK[t]&&c[t]/tot>s){s=c[t]/tot;k=t;}
     const a=[[guns-.40+th,'guns'],[nest-.42+th,'nest'],[s-((BACKB[ERA_ID]||{})[k]||.56)+th,k]].sort((p,q)=>q[0]-p[0])[0];return a[0]>0?{ex:a[0],k:a[1],tot}:null;}
@@ -2721,7 +2721,7 @@ const PLAN2={land:[
 function planLayout(i,z0,zMin){const sea=ERA==='sea',P=(sea?PLAN2.sea:PLAN2.land)[i],zMax=FZ-3,R=SIM.RAD,D=sea?10.5:5.4,xm=SIM.FX-5;let bud=battle.supply;
   /* the one-sided plan is for attacking: with a flag to guard, the anvil stands in front of it and the horse waits on both wings */
   const bl=P.map(b=>battle.role==='defense'&&!sea&&(b.al==='l'||b.al==='r')?{...b,al:b.al==='l'?'c':'w',cols:b.al==='r'?2:b.cols}:b).map(b=>({b,ts:roleTypes(b.r),us:[],sp:0}));
-  const lim=battle.L.cap?battle.L.cap-battle.count():999;let all=0;const had={},pr=t=>sea?T[t].cost:SIM.priceN(t,(had[t]||0)+battle.have(t),battle.L.cap),buy=o=>{const n=o.us.length,ts=o.ts;if(all>=lim||!ts.length||n>=(o.b.cap||99))return false;let ty=ts[n%ts.length];if(pr(ty)>bud){ty=null;for(const t of ts)if(pr(t)<=bud&&(!ty||pr(t)<pr(ty)))ty=t;}if(!ty)return false;const c=pr(ty);bud-=c;all++;had[ty]=(had[ty]||0)+1;o.us.push(ty);o.sp+=c;return true;};
+  const lim=battle.L.cap?battle.L.cap-battle.count():999;let all=0;const had={},pr=t=>sea?T[t].cost:SIM.priceN(t,(had[t]||0)+battle.fielded(t),battle.L.cap),buy=o=>{const n=o.us.length,ts=o.ts;if(all>=lim||!ts.length||n>=(o.b.cap||99))return false;let ty=ts[n%ts.length];if(pr(ty)>bud){ty=null;for(const t of ts)if(pr(t)<=bud&&(!ty||pr(t)<pr(ty)))ty=t;}if(!ty)return false;const c=pr(ty);bud-=c;all++;had[ty]=(had[ty]||0)+1;o.us.push(ty);o.sp+=c;return true;};
   for(const o of bl)if(o.b.must)buy(o);
   for(let g=0;g<300;g++){let best=null;for(const o of bl){if(!o.ts.length||o.us.length>=(o.b.cap||99)||!o.ts.some(t=>pr(t)<=bud))continue;if(!best||o.sp/o.b.w<best.sp/best.b.w)best=o;}if(!best||!buy(best))break;}
   const out=[],next={c:0,l:0,r:0},ext={},wab={},lane={c:[0,xm*2],l:[-xm*.42,xm*.98],r:[xm*.52,xm*.8]},spc=t=>2*(R[t]||2.3)*.92+(sea?1.8:.9),
@@ -3693,7 +3693,7 @@ $('tray').addEventListener('scroll',trayCue,{passive:true});addEventListener('re
 function renderTray(){
   const L=battle.L,dep=battle.phase==='deploy',items=[...L.units.filter(k=>!(dep&&k==='para'&&ERA!=='jp')).map(k=>['unit',k]),...(L.trench?[['trench','trench']]:[]),...(L.wire?[['trench','wire']]:[]),...(dep?[]:L.callins.map(k=>['call',k]))];
   $('tray').innerHTML=items.map(([kind,k])=>{const o=kind==='unit'?T[k]:kind==='trench'?SIM[TK[k]]:C[k];return'<button class="card'+(kind==='call'?' call':'')+(sel&&sel.key===k?' sel':'')+'" data-kind="'+kind+'" data-k="'+k+'" aria-label="'+o.name+', costs '+o.cost+' supply">'+svg(k)+
-    '<span class="nm">'+o.name+'</span><span class="ct">'+(kind==='unit'&&battle&&battle.price?battle.price(k):o.cost)+(kind==='trench'?'+':'')+'</span><span class="cdn" hidden></span></button>';}).join('');
+    '<span class="nm">'+o.name+'</span><span class="ct">'+(kind==='unit'&&battle&&battle.buyPrice?battle.buyPrice(k):o.cost)+(kind==='trench'?'+':'')+'</span><span class="cdn" hidden></span></button>';}).join('');
   $('tray').querySelectorAll('.card').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sel=sel&&sel.key===k?null:{kind:b.dataset.kind,key:k};hideRet();selU.clear();followMode=false;
     paintZone(sel&&sel.kind!=='call'&&!(sel.key==='para'&&ERA!=='jp'&&!dep)?(sel.kind==='trench'?(sel.key==='wire'?'mine':'rifle'):sel.key):dep?'rifle':null);renderTray();});
   $('btnStart').hidden=$('btnUndo').hidden=!dep;$('tray').classList.toggle('fight',!dep);trayCue();
@@ -3809,7 +3809,7 @@ function updateHud(dt){
   hudT-=dt;if(hudT>0||!battle)return;hudT=.12;const L=battle.L;tutTick();
   $('hudTimer').textContent=fmt(L.time-battle.t);const nr=battle.phase==='battle'&&L.reserves&&L.reserves[battle.ri];$('resBox').hidden=!nr;if(nr)$('hudRes').textContent=fmt(nr.t-battle.t);$('hudSupply').textContent=Math.floor(battle.supply);const cap=battle.L.cap,full=!!cap&&battle.full();$('sqBox').hidden=!cap;if(cap){$('hudSq').textContent=battle.count()+'/'+cap;$('sqBox').classList.toggle('full',full);}
   $('tray').querySelectorAll('.card').forEach(b=>{const k=b.dataset.k,call=b.dataset.kind==='call',o=call?C[k]:b.dataset.kind==='trench'?SIM[TK[k]]:T[k],cd=call?battle.cool[k]||0:(b.dataset.kind==='unit'&&battle.phase==='battle'?battle.rcd:0),c=b.querySelector('.cdn');
-    const lock=battle.radarUp()&&(k==='bombers'||k==='heli'||k==='para');const pc=b.dataset.kind==='unit'&&battle.price?battle.price(k):o.cost;if(b.dataset.kind==='unit'){const ct=b.querySelector('.ct');if(ct.dataset.p!==String(pc)){ct.dataset.p=pc;ct.textContent=pc;ct.classList.toggle('dear',pc>o.cost);b.title=pc>o.cost?'You already have plenty of these. Each further one costs more.':'';}}b.classList.toggle('off',lock||battle.supply<pc||full&&(call?k==='reserve'||k==='sortie'||k==='heli':b.dataset.kind==='unit'&&k!=='mine'&&k!=='pit'));c.hidden=!(cd>0||lock);if(lock){c.textContent='Radar';c.style.fontSize='15px';}else{c.style.fontSize='';if(cd>0)c.textContent=Math.ceil(cd);}});
+    const lock=battle.radarUp()&&(k==='bombers'||k==='heli'||k==='para');const pc=b.dataset.kind==='unit'&&battle.buyPrice?battle.buyPrice(k):o.cost;if(b.dataset.kind==='unit'){const ct=b.querySelector('.ct');if(ct.dataset.p!==String(pc)){ct.dataset.p=pc;ct.textContent=pc;ct.classList.toggle('dear',pc>o.cost);b.title=pc>o.cost?'You already have plenty of these. Each further one costs more.':'';}}b.classList.toggle('off',lock||battle.supply<pc||full&&(call?k==='reserve'||k==='sortie'||k==='heli':b.dataset.kind==='unit'&&k!=='mine'&&k!=='pit'));c.hidden=!(cd>0||lock);if(lock){c.textContent='Radar';c.style.fontSize='15px';}else{c.style.fontSize='';if(cd>0)c.textContent=Math.ceil(cd);}});
   const mine=battle.units.filter(u=>u.side==='P'&&u.alive&&u.type!=='mine'),sig=battle.phase+mine.map(u=>u.type[0]).join('')+'|'+[...selU].join()+formation+followMode;if(sig!==cmdSig){cmdSig=sig;renderCmd();roster(1);}roster();
   if(battle.phase==='battle'&&!mine.length&&!noTroops){noTroops=true;hint('You have no troops left. Supply is still trickling in for reinforcements, or press Restart to try the level again.');}else if(mine.length)noTroops=false;
   const bo=battle.boss;$('boss').hidden=!(bo&&bo.alive);document.body.classList.toggle('bossOn',!!(bo&&bo.alive));if(bo&&bo.alive){$('bossName').textContent=T[bo.type].name+(bo.type==='radar'?': blocking your aircraft':'');$('bossFill').style.width=Math.max(0,bo.hp/bo.max*100)+'%';}
