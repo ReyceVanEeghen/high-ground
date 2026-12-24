@@ -49,7 +49,7 @@ body.bm .card .ct .no{color:var(--red)}body.bm .card .ct .up{color:var(--brass)}
 document.head.appendChild(css);
 const RI = i => '<svg class="bi bi' + i + '" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' + (i === 0 ? '<circle cx="8" cy="4" r="3"/><path d="M2.500 15c0-5 2.500-7 5.500-7s5.500 2 5.500 7z"/>' : i === 1 ? '<path d="M4 4h8l3 9H1z"/>' : K.ERA === 'ww' ? '<path d="M8 1c3 4 5 6.500 5 9a5 5 0 0 1-10 0c0-2.500 2-5 5-9z"/>' : '<path d="M7.200 15V1h1.600v14zM8 4.500C5.500 4.500 4 3.200 4 1.200c2.500 0 4 1.300 4 3.300zm0 4C5.500 8.500 4 7.200 4 5.200c2.500 0 4 1.300 4 3.300zm0 4c-2.500 0-4-1.300-4-3.300 2.500 0 4 1.300 4 3.300zm0-8c2.500 0 4-1.300 4-3.300-2.500 0-4 1.300-4 3.300zm0 4c2.500 0 4-1.300 4-3.300-2.500 0-4 1.300-4 3.300zm0 4c2.500 0 4-1.300 4-3.300-2.500 0-4 1.300-4 3.300z"/>') + '</svg>';
 const BI = { bar: '<path d="M2 11L12 4l10 7v9H2z"/><rect x="10" y="13" width="4" height="7" fill="#15262f"/>', fac: '<path d="M2 20V9l6 4V9l6 4V4h3v5l5 4v7z"/>', dep: '<rect x="3" y="11" width="8" height="8"/><rect x="13" y="11" width="8" height="8"/><rect x="8" y="3" width="8" height="7"/>', hq: '<path d="M5 2h2v20H5zM8 3h12l-3 4 3 4H8z"/>' };
-const icon = k => K.IC[k] ? K.svg(k) : K.svg('rifle');
+const icon = k => K.svg(k);
 const bsvg = k => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + BI[k] + '</svg>';
 const el = (tag, id, html) => { const e = document.createElement(tag); e.id = id; if (html) e.innerHTML = html; return e; };
 const eco = el('div', 'bEco'), score = el('div', 'bScore', '<div class="t"><b id="bsP">0</b><span id="bsR"></span><b id="bsE">0</b></div><div class="bar"><i id="bsF"></i></div><div id="bsA" title="Keep three different kinds of troops close together: they deal 15% more damage and take 15% less"></div>'), qBar = el('div', 'bQ'), bR = el('button', 'btnRally', 'Rally'), setup = el('div', 'bSetup');
@@ -61,14 +61,15 @@ const mb = el('button', 'mBase', 'Base battle'); mb.className = 'ib on'; documen
 /** a troop's name for the nation you lead (playing the British, line infantry are Redcoats) */
 const tn = k => { const F = SIM.FAC, b = K.battle, s = b && b.facSide ? b.facSide('P') : 'P'; return (F && F[s] && F[s].troops && F[s].troops[k]) || T[k].name; };
 /* ---------- Setup ---------- */
+let from0 = null;
 function openSetup() {
-  K.initAudio(); if (!ERANAME[K.ERA]) K.setEra('med'); /* the samurai have no base battle: open on the knights */ const era = K.ERA, row = (name, key, list, cur) => '<div><div class="k">' + name + '</div><div class="bseg" role="group" aria-label="' + name + '">' + list.map(([k, t]) => '<button data-g="' + key + '" data-v="' + k + '"' + (k === cur ? ' class="on" aria-pressed="true"' : '') + '>' + t + '</button>').join('') + '</div></div>';
+  if (setup.hidden) from0 = K.ERA; K.initAudio(); if (!ERANAME[K.ERA]) K.setEra('med'); /* the samurai have no base battle: open on the knights */ const era = K.ERA, row = (name, key, list, cur) => '<div><div class="k">' + name + '</div><div class="bseg" role="group" aria-label="' + name + '">' + list.map(([k, t]) => '<button data-g="' + key + '" data-v="' + k + '"' + (k === cur ? ' class="on" aria-pressed="true"' : '') + '>' + t + '</button>').join('') + '</div></div>';
   setup.innerHTML = '<div class="sheet"><h2>Base battle</h2><p class="sub">Put up buildings, train an army and take the ridge. Hold it until you lead by ' + H.score.lead + ' points, or destroy the enemy headquarters.</p>' +
     row('Era', 'era', Object.entries(ERANAME), era) + row('Ground', 'map', Object.entries(MAPS).map(([k, m]) => [k, m.name]), cfg.map) + (NATIONS[era] ? row('You lead', 'nat', Object.entries(NATIONS[era]).map(([k, n]) => [k, n.name]), NATIONS[era][cfg.nat] ? cfg.nat : Object.keys(NATIONS[era])[0]) + '<p class="sub bsay">' + (NATIONS[era][cfg.nat] || Object.values(NATIONS[era])[0]).say + '</p>' : '') + row('Enemy general', 'level', Object.entries(LV).map(([k, m]) => [k, m.name]), cfg.level) +
     '<p class="sub">At every level the enemy pays the same prices and earns the same income as you. A harder general just plays better.</p><div class="go"><button class="btn ghost" id="bsBack">Back</button><button class="btn" id="bsGo">Start battle</button></div></div>';
   setup.hidden = false;
   setup.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; if (g === 'era') K.setEra(v); else { cfg[g] = v; keep(); } openSetup(); });
-  $('bsBack').onclick = () => { setup.hidden = true; }; $('bsGo').onclick = () => { setup.hidden = true; LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level, cfg.nat); K.startLevel('base'); };
+  $('bsBack').onclick = () => { setup.hidden = true; if (from0 && from0 !== K.ERA) K.setEra(from0); }; $('bsGo').onclick = () => { setup.hidden = true; LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level, cfg.nat); K.startLevel('base'); };
 }
 
 /* ---------- Starting and leaving ---------- */
@@ -142,7 +143,7 @@ K.updateHud = function (dt) {
 let badgeM = null; function badges() {
   const b = K.battle; if (!badgeM) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#0f1c24'; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); x.fillStyle = '#f0c56a'; for (const [px, py] of [[32, 19], [20, 41], [44, 41]]) { x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); } badgeM = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true, sizeAttenuation: false }); }
   let n = 0, all = 0; for (const u of b.units) { if (u.side !== 'P' || u.bld || !u.alive) continue; all++; if (u.arms) n++; const v = vis.get(u.id); if (!v) continue; if (u.arms && !v.badge) { v.badge = new THREE.Sprite(badgeM); v.badge.renderOrder = 12; v.g.add(v.badge); } if (v.badge) { v.badge.visible = !!u.arms; v.badge.scale.set(.02, .02, 1); v.badge.position.y = u.type === 'cav' ? 4.9 : 4; } }
-  const t = $('bsA'), s = all ? n + ' of ' + all + ' squads mixed: +' + Math.round((H.arms.dmg - 1) * 100) + '% damage' : ''; if (t.textContent !== s) { t.textContent = s; t.classList.toggle('lit', n > 0); }
+  const t = $('bsA'), pc = Math.round((H.arms.dmg - 1) * 100), s = !all ? '' : n ? n + ' of ' + all + ' squads mixed: +' + pc + '% damage' : 'Mix three kinds of troops for +' + pc + '% damage'; if (t.textContent !== s) { t.textContent = s; t.classList.toggle('lit', n > 0); }
 }
 /* Napoleon only: with squads selected, the orders bar also offers the three drills. Nobody has to use it, squads drill themselves. */
 const FI = { line: ['Line', '<rect x="1" y="6" width="22" height="5" rx="1"/>', 'Line: every musket fires'], column: ['March', '<rect x="9" y="1" width="6" height="15" rx="1"/>', 'March: fast, half firepower, easy for cannon to hit'], square: ['Square', '<path d="M5 2h14v13H5z" fill="none" stroke="currentColor" stroke-width="3.5"/>', 'Square: cavalry breaks on it, but it is slow and cannon tear it up'] };

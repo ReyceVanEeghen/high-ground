@@ -1,12 +1,14 @@
 # Art sources and licences
 
-Everything below is CC0 (public domain dedication). Nothing was bought and no attribution is required; it is recorded here so it can be checked.
+The art and sounds below are CC0 (public domain dedication); the fonts and three.js are under free licences that ask for their licence text to be kept with them. Nothing was bought; it is recorded here so it can be checked.
 
 | Source | Licence | Where it is stated |
 |---|---|---|
 | Poly Haven | CC0 | https://polyhaven.com/license |
 | Quaternius | CC0 1.0 | https://quaternius.com/packs/universalbasecharacters.html |
 | Mesh2Motion | art, rigs and animation CC0 (its code is MIT) | https://github.com/Mesh2Motion/mesh2motion-app (README, LICENSE-CC0.MD) |
+| Wyzowl SFX Kit (npm `@fastmotion/sfx` 0.7.0) | sounds CC0 1.0 | LICENSE-SOUNDS in the package |
+| Fonts: Inter, Saira Condensed (screens); Cinzel, Cormorant Garamond, Crimson Pro, IM Fell English, Shippori Mincho (names on the maps) | SIL Open Font License 1.1 | `lib/fonts-LICENSE.txt`; LICENSE in each fontsource package |
 
 Files were fetched from GitHub copies, because the build machine cannot reach the art sites directly: `zhangjiashu210303/cc0-assets-cn` (Poly Haven), `Dallolz/moorfall-assets` (Quaternius, LICENSE.md CC0 1.0) and `Mesh2Motion/mesh2motion-app`.
 
@@ -26,7 +28,12 @@ Files were fetched from GitHub copies, because the build machine cannot reach th
 Helmets, armour, shields, bows, crossbows, muskets, swords, lances, uniforms and packs, horse trappers, flags, tents, houses, fences, sandbags, vehicles, guns, sky, water, smoke and fire.
 
 ## Code
-three.js r128 (MIT), loaded from cdnjs as before.
+three.js r128 (MIT), served from `lib/three.min.js` with its licence beside it. Nothing is loaded from another site.
 
 ## Made for this game (original, no outside source)
 WWII vehicles, field gun, flak gun and the Mammoth (`tools/visuals/vehicles.py`), all flags, the Napoleonic battery, war elephant (`tools/visuals/elephant.py`), stone keep, command tents and pavilions, trenches, barbed wire, palisades, gabions, hedge bushes, title stills (rendered from the game itself).
+
+Samurai soldiers, armour, helmets, banners, castle and buildings (`tools/visuals/samurai.py`), on the same Quaternius bodies and Mesh2Motion clips as the other armies. The five campaign maps (`tools/map/`), generated from our own code: no traced or borrowed map.
+
+## Sound
+Battle sounds are layered from the CC0 samples above and our own synthesis (`tools/sound/`). All music, horns and drums are our own synthesis.
