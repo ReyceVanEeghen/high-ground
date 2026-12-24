@@ -6,7 +6,7 @@
 <meta name="description" content="High Ground: a 3D commander strategy game. Read the ground, set the line, give the order.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>High Ground</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Inter:wght@500;600;700&display=swap">
+<style>@font-face{font-family:'Saira Condensed';font-weight:500;font-display:swap;src:url(lib/saira-500.woff2) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(lib/saira-700.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:500;font-display:swap;src:url(lib/inter-500.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(lib/inter-600.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(lib/inter-700.woff2) format('woff2')}</style>
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
 /* Layout: full-screen 3D battlefield; a campaign trail panel on the left, HUD pinned top and bottom during play. Single committed look. */
@@ -1197,7 +1197,7 @@ return{T,C,M,SHIP,AIR,NAVY,RAD,navyName,TRENCH,WIRE,STAKES,LEVELS,CAMPAIGNS,Batt
 })();
 if(typeof module!=='undefined')module.exports=SIM;
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lib/three.min.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
