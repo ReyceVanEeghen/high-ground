@@ -2566,7 +2566,7 @@ function shellFx(e,by){
   if(!e.id){ /* barrage call-in */
     if(ERA==='scifi'){const y1=curH(e.x1,e.z1);const tm=new THREE.MeshBasicMaterial({color:0xff6a5a,transparent:true,opacity:.5,depthWrite:false}),tl=new THREE.Mesh(G.cyl,tm);tl.position.set(e.x1,y1+60,e.z1);addFx(tl,clock,e.dur,(q,o)=>{o.scale.set(.08,120,.08);tm.opacity=.25+.35*q;},tm);
       setTimeout(()=>{if(!battle)return;beamFx(e.x1,y1+120,e.z1,e.x1,y1,e.z1,0x9ff3ff,2.2,.6);flash(e.x1,y1+1,e.z1,16,.5,0xbaf6ff);sparks(e.x1,y1+.5,e.z1,20,12,0x9ff3ff,1,0,0,2,clock,1.8);shock(e.x1,e.z1,8,.6,0x9ff3ff);flashLight(e.x1,y1+3,e.z1,0x9ff3ff,5,.5);if(!reduced)shake=Math.max(shake,.7);snd('ion',e.x1,e.z1);},e.dur*1000/Math.max(.25,speed||1));return true;}
-    const m=new THREE.Mesh(G.sph,ballMat);m.scale.setScalar(.24);const y0=curH(e.x1,e.z1)+3,dir=Math.sign(e.z0)||1;arcFx(m,e.x0,y0,e.z0,e.x1,curH(e.x1,e.z1),e.z1,4,clock,e.dur,false,null);if(ERA==='nap')setTimeout(()=>snd('cannon'),0);return true;}
+    const m=new THREE.Mesh(G.sph,ballMat);m.scale.setScalar(HGV.on?.15:.24);const y0=curH(e.x1,e.z1)+3,dir=Math.sign(e.z0)||1;arcFx(m,e.x0,y0,e.z0,e.x1,curH(e.x1,e.z1),e.z1,4,clock,e.dur,false,null);if(ERA==='nap')setTimeout(()=>snd('cannon'),0);return true;}
   const a=by.get(e.id),va=vis.get(e.id),ty=a?a.type:'',x0=e.x0,z0=e.z0,x1=e.x1,z1=e.z1,dist=Math.hypot(x1-x0,z1-z0),fa=Math.atan2(x1-x0,z1-z0),fs=Math.sin(fa),fc=Math.cos(fa),gy0=curH(x0,z0),gy1=curH(x1,z1);
   if(va)va.kick=1;
   if(e.src==='jav'){const m=mkArrow(1.4,new THREE.MeshBasicMaterial({color:0x6b4a2e}));arcFx(m,x0,gy0+1.8,z0,x1,gy1+.4,z1,1.5+dist*.18,clock,e.dur,true,null);snd('bow');return true;}
@@ -2585,10 +2585,10 @@ function shellFx(e,by){
       trail(m,clock,e.dur,.026,p=>{fireS(p.x+(Math.random()-.5)*.1,p.y,p.z+(Math.random()-.5)*.1,.22+Math.random()*.14,.12+Math.random()*.12,clock);if(Math.random()<.6)smokeS(p.x,p.y+.05,p.z,.24,1.1,nc(0xc8c2b6),0,.25,0,.36,clock,2.0);},.4);snd('rocket');return true;}
   if(ERA==='nap'||ERA==='jp'){
     if(ty==='arty'){if(va){va.rec=1;}const mx=x0+fs*2.0,mz=z0+fc*2.0,my=gy0+1.35;cannonFire(mx,my,mz,fs,fc,1,x0,z0);
-      const m=new THREE.Mesh(G.sph,ballMat);m.scale.setScalar(.22);arcFx(m,mx,my,mz,x1,gy1+.25,z1,.8+dist*.04,clock,e.dur,false,null);trail(m,clock,e.dur,.05,p=>smokeS(p.x,p.y,p.z,.22,.6,nc(0xd8d4cc),0,.1,0,.3,clock,1.5));
-      let bx=x1,bz=z1,tb=clock+e.dur;for(let k=0;k<2;k++){const L2=(k?3.5:7)+Math.random()*2,nx=clamp(bx+fs*L2,-FX,FX),nz2=clamp(bz+fc*L2,-FZ,FZ),d=k?.28:.42,b2=new THREE.Mesh(G.sph,ballMat);b2.scale.setScalar(.22);arcFx(b2,bx,curH(bx,bz)+.25,bz,nx,curH(nx,nz2)+.2,nz2,k?.35:.8,tb,d,false,null);tb+=d;bx=nx;bz=nz2;dustHit(bx,bz,k?.6:1,tb);}
+      const m=new THREE.Mesh(G.sph,ballMat);m.scale.setScalar(HGV.on?.13:.22);arcFx(m,mx,my,mz,x1,gy1+.25,z1,.8+dist*.04,clock,e.dur,false,null);trail(m,clock,e.dur,.05,p=>smokeS(p.x,p.y,p.z,.22,.6,nc(0xd8d4cc),0,.1,0,.3,clock,1.5));
+      let bx=x1,bz=z1,tb=clock+e.dur;for(let k=0;k<2;k++){const L2=(k?3.5:7)+Math.random()*2,nx=clamp(bx+fs*L2,-FX,FX),nz2=clamp(bz+fc*L2,-FZ,FZ),d=k?.28:.42,b2=new THREE.Mesh(G.sph,ballMat);b2.scale.setScalar(HGV.on?.13:.22);arcFx(b2,bx,curH(bx,bz)+.25,bz,nx,curH(nx,nz2)+.2,nz2,k?.35:.8,tb,d,false,null);tb+=d;bx=nx;bz=nz2;dustHit(bx,bz,k?.6:1,tb);}
       snd('cannon');return true;}
-    const m=new THREE.Mesh(G.sph,ballMat);m.scale.setScalar(.22);arcFx(m,x0,gy0+1.4,z0,x1,gy1+.3,z1,5+dist*.5,clock,e.dur,false,null);cannonFire(x0+fs*1.2,gy0+1.6,z0+fc*1.2,fs*.5,fc*.5,.55,x0,z0);trail(m,clock,e.dur,.06,p=>smokeS(p.x,p.y,p.z,.2,.7,nc(0xcfcac0),0,.1,0,.3,clock,1.5));snd('mortar');
+    const m=new THREE.Mesh(G.sph,ballMat);m.scale.setScalar(HGV.on?.13:.22);arcFx(m,x0,gy0+1.4,z0,x1,gy1+.3,z1,5+dist*.5,clock,e.dur,false,null);cannonFire(x0+fs*1.2,gy0+1.6,z0+fc*1.2,fs*.5,fc*.5,.55,x0,z0);trail(m,clock,e.dur,.06,p=>smokeS(p.x,p.y,p.z,.2,.7,nc(0xcfcac0),0,.1,0,.3,clock,1.5));snd('mortar');
     for(let i=0;i<5;i++){const sm=new THREE.MeshBasicMaterial({color:0xffb347}),sp=new THREE.Mesh(G.sph,sm);sp.scale.setScalar(.06);addFx(sp,clock+i*.03,e.dur,(q,o)=>{o.position.copy(m.position);});}return true;}
   return false;}
 function boomFx(e){const src=e.src,x=e.x,z=e.z,r=e.r||3;
@@ -3281,7 +3281,7 @@ function exhaust(x,y,z,hard){const m=new THREE.MeshLambertMaterial({color:hard?0
 if(HGV.on){const hp=(kind,x,y,z,col,dur,t0,o,up)=>{if(fx.length>FXCAP)return;const m=HGV.pmat({color:col,opacity:0,rotation:Math.random()*6.28,gain:o&&o.gain},kind),a=HGV.psp(m);a.position.set(x,y,z);if(o&&o.dir){m.dir=o.dir;m.len=o.len;}addFx(a,t0===undefined?clock:t0,dur,(p,q)=>up(p,q,m),m);};
   const rv=k=>(Math.random()-.5)*k;
   fireS=(x,y,z,r,dur,t0)=>{const a=rv(6),e=.6+Math.random()*.5;hp(3,x,y,z,0xffffff,dur*1.25,t0,null,(p,o,m)=>{o.position.set(x+Math.cos(a)*p*r*.2,y+Math.sqrt(p)*r*.9*e,z+Math.sin(a)*p*r*.2);o.scale.setScalar(r*(.8+1.5*Math.sqrt(p)));m.rotation+=.01;m.opacity=Math.min(1,p*12)*(1-p*p);});};
-  sparks=(x,y,z,n,spd,col,dur,dx,dz,spread,t0,up)=>{if(fx.length>FXCAP*.7)n=Math.ceil(n/3);const sr=spread===undefined?1:spread,u=up===undefined?1:up;for(let i=0;i<n;i++){const an=Math.random()*6.283,sp=spd*(.35+Math.random()*.8),vx=(dx||0)*sp+Math.cos(an)*sp*sr*.5,vz=(dz||0)*sp+Math.sin(an)*sp*sr*.5,vy=u*sp*(.2+Math.random()*.6),d=dur*(.5+Math.random()*.6),w=.05+Math.random()*.05,gy=curH(x,z)+.05;
+  sparks=(x,y,z,n,spd,col,dur,dx,dz,spread,t0,up)=>{if(fx.length>FXCAP*.7)n=Math.ceil(n/3);const sr=spread===undefined?1:spread,u=up===undefined?1:up;for(let i=0;i<n;i++){const an=Math.random()*6.283,sp=spd*(.35+Math.random()*.8),vx=(dx||0)*sp+Math.cos(an)*sp*sr*.5,vz=(dz||0)*sp+Math.sin(an)*sp*sr*.5,vy=u*sp*(.2+Math.random()*.6),d=dur*(.5+Math.random()*.6),w=.018+Math.random()*.02,gy=curH(x,z)+.05;
     hp(2,x,y,z,col,d,t0,{gain:9,dir:[vx,vy,vz],len:.2},(p,o,m)=>{const tt=p*d,v=vy-14*tt;o.position.set(x+vx*tt,Math.max(gy,y+vy*tt-7*tt*tt),z+vz*tt);m.dir=[vx,v,vz];m.len=Math.min(.75,Math.hypot(vx,v,vz)*.028);o.scale.setScalar(w*2*(1-p*.5));m.opacity=1-p*p;});}};
   ribbon=(c,dx,dy,dz,w)=>{const d=.20+Math.random()*.05;hp(2,c.x,c.y,c.z,0xff7a22,d,clock,{gain:4.2,dir:[dx,dy,dz],len:.95},(p,o,m)=>{o.scale.setScalar(w*(1-p*.75));m.color.setRGB(1,.42*(1-p*.7),.10*(1-p));m.opacity=(1-p)*(1-p);});};
   exhaust=(x,y,z,hard)=>smokeS(x,y,z,hard?.42:.26,hard?1.7:1.2,nc(hard?0x4a4643:0x77726c),rv(.5),hard?1.5:1,rv(.5),hard?.5:.3,clock,2.6);
