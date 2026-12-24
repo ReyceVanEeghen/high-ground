@@ -5,6 +5,11 @@ const G={};const geo=(k,f)=>G[k]||(G[k]=(()=>{const b=H.builder();f(b);return b.
 const IRON=0x8e969c,DARK=0x4a5054,WOOD=0x9a7048,GOLD=0xd8a640;
 const make={
  arrow:b=>{b.box('planks',0xa98a60,.022,.022,.74,0,0,0);b.box('paint',0x5a6064,.036,.018,.09,0,0,.38);b.box('cloth',0xb9ab8c,.062,.007,.13,0,0,-.29);b.box('cloth',0x8a7a5c,.007,.062,.13,0,0,-.29);},
+ kat:b=>{const n=6;for(let i=0;i<n;i++){const u=i/n,z=.18+u*.74;b.box('plate',0xd8dce0,.034,.012,.13,Math.sin(u*1.2)*.05,.05,z,0,.06+u*.07,0);}b.cyl('plate',0x2a2622,.05,.05,.014,10,0,.05,.14,Math.PI/2,0,0);b.box('hessian',0x23242a,.036,.03,.28,0,.05,-.01,0,0,0);},
+ jin:b=>{b.cyl('paint',0xffffff,.30,.02,.13,18,0,.08,0,.16,0,.1);},
+ yar:b=>{b.cyl('planks',0x2a1c16,.017,.017,3.1,6,0,.05,0,Math.PI/2,0,0);b.box('plate',0xd8dce0,.034,.014,.26,0,.05,1.66,0,0,0);b.cyl('hessian',0xe8e0cc,.021,.021,.18,6,0,.05,1.42,Math.PI/2,0,0);},
+ arq:b=>{b.box('planks',0x5a3422,.05,.05,.95,0,.06,0);b.cyl('plate',0x3a3a3e,.017,.017,1.05,8,0,.095,.08,Math.PI/2,0,0);b.box('planks',0x5a3422,.055,.10,.20,0,.04,-.42,.3,0,0);b.box('plate',0xc9a24a,.02,.03,.10,.035,.09,-.18);},
+ kab:b=>{b.cyl('plate',0x2a2b30,.15,.05,.13,14,0,.10,0,.5,0,.2);b.cyl('paint',0xffffff,.24,.15,.10,14,0,.05,-.05,.5,0,.2);for(const s of[-1,1])b.box('plate',0xe0b04a,.02,.012,.17,s*.07,.17,.13,-.6,s*.5,0);},
  scutum:b=>{for(let i=0;i<5;i++){const a=(i-2)*.24;b.box('paint',0xffffff,.17,.05,1.15,Math.sin(a)*.72,.05+(Math.cos(a)-.88)*.62,0,0,0,-a);}b.cyl('plate',GOLD,.13,.09,.09,10,0,.17,0);b.box('plate',GOLD,.05,.03,.9,0,.16,0);},
  round:b=>{b.cyl('paint',0xffffff,.44,.42,.06,14,0,.05,0);b.cyl('plate',IRON,.13,.06,.1,10,0,.12,0);b.cyl('plate',IRON,.46,.46,.03,14,0,.03,0,0,0,0,.3,false);},
  kite:b=>{const W=t=>t<.34?.30*Math.sqrt(1-Math.pow(1-t/.34,2)*.72):.30*Math.pow(1-(t-.34)/.66,.72),Y=(x)=>.12-x*x*.62,Z=t=>-.56+t*1.18,N=9;/* a curved shield lying face up: painted face, pale cross, raw wooden rim */
@@ -21,7 +26,7 @@ const make={
  tin:b=>{b.cyl('paint',0xffffff,.27,.2,.06,12,0,.03,0);b.cyl('paint',0xffffff,.19,.09,.16,12,0,.13,0);},
  pack:b=>{b.box('leather',0x4a3a26,.4,.16,.32,0,.08,0);b.box('leather',0x5c4830,.36,.07,.28,0,.19,0);b.box('leather',0x2e2418,.05,.02,.34,-.1,.235,0);b.box('leather',0x2e2418,.05,.02,.34,.1,.235,0);b.cyl('cloth',0x5a5840,.08,.08,.44,8,0,.13,-.22,0,0,Math.PI/2);}};
 /* what each army drops: [thing, colour for your side, colour for theirs] */
-const KIT={rome:[['scutum',0x9a2624,0],['round',0,0x4d7a55],['sword'],['helm'],['spear']],med:[['kite',0x2c4fa8,0x8f2a22],['sword'],['greathelm'],['spear']],nap:[['musket'],['shako'],['musket'],['pack']],ww:[['rifle'],['tin',0x8f9a78,0xc4b38c],['rifle'],['pack']]};
+const KIT={jp:[['kat'],['jin',0x7a1d18,0x6a4a34],['yar'],['arq'],['kab',0x7a1c18,0x2c4672]],rome:[['scutum',0x9a2624,0],['round',0,0x4d7a55],['sword'],['helm'],['spear']],med:[['kite',0x2c4fa8,0x8f2a22],['sword'],['greathelm'],['spear']],nap:[['musket'],['shako'],['musket'],['pack']],ww:[['rifle'],['tin',0x8f9a78,0xc4b38c],['rifle'],['pack']]};
 const P={};let mat=null;const pool=(k,n)=>{if(P[k])return P[k];mat=mat||H.kitMat();const m=new T.InstancedMesh(geo(k,make[k]),mat,n);m.castShadow=k!=='arrow';m.receiveShadow=true;m.frustumCulled=false;m.userData.lay=1;m.setColorAt(0,col.set(0xffffff));o.position.set(0,-400,0);o.rotation.set(0,0,0);o.scale.setScalar(1);o.updateMatrix();m.setMatrixAt(0,o.matrix);m.count=1;H.x.scene.add(m);return P[k]={m,n,i:1,c:1};};
 const put=(k,n,x,y,z,yaw,pitch,roll,s,tint)=>{const q=pool(k,n);o.position.set(x,y,z);o.rotation.set(pitch,yaw,roll);o.scale.setScalar(s);o.updateMatrix();q.m.setMatrixAt(q.i,o.matrix);q.m.setColorAt(q.i,(tint&&tint!==0xffffff?col.set(tint).convertSRGBToLinear():col.set(0xffffff)).multiplyScalar(.82+R()*.3));q.c=Math.max(q.c,q.i+1);q.m.count=q.c;q.i=q.i+1>=q.n?1:q.i+1;q.m.instanceMatrix.needsUpdate=true;q.m.instanceColor.needsUpdate=true;};
 /** every pool this era can use exists before the battle starts, so nothing is compiled or allocated in the middle of one */
