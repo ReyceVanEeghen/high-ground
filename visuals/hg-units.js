@@ -4,7 +4,7 @@
 (()=>{const HY=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c);const H=window.HGV,T=window.THREE;if(!H||!H.on)return;
 const SC0=1.14,HS0=1.16;let SC=SC0,HS=HS0,far=0;const TAU=Math.PI*2,hex=h=>new T.Color(h);
 /* uniform colours per side and role */
-const TINT={P:{d:0x7f8a58,crew:0x7a8553,sniper:0x848855,flame:0x757b62},E:{d:0xd2b27c,crew:0xc8a976,sniper:0xb0a06c,flame:0xa89c80}},COAT=[0x7a4c2a,0x4e3220,0x9a7a56,0x33261e,0x8a5a34];
+const TINT={P:{d:0x8c8650,crew:0x85804c,sniper:0x848855,flame:0x757b62},E:{d:0xb09468,crew:0xa88c62,sniper:0x9c8e60,flame:0x968a70}},COAT=[0x7a4c2a,0x4e3220,0x9a7a56,0x33261e,0x8a5a34];
 const A4=n=>new T.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage);
 /* iE, each man's own life on top of the shared moves: head turn, head nod, twist and lean of the upper body. The head turns about the neck, everything above the hips swings with the spine, and what he holds goes with him whole */
 const LIFE=q=>q>1?'void hgLf(mat4 s,inout vec3 p,inout vec3 n){}':`void hgLf(mat4 sm,inout vec3 p,inout vec3 n){vec4 e=abs(iE);if(e.x+e.y+e.z+e.w<.002)return;float h=0.,u=0.,t=sW.x+sW.y${q?'':'+sW.z'};
@@ -181,7 +181,7 @@ H.squad=(u,v,dt,A)=>{RIDE=u.ride?1:0;const n=v.slots.length,show=Math.max(1,Math
   else if(k==='crew'){an.play(i===0||u.firing?'work':'idle2',.35,m.lag*6);}
   else if(m.thr>0){m.thr-=dt;if(an.c!=='throw')an.play('throw',.12,0,true);rate=1.25;}
   else if(k==='sapper'&&u.firing)an.play('throw',.2,m.lag);
-  else if(u.firing||(k==='sniper'&&u.still>3)||(u.dug&&A.alert)||u.brc>A.now&&k!=='sapper'){const kn=(front&&!tr&&k!=='flame'&&k!=='rocket'&&v.cols>1)||k==='sniper',act=kn?'kaim':'aim';if(vol&&front===(vr===0))m.shot=.02+m.lag*.24;
+  else if(u.firing||(k==='sniper'&&u.still>3)||(u.dug&&A.alert)||u.brc>A.now&&k!=='sapper'){const kn=(front&&!tr&&k!=='flame'&&k!=='rocket'&&v.cols>1)||k==='sniper'||k==='rocket',act=kn?'kaim':'aim';if(vol&&front===(vr===0))m.shot=.02+m.lag*.24;
    if(m.shot>0&&(m.shot-=dt)<=0){m.shot=0;m.f=1;m.rl=k==='rifle'?.5+m.lag*.25:0;if(A.muz&&Math.random()<.8)A.muz(m.x+Math.sin(face)*1.05*SC+Math.cos(face)*.1,A.gy(m.x,m.z)-low+(kn?1.02:1.42)*SC,m.z+Math.cos(face)*1.05*SC-Math.sin(face)*.1,face,k);}
    if(m.rl>0&&(m.rl-=dt)<=0&&!kn&&k==='rifle')an.play('reload',.18,.15,true);if(!(an.c==='reload'&&!an.done()))an.play(act,.22,m.lag);}
   else if(!REST0.has(an.c)||an.t>7+m.lag*6||(an.c==='iordw'||an.c==='ipt')&&!eased(v,m)){const q=Math.random(),ez=gunner&&!tr&&eased(v,m),go=ez?(q<.34&&k!=='assault'?'iordw':q<.72?'ipt':'gidle'):q<.16&&k!=='flame'?'idle2':q>.55?'gidle':'idle';if(go===an.c)an.t%=clips[go][1]/clips[go][2];else an.play(go,.4,m.lag*5);}
@@ -225,7 +225,7 @@ H.fell=(m,u,k,A,v,E)=>{if(!m||isNaN(m.x))return;const a=new Anim(E?eclips:clips)
 H.shade=(x,y,z,r)=>shade(x,y,z,r);
 /** one man riding on something, placed by whoever carries him */
 H.figure=(m,k,clip,once,dt,x,y,z,yaw,hue,pitch)=>{if(!mesh[k])return;const a=m.an||(m.an=new Anim(eclips));if(a.c!==clip)a.play(clip,clip==='bloose'?.05:.22,once?0:(m.lag||0)*3,once);a.tick(dt);P1=pool(k);P1.put(lod(x,y,z),x,y,z,yaw,a.pose(),SC0*.92,tint.copy(eHue(hue)).multiplyScalar(1.15+.2*(m.lag||.5)),pitch||0);};let P1=null;
-H.throwMan=(m,k,hue,d,nx,nz)=>{const a=new Anim(eclips);a.c='die'+(Math.random()*5|0);a.p=m.an?m.an.c:null;a.pt=0;a.b=a.p?1:0;a.bd=.2;a.t=.05;a.once=true;const f=2.5+Math.random()*2;corpses.push({kv:.6,ky:Math.max(.1,m.y-H.gyA(m.x,m.z)),x:m.x,z:m.z,vx:nx*f,vz:nz*f,yaw:Math.random()*6,an:a,k,hue,side:d.side,kind:'foot',s:.95,tn:.9,t:0,life:80});};
+H.gunDead=(v,hue)=>{const R=v.rig,M=R&&R.pos;if(!M||!H.extraAt)return;for(let i=0;i<M.length;i++){const p=H.extraAt['g'+R.id+'_'+i];if(p)H.throwMan({x:p[0],y:p[1]+.05,z:p[2],s:1},p[3],hue,{side:R.s,ry:0},Math.random()-.5,Math.random()-.5);}};H.throwMan=(m,k,hue,d,nx,nz)=>{const ww=k.startsWith('crew'),a=new Anim(ww?clips:eclips);if(ww)hue=undefined;a.c='die'+(Math.random()*5|0);a.p=m.an?m.an.c:null;a.pt=0;a.b=a.p?1:0;a.bd=.2;a.t=.05;a.once=true;const f=2.5+Math.random()*2;corpses.push({kv:.6,ky:Math.max(.1,m.y-H.gyA(m.x,m.z)),x:m.x,z:m.z,vx:nx*f,vz:nz*f,yaw:Math.random()*6,an:a,k,hue,side:d.side,kind:ww?'crew':'foot',s:.95,tn:.9,t:0,life:80});};
 /* an elephant is something to turn to and strike at, like any man */
 const eleP={};H.eleMark=(u,x,z,fx,fz,US)=>{const L=eleP[u.id]||(eleP[u.id]=[[0,2.1],[-.5,.9],[.5,.9],[-.5,-.6],[.5,-.6]].map(o=>({o,x:0,z:0,sd:u.side,fm:'horse',lag:.5,an:{c:'',t:0},kd:0})));for(const m of L){m.sd=u.side;m.x=x+(fz*m.o[0]+fx*m.o[1])*US;m.z=z+(-fx*m.o[0]+fz*m.o[1])*US;FN.push(m);}};
 /* ---------- cavalry ---------- */
@@ -278,7 +278,7 @@ const O=new T.Object3D();O.rotation.order='YXZ';
 const lens=(x,y,z,r)=>Math.max(.001,H.ss(r*.72,r,HY(x-cam.x,y-cam.y,z-cam.z)));
 H.unitsBegin=()=>{muster();corral();{const t=H.ridOld;H.ridOld=H.riders;H.riders=t;t.length=0;}far=H.ss(42,104,H.camD||60);SC=SC0*(1+.34*far);HS=HS0*(1+.26*far);glow=1+(H.night?.25:.62)*far;shU.value=(H.night?.5:.55)+.25*far;shN=0;cam.copy(H.x.camera.position);flF.value=H.ss(14,36,H.camD||60);H.flags.length=0;for(const f of flagM)f.material.emissiveIntensity=H.night?.045:0;for(const k in pools)pools[k].reset();if(horseP)horseP.reset();};
 /** a single extra man, such as a rower: which figure, where, and what he is doing */
-const XA={};H.extra=(id,k,ww,hue,x,y,z,yaw,clip,dt,rate,sc)=>{if(!mesh[k])return;const a=XA[id]||(XA[id]=new Anim(ww?clips:eclips));if(!a.set[clip])clip='idle';if(a.c!==clip)a.play(clip,.2,Math.random());a.tick(dt,rate);const q=lod(x,y,z);pool(k).put(q,x,y,z,yaw,a.pose(),SC*(sc||1),ww?setT('P','crew',1):tint.copy(eHue(hue)),0,null);};H.meshKeys=()=>Object.keys(mesh);
+const XA={};H.extra=(id,k,ww,hue,x,y,z,yaw,clip,dt,rate,sc,side)=>{if(!mesh[k])return;const a=XA[id]||(XA[id]=new Anim(ww?clips:eclips));if(!a.set[clip])clip='idle';if(a.c!==clip)a.play(clip,.2,Math.random());a.tick(dt,rate);(H.extraAt=H.extraAt||{})[id]=[x,y,z,k];const q=lod(x,y,z);pool(k).put(q,x,y,z,yaw,a.pose(),SC*(sc||1),ww?setT(side||'P','crew',1):tint.copy(eHue(hue)),0,null);};H.meshKeys=()=>Object.keys(mesh);
 /** one hidden man of every kind and detail level, so their shaders exist before the battle starts */
 H.warmPut=()=>{H.era=H.era0||'ww';for(const k in pools)pools[k].w=0;if(horseP)horseP.w=0;H.unitsBegin();shade(0,-300,0,.01);H.unitsEnd(0,{gy:()=>-400});};
 H.unitsEnd=(dt,A)=>{H.gyA=A.gy;if(H.eleDead)H.eleDead(dt,A);shadeDraw();for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];c.t+=dt;if(c.t>c.life+3){corpses.splice(i,1);continue;}c.an.tick(dt);if(c.kv||c.ky>0){c.ky+=c.kv*dt;c.kv-=13*dt;if(c.ky<=0){c.ky=0;c.kv=0;if(H.onKnock)H.onKnock(c.x,c.z,0);}}const f=Math.exp(-dt*(c.ky>0?.6:3.5));c.x+=c.vx*dt;c.z+=c.vz*dt;c.vx*=f;c.vz*=f;const y=A.gy(c.x,c.z)+(c.ky||0)-(c.t>c.life?(c.t-c.life)*.18:0)+.02,q=Math.min(2,lod(c.x,y,c.z)+(c.t>3?1:0));if(c.horse){tint.setHex(c.coat);tint.multiplyScalar(c.tn);horseP.put(q,c.x,y,c.z,c.yaw,c.an.pose(),HS*c.s,tint,0);}else pool(c.k).put(q,c.x,y,c.z,c.yaw,c.an.pose(),SC*c.s,c.hue!==undefined?tint.copy(eHue(c.hue)).multiplyScalar(c.tn):setT(c.side,c.kind,c.tn),0);}
