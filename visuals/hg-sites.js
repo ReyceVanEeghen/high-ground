@@ -279,7 +279,7 @@ ww:{
  'Thunder Ridge':q=>[{g:()=>viaduct(),x:0,z:-98,ry:0,s:1.15,R:12,wide:44},{mount:1}],
  'Redstone Canyon':q=>[...gorge(),{g:()=>dam(),x:0,z:-98,ry:0,s:1.25,R:18,wide:34}],
  'Mirefen Marsh':q=>[{g:()=>stilts(),x:-66,z:-24,ry:.7,s:1.2,R:12},{g:()=>crash(),x:66,z:-22,ry:2.3,s:1.2,R:13},{f:c=>c.reeds(170)}],
- 'Aldgate Harbour':q=>[{g:()=>warehouse(),x:-74,z:-28,ry:1.2,s:1.05,R:21},{f:c=>{for(const[x,z,a]of[[-60,-54,.6],[58,-26,-1.2],[64,-52,-.8]])c.put(hcrane(),x,z,a,1.1,-.2);}},{x:60,z:-38,R:16},{g:()=>factory(0),x:0,z:-98,ry:0,s:1.1,R:19}],
+ 'Aldgate Harbour':q=>[{g:()=>warehouse(),x:-80,z:20,ry:1.35,s:1.05,R:21},{x:-66,z:40,R:9,f:c=>{for(const[x,z,a]of[[-65,42,.25],[65,41,-.3],[80,30,-.4]])c.put(hcrane(),x,z,a,1.1,-.2);}},{x:66,z:39,R:10},{g:()=>pharos('x'),x:88,z:12,ry:-1.2,s:.95,R:10,hill:[20,9,3]},{g:()=>factory(0),x:0,z:-98,ry:0,s:1.1,R:19},{g:()=>warehouse(),x:76,z:-40,ry:-1.1,s:1,R:20}],
  'Ironshore Landing':q=>[{g:()=>flakT(),x:-48,z:-88,ry:.3,s:1.05,R:14,hill:[28,14,8]},chalkR(),{g:()=>pharos('x'),x:-62,z:-34,ry:1,s:1.05,R:10,hill:[22,9,6]}],
  'Ember Hill':q=>[{g:()=>factory(1),x:-78,z:-26,ry:1.1,s:1.1,R:21,f:c=>{for(const[u,v,w]of[[3,4,4],[-4,-6,3.4],[8,10,2.6]])c.fire(-78+u,-26+v,w,w*1.6,6);}},{g:()=>crash(),x:68,z:-28,ry:2.4,s:1.2,R:14},fires([[56,-62],[60,6],[-54,18],[-40,-76]])],
  'Last Light Citadel':q=>[{g:()=>flakT(),x:-74,z:-22,ry:.9,s:1.3,R:18,hill:[32,18,8]},{g:()=>castleM(0,1),x:0,z:-104,ry:0,s:1.05,R:22,hill:[42,24,9]},fires([[58,-34],[62,2],[-48,-70]])]}});
