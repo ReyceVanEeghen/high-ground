@@ -1,0 +1,7 @@
+const fs=require("fs");const hf=h=>{const s=h>>15?-1:1,e=h>>10&31,f=h&1023;return s*(e?2**(e-15)*(1+f/1024):2**-14*(f/1024));};
+const L=f=>{const s=fs.readFileSync(process.cwd()+"/visuals/art-"+f+".js","utf8");let D;new Function("HGV",s)({load:(k,d)=>{D=d}});const a=D.anim,u=new Uint16Array(Uint8Array.from(Buffer.from(a.d,'base64')).buffer),X=Float64Array.from(u,hf);return{a,X,nb:a.bones,M:(f,b)=>X.subarray((f*a.bones+b)*12,(f*a.bones+b)*12+12)};};
+module.exports={L,hf};
+if(require.main===module)for(const f of['units','eras']){const{a,M,nb}=L(f);// joint between bones p,c: the point both carry to the same place
+ const J=(p,c)=>{const N=[[0,0,0],[0,0,0],[0,0,0]],r=[0,0,0];let n=0;for(let f=0;f<a.frames;f+=3){const A=M(f,p),B=M(f,c);for(let i=0;i<3;i++){const d=[0,1,2].map(k=>A[i*4+k]-B[i*4+k]),e=B[i*4+3]-A[i*4+3];for(let j=0;j<3;j++){for(let k=0;k<3;k++)N[j][k]+=d[j]*d[k];r[j]+=d[j]*e;}}n++;}
+  for(let i=0;i<3;i++)N[i][i]+=1e-6;const m=N.map((q,i)=>[...q,r[i]]);for(let i=0;i<3;i++){for(let j=0;j<3;j++)if(j!==i){const k=m[j][i]/m[i][i];for(let q=0;q<4;q++)m[j][q]-=k*m[i][q];}}const x=m.map((q,i)=>q[3]/q[i]);let e=0;for(let f=0;f<a.frames;f+=3){const A=M(f,p),B=M(f,c);for(let i=0;i<3;i++)e+=(A[i*4]*x[0]+A[i*4+1]*x[1]+A[i*4+2]*x[2]+A[i*4+3]-B[i*4]*x[0]-B[i*4+1]*x[1]-B[i*4+2]*x[2]-B[i*4+3])**2;}return x.map(v=>+v.toFixed(3)).join(', ')+'  err '+Math.sqrt(e/n).toFixed(4);};
+ console.log(f);for(let c=1;c<nb;c++){let b=null;for(let p=0;p<nb;p++)if(p!==c){const s=J(p,c),e=+s.split('err ')[1];if(!b||e<b[1])b=[p,e,s];}console.log(c,'<-',b[0],b[2]);}}
