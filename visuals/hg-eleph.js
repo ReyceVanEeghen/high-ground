@@ -28,7 +28,7 @@ const key=(t,...K)=>{/* eased keyframes: t0,v0,t1,v1 ... */for(let i=0;i<K.lengt
 /** what the elephant does this frame. A: height, clock and the game's hooks */
 H.eleStep=(u,v,dt,A)=>{const E=v.ele,g=v.g,US=g.scale.x,px=g.position.x,pz=g.position.z,time=(E.tm=(E.tm||E.id)+dt),fx=Math.sin(v.rot),fz=Math.cos(v.rot);if(dt<=0){crew(u,v,0,A,0,0,null);return;}
  if(E.px===undefined||HY(px-E.px,pz-E.pz)>5){E.px=px;E.pz=pz;E.pr=v.rot;}
- const fw=((px-E.px)*fx+(pz-E.pz)*fz)/dt,tr=wrap(v.rot-E.pr)/dt;E.px=px;E.pz=pz;E.pr=v.rot;E.sp+=(fw-E.sp)*Math.min(1,dt*6);E.tr=(E.tr||0)+(tr-(E.tr||0))*Math.min(1,dt*6);
+ const fw=u.ride?0:((px-E.px)*fx+(pz-E.pz)*fz)/dt,tr=wrap(v.rot-E.pr)/dt;E.px=px;E.pz=pz;E.pr=v.rot;E.sp+=(fw-E.sp)*Math.min(1,dt*6);E.tr=(E.tr||0)+(tr-(E.tr||0))*Math.min(1,dt*6);
  const sp=Math.abs(E.sp),turn=Math.min(1,Math.abs(E.tr)*1.4),go=cl(sp/1.2,0,1),fast=cl((sp-2.6)/2.2,0,1),am=Math.max(go*(.30+.15*fast),turn*.13),D=.66-.12*fast,stride=2*2*Math.sin(Math.max(.12,am))*US/D;E.ph=(E.ph+dt*Math.max(sp/stride,turn*.55)*(E.sp<-.2?-1:1))%1;if(E.ph<0)E.ph+=1;E.am=(E.am||0)+(am-(E.am||0))*Math.min(1,dt*7);
  const a=E.am;let y=0,n=0;for(let i=0;i<4;i++){const f=(E.ph+PH[i])%1;let h,k=0,ft=0,st=1;if(f<D){h=-a+2*a*f/D;st=1/Math.cos(h);n++;}else{const s=(f-D)/(1-D),e=sm(s);h=a-2*a*e-Math.sin(s*3.14)*a*.45;k=Math.sin(Math.min(1,s*1.12)*3.14)*a*(i<2?2.5:1.9);ft=Math.sin(s*3.14)*a*.9;
    if(E.sf===undefined)E.sf=[0,0,0,0];}
