@@ -610,7 +610,7 @@ const LEVELS=[
   intel:'Two gunner nests cover the ford, with a bunker and a field gun behind them. Riflemen hold three trenches that all face south. The shallows are mined.',
   tip:'A barrage on the ford clears the mines. Cross under a smoke screen, or go wide over the western hill: trenches only protect from the front.'},
  {id:3,name:'Amber Dunes Pass',place:'Desert gap, high noon',mode:'defense',time:140,supply:880,tr:.35,pal:'dunes',
-  units:['rifle','sniper','gunner','bunker','mine','arty','mortar','cav'],callins:['barrage','smoke'],ecalls:['barrage'],etr:.25,nw:'A Sniper who stalks the enemy and picks off gun crews, plus Bunkers and Mines.',
+  units:['rifle','sniper','gunner','bunker','mine','arty','mortar','cav','stug'],callins:['barrage','smoke'],ecalls:['barrage'],etr:.25,nw:'A Sniper who stalks the enemy and picks off gun crews, plus Bunkers and Mines.',
   terrain:[{t:'hill',x:-34,z:-9,rx:18,rz:16,h:12},{t:'hill',x:34,z:-9,rx:18,rz:16,h:12},{t:'hill',x:0,z:28,rx:36,rz:11,h:2.5}],
   roads:[[[0,-44],[0,35]]],waves:[W3,mirror(W3)],reserves:[{t:65,units:['rifle','tank']}],
   goal:'Armor is coming through the pass. Hold your flag until the clock runs out.',
@@ -627,7 +627,7 @@ const LEVELS=[
   intel:'The radar sits on the central hill behind a bunker, two nests and two trenches, with two AA guns beside it. A field gun covers the approach from the rear.',
   tip:'Shell the radar with field guns from long range, or drive tanks up the hill. Once it falls, bombers and paratroopers can finish the job. A half-track can rush an Assault Squad into a trench.'},
  {id:5,name:'Saltpan Flats',place:'Dry lakebed, white heat',mode:'defense',grand:1,fz:64,hqz:55,time:190,supply:1500,tr:.5,pal:'salt',rough:.25,
-  units:['rifle','sniper','gunner','bunker','mine','arty','aa','cav','tank'],callins:['barrage'],ecalls:['barrage','bombers','heli'],etr:.5,es0:60,nw:'A grand battle: both armies are far larger. You also get AA guns.',
+  units:['rifle','sniper','gunner','bunker','mine','arty','aa','cav','tank','stug'],callins:['barrage'],ecalls:['barrage','bombers','heli'],etr:.5,es0:60,nw:'A grand battle: both armies are far larger. You also get AA guns.',
   terrain:[{t:'hill',x:0,z:50,rx:40,rz:10,h:1.2}],waves:[W5,mirror(W5)],reserves:[{t:60,units:['rifle','rifle','tank']},{t:115,units:['rifle','tank','cav']}],
   goal:'No cover, no high ground. Hold your flag on open flats until the clock runs out.',
   intel:'A full combined assault: armor, guns, half-tracks, cavalry on both flanks, columns from the east and west edges, and bombers and helicopters overhead.',
@@ -654,14 +654,14 @@ const LEVELS=[
   intel:'The Hunter Tank sits hull-down on the low ridge, covering the open fields and the road. Two trenches and two nests screen it, with mortars and an AA gun behind.',
   tip:'Never drive armor straight at it. Blind it with smoke, pin its front with infantry and field guns, and send tanks or armored cars wide through the woods to hit its side or rear, where its armor is thin.'},
  {id:7,name:'Cinder Quarry',place:'Ash terraces, red dusk',mode:'defense',time:160,supply:900,tr:.35,pal:'ash',
-  units:['rifle','gunner','bunker','fort','mine','arty','aa','rocket','tank'],callins:['barrage'],ecalls:['barrage','smoke','heli'],etr:.45,es0:40,nw:'The enemy now attacks behind smoke screens and rushes Assault Squads forward in half-tracks.',
+  units:['rifle','gunner','bunker','fort','mine','arty','aa','rocket','tank','stug'],callins:['barrage'],ecalls:['barrage','smoke','heli'],etr:.45,es0:40,nw:'The enemy now attacks behind smoke screens and rushes Assault Squads forward in half-tracks.',
   terrain:[{t:'slope',z0:-14,z1:10,h:7},{t:'hill',x:-38,z:-6,rx:12,rz:11,h:4},{t:'hill',x:38,z:-6,rx:12,rz:11,h:4}],
   roads:[[[0,-44],[0,35]]],waves:[W7,mirror(W7)],reserves:[{t:70,units:['rifle','rifle','tank']}],
   goal:'You hold the upper terraces. Keep your flag until the clock runs out.',
   intel:'They climb the quarry behind smoke, with half-tracks racing ahead of the tanks, snipers hunting your gun crews, and cavalry round both sides.',
   tip:'Kill the half-tracks before they unload: nests, tanks and mines do it. Smoke blinds your guns, so keep a reserve to hit whatever comes out of it. AA guns stop the helicopters.'},
  {id:8,name:'Thunder Ridge',place:'Mountain railhead, snowfall',mode:'attack',grand:1,boss:'gustav',bossWin:1,time:350,supply:1650,tr:.5,pal:'frost',
-  units:['rifle','sniper','para','cav','tank','htrack','arty'],callins:['barrage','bombers','smoke'],ecalls:['barrage'],etr:.7,ereinf:1,es0:120,nw:'Boss fight. Gustav, a giant railway gun, shells your largest formation every few seconds. Destroy it to win.',
+  units:['rifle','sniper','para','cav','tank','stug','htrack','arty'],callins:['barrage','bombers','smoke'],ecalls:['barrage'],etr:.7,ereinf:1,es0:120,nw:'Boss fight. Gustav, a giant railway gun, shells your largest formation every few seconds. Destroy it to win.',
   terrain:[{t:'slope',z0:9,z1:-10,h:8},{t:'hill',x:42,z:-26,rx:11,rz:9,h:2}],
   woods:[{x:-46,z:0,r:9}],roads:[[[0,44],[0,8]]],etrench:[[-37,-15,-23,-15],[23,-15,37,-15],[-9,-9,9,-9]],reserves:[{t:80,units:['rifle','rifle','tank']},{t:165,units:['tank','arty','rifle']}],
   enemy:[{type:'gustav',x:0,z:-27},{type:'bunker',x:-16,z:-12},{type:'bunker',x:16,z:-12},{type:'gunner',x:0,z:-13},{type:'gunner',x:-28,z:-19},{type:'gunner',x:28,z:-19},
@@ -702,7 +702,7 @@ const LEVELS=[
   intel:'Wire and mines on the sand, four nests and three bunkers on the bluff edge, trenches behind them, three field guns, two AA guns, and tanks in reserve.',
   tip:'Men stuck in the wire die. Smoke the beach, clear the mines with a barrage, send tanks through first, and shell the nests from the waterline. Kill the AA before you drop paratroopers near it.'},
  {id:12,name:'Last Light Citadel',place:'Hill fort, sunset',mode:'defense',grand:1,boss:'mammoth',bossWin:1,time:220,supply:2100,tr:.6,pal:'dusk',
-  units:['rifle','gunner','bunker','fort','mine','arty','aa','tank'],callins:['barrage','bombers'],ecalls:['barrage','bombers','smoke','heli'],etr:.8,es0:100,nw:'The final boss fight. Midway through the assault the Mammoth, a land battleship, rolls in from the north. Destroy it and the enemy breaks.',
+  units:['rifle','gunner','bunker','fort','mine','arty','aa','tank','stug'],callins:['barrage','bombers'],ecalls:['barrage','bombers','smoke','heli'],etr:.8,es0:100,nw:'The final boss fight. Midway through the assault the Mammoth, a land battleship, rolls in from the north. Destroy it and the enemy breaks.',
   terrain:[{t:'hill',x:0,z:14,rx:27,rz:20,h:7.5},{t:'hill',x:-44,z:-20,rx:12,rz:10,h:3},{t:'hill',x:44,z:-22,rx:12,rz:10,h:3}],
   woods:[{x:-44,z:-20,r:9},{x:44,z:-22,r:9}],roads:[[[0,-44],[0,35]],[[-58,6],[0,20]],[[58,8],[0,20]]],waves:[W12,mirror(W12)],reserves:[{t:70,units:['rifle','rifle','tank']},{t:135,units:['tank','tank','cav']}],
   goal:'Hold the hill against attacks from the north, east and west. Destroy the Mammoth when it comes, or keep your flag until the clock runs out.',
@@ -1755,7 +1755,7 @@ if(typeof module!=='undefined')module.exports=SIM;
 <script src="lib/three.min.js"></script>
 <script src="visuals/hg-visuals.js"></script><script src="visuals/hg-japan.js"></script><script src="visuals/hg-sites.js"></script><script src="visuals/hg-boats.js"></script><script src="visuals/hg-guns.js"></script><script src="visuals/hg-ruin.js"></script><script src="visuals/hg-combat.js"></script><script src="visuals/hg-dress.js"></script>
 <script src="visuals/hg-units.js"></script><script src="visuals/hg-eleph.js"></script>
-<script src="visuals/hg-arms.js"></script><script src="visuals/hg-hands.js"></script><script src="visuals/hg-smoke.js"></script><script src="visuals/hg-fx.js"></script><script src="visuals/hg-litter.js"></script><script src="visuals/hg-warm.js"></script><script src="sound/hg-moments.js"></script><script src="career/hg-career.js"></script><script src="map/hg-map.js"></script><script src="base/hg-rules.js"></script><script src="base/hg-base.js"></script><script src="base/hg-base-ui.js"></script><script src="front/hg-front.js"></script>
+<script src="visuals/hg-arms.js"></script><script src="visuals/hg-hands.js"></script><script src="visuals/hg-smoke.js"></script><script src="visuals/hg-fx.js"></script><script src="visuals/hg-litter.js"></script><script src="visuals/hg-warm.js"></script><script src="sound/hg-moments.js"></script><script src="career/hg-career.js"></script><script src="map/hg-map.js"></script><script src="base/hg-rules.js"></script><script src="base/hg-base.js"></script><script src="base/hg-base-ui.js"></script><script src="sound/hg-close.js"></script><script src="front/hg-front.js"></script>
 <script id="hgAssets">window.HG_MAPS={};window.HG_MAP="map/ww.webp";window.HG_OCC="";</script>
 <script>
 (()=>{

@@ -1,0 +1,32 @@
+/* High Ground: what a man hears of his own weapon. Every sound here is made from filtered noise and low waves as it is needed, so there are no files and no licences.
+   A shot is a crack, a body, a push in the chest and the echo coming back off the trees; then the bolt is worked. */
+window.HG_CLOSE=(get)=>{'use strict';
+const R=Math.random;let live=0;
+const ok=()=>{const c=get.actx;return c&&!get.muted&&get.noise&&live<46?c:null;};
+/** a slice of noise through one filter: from hz f0 to f1, up in `a` seconds, gone in `d` */
+function hiss(t,type,f0,f1,q,g,a,d){const c=get.actx,n=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();n.buffer=get.noise;n.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+a+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0002,t+a+d);n.connect(f);f.connect(v);v.connect(get.bus);n.start(t,R()*.9);n.stop(t+a+d+.02);live++;n.onended=()=>{live--;v.disconnect();};}
+/** a low wave that falls in pitch: the part that is felt */
+function push(t,f0,f1,g,d){const c=get.actx,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0002,t+d);o.connect(v);v.connect(get.bus);o.start(t);o.stop(t+d+.02);live++;o.onended=()=>{live--;v.disconnect();};}
+/** a dull working noise: a bolt, a magazine, a strap. Never a ring */
+const tick=(t,f,g,d)=>hiss(t,'bandpass',f*(.93+R()*.14),f*.7,1.6,g,.002,d||.035);
+const W={rifle:{c:.50,b:.42,p:.55,e:.10,bolt:1},smg:{c:.24,b:.24,p:.26,e:.035},mg:{c:.30,b:.30,p:.40,e:.045},scope:{c:.60,b:.46,p:.66,e:.15,bolt:1.35},musket:{c:.34,b:.62,p:.80,e:.14,lock:1},tube:{c:.20,b:.66,p:.7,e:.12},bolt:{c:.05,b:.16,p:.22,e:0}};
+return{
+ shot(k){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=.92+R()*.16;
+  hiss(t,'highpass',2400*v,1500,.7,w.c,.0015,.045);hiss(t,'lowpass',1500*v,260,.8,w.b,.003,k==='musket'||k==='tube'?.20:.11);push(t,150*v,42,w.p,k==='smg'||k==='mg'?.07:.15);
+  if(w.e){hiss(t+.09,'bandpass',900*v,380,.7,w.e,.03,.55);if(w.e>.09)hiss(t+.24,'bandpass',620*v,240,.8,w.e*.55,.08,.85);}
+  if(w.lock)tick(t-.0015,1500,.16);
+  if(w.bolt){const s=w.bolt;tick(t+.30*s,1500,.30);tick(t+.38*s,1050,.36,.05);tick(t+.55*s,1250,.33,.045);tick(t+.63*s,1700,.27);}},
+ /** the air a blade or a spear moves */
+ swing(k){const c=ok();if(!c)return;const t=c.currentTime+.03,h=k==='heavy';hiss(t,'bandpass',h?260:420,h?760:1500,1.3,h?.85:.52,.10,.13);hiss(t+.03,'highpass',2600,4200,.6,h?.05:.09,.07,.09);},
+ /** it lands: weight first, then what it goes through. Turned aside is short and dry */
+ land(k){const c=ok();if(!c)return;const t=c.currentTime;if(k==='turned'){hiss(t,'bandpass',1500,700,1.1,.30,.001,.06);push(t,190,80,.30,.08);return;}push(t,120,46,.62,.13);hiss(t,'lowpass',900,220,.9,.40,.002,.10);hiss(t+.018,'bandpass',1700,600,.8,.16,.006,.09);},
+ /** hands on the weapon, spread over the whole reload */
+ load(k,s){const c=ok();if(!c)return;const t=c.currentTime,P=k==='musket'?[[.06,700],[.20,520],[.34,900],[.42,600],[.52,900],[.60,600],[.80,1100],[.94,1600]]:k==='bow'?[[.15,600],[.45,420],[.70,380],[.92,1200]]:[[.05,1500],[.13,1000],[.34,520],[.58,760],[.64,1300],[.84,1500],[.91,1100]];for(const[a,f]of P)tick(t+a*s,f,(f<800?.62:.40)+R()*.08,f<800?.075:.045);},
+ draw(){const c=ok();if(!c)return;const t=c.currentTime;for(let i=0;i<6;i++)hiss(t+i*.11,'bandpass',380+i*45,430+i*50,5,.32+i*.05,.03,.07);},
+ /** a round going past his ear */
+ near(){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'highpass',3600,1900,.8,.17+R()*.07,.001,.028);hiss(t+.012,'bandpass',2600,900,3,.07,.01,.14);},
+ breath(k){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'bandpass',700,1050,1.4,.16*k,.28,.22);hiss(t+.68,'bandpass',900,480,1.2,.21*k,.14,.42);},
+ heart(k){const c=ok();if(!c)return;const t=c.currentTime;push(t,62,40,.55*k,.12);push(t+.19,54,36,.38*k,.13);},
+ /** one boot: the ground, then the kit he carries */
+ boot(k,g){const c=ok();if(!c)return;const t=c.currentTime,f=k==='wood'?[210,.42,1100,.06]:k==='wet'?[300,.30,1500,.16]:k==='stone'?[190,.30,2300,.09]:[120,.34,760,.12];push(t,f[0],f[0]*.45,f[1]*g,.07);hiss(t,k==='wet'?'bandpass':'lowpass',f[2]*(.85+R()*.3),f[2]*.5,.8,(k==='wet'?.30:.20)*g,.004,f[3]);if(R()<.55)hiss(t+.05,'bandpass',2100+R()*600,1500,1.2,.035*g,.012,.05);}
+};};
