@@ -1,0 +1,7 @@
+// A real beginner in a campaign's first battle: a few squads placed by hand, no battle plan. node tools/balance/novice.cjs [era]
+const{load,casual}=require('./camp.cjs');const{SIM}=load();const era=process.argv[2]||'ww',N=24;
+SIM.setEra(era);const L=SIM.LEVELS[0],first=L.units[0];
+for(const d of[0,1])for(const[nm,n,cas,mix]of[['5 of first card, then nothing',5,0],['all supply on first card, then nothing',12,0],['5 of first card, then reinforces',5,1],['mixed line, then nothing',12,0,1]]){let w=0,guns=0,saysGuns=0,T0=0,left=0;for(let s=0;s<N;s++){SIM.SIMD.d=d;const b=new SIM.Battle(L,900+s*61);b.idx=0;let k=0;const hq=L.hqz||35,z=hq-20;for(const x of[-2,-10,6,-18,14,-26,22,-6,2,10,-14,18]){if(k>=n)break;const ty=mix?L.units[k%Math.min(3,L.units.length)]:first;const r=b.place(ty,x,z,Math.PI);if(r&&typeof r==='object')k++;}
+b.start();let g=0,sawGun=0;while(b.phase==='battle'&&g++<9000){b.step(1/15);b.ev.length=0;if(cas&&g%45===0)casual(SIM,b,L);if(g%30===0&&b.units.some(u=>u.alive&&u.side==='E'&&/arty|mortar/.test(u.type)))sawGun=1;}
+if(b.result&&b.result.win)w++;T0+=b.t;const f=Object.entries(b.fell||{}).sort((p,q)=>q[1]-p[1])[0];if(b.result&&!b.result.win&&f&&f[0]==='guns'&&f[1]>=3){saysGuns++;if(!sawGun)guns++;}}
+console.log(era,['Recruit','Regular'][d],'|',nm,'| wins',Math.round(w/N*100)+'%','avg',(T0/N).toFixed(0)+'s','| blames guns',saysGuns,'with no enemy gun ever on the field',guns);}

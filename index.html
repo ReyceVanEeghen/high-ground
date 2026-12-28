@@ -3987,14 +3987,19 @@ cv.addEventListener('pointerleave',()=>{if(!ptrs.size)hideRet();});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();if(screen!=='game')return;if(e.shiftKey)cam.yaw+=e.deltaY*.003;else zoomTo(cam.dist*Math.exp(clamp(e.deltaY,-240,240)*.0013),e.clientX,e.clientY);},{passive:false});
 for(const b of document.querySelectorAll('#camPad [data-k]')){const up=()=>{keys[b.dataset.k]=false;};b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.onkeydown=e=>{if(e.key==='Enter')keys[b.dataset.k]=true;};b.onkeyup=up;}$('cvBtn').onclick=()=>setView((viewN+1)%3);
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+const keys={},letGo=()=>{for(const k in keys)keys[k]=false;};addEventListener('blur',letGo);
+/* a dialog on top has the keyboard: Escape closes it, and nothing typed reaches the battle behind it */
+const DLG=[['info','iDone'],['settings','sDone'],['recM','recX'],['dayM','dayB'],['brief','bBack'],['result','']];
+addEventListener('keydown',e=>{const d=DLG.find(q=>$(q[0])&&!$(q[0]).hidden);if(!d||e.metaKey||e.ctrlKey||e.altKey)return;e.stopImmediatePropagation();if(e.key==='Escape'&&d[1]&&!e.repeat){e.preventDefault();$(d[1]).click();}},true);
+addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)keys[e.key.toLowerCase()]=true;
+  if(e.repeat){if(e.key===' '&&screen==='game')e.preventDefault();return;}
   if(e.key===' '&&screen==='game'&&battle&&battle.phase==='battle'){e.preventDefault();togglePause();}
   if(screen==='game'&&battle&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const k=e.key.toLowerCase(),hit=q=>{const b=document.querySelector(q);if(b&&!b.hidden){b.click();return true;}return false;};
     if(k>='1'&&k<='9'){const c=$('tray').querySelectorAll('.card')[+k-1];if(c){c.click();c.scrollIntoView({block:'nearest',inline:'nearest'});}}
     else if(k==='tab'){if(hit('.ord[data-g="all"]'))e.preventDefault();}else if(k==='l')hit('.ord.cmd[data-c="reform"]');else if(k==='h')hit('.ord.cmd[data-c="hold"]');else if(k==='g')hit('.ord.cmd[data-c="adv"]');else if(k==='b')hit('.ord.cmd[data-c="retreat"]');else if(k==='v')setView((viewN+1)%3);else if(k==='f'){const q=selList();if(battle.phase==='battle'&&(q.length||camF))setFollow(q[0]||null);}}
   if(screen==='game'&&battle&&e.key.toLowerCase()==='p')setPlan(!planning);
   if(e.key==='Escape'){if(sel){sel=null;hideRet();renderTray();}else{selU.clear();followMode=false;camF=0;}}});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+/* heard before the first-person view takes it; a Mac never says when a letter is let go under Cmd */addEventListener('keyup',e=>{if(e.key==='Meta')letGo();keys[e.key.toLowerCase()]=false;},true);
 
 /* ---------- Progress ---------- */
 /* someone with no saved game at all gets the short introduction in their first battle; everyone else has seen it */
@@ -4098,9 +4103,10 @@ function renderCmd0(){
 }
 /* ---------- First-battle tutorial ---------- */
 const cntP=(b,t)=>b.units.filter(u=>u.side==='P'&&u.alive&&u.type===t).length;
+const tutPlan=()=>ERA==='jp'?2:0;
 const TUT=[
- {t:'Welcome, Commander. Nothing moves until you are ready. Tap a troop card at the bottom, then tap inside the marked zone to place it. Place two or three.',hl:'#tray .card[data-kind="unit"]',ok:b=>b.placed.filter(q=>q.type).length>=2},
- {t:'Good. Add more if you like, but keep some supply for reinforcements. When you are ready, press Start battle.',hl:'#btnStart',ok:b=>b.phase==='battle'},
+ /* two or three squads placed by hand lose the first battle nearly every time (tools/balance/novice.cjs); a plan is a whole army */{t:()=>'Welcome, Commander. Nothing moves until you are ready. Start with a battle plan: press '+PRE[tutPlan()].n[ERA]+' at the bottom and your whole army takes its place.',hl:()=>'.ord.plan[data-p="'+tutPlan()+'"]',ok:b=>b.placed.filter(q=>q.type).length>=2},
+ {t:'Good. You can try another plan, or place squads yourself: tap a troop card, then the marked zone. When you are ready, press Start battle.',hl:'#btnStart',ok:b=>b.phase==='battle'},
  {t:'The battle is frozen while I explain. Your troops fight on their own. To give an order, first tap one of your squads, on the field or in the row at the bottom.',hl:'#roster .sq',ok:()=>selU.size>0,pause:1},
  {t:'Now tap the ground to send them there, tap an enemy to attack it, or press Advance.',ok:b=>b.units.some(q=>q.side==='P'&&(q.dest||q.focus||q.order==='advance')),pause:1},
  {t:'With no squad picked, these buttons command the whole army: Advance, Hold, Re-form a tidy line, or Retreat to your flag. Plan, at the top, freezes time whenever you need to think. Good luck.',hl:'#orders .ord.cmd',go:()=>{selU.clear();cmdSig='';},next:1,last:1,pause:1}
@@ -4108,10 +4114,10 @@ const TUT=[
 let tut=-1;
 function tutGo(n){document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
   if(n>=TUT.length||n<0){tut=-1;$('tut').hidden=true;$('hint').hidden=false;$('log').style.top='';if(n>=0||n===-2){prog.tut=1;save();}return;}
-  tut=n;const s=TUT[n];if(s.go)s.go();$('tut').hidden=false;$('tutText').textContent=s.t;$('tutNext').hidden=!s.next;$('tutNext').textContent=s.last?'Begin':'Next';$('tutSkip').hidden=!!s.last;$('tutStep').textContent=(n+1)+' of '+TUT.length;$('log').style.top=($('tut').getBoundingClientRect().bottom+8)+'px';}
+  tut=n;const s=TUT[n];if(s.go)s.go();$('tut').hidden=false;$('tutText').textContent=typeof s.t==='function'?s.t():s.t;$('tutNext').hidden=!s.next;$('tutNext').textContent=s.last?'Begin':'Next';$('tutSkip').hidden=!!s.last;$('tutStep').textContent=(n+1)+' of '+TUT.length;$('log').style.top=($('tut').getBoundingClientRect().bottom+8)+'px';}
 function tutTick(){if(tut<0||!battle)return;if(battle.phase==='over'){tutGo(-2);return;}if(battle.phase==='battle'&&tut<2){tutGo(2);return;}
   const s=TUT[tut];if(s.ok&&s.ok(battle)){tutGo(tut+1);return;}
-  if(s.hl)document.querySelectorAll(s.hl).forEach(e=>e.classList.add('pulse'));}
+  if(s.hl)document.querySelectorAll(typeof s.hl==='function'?s.hl():s.hl).forEach(e=>e.classList.add('pulse'));}
 $('tutNext').onclick=()=>tutGo(tut+1);$('tutSkip').onclick=()=>tutGo(-2);
 $('btnUndo').onclick=()=>{if(battle)battle.undo();};
 /* no battle, no orders: buttons left over on a hidden battle screen do nothing */
