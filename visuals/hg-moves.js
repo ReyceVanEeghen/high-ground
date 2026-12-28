@@ -112,6 +112,8 @@ const settleIn=(F,o)=>{const n=F.length;return F.map((P0,i)=>{const x=i/(n-1),P=
 const hold=(P,z,o={})=>{const W=P[22],G=v=>[W[0]*v[0]+W[1]*v[1]+W[2]*v[2],W[4]*v[0]+W[5]*v[1]+W[6]*v[2],W[8]*v[0]+W[9]*v[1]+W[10]*v[2]],at=ap(W,[.004,o.y===undefined?-.034:o.y,z]),
  fx=nrm(G([-.66,.16,.73])),up=G([0,1,0]),uy=nrm(add(up,fx,-dot(up,fx))),yy=[-uy[0],-uy[1],-uy[2]],zz=crs(fx,yy),M=new Float64Array([fx[0],yy[0],zz[0],0,fx[1],yy[1],zz[1],0,fx[2],yy[2],zz[2],0]),palm=[.762,1.436,-.056],q=ap(M,palm);M[3]=at[0]-q[0];M[7]=at[1]-q[1];M[11]=at[2]-q[2];
  const K=[];K[9]=M;reach(P,7,8,9,ap(M,PV[9]),K,[.10,-.42,-.02]);if(o.elbow!==0){const Q=[];Q[13]=P[13].slice();reach(P,11,12,13,jt(P,13),Q,[-.10,-(o.elbow||.34),-.04]);}return P;};
+/** the right elbow comes down to his side, most of all as the clip begins and ends, where it has to meet the way he aims */
+const tuck=F=>F.map((P0,i)=>{const P=copy(P0),x=i/(F.length-1),e=v=>{v=cl(v,0,1);return v*v*(3-2*v);},w=.45+.55*Math.max(1-e(x/.26),e((x-.74)/.26)),S=jt(P,11),E=jt(P,12),A=jt(P,13),d=nrm(sub(A,S)),q=sub(E,S),o=nrm(add(q,d,-dot(q,d))),T=nrm([-.10,-.34,-.04]),Q=[];Q[13]=P[13].slice();reach(P,11,12,13,A,Q,[o[0]*(1-w)+T[0]*w,o[1]*(1-w)+T[1]*w,o[2]*(1-w)+T[2]*w]);return P;});
 /* ---------- which clip gets what ---------- */
 const STEP={walk:1.5,mpt:1.5,run:2.24,msh:1.32,swalk:1.32,jwalk:1.32,bwalk:1.32,kwalk:1.32,pwalk:1.32,srun:2.24,jrun:2.24,brun:2.24,krun:2.24,prun:2.24,crun:2.2};
 const DROP=new Set(['slash','skick','ish']);
@@ -133,7 +135,7 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
   else if(HURT[c]){const G=get(c==='sknock'?'shit':c);F=reel(G[G.length-1],c==='hit'?14:c==='sknock'?22:17,24,HURT[c]);f=24;}
   else if(BLOW[c])F=drive(get(c),BLOW[c]);
   else if(c==='cheer')F=hail(get(c),36,{beats:2}),f=16;else if(c==='cheer2')F=hail(get(c),30,{beats:2,two:1}),f=15;else if(c==='cheer3')F=close(get(c),12);
-  else if(c==='reload')F=settleIn(get(c),{x:-.022,y:.030,z:-.015,tw:-.10,ln:.05,rl:.025,nod:.16});
+  else if(c==='reload')F=tuck(settleIn(get(c),{x:-.022,y:.030,z:-.015,tw:-.10,ln:.05,rl:.025,nod:.16}));
   else if(c==='bdraw'){F=get(c).map((P0,i,a)=>{const x=i/(a.length-1),P=copy(P0),E=feet(P),w=ss(.12,.62,x);move(P,[0,-.012*w,-.030*w]);turn(P,1,X,-.055*w,1);turn(P,2,X,-.030*w,1);plant(P,E);return P;});}
   else if(c==='bloose'){F=get(c).map((P0,i,a)=>{const t=i/fps,P=copy(P0),E=feet(P),w=1-ss(.05,.75,t),k=Math.exp(-t*9)*sin(t*26);move(P,[0,-.012*w,-.030*w+.018*k]);turn(P,1,X,-.085*w+.05*k,1);plant(P,E);return P;});}
   else if(c==='sca'||c==='scb'||c==='scc'||c==='getup'||c==='getupf'||c==='throw'||c==='jthrow'||c==='stab'||c==='stab2'){F=mend(get(c));if(c==='scb')F.pop();F=above(F);}
