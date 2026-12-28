@@ -84,6 +84,8 @@ const ev=e=>{if(e.k==='trample'){ridden(e);return;}if(!ctx)return;const b=K.batt
  else if(e.k==='hit'){dust(e.x,e.z,3.6,9);K.sparks(e.x,K.curH(e.x,e.z)+1.4,e.z,8,9,0xffe0a0);if(!K.reduced)K.shake(.5);}};
 /* horses through a line: dust, thrown men, a thud you feel */
 let kn=0;HGV.onKnock=(x,z,up)=>{const t=performance.now();K.puff(x,z,up?.9:.7,0xcbb58c,up?.7:.5);if(up&&ctx&&t-kn>90){kn=t;if(R()<.55)play('hit'+(R()*3|0),.45,.9+R()*.3,x,z);if(R()<.4)grunt(.4,x,z);}};
+/* a man hits the ground: a little dust, and close by a soft thump */
+let ln=0;HGV.onLand=(x,z)=>{const d=hy(x-cs.tx,z-cs.tz);if(cam.dist>60||d>34)return;K.puff(x,z,.42,0xcbb58c,.42);const t=performance.now();if(ctx&&cam.dist<40&&t-ln>110){ln=t;play('ethud',.13*(1-cam.dist/60),1.7+R()*.5,x,z);}};
 const ridden=e=>{HGV.rideHit(e.id,e.hx,e.hz,e.p);const u=K.battle.by.get(e.id);for(let i=0;i<9;i++){const q=R()*5.5;K.puff(e.x+e.hx*q+(R()-.5)*4,e.z+e.hz*q+(R()-.5)*4,1.2+R()*1.3,0xc9b288,1+R()*.6);}if(!K.reduced)K.shake(.35+.4*e.p);if(ctx){const t=ctx.currentTime;if(t-(last.tr||-9)>.35){last.tr=t;play('shield'+(R()*3|0),.95,.8+R()*.15,e.x,e.z);play('hit'+(R()*3|0),.8,.75,e.x,e.z);}}if(u&&e.p>.45&&performance.now()-(last.tt||0)>700){last.tt=performance.now();K.tag(u,'RIDDEN DOWN',u.side==='E');}};
 /* a blow you see is a blow you hear: shield, body or blade, only close to the camera and thinned out so a long fight never rattles */
 /* elephants: the weight of each foot, the blow of trunk and tusks, the trumpet (rarely), and the fall */
