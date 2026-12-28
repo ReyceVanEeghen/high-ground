@@ -205,7 +205,7 @@ const LED={get hide(){return F&&F.view===0&&U.role!=='horse'&&(U.g.zoom&&F.ads>.
   if(fam==='crew'){P('work',.3);return 1;}
   if(F.rel>0&&S.reload){if(an.c!=='reload')an.play('reload',.15,0,true);const K0=S.reload;return K0[1]/K0[2]/Math.max(.6,U.g.rel);}
   if(fp||act||F.cr){P(F.cr?'kaim':'aim',.13);return 1;}P('gidle',.3);return 1;},
- rider(r,E,dt){const L=E&&E.lance;if(F.sw>0){const c=L?'lstab':['rcut1','rcut2','rcut3'][F.swN%3];if(F.swC!==F.swN+c){F.swC=F.swN+c;r.c='';r.play(c,.06,0,true);}r.tick(dt*.7);}else r.play(L?'lance':'mount',.2);}};
+ rider(r,E,dt,rest){const L=E&&E.lance;if(F.sw>0){const c=L?'lstab':['rcut1','rcut2','rcut3'][F.swN%3];if(F.swC!==F.swN+c){F.swC=F.swN+c;r.c='';r.play(c,.06,0,true);}r.tick(dt*.7);}else r.play(rest||(L?'lance':'mount'),.3);}};
 /** where the men of his squad stand: a loose wedge to either side, never between him and the camera */
 function slot(u,v,i,n){if(u!==B||!F)return null;if(i===0)return[F.x,F.z];if(U.role==='foot'&&T[u.type].melee&&u.firing&&u.tgt){const e=K.battle.by.get(u.tgt),w=e&&vis.get(e.id);if(e&&e.alive&&w&&w.men&&w.shown){const q=w.men[(i*5+1)%w.shown],o=v.men[i];if(q&&!isNaN(q.x)&&o&&!isNaN(o.x)&&hy(q.x-F.x,q.z-F.z)<11){const dx=o.x-q.x,dz=o.z-q.z,l=hy(dx,dz)||1,a=(i*2.4)%6.28,r0=1.25;return l>2.2?[q.x+dx/l*r0,q.z+dz/l*r0]:[q.x+Math.sin(a)*.25+dx/l*r0,q.z+Math.cos(a)*.25+dz/l*r0];}}}const h=U.role==='horse',k=i-1,sd=k%2?1:-1,rw=k>>1,w=h?2.7:1.75,lx=sd*((h?3.4:2.3)+(rw%3)*w),lz=-((rw%3)*(h?1.7:1)+Math.floor(rw/3)*(h?4.4:2.4))+(h?-.6:.4),a=F.fy,s=Math.sin(a),c=Math.cos(a);return[F.x+c*lx+s*lz,F.z-s*lx+c*lz];}
 /** the machine that is led turns exactly as it is steered */

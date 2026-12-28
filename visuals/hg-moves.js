@@ -1,0 +1,146 @@
+/* High Ground, how men move. The packed clips are worked over once, as they are unpacked, before anything is drawn:
+   feet that are on the ground stay where they were put, men at rest breathe and shift their weight, a cut or a thrust is
+   made with the hips and a step and not only the arms, a blow drives a man back, riders go with the horse.
+   No download: everything here is worked out from the poses the game already has. Looks only. */
+(root=>{'use strict';
+const PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+/* ---------- the skeleton ----------
+   0 hips 1-3 spine 4 neck 5 head, 6-9 left arm, 10-13 right arm, 14-17 left leg, 18-21 right leg, 22 weapon, 23 string, 24 arrow.
+   Every bone is a 3x4 matrix that carries the body as it was modelled, arms straight out; PV is where each joint sits in that pose. */
+const PAR=[-1,0,1,2,3,4,3,6,7,8,3,10,11,12,0,14,15,16,0,18,19,20];
+const PV=[[0,1.02,0],[0,1.0742,-.012],[0,1.1778,.0038],[0,1.3109,.0069],[0,1.5204,-.0415],[0,1.5999,-.0175],[.0314,1.4953,.0334],[.1919,1.4555,-.0654],[.4429,1.4554,-.073],[.6845,1.4555,-.0657],[-.0314,1.4953,.0334],[-.1919,1.4555,-.0654],[-.4429,1.4555,-.0729],[-.6845,1.4555,-.0657],[.0906,.9712,-.036],[.1077,.5425,-.0361],[.0906,.0865,-.0875],[.0905,.0152,.0547],[-.0906,.9712,-.036],[-.0932,.5425,-.0361],[-.0905,.0865,-.0875],[-.0905,.0151,.0547]];
+const SUB=PAR.map((_,b)=>{const o=[];for(let i=b;i<22;i++){let q=i;while(q>b)q=PAR[q];if(q===b)o.push(i);}return o;});
+const hf=h=>{const s=h>>15?-1:1,e=h>>10&31,f=h&1023;return s*(e?Math.pow(2,e-15)*(1+f/1024):f/16777216);};
+const fb=new Float32Array(1),ib=new Uint32Array(fb.buffer),th=v=>{fb[0]=v;const x=ib[0],s=x>>>16&0x8000,e=(x>>>23&255)-112;let m=x&0x7fffff;if(e<=0){if(e<-10)return s;m|=0x800000;const k=14-e;return s|(m+(1<<(k-1))>>k);}if(e>30)return s|0x7bff;const r=(e<<10)+(m+0x1000>>13);return s|Math.min(r,0x7bff);};
+const ap=(m,p)=>[m[0]*p[0]+m[1]*p[1]+m[2]*p[2]+m[3],m[4]*p[0]+m[5]*p[1]+m[6]*p[2]+m[7],m[8]*p[0]+m[9]*p[1]+m[10]*p[2]+m[11]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],len=a=>Math.hypot(a[0],a[1],a[2]),nrm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l];},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const rotM=(x,y,z,a)=>{const c=cos(a),s=sin(a),t=1-c;return[t*x*x+c,t*x*y-s*z,t*x*z+s*y,t*x*y+s*z,t*y*y+c,t*y*z-s*x,t*x*z-s*y,t*y*z+s*x,t*z*z+c];};
+/* the least turn that takes direction a to b */
+const arc=(a,b)=>{a=nrm(a);b=nrm(b);const c=crs(a,b),l=len(c);if(l<1e-6)return[1,0,0,0,1,0,0,0,1];return rotM(c[0]/l,c[1]/l,c[2]/l,Math.atan2(l,dot(a,b)));};
+const mulAt=(R,m,p,q)=>{/* turn by R about p, then set p down at q */const o=new Float64Array(12);for(let i=0;i<3;i++){for(let j=0;j<4;j++)o[i*4+j]=R[i*3]*m[j]+R[i*3+1]*m[4+j]+R[i*3+2]*m[8+j];o[i*4+3]+=q[i]-(R[i*3]*p[0]+R[i*3+1]*p[1]+R[i*3+2]*p[2]);}return o;};
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const ortho=m=>{let x=nrm([m[0],m[4],m[8]]),y=[m[1],m[5],m[9]];y=nrm(add(y,x,-dot(x,y)));const z=crs(x,y);m[0]=x[0];m[4]=x[1];m[8]=x[2];m[1]=y[0];m[5]=y[1];m[9]=y[2];m[2]=z[0];m[6]=z[1];m[10]=z[2];return m;};
+const jt=(P,b)=>ap(P[b],PV[b]);
+/** gun: which bones past the 22nd go along */
+const turn=(P,b,ax,a,gun,at)=>{if(!a)return;const p=at||jt(P,b),R=rotM(ax[0],ax[1],ax[2],a);for(const i of SUB[b])P[i]=mulAt(R,P[i],p,p);if(gun)for(let i=22;i<P.length;i++)P[i]=mulAt(R,P[i],p,p);};
+const move=(P,d)=>{for(const m of P){m[3]+=d[0];m[7]+=d[1];m[11]+=d[2];}};
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+/** the end of a limb goes to a place, elbow or knee keeping to its own side. u,l,e: upper, lower and end bone. E: how the end is turned, or nothing to leave it */
+const reach=(P,u,l,e,to,E,pole)=>{const S=jt(P,u),K=jt(P,l),A=jt(P,e),a=len(sub(K,S)),b=len(sub(A,K));let d=sub(to,S),D=len(d);const mx=(a+b)*.9985;if(D>mx){to=add(S,d,mx/D);d=sub(to,S);D=mx;}const mn=Math.abs(a-b)*1.02+.01;if(D<mn)D=mn;d=nrm(d);
+ let k=sub(K,S);if(pole)k=add(k,pole);k=nrm(add(k,d,-dot(k,d)));const x=(a*a-b*b+D*D)/(2*D),h=Math.sqrt(Math.max(0,a*a-x*x)),K2=add(add(S,d,x),k,h),R1=arc(sub(K,S),sub(K2,S)),R2=arc(sub(A,K),sub(to,K2));
+ P[u]=mulAt(R1,P[u],S,S);P[l]=mulAt(R2,P[l],K,K2);for(const i of SUB[e])P[i]=E?E[i].slice():mulAt(R2,P[i],A,to);if(E){const n=ap(P[e],PV[e]),q=sub(to,n);for(const i of SUB[e]){P[i][3]+=q[0];P[i][7]+=q[1];P[i][11]+=q[2];}}};
+const LEG=[[14,15,16],[18,19,20]];
+const feet=P=>{const o=[];for(const i of[16,17,20,21])o[i]=P[i].slice();return o;};
+/** after the hips have moved: the feet go back to where they were (or where off says), the knees find their own way */
+const plant=(P,F,off)=>{for(let s=0;s<2;s++){const[u,l,e]=LEG[s],o=off&&off[s],to=ap(F[e],PV[e]);reach(P,u,l,e,o?add(to,o):to,F);}};
+/** joints put back together after bones were mixed one by one */
+const knit=P=>{for(let b=1;b<22;b++){const j=ap(P[PAR[b]],PV[b]),m=P[b],q=[m[0]*PV[b][0]+m[1]*PV[b][1]+m[2]*PV[b][2],m[4]*PV[b][0]+m[5]*PV[b][1]+m[6]*PV[b][2],m[8]*PV[b][0]+m[9]*PV[b][1]+m[10]*PV[b][2]];m[3]=j[0]-q[0];m[7]=j[1]-q[1];m[11]=j[2]-q[2];}return P;};
+const nil=m=>Math.abs(m[0])+Math.abs(m[4])+Math.abs(m[8])<.2;
+const blend=(A,B,k)=>knit(A.map((m,b)=>{const n=B[b];if(b>21&&(nil(m)||nil(n)))return(k<.5?m:n).slice();const o=new Float64Array(12);for(let i=0;i<12;i++)o[i]=m[i]+(n[i]-m[i])*k;return ortho(o);}));
+/** a clip at any moment between its frames, on a smooth curve through them */
+const at=(F,x,loop)=>{const n=F.length,i=Math.floor(x),f=x-i,g=j=>F[loop?((j%n)+n)%n:cl(j,0,n-1)];if(f<1e-4)return g(i).map(m=>m.slice());const p=g(i-1),q=g(i),r=g(i+1),s=g(i+2),f2=f*f,f3=f2*f,a=-.5*f3+f2-.5*f,b=1.5*f3-2.5*f2+1,c=-1.5*f3+2*f2+.5*f,d=.5*f3-.5*f2;
+ return knit(q.map((m,k)=>{if(k>21&&(nil(m)||nil(r[k])||nil(p[k])||nil(s[k])))return(f<.5?m:r[k]).slice();const o=new Float64Array(12);for(let j=0;j<12;j++)o[j]=p[k][j]*a+m[j]*b+r[k][j]*c+s[k][j]*d;return ortho(o);}));};
+const copy=P=>P.map(m=>m.slice());
+/* ---------- standing ----------
+   Eight seconds that never quite repeat between two men: two or three breaths, the weight going from one leg to the other, the head turning late */
+const alive=(P0,n,o)=>{const F=[],k=o.k===undefined?1:o.k,S=o.seed||0;for(let i=0;i<n;i++){const a=i/n*TAU,P=copy(P0),E=feet(P),w=sin(a+S)+.28*sin(2*a+1.1+S),br=sin(2*a+.4)+.22*sin(4*a+1.3),yw=sin(a*3+S*2)*.35+sin(a+2.2+S);
+  move(P,[w*.021*k,-.004*k*(1-cos(2*a))-.003*k,.007*k*sin(a+1.7)+.003*sin(3*a)*k]);turn(P,0,Z,-w*.022*k,1);turn(P,1,Z,w*.030*k,1);turn(P,2,Y,yw*.026*k,1);turn(P,3,X,-br*.014*(o.b||1),1);
+  const up=br*.0042*(o.b||1);for(const b of[...SUB[6],...SUB[10]])P[b][7]+=up;for(let b=22;b<P.length;b++)P[b][7]+=up;turn(P,4,X,br*.012+.012*sin(a*3+.6)*k,0);turn(P,4,Y,(sin(a+2.9+S)*.050-yw*.018)*k,0);plant(P,E);F.push(P);}return F;};
+/* ---------- walking and running ----------
+   while a foot carries him it goes back under him exactly as fast as he goes forward: heel first, then the ball, then it lifts */
+const HEEL=[[.0906,.012,-.125],[-.0905,.012,-.125]],BALL=[[.0905,.004,.075],[-.0905,.004,.075]];
+const stride=(F,L,o={})=>{const n=F.length,dz=L/n,out=F.map(copy),H=[17,21];let best=[];
+ for(let s=0;s<2;s++){const e=LEG[s][2],hl=F.map(P=>ap(P[e],HEEL[s])),bl=F.map(P=>ap(P[H[s]],BALL[s])),g=Math.min(...hl.map(p=>p[1]),...bl.map(p=>p[1])),lo=i=>Math.min(hl[i][1],bl[i][1])-g,tol=o.tol||.028;
+  const on=F.map((_,i)=>lo(i)<tol),pt=i=>hl[i][1]<=bl[i][1]-.004?hl:bl;/* the longest run of contact is the step */let a=-1,m=0;for(let i=0;i<n;i++)if(on[i]&&!on[(i-1+n)%n]){let q=0;while(q<n&&on[(i+q)%n])q++;if(q>m){m=q;a=i;}}if(a<0){best.push(0);continue;}
+  const off=Array(n).fill(null),st=[[0,0]];let raw=0;for(let q=1;q<m;q++){const i=(a+q-1)%n,j=(a+q)%n,p=pt(j),vx=p[j][0]-p[i][0],vz=p[j][2]-p[i][2];raw+=vz;st.push([st[q-1][0]-vx,st[q-1][1]-vz-dz]);}best.push(m>1?-raw/(m-1)*n:0);
+  const mx=st.reduce((t,v)=>t+v[0],0)/m,mz=st.reduce((t,v)=>t+v[1],0)/m;for(let q=0;q<m;q++)off[(a+q)%n]=[st[q][0]-mx,-lo((a+q)%n)*.85,st[q][1]-mz];
+  const z0=off[(a+m-1)%n],z1=off[a],g0=n-m+1;for(let q=1;q<g0;q++){const i=(a+m-1+q)%n,k=ss(0,1,q/g0);off[i]=[z0[0]+(z1[0]-z0[0])*k,(z0[1]*(1-k)+z1[1]*k)*Math.pow(Math.abs(1-2*k),2),z0[2]+(z1[2]-z0[2])*k];}
+  for(let i=0;i<n;i++)(out[i].of||(out[i].of=[]))[s]=off[i];}
+ for(let i=0;i<n;i++)if(out[i].of){const P=out[i],E=feet(P);if(o.lift)move(P,[0,o.lift,0]);plant(P,E,P.of);}out.L=best;return out;};
+/** a loop whose ends do not meet: its last frames lean over to the first */
+const close=(F,k)=>{const n=F.length;return F.map((P,i)=>{const w=ss(n-k,n,i+.5);return w>0?blend(P,F[0],w*(i>=n-1?.86:1)):P;});};
+/** a single frame in which the whole man is turned about, between two that agree: left over from the library, and seen as a flicker */
+const turnOf=(p,q)=>{let t=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)t+=p[i*4+j]*q[i*4+j];return Math.acos(cl((t-1)/2,-1,1));};
+const mend=F=>F.map((P,i)=>i&&i<F.length-1&&turnOf(F[i-1][0],P[0])>1&&turnOf(P[0],F[i+1][0])>1&&turnOf(F[i-1][0],F[i+1][0])<.4?blend(F[i-1],F[i+1],.5):P);
+/** bent double and running: the run itself, lower, folded at the hips, looking up */
+const stoop=F=>F.map(P0=>{const P=copy(P0),E=feet(P);move(P,[0,-.125,-.02]);turn(P,0,X,.20,1);turn(P,1,X,.20,1);turn(P,3,X,.10,1);turn(P,4,X,-.36,0);plant(P,E);return P;});
+/** nobody's foot goes through the ground */
+const above=F=>F.map(P=>{let q=0;const f=[0,0];for(let s=0;s<2;s++){const e=LEG[s][2],y=Math.min(ap(P[e],HEEL[s])[1],ap(P[e+1],BALL[s])[1]);if(y<-.004){f[s]=-y;q=1;}}if(!q)return P;P=copy(P);const E=feet(P);plant(P,E,[[0,f[0],0],[0,f[1],0]]);return P;});
+/** more frames for something very fast, so the blade travels in a curve */
+const fine=(F,m)=>{const n=F.length,o=[];for(let i=0;i<=(n-1)*m;i++)o.push(at(F,i/m));return o;};
+/* ---------- the whole body behind the blow ----------
+   t0 wind up, t1 the blow lands, t2 back on guard (fractions of the clip). back, go: how far the hips are drawn back and thrown in; dip: how deep; tw: how far the hips turn, and the way;
+   step: how far the leading foot goes with it */
+const bell=(x,a,b,c)=>x<=a||x>=c?0:x<b?ss(a,b,x):1-ss(b,c,x);
+const drive=(F,o)=>{const n=F.length;return F.map((P0,i)=>{const x=i/(n-1),P=copy(P0),E=feet(P),b=bell(x,0,o.t0,(o.t0+o.t1)/2+.02),g=bell(x,o.t0*.8,o.t1,1),w=x<o.t1?g:Math.pow(g,1.35),st=x<o.t0?0:x<o.t1?ss(o.t0,o.t1,x):1-ss(o.t1+(1-o.t1)*.38,.97,x),up=(x>o.t0&&x<o.t1?sin(PI*ss(o.t0,o.t1,x)):0)+(x>o.t1+(1-o.t1)*.38&&x<.97?.7*sin(PI*ss(o.t1+(1-o.t1)*.38,.97,x)):0);
+  const fo=[[0,up*.075*(o.step?1:0),st*(o.step||0)],[0,0,0]];if(o.ld)fo.reverse();move(P,[0,-(o.dip||0)*(w+.35*b),-(o.back||0)*b+(o.go||0)*w]);
+  turn(P,0,Y,(o.tw||0)*(w-.75*b),1);turn(P,1,X,(o.ln||0)*w-.35*(o.ln||0)*b,1);turn(P,2,Y,(o.tw||0)*.9*(w-.8*b),1);if(o.sd)turn(P,1,Z,o.sd*(w-.5*b),1);turn(P,4,Y,-(o.tw||0)*1.5*(w-.78*b),0);turn(P,4,X,-(o.ln||0)*.7*w,0);
+  /* the back heel comes up as the weight goes over the front foot */const bk=o.ld?0:1,e=LEG[bk][2],hl=w*(o.heel===undefined?.42:o.heel);if(hl>.01){const q=ap(E[e+1],PV[e+1]);const R=rotM(1,0,0,hl);E[e]=mulAt(R,E[e],q,q);}plant(P,E,fo);return P;});};
+/** a blow taken: thrown the way it was going, a step to catch himself, and he comes back up on a spring. fw,sd: which way. */
+const reel=(P0,n,fps,o)=>{const F=[];for(let i=0;i<n;i++){const t=i/fps,T=(n-1)/fps,P=copy(P0),E=feet(P),e=ss(0,.095,t),out=1-ss(T*.55,T,t),k=e*Math.exp(-t*5.0)*(cos(t*8.5)*.55+.45)*1.6*out,l=e*ss(0,.16,t)*Math.exp(-Math.max(0,t-.16)*3.1)*1.15*out,j=ss(.05,.20,t)*(1-ss(T*.62,T*.97,t)),up=sin(PI*ss(.05,.20,t))+.7*sin(PI*ss(T*.62,T*.97,t));
+  const fo=[[0,0,0],[0,0,0]],s=o.fw>0?0:1;fo[s]=[o.sd*.10*j,.055*up,o.fw*(o.st===undefined?.20:o.st)*j];move(P,[o.sd*.07*l,-(o.dip||.05)*l-.02*k,o.fw*.13*l]);
+  turn(P,0,Y,(o.tw||0)*.4*l,1);turn(P,1,X,o.fw*.16*k+(o.fold||0)*l,1);turn(P,1,Z,-o.sd*.13*k,1);turn(P,2,Y,(o.tw||0)*(k*.8+l*.3),1);turn(P,3,X,o.fw*.12*k+(o.fold||0)*.5*l,1);turn(P,4,X,(o.nod||0)*k-(o.fold||0)*.55*l,0);turn(P,4,Y,-(o.tw||0)*.6*l,0);
+  /* the free arm flies out */if(!o.two&&o.arm)turn(P,7,Z,o.arm*(k*.6+l*.5),0);plant(P,E,fo);F.push(P);}return F;};
+/** shouting and shaking what they hold over their heads */
+const hail=(F0,n,o)=>{const F=[],m=F0.length;for(let i=0;i<n;i++){const x=i/n,P=at(F0,x*m,true),E=feet(P),q=(x*o.beats)%1,u=q<.34?ss(0,.34,q):1-ss(.34,.96,q),c=1-u,lg=ss(.04,.42,q)*(1-ss(.42,1,q));
+  move(P,[sin(x*TAU)*.018,-.050*c+.012*u,.012*c]);turn(P,1,X,.10*c-.09*u,1);turn(P,2,Y,(sin(x*TAU)*.10+.10*(u-.5))*(o.tw||1),1);
+  if(!o.two){turn(P,11,X,.62*c*(o.arm||1),0);const E2=[...SUB[11]],p=jt(P,11),R=rotM(1,0,0,.62*c*(o.arm||1));for(let b=22;b<P.length;b++)P[b]=mulAt(R,P[b],p,p);const p2=jt(P,12),R2=rotM(1,0,0,-.40*c*(o.arm||1));for(const b of SUB[12])P[b]=mulAt(R2,P[b],p2,p2);for(let b=22;b<P.length;b++)P[b]=mulAt(R2,P[b],p2,p2);void E2;turn(P,7,X,-.25*lg,0);turn(P,7,Z,.10*lg,0);}
+  else{const d=-.13*c;for(const b of[...SUB[6],...SUB[10]]){P[b][7]+=0;}const gr=[jt(P,9),jt(P,13)],K=[];for(const b of[9,13])K[b]=P[b].slice();reach(P,7,8,9,add(gr[0],[0,d,.05*c]),K);reach(P,11,12,13,add(gr[1],[0,d,.05*c]),K);for(let b=22;b<P.length;b++){P[b][7]+=d;P[b][11]+=.05*c;}}
+  turn(P,4,X,-.13*u+.03*c,0);turn(P,4,Y,sin(x*TAU+.8)*.16,0);/* up on his toes at the top */const hl=.20*u;if(hl>.02)for(const e of[16,20]){const p=ap(E[e+1],PV[e+1]);E[e]=mulAt(rotM(1,0,0,hl),E[e],p,p);}plant(P,E);F.push(P);}return F;};
+/* ---------- in the saddle ----------
+   One turn of the clip is one stride of the horse; the game sets the moment from the horse itself. The feet stay in the stirrups and everything above them gives */
+const ride=(P0,n,g,o={})=>{const F=[],E0=feet(P0),G=o.gun,all=o.tilt?1:0;for(let i=0;i<n;i++){const a=i/n*TAU,P=copy(P0);let y=0,z=0,ln=0,rk=0,ny=0,hd=0,rl=0;
+  if(g===0){y=.002*sin(2*a);rk=.012*sin(2*a+.4);ln=.02;rl=.010*sin(a);hd=.05*sin(a+1);}
+  else if(g===1){/* walk: the hips are carried forward and back twice, and side to side once */y=.008*sin(2*a+.5);z=.020*sin(2*a);rl=.040*sin(a);rk=.030*sin(2*a+2.4);ln=.03;ny=.030*sin(2*a+2.6);}
+  else if(g===2){/* trot: out of the saddle on one beat, down on the next */const r=.5-.5*cos(a);y=.062*Math.pow(r,.85)+.004*sin(2*a);z=.030*r;ln=.11+.05*r;rk=.018*sin(2*a+1);ny=.014*sin(2*a);rl=.012*sin(a);}
+  else{/* gallop: up off the horse's back, folding and opening with every stride */y=.050+.022*sin(a+.6);z=.045+.030*sin(a+2.2);ln=.27+.09*sin(a+.2);rk=0;ny=.065*sin(a+1.1);rl=.014*sin(a);}
+  if(o.sit)y*=.45,ln*=.55;move(P,[0,y,z]);turn(P,0,Z,rl,1);turn(P,1,Z,-rl*1.5,1);turn(P,0,X,ln*.45,1);turn(P,1,X,ln*.40+rk,1);turn(P,3,X,ln*.15+rk*.5,1);turn(P,4,X,-ln*.80-rk*1.2+.014*sin(2*a+1.5),0);turn(P,4,Y,hd,0);
+  /* the rein hand goes with the horse's mouth */{const h=jt(P,9),K=[];K[9]=P[9].slice();reach(P,7,8,9,add(h,[0,-.02*(g>1?1:0)+ny*.25,ny+(g===3?.06:0)]),K);}
+  if(G)G(P,a,g);plant(P,E0);F.push(P);}void all;return F;};
+/** a lance carried upright with its butt by the stirrup, or level along the horse's neck */
+const upright=k=>(P,a,g)=>{const h=jt(P,13),K=[];K[13]=P[13].slice();const t=-(1.40-.03*sin(2*a+.6)*(g||.4))*k,R=rotM(1,0,0,t),to=add(h,[-.10*k,-.06*k+.006*sin(2*a),.06*k]);for(let b=22;b<P.length;b++)P[b]=mulAt(R,P[b],h,to);K[13]=mulAt(rotM(1,0,0,t*.62),K[13],h,h);reach(P,11,12,13,to,K);};
+const level=(P,a,g)=>{const h=jt(P,13),K=[];K[13]=P[13].slice();const w=g===3?.022*sin(a+1.4):.008*sin(2*a),to=add(h,[0,w,0]);/* the point stays level however far he leans */const R=arc([P[22][2],P[22][6],P[22][10]],[.03,-.035+.012*sin(a+2)*(g===3?1:.4),1]);for(let b=22;b<P.length;b++)P[b]=mulAt(R,P[b],h,to);reach(P,11,12,13,to,K);};
+/** the lance is drawn back, driven home with the whole body, jars, and is pulled out */
+const thrust=(P0,n)=>{const F=[];for(let i=0;i<n;i++){const x=i/(n-1),b=bell(x,0,.26,.42),g=x<.44?ss(.27,.44,x):1-ss(.56,.95,x),jr=x>.44?Math.exp(-(x-.44)*16)*sin((x-.44)*70):0,P=copy(P0),E=feet(P),dn=(1-Math.max(b,g))*0;
+  move(P,[0,.030*g,-.035*b+.075*g]);turn(P,0,X,.16*g-.05*b,1);turn(P,1,X,.20*g-.10*b-.05*jr,1);turn(P,2,Y,.34*g-.30*b,1);turn(P,3,Y,.16*g-.14*b,1);turn(P,4,Y,-.42*g+.36*b,0);turn(P,4,X,-.24*g+.08*b,0);
+  const h=jt(P,13),K=[];K[13]=P[13].slice();const to=add(h,[.05*g,.10*g+.04*b+.012*jr+dn,.30*g-.20*b-.03*jr]);/* the point stays on the man */const R=arc([P[22][2],P[22][6],P[22][10]],[.02+.02*jr,-.10*g-.03,1]);for(let q=22;q<P.length;q++)P[q]=mulAt(R,P[q],h,to);reach(P,11,12,13,to,K);plant(P,E);F.push(P);}return F;};
+/* ---------- loading, drawing, aiming: the legs and back take part ---------- */
+const settleIn=(F,o)=>{const n=F.length;return F.map((P0,i)=>{const x=i/(n-1),P=copy(P0),E=feet(P),w=sin(PI*x),q=sin(TAU*x*2+.5)*w;move(P,[o.x*w+.010*q,-o.y*w-.004*Math.abs(q),o.z*w]);turn(P,0,Y,o.tw*w,1);turn(P,1,X,o.ln*w+.018*q,1);turn(P,1,Z,o.rl*w,1);turn(P,3,X,o.ln*.5*w,1);turn(P,4,X,(o.nod||0)*w,0);turn(P,4,Y,-(o.tw||0)*.4*w+.05*q,0);plant(P,E);return P;});};
+/* ---------- which clip gets what ---------- */
+const STEP={walk:1.5,mpt:1.5,run:2.24,msh:1.32,swalk:1.32,jwalk:1.32,bwalk:1.32,kwalk:1.32,pwalk:1.32,srun:2.24,jrun:2.24,brun:2.24,krun:2.24,prun:2.24,crun:2.2};
+const DROP=new Set(['slash','skick','ish']);
+const IDLE={idle:[1,0],gidle:[1,1.3],idle2:null,sidle:[1,.5],jidle:[1,2.1],bidle:[1,2.9],kidle:[.8,.9],kidle2:[1,3.6],pidle:[1,1.9],pgrd:[.7,2.4],ipt:[1.1,.3],iord:[.45,1],iordw:[1.1,1.7],aim:[.32,.2],kaim:[0,1.1]};
+const BLOW={kc1:{t0:.24,t1:.44,back:.05,go:.20,dip:.075,tw:.10,ln:.20,step:.26},kc2:{t0:.22,t1:.42,back:.05,go:.17,dip:.055,tw:-.24,ln:.12,step:.22},kc3:{t0:.22,t1:.42,back:.04,go:.17,dip:.055,tw:.24,ln:.10,step:.22},kc4:{t0:.20,t1:.42,back:.06,go:.24,dip:.060,tw:.14,ln:.16,step:.30},kblk:{t0:.02,t1:.22,back:0,go:-.07,dip:.045,tw:-.10,ln:-.07,step:0,heel:0},
+ pst1:{t0:.24,t1:.44,back:.09,go:.27,dip:.070,tw:.16,ln:.19,step:.32},pst2:{t0:.24,t1:.44,back:.08,go:.24,dip:.045,tw:.18,ln:.13,step:.28},pst3:{t0:.26,t1:.47,back:.05,go:.18,dip:.075,tw:.05,ln:.24,step:.22},
+ sslash:{t0:.25,t1:.42,back:.02,go:.10,dip:.04,tw:.08,ln:.07,step:.12},scut:{t0:.30,t1:.72,back:.02,go:.09,dip:.035,tw:.08,ln:.06,step:.10},sbash:{t0:.05,t1:.20,back:.04,go:.24,dip:.05,tw:-.08,ln:.14,step:.26},sblock:{t0:.02,t1:.12,back:0,go:-.06,dip:.02,tw:.05,ln:-.05,step:0,heel:0}};
+const HURT={shit:{fw:-1,sd:.25,tw:.42,nod:-.30,two:1,dip:.06},shit2:{fw:-.7,sd:-.5,tw:-.40,nod:.10,fold:.24,two:1,dip:.09},ghit:{fw:-1,sd:.35,tw:.50,nod:-.34,two:1},ghit2:{fw:-.55,sd:-.45,tw:-.38,nod:.16,fold:.36,two:1,dip:.10},bhit:{fw:-1,sd:-.35,tw:-.48,nod:-.32},jhit:{fw:-.9,sd:.4,tw:.46,nod:-.28,arm:.4},khit:{fw:-1,sd:-.3,tw:-.44,nod:-.30,two:1},phit:{fw:-.9,sd:.35,tw:.40,nod:-.26,two:1},sknock:{fw:-1.5,sd:.2,tw:.55,nod:-.40,two:1,dip:.13,st:.24},hit:{fw:-1,sd:.3,tw:.45,nod:-.30,two:1}};
+const FAST={sca:2,scb:2,scc:2,rcut2:2,rcut3:2,kc1:2,kc2:2,kc3:2,kc4:2,pst1:2,pst2:2,pst3:2};
+/** anim: {bones, frames, d, clips}. un turns its text into bytes. era: '', 'eras' or 'jp'. room: how many rows the finished table may have */
+const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.clips,RW=nb*12,rows=[],clips={};let n=0;
+ const get=c=>{const[s,k]=C[c],F=[];for(let i=0;i<k;i++){const P=[];for(let b=0;b<nb;b++){const m=new Float64Array(12),o=(s+i)*RW+b*12;for(let j=0;j<12;j++)m[j]=hf(u[o+j]);P.push(m);}F.push(P);}return F;};
+ const put=(c,F,fps,more)=>{clips[c]=[n,F.length,fps,...(more||[])];const o=new Uint16Array(F.length*RW);let q=0;for(const P of F)for(let b=0;b<nb;b++)for(let j=0;j<12;j++)o[q++]=th(P[b][j]);rows.push(o);n+=F.length;};
+ const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
+ const spare=()=>(room||4096)-an.frames-120;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
+ for(const c in C){if(DROP.has(c)){extra-=C[c][1];continue;}const[,k,fps]=C[c];let F=null,f=fps,m=null;
+  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],c==='aim'||c==='kaim'?40:56,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});f=c==='aim'||c==='kaim'?8:7;}
+  else if(STEP[c]){F=get(c==='crun'?'run':c);if(c!=='walk'&&c!=='mpt')F=close(F,4);if(c==='crun'){F=stoop(F);f=24;}F=stride(F,STEP[c]);}
+  else if(HURT[c]){const G=get(c==='sknock'?'shit':c);F=reel(G[G.length-1],c==='hit'?14:c==='sknock'?22:17,24,HURT[c]);f=24;}
+  else if(BLOW[c])F=drive(get(c),BLOW[c]);
+  else if(c==='cheer')F=hail(get(c),36,{beats:2}),f=16;else if(c==='cheer2')F=hail(get(c),30,{beats:2,two:1}),f=15;else if(c==='cheer3')F=close(get(c),12);
+  else if(c==='reload')F=settleIn(get(c),{x:-.022,y:.030,z:-.015,tw:-.10,ln:.05,rl:.025,nod:.16});
+  else if(c==='bdraw'){F=get(c).map((P0,i,a)=>{const x=i/(a.length-1),P=copy(P0),E=feet(P),w=ss(.12,.62,x);move(P,[0,-.012*w,-.030*w]);turn(P,1,X,-.055*w,1);turn(P,2,X,-.030*w,1);plant(P,E);return P;});}
+  else if(c==='bloose'){F=get(c).map((P0,i,a)=>{const t=i/fps,P=copy(P0),E=feet(P),w=1-ss(.05,.75,t),k=Math.exp(-t*9)*sin(t*26);move(P,[0,-.012*w,-.030*w+.018*k]);turn(P,1,X,-.085*w+.05*k,1);plant(P,E);return P;});}
+  else if(c==='sca'||c==='scb'||c==='scc'||c==='getup'||c==='getupf'||c==='throw'||c==='jthrow'||c==='stab'||c==='stab2'){F=mend(get(c));if(c==='scb')F.pop();F=above(F);}
+  else if(c==='mount'){const P=get(c)[0];put('mount',ride(P,32,0),8);put('mwalk',ride(P,20,1),20);put('mtrot',ride(P,20,2),20);put('mgal',ride(P,20,3),20);extra+=60;continue;}
+  else if(c==='lance'){const P=get(c)[0],U=upright(1);put('lance',ride(P,32,0,{gun:U}),8);put('lwalk',ride(P,20,1,{gun:U}),20);put('ltrot',ride(P,20,2,{gun:U,sit:1}),20);put('lgal',ride(P,20,3,{gun:level,sit:1}),20);put('lcouch',ride(P,24,0,{gun:level}),8);extra+=90;continue;}
+  else if(c==='lstab'){F=thrust(get(c)[0],32);f=24;}
+  if(!F){keep(c);continue;}
+  if(FAST[c]&&can(F.length)){F=above(fine(F,2));f*=2;}extra+=F.length-k;put(c,F,f,m);}
+ const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
+ return{bones:nb,frames:n,clips,d:{ready:d.buffer}};};
+const api={rework,PAR,PV,at,blend,jt,ap,stride,hf,th};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+else if(root.HGV&&root.HGV.on){const H=root.HGV,un0=H.un;H.un=b=>b&&b.ready?b.ready:un0(b);
+ /** called with each pack before its table of bones is made */
+ H.moves=(d,room)=>{if(!d||!d.anim||d.anim.done)return;try{const t=Date.now(),o=rework(d.anim,un0,room);Object.assign(d.anim,o,{done:1});H.movesMs=(H.movesMs||0)+Date.now()-t;}catch(e){d.anim.done=1;if(window.console)console.warn('moves: kept as packed',e);}};}
+})(typeof window!=='undefined'?window:globalThis);
