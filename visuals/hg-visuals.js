@@ -253,7 +253,7 @@ wa=vec4(1.-alt,alt,0.,0.);wb=vec4(0.);
  return col;}`;
 const OW=100,OH=96,ocF=new Float32Array(OW*OH),ocD=new Uint8Array(OW*OH);const ocT=new T.DataTexture(ocD,OW,OH,T.RedFormat);ocT.minFilter=ocT.magFilter=T.LinearFilter;U.hgOc={value:ocT};U.hgFoc={value:new T.Vector3()};let ocN=0;
 /** units(list of {x,z,alive}): canopy over anyone standing in trees thins out so the fight stays readable */
-H.occupy=(us,dt)=>{const k=Math.min(1,dt*4);ocN=1-ocN;if(ocN)return;const tg=H.ocG=H.ocG||new Float32Array(OW*OH);tg.fill(0);for(const u of us){if(!u.alive)continue;const cx=(u.x+GX)/(2*GX)*OW,cz=(u.z+GZ)/(2*GZ)*OH;for(let j=Math.max(0,cz-3|0);j<=Math.min(OH-1,cz+3);j++)for(let i=Math.max(0,cx-3|0);i<=Math.min(OW-1,cx+3);i++){const d=Math.hypot(i+.5-cx,j+.5-cz),o=i+j*OW,w=1-ss(1.3,3,d);if(w>tg[o])tg[o]=w;}}for(let i=0;i<OW*OH;i++){ocF[i]+=(tg[i]-ocF[i])*Math.min(1,k*2);ocD[i]=ocF[i]*255;}ocT.needsUpdate=true;};
+H.occupy=(us,dt)=>{const k=Math.min(1,dt*4);ocN=1-ocN;if(ocN)return;const tg=H.ocG=H.ocG||new Float32Array(OW*OH);tg.fill(0);for(const u of us){if(!u.alive)continue;const cx=(u.x+GX)/(2*GX)*OW,cz=(u.z+GZ)/(2*GZ)*OH;for(let j=Math.max(0,cz-3|0);j<=Math.min(OH-1,cz+3);j++)for(let i=Math.max(0,cx-3|0);i<=Math.min(OW-1,cx+3);i++){const dx=i+.5-cx,dz=j+.5-cz,d=Math.sqrt(dx*dx+dz*dz),o=i+j*OW,w=1-ss(1.3,3,d);if(w>tg[o])tg[o]=w;}}for(let i=0;i<OW*OH;i++){ocF[i]+=(tg[i]-ocF[i])*Math.min(1,k*2);ocD[i]=ocF[i]*255;}ocT.needsUpdate=true;};
 const zoneD=new Uint8Array(200*192),zoneOn={value:0};
 const fineU={value:0};
 /* a carpet of small things that goes along with a man on foot: fine grass, stones, twigs and fallen leaves. Every square metre always holds the same ones */
