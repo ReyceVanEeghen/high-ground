@@ -76,6 +76,11 @@ const drive=(F,o)=>{const n=F.length;return F.map((P0,i)=>{const x=i/(n-1),P=cop
   const fo=[[0,up*.075*(o.step?1:0),st*(o.step||0)],[0,0,0]];if(o.ld)fo.reverse();move(P,[0,-(o.dip||0)*(w+.35*b),-(o.back||0)*b+(o.go||0)*w]);
   turn(P,0,Y,(o.tw||0)*(w-.75*b),1);turn(P,1,X,(o.ln||0)*w-.35*(o.ln||0)*b,1);turn(P,2,Y,(o.tw||0)*.9*(w-.8*b),1);if(o.sd)turn(P,1,Z,o.sd*(w-.5*b),1);turn(P,4,Y,-(o.tw||0)*1.5*(w-.78*b),0);turn(P,4,X,-(o.ln||0)*.7*w,0);
   /* the back heel comes up as the weight goes over the front foot */const bk=o.ld?0:1,e=LEG[bk][2],hl=w*(o.heel===undefined?.42:o.heel);if(hl>.01){const q=ap(E[e+1],PV[e+1]);const R=rotM(1,0,0,hl);E[e]=mulAt(R,E[e],q,q);}plant(P,E,fo);return P;});};
+/** locked together, weapon against weapon: feet wide, weight thrown forward, giving and taking an inch at a time */
+const strain=(P0,n,o={})=>{const F=[];for(let i=0;i<n;i++){const a=i/n*TAU,P=copy(P0),E=feet(P),h=sin(a),q=sin(3*a+.7);move(P,[.012*q,-.085-.012*h,.045+.040*h]);turn(P,0,X,.10+.03*h,1);turn(P,1,X,.13+.05*h,1);turn(P,2,Y,.07*q,1);turn(P,1,Z,.035*sin(2*a+1),1);turn(P,4,X,-.13-.04*h,0);turn(P,4,Y,.10*sin(a+1.2),0);
+  const fo=[[.03,0,.17],[-.03,0,-.15]];if(o.ld)fo.reverse();plant(P,E,fo);F.push(P);}return F;};
+/** the point driven down into a man on the ground */
+const pin=F=>{const n=F.length;return F.map((P0,i)=>{const x=i/(n-1),k=ss(.04,.36,x)*(1-ss(.70,1,x)),P=copy(P0),E=feet(P);move(P,[0,-.10*k,.03*k]);turn(P,0,X,.22*k,1);turn(P,1,X,.36*k,1);turn(P,3,X,.16*k,1);turn(P,4,X,-.10*k,0);plant(P,E);return P;});};
 /** a blow taken: thrown the way it was going, a step to catch himself, and he comes back up on a spring. fw,sd: which way. */
 const reel=(P0,n,fps,o)=>{const F=[];for(let i=0;i<n;i++){const t=i/fps,T=(n-1)/fps,P=copy(P0),E=feet(P),e=ss(0,.095,t),out=1-ss(T*.55,T,t),k=e*Math.exp(-t*5.0)*(cos(t*8.5)*.55+.45)*2.25*out,l=e*ss(0,.16,t)*Math.exp(-Math.max(0,t-.16)*3.1)*1.50*out,j=ss(.05,.20,t)*(1-ss(T*.62,T*.97,t)),up=sin(PI*ss(.05,.20,t))+.7*sin(PI*ss(T*.62,T*.97,t));
   const fo=[[0,0,0],[0,0,0]],s=o.fw>0?0:1;fo[s]=[o.sd*.10*j,.055*up,o.fw*(o.st===undefined?.20:o.st)*j];move(P,[o.sd*.07*l,-(o.dip||.05)*l-.02*k,o.fw*.13*l]);
@@ -157,7 +162,9 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
   if(FAST[c]&&can(F.length)){F=above(fine(F,2));f*=2;}extra+=F.length-k;put(c,F,f,m);}
  /* on guard with the bayonet: low behind the point, left foot leading, weight shifting from one leg to the other */
  if(C.stab&&can(32)){const G0=copy(get('stab')[0]),E0=feet(G0);move(G0,[0,-.045,.01]);turn(G0,1,X,.07,1);turn(G0,4,X,-.05,0);plant(G0,E0);const F=alive(G0,32,{k:2.1,seed:4.1,b:1.7});F.forEach((P,i)=>{const a=i/32*TAU,E=feet(P);move(P,[0,-.010*(1-cos(4*a)),.022*sin(2*a+.6)]);turn(P,2,Y,.045*sin(3*a+1),1);plant(P,E);});put('engd',F,9);}
- if(C.crun&&C.idle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
+ {const mid=(c,x)=>{const F=get(c);return F[Math.round((F.length-1)*x)];},hold1=(nm,c,x,o)=>{if(C[c]&&!C[nm]&&n+12<(room||4096)-SPARE)put(nm,strain(mid(c,x),12,o),5.25);};hold1('bindg','parry',.45);hold1('binds','sguard',.9);hold1('bindk','kblk',.5,{ld:1});}
+ if(C.stab&&C.parry&&n+32<(room||4096)-SPARE)put('stabd',pin(above(mend(get('stab')))).filter((_,i)=>i%2===0),C.stab[2]/2);
+ if(C.crun&&C.idle&&!C.sidle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
  /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];n+=SPARE;const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
  return{bones:nb,frames:n,clips,free,d:{ready:d.buffer}};};
 /** up a wall or a ladder: opposite hand and foot hold while the body passes them, the other two reach on. V: how fast he rises, in his own metres a second, so nothing that holds slides */
