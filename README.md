@@ -1,31 +1,31 @@
 # High Ground
 
-A 3D commander strategy game that runs in the browser. You play a general: place your units, then direct them through attack and defense battles across five campaigns, 53 levels in all.
+A 3D commander strategy game that runs in the browser. You play a general: place your units, then direct them through attack and defense battles. You can also step in and lead a squad in person.
 
-| Campaign | Front | Levels | Adds |
-| --- | --- | --- | --- |
-| First Command | Home Front | 13 | The base game, with four boss fights |
-| Iron Tide | Western Front | 10 | Trenches, barbed wire, sappers, flamethrowers |
-| White Wolf | Eastern Front | 10 | Escort squads, gun pits, snow and night battles |
-| Jade Monsoon | Asian Front | 10 | Jungle, lagoon and typhoon maps |
-| Steel Seas | Naval Front | 10 | WW2 naval battles: destroyers, cruisers, battleships, carriers with commanded squadrons, submarines, torpedoes |
+| Campaign | Name in the game | Battles |
+| --- | --- | --- |
+| Roman | `rome` | 15 |
+| Knights | `med` | 15 |
+| Samurai | `jp` | 15 |
+| Napoleonic | `nap` | 15 |
+| Valdren (World War II) | `ww` | 15 |
 
-Campaigns are listed in `CAMPAIGNS` in the simulation script. Progress is kept per campaign. All five are open: `owns()` in the interface script is the single place to lock a campaign behind a purchase.
-
-This is a prototype. The name is a placeholder.
+Every battle is open from the start and nothing is for sale. Progress is kept per campaign. A naval campaign (`sea`) is still in the code but is not on the campaign bar. Outside the campaigns there are a daily battle, Base Battle and a service record.
 
 ## Play
 
-Open `index.html` in a browser, keeping the `visuals/` folder beside it. It loads three.js and two fonts from public CDNs, so it needs an internet connection.
+Serve this folder with any static web server and open it, for example `python3 -m http.server` and then `http://localhost:8000`. Everything the game loads is in the repository, so it needs no other site.
+
+Keyboard in the general's view: Space pauses, P plans, 1 to 9 pick a card, Tab selects all, G advances, H holds, L re-forms, B retreats, V changes the view, F follows a squad, C leads the selected squad, N leads as the general, Escape lets go of a selection or closes a dialog.
 
 ## Deploy
 
-There is no build step. Any static host works. On Vercel, import this repository and deploy with the default settings; `index.html` is served as the site root.
+There is no build step. Vercel serves the folder as it is, and every push to `main` goes live. `vercel.json` holds the security headers and lists the branches that get no preview.
 
 ## Status
 
-- Tested in desktop Chrome only. Touch controls, sound and phone performance are not yet verified.
 - Progress is saved in the browser's local storage.
+- Settings > Support has no contact address yet.
 
 ## Visual engine
 The look lives in `visuals/`, separate from the simulation in `index.html`, which it never touches.
@@ -33,7 +33,7 @@ The look lives in `visuals/`, separate from the simulation in `index.html`, whic
 | File | What it does |
 |---|---|
 | `hg-visuals.js` | Terrain, sky, light, fog, plants, props, materials, HDR and grading, automatic quality |
-| `hg-units.js` | Skinned soldiers, riders and horses for all four campaigns: movement, blending, the fallen, flags |
+| `hg-units.js` | Skinned soldiers, riders and horses for every campaign: movement, blending, the fallen, flags |
 | `hg-fx.js` | Smoke, fire, flashes, sparks and tracers in one batched draw |
 | `art-*.js` | Packed CC0 art. `art-eras.js` (Roman, Knights, Napoleonic) loads in the background |
 
