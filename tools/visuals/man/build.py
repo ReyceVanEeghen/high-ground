@@ -35,8 +35,21 @@ keep=lambda c:abs(c[0])<.12 and (c[1]>1.575 or c[1]>1.478 and np.hypot(c[0],c[2]
 sel=[f for f in G['body'] if keep(P0[f].mean(0))]
 # only what is joined to the face
 P=P0; A=ao(P,normals(P,G['body']),[BVHTree.FromPolygons([Vector(p) for p in P],sel)],.06)
-sel=[f for f in sel if A[f].max()>.06 or P0[f][:,1].mean()>1.622]           # the inside of the mouth and nose is never seen
-ids=sorted({i for f in sel for i in f}); mp={v:i for i,v in enumerate(ids)}; F=[[mp[i] for i in f] for f in sel]; print('head verts',len(ids),'quads',len(F))
+_mz=lambda f:(lambda c:abs(c[0])<.045 and 1.545<c[1]<1.65 and c[2]>.01)(P0[f].mean(0))   # keep the whole pocket behind the lips: a shout opens it
+sel=[f for f in sel if _mz(f) or A[f].max()>.06 or P0[f][:,1].mean()>1.622 or P0[f][:,2].mean()>-.005]+[f for g in('helper-upper-teeth','helper-lower-teeth') for f in G[g]]           # the inside of the mouth and nose is never seen
+_t={i for g in('helper-upper-teeth','helper-lower-teeth') for f in G[g] for i in f}
+_bt=BVHTree.FromPolygons([Vector(p) for p in P0],[f for f in sel if f[0] not in _t])
+def seen(f):
+    c=P0[f].mean(0); n=normals(P0,[f])[f[0]]
+    if n[2]<-.1: return False
+    d=Vector((c[0]*9,0,1)).normalized(); return _bt.ray_cast(Vector(c+n*.0006),d,.1)[0] is None
+sel=[f for f in sel if f[0] in _t or _mz(f) or not(A[f].max()<.16 and abs(P0[f][:,0].mean())>.0195 and 1.565<P0[f][:,1].mean()<1.645 and P0[f][:,2].mean()>-.03) or seen(f)]
+sel=[f for f in sel if f[0] not in _t or np.abs(P0[f][:,0]).max()<.0175]                  # back teeth came through the cheek when he shouts
+ids=sorted({i for f in sel for i in f}); mp={v:i for i,v in enumerate(ids)}; F=[[mp[i] for i in f] for f in sel]; TEETH=np.isin(ids,sorted({i for g in('helper-upper-teeth','helper-lower-teeth') for f in G[g] for i in f})); print('head verts',len(ids),'quads',len(F),'teeth',TEETH.sum())
+X='expression/units/caucasian/'
+SHOUT={X+'mouth-open':.62,X+'mouth-retraction':.45,X+'mouth-upward-retraction':.55,X+'eyebrows-left-down':.55,X+'eyebrows-right-down':.55,X+'eye-left-slit':.35,X+'eye-right-slit':.35,X+'nose-left-elevation':.6,X+'nose-right-elevation':.6,X+'neck-platysma':.6}
+DEAD={X+'eye-left-closure':.80,X+'eye-right-closure':.80,X+'mouth-open':.16,X+'eyebrows-left-up':.12,X+'eyebrows-right-up':.12}
+add=lambda d,e:{**d,**{k:d.get(k,0)+v for k,v in e.items()}}
 out={}
 def paint(P,A,N,P1,mo):
     x=np.abs(P[:,0]); y=P[:,1]; z=P[:,2]; C=np.tile(SKIN,(len(P),1)); m=mo[1]; tip=P[z.argmax()]
@@ -59,10 +72,21 @@ for k,d in FACES.items():
     pf=np.where((np.abs(Q[:,0])<.006)&(Q[:,1]>1.585)&(Q[:,1]<1.632)&(Q[:,2]>.045))[0]; mo=Q[pf[a[pf].argmin()]]
     front=Q[(np.abs(Q[:,0])<.004)&(Q[:,1]>1.60)&(Q[:,1]<1.66)&(Q[:,2]>.05)]; 
     E=P[sorted({i for f in G['helper-l-eye'] for i in f})]; ec=(E.max(0)+E.min(0))/2; er=(E.max(0)-E.min(0)).mean()/2
-    C,st,br=paint(Q,a,N[ids],P,mo)
+    C,st,br=paint(Q,a,N[ids],P,mo); inn=(a<.22)&(Q[:,1]<mo[1]+.016)&(Q[:,1]>mo[1]-.024)&(Q[:,2]<mo[2]-.003)&(np.abs(Q[:,0])<.032); C[inn]=[.030,.008,.007]; ty=Q[TEETH][:,1]; C[TEETH]=lin(.25,.215,.155)*(.06+.94*ss(.052,.070,Q[TEETH][:,2])*np.exp(-((ty-mo[1])/.0075)**4))[:,None]; st[TEETH]=br[TEETH]=0; Pd,_=one(d); x1=one(add(d,SHOUT))[0][ids]-Pd[ids]; x2=one(add(d,DEAD))[0][ids]-Pd[ids]
+    # the pocket behind the lips: dark, and never through the cheek whatever the mouth does
+    bv=BVHTree.FromPolygons([Vector(p) for p in Q],F); pk=(np.abs(Q[:,0])<.05)&(Q[:,1]>mo[1]-.05)&(Q[:,1]<mo[1]+.035)&(Q[:,2]>-.01)&(Q[:,2]<mo[2]+.004); pk[pk]=[bv.ray_cast(Vector((p[0]*1.0,p[1],p[2]+.0008)),Vector((p[0]*6,0,1)).normalized(),.12)[0] is not None for p in Q[pk]]; pk|=TEETH
+    C[pk&~TEETH]=[.030,.008,.007]; st[pk]=br[pk]=0; Fo=[f for f in F if not any(pk[i] for i in f)]
+    for xx in(x1,x2):
+        Y=Q+xx; bo=BVHTree.FromPolygons([Vector(p) for p in Y],Fo); nf=0
+        for i in np.where(pk)[0]:
+            dv=Vector((Y[i][0]*6,0,1)).normalized(); h=bo.ray_cast(Vector(Y[i])+dv*.15,-dv,.25)[0]
+            if h is not None:
+                gap=(h-Vector(Y[i])).dot(dv)
+                if gap<.004: xx[i]-=np.array(dv)*(.004-gap); nf+=1
+        print(k,'pocket',int(pk.sum()),'pushed',nf)
     de=np.minimum(np.linalg.norm(Q-ec,axis=1),np.linalg.norm(Q-ec*[-1,1,1],axis=1)); lid=ss(er+.0032,er+.0008,de)*(Q[:,2]>.04); C*=(1-.72*lid[:,None]); C[:]=C*(1-.0*lid[:,None])
-    out[k]=dict(P=Q,N=N[ids],C=C,st=st,br=br,ec=ec,er=er,mo=mo); print(k,'eye',ec.round(4),round(er,4),'mouth',mo.round(3),Q.min(0).round(3),Q.max(0).round(3),'ao',a.min().round(2))
-B=BW[ids]
+    out[k]=dict(P=Q,N=N[ids],C=C,st=st,br=br,ec=ec,er=er,mo=mo,x1=x1,x2=x2); print(k,'eye',ec.round(4),round(er,4),'mouth',mo.round(3),Q.min(0).round(3),Q.max(0).round(3),'ao',a.min().round(2))
+B=BW[ids]; B[TEETH]=[1,0,0]
 # neck of the shirt: fade the lower rim into the chest bone
 np.savez('/tmp/man/heads.npz',F=np.array([f if len(f)==4 else f+[f[2]] for f in F]),B=B,**{f'{k}_{q}':v for k,o in out.items() for q,v in o.items()})
 o,s=HN.posed(); Fh=[f for f in G['body'] if all(s[i]>.3 for i in f) and o[f][:,0].mean()>.42]; hi=sorted({i for f in Fh for i in f}); mp={v:i for i,v in enumerate(hi)}; H=o[hi]; Fh=[[mp[i] for i in f] for f in Fh]
@@ -113,11 +137,14 @@ for k,o in out.items(): o['strap']=straps(o['P'],o['N'])
 b=lambda a,t:base64.b64encode(np.asarray(a).astype(t).tobytes()).decode(); en=lambda c:np.clip(np.sqrt(np.clip(c,0,2)/2)*255,0,255).round(); i8=lambda n:np.clip(n*127,-127,127).round()
 S_=16000
 def tri(F): return np.array([t for f in F for t in ([[f[0],f[1],f[2]]] if len(f)==3 else [[f[0],f[1],f[2]],[f[0],f[2],f[3]]])])
-d=dict(s=S_,oy=1.5,n=len(ids),i=b(tri(F),np.uint16),t=b(TH_,np.uint16),b=b((B*255).round(),np.uint8),heads={k:dict(p=b((o['P']-[0,1.5,0])*S_,np.int16),n=b(i8(o['N']),np.int8),c=b(en(o['C']),np.uint8),m=b(np.c_[o['st'],o['br']]*255,np.uint8),e=[round(float(v),5) for v in [*o['ec'],o['er']]],st=[round(float(v),4) for v in o['strap'].ravel()]) for k,o in out.items()},arm=dict(n=len(AP),p=b((AP-[0,1.5,0])*S_,np.int16),nn=b(i8(AN),np.int8),c=b(en(Ca),np.uint8),w=b((AW*255).round(),np.uint8),i=b(tri(Fa),np.uint16),t=b(TU,np.uint16)),hand=dict(n=len(H),p=b((H-[0,1.5,0])*S_,np.int16),nn=b(i8(Nh),np.int8),c=b(en(Ch),np.uint8),f=b(fa*255,np.uint8),i=b(tri(Fh),np.uint16),t=b(TA,np.uint16)))
+d=dict(s=S_,oy=1.5,n=len(ids),i=b(tri(F),np.uint16),t=b(TH_,np.uint16),b=b((B*255).round(),np.uint8),heads={k:dict(p=b((o['P']-[0,1.5,0])*S_,np.int16),n=b(i8(o['N']),np.int8),c=b(en(o['C']),np.uint8),m=b(np.c_[o['st'],o['br']]*255,np.uint8),x=b(np.clip(np.c_[o['x1'],o['x2']]/.036*127,-127,127).round(),np.int8),e=[round(float(v),5) for v in [*o['ec'],o['er']]],st=[round(float(v),4) for v in o['strap'].ravel()]) for k,o in out.items()},arm=dict(n=len(AP),p=b((AP-[0,1.5,0])*S_,np.int16),nn=b(i8(AN),np.int8),c=b(en(Ca),np.uint8),w=b((AW*255).round(),np.uint8),i=b(tri(Fa),np.uint16),t=b(TU,np.uint16)),hand=dict(n=len(H),p=b((H-[0,1.5,0])*S_,np.int16),nn=b(i8(Nh),np.int8),c=b(en(Ch),np.uint8),f=b(fa*255,np.uint8),i=b(tri(Fh),np.uint16),t=b(TA,np.uint16)))
 s_='/* Faces, necks, hands and forearms of every soldier. Shape: MakeHuman base mesh and targets (makehumancommunity, CC0). Posed, painted and shaded by tools/visuals/man_*.py */\nif(window.HGV)HGV.artMan='+json.dumps(d,separators=(',',':'))+';\n'
 open('/home/claude/reycevaneeghen/high-ground/visuals/art-man.js','w').write(s_); print('bytes',len(s_))
 
-scene(1800,700,24)
+scene(1800,1100,20)
 for i,(k,o) in enumerate(out.items()):
-    c=o['C']*(1-.45*o['st'][:,None])*(1-.8*o['br'][:,None]); mesh(o['P'],F,c,(i*.27-.54,0,0),rz=.9,rough=.5); q=o['strap']; n=len(q); t=np.gradient(q[:,:3],axis=0); w=np.cross(t,q[:,3:]); w/=np.linalg.norm(w,axis=1,keepdims=True); mesh(np.r_[q[:,:3]+w*.007,q[:,:3]-w*.007],[[j,j+1,n+j+1,n+j] for j in range(n-1)],(.12,.07,.04),(i*.27-.54,0,0),rz=.9)
-shoot('/tmp/man/heads.jpg',(0,1.68,1.9),(0,1.65,0),50)
+    for r,(dx,) in enumerate(((o['x1'],),(o['x2'],))):
+        c=o['C']*(1-.45*o['st'][:,None])*(1-.8*o['br'][:,None]); mesh(o['P']+dx,F,c,(i*.27-.54,.16-r*.32,0),rz=.35,rough=.5)
+        for sx in(1,-1):
+            u,v=np.meshgrid(np.linspace(0,1.3,9),np.linspace(0,6.2832,17)); e=np.c_[(np.sin(u)*np.cos(v)).ravel(),(np.sin(u)*np.sin(v)).ravel(),np.cos(u).ravel()]; rr=u.ravel(); ec=np.where(rr[:,None]<.16,.01,np.where(rr[:,None]<.44,lin(.10,.07,.045),.42)); fc=[[a*9+b_,a*9+b_+1,a*9+b_+10,a*9+b_+9] for a in range(16) for b_ in range(8)]; mesh(e*o['er']+o['ec']*[sx,1,1],fc,ec,(i*.27-.54,.16-r*.32,0),rz=.35,rough=.1)
+shoot('/tmp/man/expr.jpg',(0,1.68,1.9),(0,1.65,0),48)
