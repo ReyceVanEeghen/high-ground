@@ -108,6 +108,10 @@ const thrust=(P0,n)=>{const F=[];for(let i=0;i<n;i++){const x=i/(n-1),b=bell(x,0
   const h=jt(P,13),K=[];K[13]=P[13].slice();const to=add(h,[.05*g,.10*g+.04*b+.012*jr+dn,.30*g-.20*b-.03*jr]);/* the point stays on the man */const R=arc([P[22][2],P[22][6],P[22][10]],[.02+.02*jr,-.10*g-.03,1]);for(let q=22;q<P.length;q++)P[q]=mulAt(R,P[q],h,to);reach(P,11,12,13,to,K);plant(P,E);F.push(P);}return F;};
 /* ---------- loading, drawing, aiming: the legs and back take part ---------- */
 const settleIn=(F,o)=>{const n=F.length;return F.map((P0,i)=>{const x=i/(n-1),P=copy(P0),E=feet(P),w=sin(PI*x),q=sin(TAU*x*2+.5)*w;move(P,[o.x*w+.010*q,-o.y*w-.004*Math.abs(q),o.z*w]);turn(P,0,Y,o.tw*w,1);turn(P,1,X,o.ln*w+.018*q,1);turn(P,1,Z,o.rl*w,1);turn(P,3,X,o.ln*.5*w,1);turn(P,4,X,(o.nod||0)*w,0);turn(P,4,Y,-(o.tw||0)*.4*w+.05*q,0);plant(P,E);return P;});};
+/** the left hand under the fore end of the gun, fingers round it, both elbows down. z: how far along the barrel */
+const hold=(P,z,o={})=>{const W=P[22],G=v=>[W[0]*v[0]+W[1]*v[1]+W[2]*v[2],W[4]*v[0]+W[5]*v[1]+W[6]*v[2],W[8]*v[0]+W[9]*v[1]+W[10]*v[2]],at=ap(W,[.004,o.y===undefined?-.034:o.y,z]),
+ fx=nrm(G([-.66,.16,.73])),up=G([0,1,0]),uy=nrm(add(up,fx,-dot(up,fx))),yy=[-uy[0],-uy[1],-uy[2]],zz=crs(fx,yy),M=new Float64Array([fx[0],yy[0],zz[0],0,fx[1],yy[1],zz[1],0,fx[2],yy[2],zz[2],0]),palm=[.762,1.436,-.056],q=ap(M,palm);M[3]=at[0]-q[0];M[7]=at[1]-q[1];M[11]=at[2]-q[2];
+ const K=[];K[9]=M;reach(P,7,8,9,ap(M,PV[9]),K,[.10,-.42,-.02]);if(o.elbow!==0){const Q=[];Q[13]=P[13].slice();reach(P,11,12,13,jt(P,13),Q,[-.10,-(o.elbow||.34),-.04]);}return P;};
 /* ---------- which clip gets what ---------- */
 const STEP={walk:1.5,mpt:1.5,run:2.24,msh:1.32,swalk:1.32,jwalk:1.32,bwalk:1.32,kwalk:1.32,pwalk:1.32,srun:2.24,jrun:2.24,brun:2.24,krun:2.24,prun:2.24,crun:2.2};
 const DROP=new Set(['slash','skick','ish']);
@@ -124,7 +128,7 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
  const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
  const spare=()=>(room||4096)-an.frames-120-SPARE;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
  for(const c in C){if(DROP.has(c)){extra-=C[c][1];continue;}const[,k,fps]=C[c];let F=null,f=fps,m=null;
-  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],c==='aim'||c==='kaim'?40:56,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});f=c==='aim'||c==='kaim'?8:7;}
+  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],c==='aim'||c==='kaim'?40:56,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:7;}
   else if(STEP[c]){F=get(c==='crun'?'run':c);if(c!=='walk'&&c!=='mpt')F=close(F,4);if(c==='crun'){F=stoop(F);f=24;}F=stride(F,STEP[c]);}
   else if(HURT[c]){const G=get(c==='sknock'?'shit':c);F=reel(G[G.length-1],c==='hit'?14:c==='sknock'?22:17,24,HURT[c]);f=24;}
   else if(BLOW[c])F=drive(get(c),BLOW[c]);
