@@ -19,8 +19,10 @@ H.warmGL=r=>{R=r;gl=r.getContext();if(!gl.createProgram||H.noWarm)return;ext=gl.
   if(e)stat.reused++;else{e={p:raw.createProgram(),used:false,done:!ext};for(const s of p.sh){if(!window.__glCheck)raw.compileShader(s);gl.__proto__.attachShader.call(gl,e.p,s);}for(const[i,n]of p.at)raw.bindAttribLocation(e.p,i,n);raw.linkProgram(e.p);l.push(e);stat.programs++;if(state===0&&stat.ms)stat.late.push(H.lateFull?key:key.slice(0,60));if(!e.done)wait.push(e);}
   e.used=true;p.e=e;p.sh=[];};
  gl.deleteProgram=p=>{if(p&&p.e){p.e.used=false;p.e=null;}};
- gl.getProgramParameter=(p,k)=>p.dry&&(k===gl.ACTIVE_UNIFORMS||k===gl.ACTIVE_ATTRIBUTES)?0:raw.getProgramParameter(p.e.p,k);
- for(const k of['getProgramInfoLog','getActiveUniform','getActiveAttrib','getUniformLocation','getAttribLocation'])gl[k]=(p,a)=>raw[k](p.e.p,a);
+ /* what the driver says about a finished shader never changes, and every question makes the browser wait until the card has caught up (176 ms was seen). A label or a blast ring asked all of them again each time one appeared: now the answers are kept with the shader */
+ const known=(e,k,f)=>{const m=e.said||(e.said=new Map());let v=m.get(k);if(v===undefined){v=f();stat.asked=(stat.asked||0)+1;if(v!==undefined)m.set(k,v);}return v;};
+ gl.getProgramParameter=(p,k)=>{if(k!==gl.ACTIVE_UNIFORMS&&k!==gl.ACTIVE_ATTRIBUTES)return raw.getProgramParameter(p.e.p,k);return p.dry?0:known(p.e,k,()=>raw.getProgramParameter(p.e.p,k));};
+ gl.getProgramInfoLog=p=>raw.getProgramInfoLog(p.e.p);for(const k of['getActiveUniform','getActiveAttrib','getUniformLocation','getAttribLocation'])gl[k]=(p,a)=>known(p.e,k+a,()=>raw[k](p.e.p,a));
  /* in the rehearsal a program that already exists must really be bound: three.js uploads its new light and exposure values then, and never sends them again */
  gl.useProgram=p=>{if(!dry||(p&&!p.dry))raw.useProgram(p?p.e.p:null);};
  for(const k of['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'])if(raw[k])gl[k]=(...a)=>{if(!dry)raw[k](...a);};
@@ -35,7 +37,8 @@ let spec=null;function specimens(){if(spec)return spec;spec=new T.Group();const 
 const show=(on)=>{const l=document.getElementById('loading');if(l){if(on)l.textContent='Preparing the battlefield';l.hidden=!on;}};
 let held=[];function open(){const S=H.x.scene,s=specimens();if((H.era0||H.era)==='rome'&&H.eleWarm&&!s.userData.ele){s.userData.ele=new T.Group();s.userData.ele.add(...H.eleWarm());s.add(s.userData.ele);}if(s.userData.ele)s.userData.ele.visible=(H.era0||H.era)==='rome';s.position.set(0,-30,0);S.add(s);held=[];S.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;held.push(o);}});H._fw=0;}
 function shut(){for(const o of held)o.frustumCulled=true;held=[];if(spec&&spec.parent)spec.parent.remove(spec);}
-const each=draw=>{for(let i=0;i<2;i++){H.mark(0,0,0,.001,.001,0,0);H.warmPut();draw();}};
+/* everything is rehearsed, also what the present picture quality leaves out: the quality goes up in the middle of a battle when there is room, and five shaders were built at that moment */
+const each=draw=>{H.rehearse=1;try{for(let i=0;i<2;i++){H.mark(0,0,0,.001,.001,0,0);H.warmPut();draw();}}finally{H.rehearse=0;}};
 /* quiet: the same work done ahead of time, behind the title and the map, so the loading screen finds it finished */
 H.warmUp=q=>{if(!R||!raw.useProgram||H.noWarm){H.quiet=false;return;}H.quiet=!!q;state=1;t0=Date.now();stat.t={};};
 /** called before each frame; true means the frame is still ours */
