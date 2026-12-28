@@ -1,6 +1,6 @@
 /* High Ground, the buildings men live and pray in, built the way a carpenter and a mason would: frames round the glass, boards in the doors, rafters under the eaves, ridge tiles, cornerstones, fluted columns.
    Same ground plan and height as the plain models they replace, so nothing on the maps moves. Original work. */
-(()=>{'use strict';const H=window.HGV;if(!H||!H.on)return;const C={},PI=Math.PI,geo=(k,f)=>C[k]||(C[k]=(()=>{const b=H.builder();f(b);return b.geo();})());
+(()=>{'use strict';const H=window.HGV;if(!H||!H.on)return;const C=H.store({}),PI=Math.PI,geo=(k,f)=>C[k]||(C[k]=(()=>{const b=H.builder();f(b);return b.geo();})());
 const ao=h=>p=>.62+.38*Math.min(1,(p[1]+h/2)/1.1),GL=0x26343c,WD=0x8a6a4c,TR=0xd9cfb9;
 /** a working place on a wall: a is the way the wall looks, (x,z) a point on its face. box(l,c,w,h,d,u,v,o,tilt): u along the wall, v up, o out from it */
 const on=(b,x,z,a)=>{const c=Math.cos(a),s=Math.sin(a);return{box:(l,col,w,h,d,u,v,o,r=0,sc=.3)=>b.box(l,col,w,h,d,x+c*u+s*o,v,z-s*u+c*o,0,a,r,sc),quad:(p,l,col,sc=.3)=>b.quad(...p,l,col,sc,[x,0,z,a])};};

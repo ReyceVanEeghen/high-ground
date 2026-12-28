@@ -3148,8 +3148,11 @@ function trenchMesh(t){if(HGV.on&&HGV.kitL&&!t.wire&&!t.stk&&(ERA==='rome'||ERA=
 function queueModels(L){preQ.length=0;const seen={},add=(t,s)=>{if(!seen[s+t]&&T[t]){seen[s+t]=1;preQ.push([t,s,battle]);}};for(const m of(JSON.stringify([L.waves,L.reserves,L.estart,L.enemy])||'').matchAll(/"(?:type|t)":"(\w+)"/g))add(m[1],'E');if(L.boss)add(L.boss,'E');for(const t of L.units||[]){add(t,'P');add(t,'E');}
   HGV.idleWork=()=>{const z=HGV.lazy;HGV.lazy=1;try{if(HGV.weatherTick(HGV.quiet?8:24))return true;if(preQ.length){preBuild();return true;}return false;}finally{HGV.lazy=z;}};}
 /* while the title and the map are up, the next battlefield's shaders are compiled quietly, once per campaign */
+/* one campaign at a time. Every campaign used to keep its soldiers, weapons and buildings for good, and after a tour of all five the page held three quarters of a gigabyte. Now the last one is let go when the next is made ready; the quiet work behind the map makes it again when he comes back */
+let heldE='';function leaveEra(){if(!HGV.on||heldE===ERA)return;const old=heldE;heldE=ERA;if(!old)return;for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;for(const m of[trVis,pitVis]){m.forEach(g=>unitsG.remove(g));m.clear();}vis.forEach(v=>unitsG.remove(v.g));vis.clear();
+  for(const k in pools)if(k[0]!=='~'&&!k.startsWith(ERA)){scene.remove(pools[k]);pools[k].dispose();delete pools[k];}for(const k in geos)if(!k.startsWith(ERA)){HGV.scrapGeo(geos[k]);delete geos[k];}if(HGV.letGo)HGV.letGo();for(const k in warmed)if(k!==ERA)delete warmed[k];}
 const warmed={};let preE='',preN=0;function prewarm(){if(!HGV.on||!HGV.ready||HGV.quiet||HGV.noWarm||screen!=='map'||battle||document.hidden||warmed[ERA]||ERA!=='ww'&&!HGV.eras||!$('loading').hidden){preN=0;return;}if(preE!==ERA){preE=ERA;preN=0;return;}if(++preN<3)return;warmed[ERA]=1;
-  try{const L=LEVELS[Math.min(wonK(),LEVELS.length-1)];HGV.lazy=0;HGV.warm(ERA);buildWorld(L);queueModels(L);HGV.warmUp(1);}catch(e){console.warn('prewarm',e);}}
+  try{const L=LEVELS[Math.min(wonK(),LEVELS.length-1)];HGV.lazy=0;leaveEra();HGV.warm(ERA);buildWorld(L);queueModels(L);HGV.warmUp(1);}catch(e){console.warn('prewarm',e);}}
 setInterval(prewarm,600);let quietN=0;
 const preQ=[];let hgFr=0;function preBuild(){const q=preQ.shift();if(!q||q[2]!==battle)return;HGV.lazy=2;const v=makeVis({type:q[0],side:q[1],face:0,cf:0,x:0,z:0,id:-1,hp:1,max:1});HGV.lazy=1;if(v&&v.g&&v.g.parent)v.g.parent.remove(v.g);}
 function makeVis(u){
@@ -3986,14 +3989,19 @@ cv.addEventListener('pointerleave',()=>{if(!ptrs.size)hideRet();});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();if(screen!=='game')return;if(e.shiftKey)cam.yaw+=e.deltaY*.003;else zoomTo(cam.dist*Math.exp(clamp(e.deltaY,-240,240)*.0013),e.clientX,e.clientY);},{passive:false});
 for(const b of document.querySelectorAll('#camPad [data-k]')){const up=()=>{keys[b.dataset.k]=false;};b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.onkeydown=e=>{if(e.key==='Enter')keys[b.dataset.k]=true;};b.onkeyup=up;}$('cvBtn').onclick=()=>setView((viewN+1)%3);
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+const keys={},letGo=()=>{for(const k in keys)keys[k]=false;};addEventListener('blur',letGo);
+/* a dialog on top has the keyboard: Escape closes it, and nothing typed reaches the battle behind it */
+const DLG=[['info','iDone'],['settings','sDone'],['recM','recX'],['dayM','dayB'],['brief','bBack'],['result','']];
+addEventListener('keydown',e=>{const d=DLG.find(q=>$(q[0])&&!$(q[0]).hidden);if(!d||e.metaKey||e.ctrlKey||e.altKey)return;e.stopImmediatePropagation();if(e.key==='Escape'&&d[1]&&!e.repeat){e.preventDefault();$(d[1]).click();}},true);
+addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)keys[e.key.toLowerCase()]=true;
+  if(e.repeat){if(e.key===' '&&screen==='game')e.preventDefault();return;}
   if(e.key===' '&&screen==='game'&&battle&&battle.phase==='battle'){e.preventDefault();togglePause();}
   if(screen==='game'&&battle&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const k=e.key.toLowerCase(),hit=q=>{const b=document.querySelector(q);if(b&&!b.hidden){b.click();return true;}return false;};
     if(k>='1'&&k<='9'){const c=$('tray').querySelectorAll('.card')[+k-1];if(c){c.click();c.scrollIntoView({block:'nearest',inline:'nearest'});}}
     else if(k==='tab'){if(hit('.ord[data-g="all"]'))e.preventDefault();}else if(k==='l')hit('.ord.cmd[data-c="reform"]');else if(k==='h')hit('.ord.cmd[data-c="hold"]');else if(k==='g')hit('.ord.cmd[data-c="adv"]');else if(k==='b')hit('.ord.cmd[data-c="retreat"]');else if(k==='v')setView((viewN+1)%3);else if(k==='f'){const q=selList();if(battle.phase==='battle'&&(q.length||camF))setFollow(q[0]||null);}}
   if(screen==='game'&&battle&&e.key.toLowerCase()==='p')setPlan(!planning);
   if(e.key==='Escape'){if(sel){sel=null;hideRet();renderTray();}else{selU.clear();followMode=false;camF=0;}}});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+/* heard before the first-person view takes it; a Mac never says when a letter is let go under Cmd */addEventListener('keyup',e=>{if(e.key==='Meta')letGo();keys[e.key.toLowerCase()]=false;},true);
 
 /* ---------- Progress ---------- */
 /* someone with no saved game at all gets the short introduction in their first battle; everyone else has seen it */
@@ -4036,7 +4044,7 @@ function startLevel(i){if(FR)FR.stop();if(AIR)AIR.stop();armyO='';if(HGV.on)HGV.
   if(HGV.on&&HGV.ready&&ERA!=='ww'&&ERA!=='scifi'&&ERA!=='sea'&&!HGV.eras){$('brief').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;HGV.needEras(()=>{$('loading').hidden=true;if(HGV.eras)return startLevel(i);toast('Could not load the troops. Check your connection and try again.',1);if(screen!=='map'||$('map').hidden)showMap();});return;}
   if(HGV.on&&!HGV.ready){$('brief').hidden=true;$('loading').textContent='Preparing the battlefield';$('loading').hidden=false;HGV.wait=()=>{$('loading').hidden=true;startLevel(i);};return;}
   const L=LEVELS[i];if(CA)CA.prep(L);$('brief').hidden=true;$('result').hidden=true;$('map').hidden=true;$('hud').hidden=false;
-  screen='game';clearFx();if(WAR)WAR.clear();if(HGV.on){HGV.clearUnits();if(HGV.ruinClear)HGV.ruinClear();if(HGV.ready)HGV.warm(ERA);for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;}buildWorld(L);battle=new Battle(L,L.seed||(Date.now()&0xffff)+1);battle.idx=i;preQ.length=0;if(HGV.on&&HGV.ready){queueModels(L);}sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
+  screen='game';clearFx();if(WAR)WAR.clear();if(HGV.on){HGV.clearUnits();if(HGV.ruinClear)HGV.ruinClear();if(HGV.ready){leaveEra();HGV.warm(ERA);}for(const w of wrecks)unitsG.remove(w.g);wrecks.length=0;}buildWorld(L);battle=new Battle(L,L.seed||(Date.now()&0xffff)+1);battle.idx=i;preQ.length=0;if(HGV.on&&HGV.ready){queueModels(L);}sel=null;paused=false;speed=1;resultShown=false;cmdSig='';selU.clear();followMode=false;formation='keep';noTroops=false;trVis.forEach(g=>unitsG.remove(g));trVis.clear();pitVis.forEach(g=>unitsG.remove(g));pitVis.clear();vis.forEach(v=>unitsG.remove(v.g));vis.clear();hideRet();
   drone=false;resetCam();cam.yaw=0;Object.assign(cs,cam);paintZone('rifle');
   $('hudMode').className='pill '+L.mode;$('hudMode').textContent=L.mode;$('hudName').textContent=L.name;
   $('timeLbl').textContent=L.mode==='attack'?'Time left':'Hold for';$('spdV').textContent='1x';$('btnPause').classList.remove('on');$('pzBar').hidden=true;$('pauseIc').setAttribute('d','M3 2h4v12H3zM9 2h4v12H9z');
@@ -4097,9 +4105,10 @@ function renderCmd0(){
 }
 /* ---------- First-battle tutorial ---------- */
 const cntP=(b,t)=>b.units.filter(u=>u.side==='P'&&u.alive&&u.type===t).length;
+const tutPlan=()=>ERA==='jp'?2:0;
 const TUT=[
- {t:'Welcome, Commander. Nothing moves until you are ready. Tap a troop card at the bottom, then tap inside the marked zone to place it. Place two or three.',hl:'#tray .card[data-kind="unit"]',ok:b=>b.placed.filter(q=>q.type).length>=2},
- {t:'Good. Add more if you like, but keep some supply for reinforcements. When you are ready, press Start battle.',hl:'#btnStart',ok:b=>b.phase==='battle'},
+ /* two or three squads placed by hand lose the first battle nearly every time (tools/balance/novice.cjs); a plan is a whole army */{t:()=>'Welcome, Commander. Nothing moves until you are ready. Start with a battle plan: press '+PRE[tutPlan()].n[ERA]+' at the bottom and your whole army takes its place.',hl:()=>'.ord.plan[data-p="'+tutPlan()+'"]',ok:b=>b.placed.filter(q=>q.type).length>=2},
+ {t:'Good. You can try another plan, or place squads yourself: tap a troop card, then the marked zone. When you are ready, press Start battle.',hl:'#btnStart',ok:b=>b.phase==='battle'},
  {t:'The battle is frozen while I explain. Your troops fight on their own. To give an order, first tap one of your squads, on the field or in the row at the bottom.',hl:'#roster .sq',ok:()=>selU.size>0,pause:1},
  {t:'Now tap the ground to send them there, tap an enemy to attack it, or press Advance.',ok:b=>b.units.some(q=>q.side==='P'&&(q.dest||q.focus||q.order==='advance')),pause:1},
  {t:'With no squad picked, these buttons command the whole army: Advance, Hold, Re-form a tidy line, or Retreat to your flag. Plan, at the top, freezes time whenever you need to think. Good luck.',hl:'#orders .ord.cmd',go:()=>{selU.clear();cmdSig='';},next:1,last:1,pause:1}
@@ -4107,10 +4116,10 @@ const TUT=[
 let tut=-1;
 function tutGo(n){document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
   if(n>=TUT.length||n<0){tut=-1;$('tut').hidden=true;$('hint').hidden=false;$('log').style.top='';if(n>=0||n===-2){prog.tut=1;save();}return;}
-  tut=n;const s=TUT[n];if(s.go)s.go();$('tut').hidden=false;$('tutText').textContent=s.t;$('tutNext').hidden=!s.next;$('tutNext').textContent=s.last?'Begin':'Next';$('tutSkip').hidden=!!s.last;$('tutStep').textContent=(n+1)+' of '+TUT.length;$('log').style.top=($('tut').getBoundingClientRect().bottom+8)+'px';}
+  tut=n;const s=TUT[n];if(s.go)s.go();$('tut').hidden=false;$('tutText').textContent=typeof s.t==='function'?s.t():s.t;$('tutNext').hidden=!s.next;$('tutNext').textContent=s.last?'Begin':'Next';$('tutSkip').hidden=!!s.last;$('tutStep').textContent=(n+1)+' of '+TUT.length;$('log').style.top=($('tut').getBoundingClientRect().bottom+8)+'px';}
 function tutTick(){if(tut<0||!battle)return;if(battle.phase==='over'){tutGo(-2);return;}if(battle.phase==='battle'&&tut<2){tutGo(2);return;}
   const s=TUT[tut];if(s.ok&&s.ok(battle)){tutGo(tut+1);return;}
-  if(s.hl)document.querySelectorAll(s.hl).forEach(e=>e.classList.add('pulse'));}
+  if(s.hl)document.querySelectorAll(typeof s.hl==='function'?s.hl():s.hl).forEach(e=>e.classList.add('pulse'));}
 $('tutNext').onclick=()=>tutGo(tut+1);$('tutSkip').onclick=()=>tutGo(-2);
 $('btnUndo').onclick=()=>{if(battle)battle.undo();};
 /* no battle, no orders: buttons left over on a hidden battle screen do nothing */
