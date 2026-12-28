@@ -14,7 +14,7 @@ const lump=(x,y,z,a,sp,vy,w,c,t0,lie)=>{const g=17,y1=curH(x+Math.cos(a)*sp*vy*2
  return[T,x+Math.cos(a)*sp*T,z+Math.sin(a)*sp*T];};
 H.blast=(x,z,r,t0,o)=>{o=o||{};const y=curH(x,z),kind=o.kind||'he',lo=K.busy()>.55,hv=K.coarse?.5:lo?.45:1,N=n=>Math.max(1,Math.round(n*hv)),ux=o.ux||0,uz=o.uz||0,gren=kind==='gren',bomb=kind==='bomb',s=gren?cl(r*.30,.7,1.1):cl(r*.40,.9,2.6),d0=0x4b3a28,d2=0x6b5a40,d3=0xa3906b;
  /* the flash: a torn star, not a ball. Two frames of white, then orange at the edges */
- hp(5,x,y+.35*s,z,0xfff1d0,.075,t0,{gain:gren?6:9},(p,q,m)=>{q.scale.setScalar(s*(gren?3.2:4.6)*(.65+.5*p));m.opacity=1-p*p;});hp(5,x,y+.45*s,z,0xff8f34,bomb?.22:.13,t0,{gain:bomb?5:3.6},(p,q,m)=>{q.scale.setScalar(s*(gren?2.0:3.1)*(.6+.8*p));m.opacity=(1-p)*(1-p);});
+ hp(5,x,y+.35*s,z,0xfff1d0,.075,t0,{gain:gren?3.2:4.4},(p,q,m)=>{q.scale.setScalar(s*(gren?3.2:4.6)*(.65+.5*p));m.opacity=1-p*p;});hp(5,x,y+.45*s,z,0xff8f34,bomb?.22:.13,t0,{gain:bomb?5:3.6},(p,q,m)=>{q.scale.setScalar(s*(gren?2.0:3.1)*(.6+.8*p));m.opacity=(1-p)*(1-p);});
  flashLight(x,y+1.8*s,z,0xffa850,(gren?1.6:bomb?7:4.6)*s*.6,gren?.12:bomb?.55:.26);
  /* fire: a shell shows a lick of it inside the dirt, a bomb rolls up in it */
  for(let i=0,n=gren?1:bomb?N(7):o.arm?N(4):2;i<n;i++){const a=R()*TAU,q=s*(bomb?.75:.3)*Math.sqrt(R());K.fire(x+Math.cos(a)*q,y+.2+R()*s*(bomb?.9:.4),z+Math.sin(a)*q,s*(bomb?.75+R()*.45:.42+R()*.2),bomb?.24+R()*.30:.07+R()*.05,t0+i*.012);}

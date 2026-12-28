@@ -1,0 +1,4 @@
+// frames of one blast at set moments. node boomf.cjs out kind:r[,kind:r] era
+const fs=require('fs');let src=fs.readFileSync('act.cjs','utf8');
+src=src.replace(/for\(let i=0;i<\+nf[\s\S]*?quality:88\}\);\}/,`const L=(process.env.KIND||'shell:3.2').split(',');let n=0;for(const q of L){const[k,r]=q.split(':');await page.evaluate(([k,r])=>{__step(220,33);const b=__T.battle,S=window.SPOT;b.ev.push(k==='cannon'||k==='steel'?{k:'boom',x:S[0],z:S[1],r:+r,src:'cannon',arm:k==='steel'?1:0,big:0,fx:S[0]-30,fz:S[1]}:{k:'boom',x:S[0],z:S[1],r:+r,src:k});},[k,r]);let t=0;for(const m of [40,60,80,130,250,500,900,1800]){await page.evaluate(m=>{const k=Math.max(1,Math.ceil(m/40)-1);__step(k,m/(k+1));window.__noDraw=false;__step(1,m/(k+1));window.__noDraw=true;},m);await page.screenshot({path:out+'/'+String(n++).padStart(3,'0')+'.jpg',type:'jpeg',quality:88});}}`);
+fs.writeFileSync('_b.cjs',src);
