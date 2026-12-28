@@ -1,6 +1,6 @@
 /* High Ground, spent brass: a case leaves the breech when the bolt is worked, turns in the light, bounces twice and lies in the grass for a while. Looks only. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||H.coarse)return;const R=Math.random,N=220,o=new T.Object3D(),L=[];let M=null,nx=0,last=0;
-const mesh=()=>{const b=H.builder();b.cyl('plate',0xc9973c,.0068,.0068,.050,8,0,0,0,Math.PI/2,0,0);b.cyl('plate',0xc9973c,.0068,.0046,.010,8,0,0,.030,Math.PI/2,0,0);b.cyl('plate',0xb07f2c,.0076,.0076,.004,8,0,0,-.026,Math.PI/2,0,0);b.cyl('plate',0x3a2a18,.0036,.0036,.001,8,0,0,.0355,Math.PI/2,0,0);
+const mesh=()=>{const b=H.builder();b.cyl('plate',0xffd070,.0068,.0068,.050,8,0,0,0,Math.PI/2,0,0);b.cyl('plate',0xffd070,.0068,.0046,.010,8,0,0,.030,Math.PI/2,0,0);b.cyl('plate',0xe8b050,.0076,.0076,.004,8,0,0,-.026,Math.PI/2,0,0);b.cyl('plate',0x3a2a18,.0036,.0036,.001,8,0,0,.0355,Math.PI/2,0,0);
  M=new T.InstancedMesh(b.geo(),H.kitMat(),N);M.count=0;M.frustumCulled=false;M.castShadow=false;M.receiveShadow=true;M.userData.keep=1;H.x.scene.add(M);};
 /** x,y,z: the breech. yaw: the way he faces. late: how long until the bolt comes back. big: 1 for a rifle case */
 H.brass=(x,y,z,yaw,late,big)=>{const c=H.x.camera.position;if((c.x-x)**2+(c.y-y)**2+(c.z-z)**2>26*26)return;const a=yaw-1.35-R()*.55,v=1.5+R()*1.1;/* to his right, a little back */
