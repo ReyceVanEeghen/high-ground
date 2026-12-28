@@ -100,6 +100,8 @@ const ride=(P0,n,g,o={})=>{const F=[],E0=feet(P0),G=o.gun,all=o.tilt?1:0;for(let
 /** a lance carried upright with its butt by the stirrup, or level along the horse's neck */
 const upright=k=>(P,a,g)=>{const h=jt(P,13),K=[];K[13]=P[13].slice();const t=-(1.40-.03*sin(2*a+.6)*(g||.4))*k,R=rotM(1,0,0,t),to=add(h,[-.10*k,-.06*k+.006*sin(2*a),.06*k]);for(let b=22;b<P.length;b++)P[b]=mulAt(R,P[b],h,to);K[13]=mulAt(rotM(1,0,0,t*.62),K[13],h,h);reach(P,11,12,13,to,K);};
 const level=(P,a,g)=>{const h=jt(P,13),K=[];K[13]=P[13].slice();const w=g===3?.022*sin(a+1.4):.008*sin(2*a),to=add(h,[0,w,0]);/* the point stays level however far he leans */const R=arc([P[22][2],P[22][6],P[22][10]],[.03,-.035+.012*sin(a+2)*(g===3?1:.4),1]);for(let b=22;b<P.length;b++)P[b]=mulAt(R,P[b],h,to);reach(P,11,12,13,to,K);};
+/** the charge: sabre out over the horse's ears, point at the enemy, the arm giving with the gallop */
+const sabre=(P,a)=>{const h=jt(P,13),S=jt(P,11),K=[];K[13]=P[13].slice();const to=add(S,[.07,.17+.030*sin(a+1.4),.47+.020*sin(a+.4)]),R=arc([P[22][2],P[22][6],P[22][10]],[.05,.16+.05*sin(a+2.2),1]);for(let b=22;b<P.length;b++)P[b]=mulAt(R,P[b],h,to);K[13]=mulAt(R,K[13],h,h);reach(P,11,12,13,to,K,[-.25,-.10,0]);};
 /** the lance is drawn back, driven home with the whole body, jars, and is pulled out */
 const thrust=(P0,n)=>{const F=[];for(let i=0;i<n;i++){const x=i/(n-1),b=bell(x,0,.26,.42),g=x<.44?ss(.27,.44,x):1-ss(.56,.95,x),jr=x>.44?Math.exp(-(x-.44)*16)*sin((x-.44)*70):0,P=copy(P0),E=feet(P),dn=(1-Math.max(b,g))*0;
   move(P,[0,.030*g,-.035*b+.075*g]);turn(P,0,X,.16*g-.05*b,1);turn(P,1,X,.20*g-.10*b-.05*jr,1);turn(P,2,Y,.34*g-.30*b,1);turn(P,3,Y,.16*g-.14*b,1);turn(P,4,Y,-.42*g+.36*b,0);turn(P,4,X,-.24*g+.08*b,0);
@@ -114,13 +116,13 @@ const BLOW={kc1:{t0:.24,t1:.44,back:.05,go:.20,dip:.075,tw:.10,ln:.20,step:.26},
  pst1:{t0:.24,t1:.44,back:.09,go:.27,dip:.070,tw:.16,ln:.19,step:.32},pst2:{t0:.24,t1:.44,back:.08,go:.24,dip:.045,tw:.18,ln:.13,step:.28},pst3:{t0:.26,t1:.47,back:.05,go:.18,dip:.075,tw:.05,ln:.24,step:.22},
  sslash:{t0:.25,t1:.42,back:.02,go:.10,dip:.04,tw:.08,ln:.07,step:.12},scut:{t0:.30,t1:.72,back:.02,go:.09,dip:.035,tw:.08,ln:.06,step:.10},sbash:{t0:.05,t1:.20,back:.04,go:.24,dip:.05,tw:-.08,ln:.14,step:.26},sblock:{t0:.02,t1:.12,back:0,go:-.06,dip:.02,tw:.05,ln:-.05,step:0,heel:0}};
 const HURT={shit:{fw:-1,sd:.25,tw:.42,nod:-.30,two:1,dip:.06},shit2:{fw:-.7,sd:-.5,tw:-.40,nod:.10,fold:.24,two:1,dip:.09},ghit:{fw:-1,sd:.35,tw:.50,nod:-.34,two:1},ghit2:{fw:-.55,sd:-.45,tw:-.38,nod:.16,fold:.36,two:1,dip:.10},bhit:{fw:-1,sd:-.35,tw:-.48,nod:-.32},jhit:{fw:-.9,sd:.4,tw:.46,nod:-.28,arm:.4},khit:{fw:-1,sd:-.3,tw:-.44,nod:-.30,two:1},phit:{fw:-.9,sd:.35,tw:.40,nod:-.26,two:1},sknock:{fw:-1.5,sd:.2,tw:.55,nod:-.40,two:1,dip:.13,st:.24},hit:{fw:-1,sd:.3,tw:.45,nod:-.30,two:1}};
-const FAST={sca:2,scb:2,scc:2,rcut2:2,rcut3:2,kc1:2,kc2:2,kc3:2,kc4:2,pst1:2,pst2:2,pst3:2};
+const SPARE=96;const FAST={sca:2,scb:2,scc:2,rcut2:2,rcut3:2,kc1:2,kc2:2,kc3:2,kc4:2,pst1:2,pst2:2,pst3:2};
 /** anim: {bones, frames, d, clips}. un turns its text into bytes. era: '', 'eras' or 'jp'. room: how many rows the finished table may have */
 const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.clips,RW=nb*12,rows=[],clips={};let n=0;
  const get=c=>{const[s,k]=C[c],F=[];for(let i=0;i<k;i++){const P=[];for(let b=0;b<nb;b++){const m=new Float64Array(12),o=(s+i)*RW+b*12;for(let j=0;j<12;j++)m[j]=hf(u[o+j]);P.push(m);}F.push(P);}return F;};
  const put=(c,F,fps,more)=>{clips[c]=[n,F.length,fps,...(more||[])];const o=new Uint16Array(F.length*RW);let q=0;for(const P of F)for(let b=0;b<nb;b++)for(let j=0;j<12;j++)o[q++]=th(P[b][j]);rows.push(o);n+=F.length;};
  const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
- const spare=()=>(room||4096)-an.frames-120;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
+ const spare=()=>(room||4096)-an.frames-120-SPARE;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
  for(const c in C){if(DROP.has(c)){extra-=C[c][1];continue;}const[,k,fps]=C[c];let F=null,f=fps,m=null;
   if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],c==='aim'||c==='kaim'?40:56,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});f=c==='aim'||c==='kaim'?8:7;}
   else if(STEP[c]){F=get(c==='crun'?'run':c);if(c!=='walk'&&c!=='mpt')F=close(F,4);if(c==='crun'){F=stoop(F);f=24;}F=stride(F,STEP[c]);}
@@ -131,13 +133,13 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
   else if(c==='bdraw'){F=get(c).map((P0,i,a)=>{const x=i/(a.length-1),P=copy(P0),E=feet(P),w=ss(.12,.62,x);move(P,[0,-.012*w,-.030*w]);turn(P,1,X,-.055*w,1);turn(P,2,X,-.030*w,1);plant(P,E);return P;});}
   else if(c==='bloose'){F=get(c).map((P0,i,a)=>{const t=i/fps,P=copy(P0),E=feet(P),w=1-ss(.05,.75,t),k=Math.exp(-t*9)*sin(t*26);move(P,[0,-.012*w,-.030*w+.018*k]);turn(P,1,X,-.085*w+.05*k,1);plant(P,E);return P;});}
   else if(c==='sca'||c==='scb'||c==='scc'||c==='getup'||c==='getupf'||c==='throw'||c==='jthrow'||c==='stab'||c==='stab2'){F=mend(get(c));if(c==='scb')F.pop();F=above(F);}
-  else if(c==='mount'){const P=get(c)[0];put('mount',ride(P,32,0),8);put('mwalk',ride(P,20,1),20);put('mtrot',ride(P,20,2),20);put('mgal',ride(P,20,3),20);extra+=60;continue;}
+  else if(c==='mount'){const P=get(c)[0];put('mount',ride(P,32,0),8);put('mwalk',ride(P,20,1),20);put('mtrot',ride(P,20,2),20);put('mgal',ride(P,20,3),20);put('mchg',ride(P,20,3,{gun:sabre}),20);extra+=60;continue;}
   else if(c==='lance'){const P=get(c)[0],U=upright(1);put('lance',ride(P,32,0,{gun:U}),8);put('lwalk',ride(P,20,1,{gun:U}),20);put('ltrot',ride(P,20,2,{gun:U,sit:1}),20);put('lgal',ride(P,20,3,{gun:level,sit:1}),20);put('lcouch',ride(P,24,0,{gun:level}),8);extra+=90;continue;}
   else if(c==='lstab'){F=thrust(get(c)[0],32);f=24;}
   if(!F){keep(c);continue;}
   if(FAST[c]&&can(F.length)){F=above(fine(F,2));f*=2;}extra+=F.length-k;put(c,F,f,m);}
- const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
- return{bones:nb,frames:n,clips,d:{ready:d.buffer}};};
+ /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];n+=SPARE;const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
+ return{bones:nb,frames:n,clips,free,d:{ready:d.buffer}};};
 const api={rework,PAR,PV,at,blend,jt,ap,stride,hf,th};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else if(root.HGV&&root.HGV.on){const H=root.HGV,un0=H.un;H.un=b=>b&&b.ready?b.ready:un0(b);
