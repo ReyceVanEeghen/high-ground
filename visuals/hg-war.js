@@ -13,7 +13,7 @@ function embers(){if(emb)return;const g=new T.BufferGeometry(),p=new Float32Arra
  emb=new T.Points(g,m);emb.frustumCulled=false;emb.renderOrder=60;emb.visible=false;K.scene.add(emb);}
 /* ---------- things on fire ---------- */
 const flick=(f,dt)=>{if(f.d0){f.d-=dt;const k=f.d/f.d0;f.k=k>.8?1.25:k>.25?1:Math.max(0,k/.25);}else f.k=1;f.a-=dt;f.b-=dt;const d=hy(f.x-eye().x,f.z-eye().z);if(f.a<=0){f.a=(.07+R()*.07)*(d>60?2.2:1);if(f.k>.15)for(let i=0;i<(d<45?2:1);i++)K.fire(f.x+(R()-.5)*1.5*f.r,f.y+R()*.7*f.r,f.z+(R()-.5)*1.5*f.r,(.45+R()*.6)*f.r*(.4+.6*f.k),.38+R()*.4);if(R()<.10)K.sparks(f.x+(R()-.5)*f.r,f.y+1.1*f.r,f.z+(R()-.5)*f.r,3,2.4,0xffa040);}
- if(f.b<=0){f.b=.26+R()*.22;const o=R();K.smoke(f.x+(R()-.5)*f.r,f.y+1.6*f.r,f.z+(R()-.5)*f.r,(.8+R()*.5)*f.r,6+R()*3.5,o<.6?0x1b1816:0x2d2824,.7+R()*.5,2.2+R()*.8,(R()-.5)*.4,.74,3.4);}
+ if(f.b<=0){f.b=.17+R()*.12;const o=R();K.smoke(f.x+(R()-.5)*f.r,f.y+1.6*f.r,f.z+(R()-.5)*f.r,(1.15+R()*.6)*f.r,6+R()*3.5,o<.6?0x1b1816:0x2d2824,.7+R()*.3,1.9+R()*.4,(R()-.5)*.3,.86,3.2);}
  f.l-=dt;if(f.l<=0&&d<90){f.l=.12+R()*.10;K.light(f.x,f.y+1.4*f.r,f.z,0xff7a2a,(.75+R()*.55)*f.r*f.k,.24);}};
 /** a machine that has just been hit and is burning: fierce at first, then a long sulky smoke */
 function burn(x,y,z,r,dur){fires.push({x,y,z,r,a:0,b:0,l:0,d:dur,d0:dur});}
