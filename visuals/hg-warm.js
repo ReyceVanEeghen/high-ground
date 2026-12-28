@@ -4,7 +4,7 @@
    Here (1) every compiled program is kept and handed back when the same source is asked for again, and (2) after a battlefield is built, all of
    its programs are compiled side by side behind the loading screen, then everything is drawn once before the player sees it. */
 (()=>{const H=window.HGV,T=window.THREE;if(!H||!H.on)return;
-let gl,R,raw={},ext=null,dry=false,state=0,t0=0,cb=null,wait=[];const memo=new Map(),src=new WeakMap(),stat=H.warmStat={programs:0,reused:0,late:[],ms:0};
+let gl,R,raw={},ext=null,dry=false,state=0,t0=0,cb=null,wait=[];const memo=new Map(),src=new WeakMap(),stat=H.warmStat={programs:0,reused:0,late:[],ms:0,t:{}};
 H.warmGL=r=>{R=r;gl=r.getContext();if(!gl.createProgram||H.noWarm)return;ext=gl.getExtension('KHR_parallel_shader_compile');
  // the page's own shaders are checked by the tests; asking for the log makes the browser wait for the driver on every single one
  if(!window.__glCheck)r.debug.checkShaderErrors=false;
@@ -16,7 +16,7 @@ H.warmGL=r=>{R=r;gl=r.getContext();if(!gl.createProgram||H.noWarm)return;ext=gl.
  gl.attachShader=(p,s)=>{p.sh.push(s);};
  gl.bindAttribLocation=(p,i,n)=>{p.at.push([i,n]);};
  gl.linkProgram=p=>{const key=p.sh.map(s=>src.get(s)).join('\u0001')+'\u0001'+p.at.join();let l=memo.get(key);if(!l)memo.set(key,l=[]);let e=l.find(q=>!q.used);
-  if(e)stat.reused++;else{e={p:raw.createProgram(),used:false,done:!ext};for(const s of p.sh){if(!window.__glCheck)raw.compileShader(s);gl.__proto__.attachShader.call(gl,e.p,s);}for(const[i,n]of p.at)raw.bindAttribLocation(e.p,i,n);raw.linkProgram(e.p);l.push(e);stat.programs++;if(state===0&&stat.ms)stat.late.push(key.slice(0,60));if(!e.done)wait.push(e);}
+  if(e)stat.reused++;else{e={p:raw.createProgram(),used:false,done:!ext};for(const s of p.sh){if(!window.__glCheck)raw.compileShader(s);gl.__proto__.attachShader.call(gl,e.p,s);}for(const[i,n]of p.at)raw.bindAttribLocation(e.p,i,n);raw.linkProgram(e.p);l.push(e);stat.programs++;if(state===0&&stat.ms)stat.late.push(H.lateFull?key:key.slice(0,60));if(!e.done)wait.push(e);}
   e.used=true;p.e=e;p.sh=[];};
  gl.deleteProgram=p=>{if(p&&p.e){p.e.used=false;p.e=null;}};
  gl.getProgramParameter=(p,k)=>p.dry&&(k===gl.ACTIVE_UNIFORMS||k===gl.ACTIVE_ATTRIBUTES)?0:raw.getProgramParameter(p.e.p,k);
@@ -30,17 +30,20 @@ let spec=null;function specimens(){if(spec)return spec;spec=new T.Group();const 
  for(const m of[undefined,map])for(const d of[true,false])for(const s of[true,false])add(new T.SpriteMaterial({...(m?{map:m}:{}),transparent:true,depthTest:d,sizeAttenuation:s}),1);
  for(const d of[true,false])for(const side of[T.FrontSide,T.DoubleSide])for(const m of[undefined,map])add(B({...(m?{map:m}:{}),transparent:true,depthTest:d,depthWrite:false,side}));
  add(B({}));add(B({side:T.DoubleSide}));for(const side of[T.FrontSide,T.DoubleSide]){for(const flatShading of[false,true])add(new T.MeshStandardMaterial({side,flatShading}));add(new T.MeshLambertMaterial({side}));}
- add(new T.MeshLambertMaterial({transparent:true}));if(H.gearMat){const n=g.attributes.position.count,q=new T.Mesh(g.clone(),H.gearMat()),A=(k,z)=>q.geometry.setAttribute(k,new T.BufferAttribute(new Float32Array(n*z),z));A('gr',4);A('aL',1);A('color',3);q.scale.setScalar(.001);q.castShadow=q.receiveShadow=true;spec.add(q);}if(H.vmMats)for(const m of H.vmMats())if(m)add(m);return spec;}
+ add(new T.MeshLambertMaterial({transparent:true}));if(H.gearMat){const n=g.attributes.position.count,q=new T.Mesh(g.clone(),H.gearMat()),A=(k,z)=>q.geometry.setAttribute(k,new T.BufferAttribute(new Float32Array(n*z),z));A('gr',4);A('aL',1);A('color',3);q.scale.setScalar(.001);q.castShadow=q.receiveShadow=true;spec.add(q);}for(const side of[T.FrontSide,T.DoubleSide])add(B({transparent:true,depthWrite:false,fog:false,side}));if(H.vmMats)for(const m of H.vmMats())if(m)add(m);
+ {/* the streak behind an arrow */const q=new T.InstancedMesh(g.clone(),B({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}),1);q.geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(12).fill(1),3));q.setMatrixAt(0,new T.Matrix4().makeScale(.001,.001,.001));spec.add(q);}if(H.momentWarm)for(const g of H.momentWarm())spec.add(g);return spec;}
 const show=(on)=>{const l=document.getElementById('loading');if(l){if(on)l.textContent='Preparing the battlefield';l.hidden=!on;}};
-let held=[];function open(){const S=H.x.scene,s=specimens();s.position.set(0,-30,0);S.add(s);held=[];S.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;held.push(o);}});H._fw=0;}
+let held=[];function open(){const S=H.x.scene,s=specimens();if((H.era0||H.era)==='rome'&&H.eleWarm&&!s.userData.ele){s.userData.ele=new T.Group();s.userData.ele.add(...H.eleWarm());s.add(s.userData.ele);}if(s.userData.ele)s.userData.ele.visible=(H.era0||H.era)==='rome';s.position.set(0,-30,0);S.add(s);held=[];S.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;held.push(o);}});H._fw=0;}
 function shut(){for(const o of held)o.frustumCulled=true;held=[];if(spec&&spec.parent)spec.parent.remove(spec);}
 const each=draw=>{for(let i=0;i<2;i++){H.mark(0,0,0,.001,.001,0,0);H.warmPut();draw();}};
-H.warmUp=()=>{if(!R||!raw.useProgram||H.noWarm)return;state=1;t0=Date.now();};
+/* quiet: the same work done ahead of time, behind the title and the map, so the loading screen finds it finished */
+H.warmUp=q=>{if(!R||!raw.useProgram||H.noWarm){H.quiet=false;return;}H.quiet=!!q;state=1;t0=Date.now();stat.t={};};
 /** called before each frame; true means the frame is still ours */
 H.warming=draw=>{if(!state)return false;
- if(state===1){show(true);state=2;if(H.prepNear)H.prepNear();return true;}
- if(state===2){if(!ext){state=4;return true;}const seen=new Set(),P=R.properties,get=P.get;P.get=m=>{if(m&&m.isMaterial)seen.add(m);return get(m);};dry=true;open();try{each(draw);}finally{dry=false;P.get=get;shut();}
+ if(state===1){if(!H.quiet)show(true);state=2;if(H.prepNear)H.prepNear();return true;}
+ if(state===2){if(!ext){state=3;return true;}const seen=new Set(),P=R.properties,get=P.get;P.get=m=>{if(m&&m.isMaterial)seen.add(m);return get(m);};dry=true;open();try{each(draw);}finally{dry=false;P.get=get;shut();}
   for(const m of seen){const q=get(m).programs;let d=false;if(q)q.forEach(p=>{if(p.program&&p.program.dry)d=true;});if(d)m.dispose();}R.resetState();state=3;return true;}
- if(state===3){wait=wait.filter(e=>!(e.done=raw.getProgramParameter(e.p,0x91B1)));if(wait.length&&Date.now()-t0<15000)return true;if(H.nearBusy&&Date.now()-t0<9000&&(H.nearBusy()||H.nearBuild()))return true;if(H.vmPrep&&Date.now()-t0<12000&&H.vmPrep(H.era))return true;wait=[];state=4;return true;}
- open();try{each(draw);}finally{shut();}state=0;stat.ms=Date.now()-t0;show(false);return false;};
+ if(state===3){wait=wait.filter(e=>!(e.done=raw.getProgramParameter(e.p,0x91B1)));/* the driver compiles on its own threads: meanwhile build every model this battle can call up, which used to freeze the fight at each first appearance */const dtw=Date.now()-t0,end=Date.now()+(H.quiet?1:42),job=(n,f)=>{/* on the loading screen a frame is worth a good 40 ms of work, not one small job */const a=Date.now();let more=false;do more=f();while(more&&Date.now()<end);stat.t[n]=(stat.t[n]||0)+Date.now()-a;return more;};
+  if(H.idleWork&&dtw<14000&&job('models',H.idleWork))return true;if(H.nearBusy&&dtw<16000&&job('near',()=>H.nearBuild())){return true;}if(wait.length&&dtw<15000){stat.t.shaders=dtw;return true;}if(H.nearBusy&&dtw<16000&&H.nearBusy()){stat.t.busy=dtw;return true;}if(H.vmPrep&&dtw<18000&&job('hands',()=>H.vmPrep(H.era)))return true;wait=[];state=4;return true;}
+ stat.t.draw0=Date.now()-t0;open();try{each(draw);}finally{shut();}state=0;stat.ms=Date.now()-t0;stat.t.all=stat.ms;if(H.quiet)H.quiet=false;else show(false);return false;};
 })();
