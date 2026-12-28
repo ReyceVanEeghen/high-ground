@@ -972,7 +972,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
   prey(u,R,hx,hz,HR){let b=null,bs=1e9;for(const e of this.units){if(!e.alive||e.side===u.side||e.type==='mine'||e.type==='pit'||e.inc||(e.hid&&!e.spot)||this.lets(u,e))continue;const d=HY(e.x-u.x,e.z-u.z);if(d>R||(T[u.type].minRange||0)>d||HR&&HY(e.x-hx,e.z-hz)>HR)continue;
       let n=0;for(const q of this.units)if(q.alive&&q!==u&&q.side===u.side&&q.focus===e.id)n++;const s=d*(u.type==='cav'?CW[e.type]||1:1/Math.sqrt(this.eff(u,e)))+n*(u.type==='arty'||u.type==='mortar'?0:5);if(s<bs){bs=s;b=e;}}return b;}
   /** squads told to hold a line, and everyone in a defensive battle: how far each may step out of its place to meet the enemy. 0 means nothing holds it */
-  leash(u){return this.L.base||ERA_ID==='sea'||u.side!=='P'||u.order!=='hold'||this.role!=='defense'&&!u.grd?0:u.sup&&u.au&&u.focus===u.sup?(this.role==='defense'?4.5:12):u.type==='cav'?6:T[u.type].melee?2.5:1;}
+  leash(u){return u.fl||u.follow&&(this.by.get(u.follow)||{}).pc?0:this.L.base||ERA_ID==='sea'||u.side!=='P'||u.order!=='hold'||this.role!=='defense'&&!u.grd?0:u.sup&&u.au&&u.focus===u.sup?(this.role==='defense'?4.5:12):u.type==='cav'?6:T[u.type].melee?2.5:1;}
   /** squads in a line keep their ranks square to it; only an enemy who is really on their side turns the whole squad */
   dress(u,a,far){if(!this.leash(u))return a;const l=u.lnf===undefined?Math.PI:u.lnf;if(far)return l;const d=Math.atan2(Math.sin(a-l),Math.cos(a-l));return Math.abs(d)>1.1?a:l+clamp(d,-.12,.12);}
   inReach(u,e,k){const h=u.home||u.post;return HY(e.x-h.x,e.z-h.z)<=k+Math.min(T[u.type].range||0,40);}
@@ -1268,14 +1268,15 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     }
   }
   /** followers of someone who leads in person: with an enemy in reach and their leader not far off, they fight first and catch up after */
-  hot(u){const l=u.follow&&this.by.get(u.follow);if(!l||!(l.pc||l.gen)||!l.alive)return false;if(HY(l.x-u.x,l.z-u.z)>(u.type==='cav'?30:20))return false;const rg=u.type==='cav'?20:(T[u.type].range||0)+(T[u.type].melee?7:.5);for(const e of this.units)if(e.alive&&e.side!==u.side&&!e.rout&&!e.inc&&e.type!=='mine'&&e.type!=='pit'&&HY(e.x-u.x,e.z-u.z)<rg)return true;return false;}
+  hot(u){const l=u.follow&&this.by.get(u.follow);if(!l||!(l.pc||l.gen)||!l.alive)return false;if(u.fl&&u.focus===u.fl){const f=this.by.get(u.fl);if(f&&f.alive&&HY(l.x-u.x,l.z-u.z)<34)return true;}if(HY(l.x-u.x,l.z-u.z)>(u.type==='cav'?30:20))return false;const rg=u.type==='cav'?20:(T[u.type].range||0)+(T[u.type].melee?7:.5);for(const e of this.units)if(e.alive&&e.side!==u.side&&!e.rout&&!e.inc&&e.type!=='mine'&&e.type!=='pit'&&HY(e.x-u.x,e.z-u.z)<rg)return true;return false;}
   /** a squad or machine led in person. The player walks it and pulls his own trigger; his men, or the crew at the machine gun, go on fighting by themselves */
   led(u,dt){const tp=T[u.type],keep=u.face;u.cd-=dt;u.rf=Math.max(0,u.rf-dt);u.rout=false;u.ret=u.daze=u.mlT=u.focus=u.follow=u.join=0;u.ch=u.dest=u.pend=null;u.dug=false;u.moving=(u.pv||0)>.25;u.firing=false;u.post={x:u.x,z:u.z};u.home={x:u.x,z:u.z};
     if(MORT[u.type]){if(this.t-u.hitT>3)u.mor=Math.min(100,u.mor+5*dt);u.mor=Math.max(u.mor,30);}if(u.moving){u.mvX=this.t;u.still=0;}
     if(u.type==='cav'){u.run=(u.pv||0)*1.5;if(u.pv>4){this.cavHit(u);u.mlT=0;u.ch=null;}return;}
     if(tp.shell||tp.gun){u.firing=this.t<(u.pf||0);return;}
-    let b=null,bd=(tp.range||0)+(tp.melee?.8:0);for(const e of this.units){if(!e.alive||e.side===u.side||e.type==='mine'||e.type==='pit'||e.inc||e.hid&&!e.spot)continue;const d=HY(e.x-u.x,e.z-u.z);if(d<bd&&!((e.smk||u.smk)&&d>5)&&this.eff(u,e)>.3){bd=d;b=e;}}
-    if(b){const c=u.cnT,cn=CAN[u.type]&&ERA_ID==='ww';if(cn)u.cnT=1e9;this.fire(u,tp,b,bd,dt*(u.moving?tp.melee?.8:.35:.8));if(cn)u.cnT=c;}
+    const rg=(tp.range||0)+(tp.melee?5.4:ERA_ID==='ww'&&FAR[u.type]?26:0),pt=u.pt&&this.t-u.ptT<6?this.by.get(u.pt):null;let b=null,bd=rg;if(pt&&pt.alive){const d=HY(pt.x-u.x,pt.z-u.z);if(d<rg+(tp.melee?0:8)&&this.eff(u,pt)>.2){b=pt;bd=d;}}if(!b)for(const e of this.units){if(!e.alive||e.side===u.side||e.type==='mine'||e.type==='pit'||e.inc||e.hid&&!e.spot)continue;const d=HY(e.x-u.x,e.z-u.z);if(d<bd&&!((e.smk||u.smk)&&d>5)&&this.eff(u,e)>.3){bd=d;b=e;}}
+    /* and the squads that follow him go for whoever he is fighting, then fall in behind him again */if((this.ldT||0)<this.t){this.ldT=this.t+.4;for(const q of this.units){if(!q.alive||q.follow!==u.id||q.rout||q.inc)continue;const f=q.fl&&this.by.get(q.fl);if(q.fl&&(!f||!f.alive||HY(q.x-u.x,q.z-u.z)>32||!pt&&!(b&&b.id===q.fl))){if(q.focus===q.fl)q.focus=0;q.fl=0;q.au=0;}const g=pt&&pt.alive?pt:b;if(g&&!q.fl&&!q.focus&&HY(g.x-q.x,g.z-q.z)<44&&this.eff(q,g)>.2){q.focus=q.fl=g.id;q.au=1;q.dug=false;}}}
+    if(b){const c=u.cnT,cn=CAN[u.type]&&ERA_ID==='ww';if(cn)u.cnT=1e9;this.fire(u,tp,b,bd,dt*(u.moving?tp.melee?.8:.45:.8)*(!tp.melee&&bd>(tp.range||0)+3?.6:1));if(cn)u.cnT=c;}
     if(!INF[u.type]&&u.type!=='escort')u.face=keep;}
   /** a blow or a bullet of the player's own. hp: what it would do in the open */
   strike(u,e,hp,melee){if(!e||!e.alive||e.side===u.side||this.phase!=='battle')return 0;const h=e.hp,m=clamp(((M[u.type]&&M[u.type][AK(e.type)])||1),.08,1.5)*Math.max(.45,this.cover(e,u.x,u.z,false,!!melee));this.hurt(e,hp*m/(T[e.type].boss?1:LETH));return h-e.hp;}
@@ -1306,7 +1307,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       this.pending.push({t:this.t+fl,x:lx,z:lz,dmg:tp.shell.dmg,r:tp.shell.r,side:u.side,src:tp.shell.src||'shell',fx:u.x,fz:u.z});
       this.ev.push({k:'shell',id:u.id,x0:u.x,z0:u.z,x1:lx,z1:lz,t0:this.t,dur:fl,gun:tp.shell.src?0:1,sat:tp.shell.src?1:0,src:tp.shell.src});}}
     else{let m=((M[u.type]&&M[u.type][AK(inb.type)])||1)*BS;m*=clamp(1+(u.y-inb.y)*.05,.8,1.35)*(tp.burn?(inb.tr||inb.dug?1.3:1):this.cover(inb,u.x,u.z,false,!!tp.melee));if(u.type==='assault'&&(inb.tr||inb.dug))m*=1.6;if(inb.type==='cav'&&inb.mlT>this.t)m*=.6;/* a rider on the move is hard to hit */if(inb.type==='acar'&&inb.moving)m*=.82;
-      if(inb.pc&&ind>tp.range+3)m*=.55;
+      if((inb.pc||u.fl===inb.id)&&ind>tp.range+3)m*=.55;
       if(inb.type==='jagd'){const jx=u.x-inb.x,jz=u.z-inb.z,jd=HY(jx,jz)||1;if((Math.sin(inb.face)*jx+Math.cos(inb.face)*jz)/jd>.3)m*=.25;else this.tag(inb,'flank');}if(u.y-inb.y>2)this.tag(u,'high');
       m*=(FDPS[u.form]||1)*(u.rf>0?.3:1)*(MORT[u.type]&&u.mor<60?.75:1)*(u.form==='wedge'&&ind<7?1.6:1)*(inb.form==='wedge'?1.15:1)*(inb.rf>0?1.25:1);
       if(MORT[inb.type]&&!inb.tr){const xa=Math.atan2(u.x-inb.x,u.z-inb.z);if(inb.xi!==undefined&&inb.xi!==u.id&&this.t-inb.xt<1.5){const dd=Math.abs(Math.atan2(Math.sin(xa-inb.xa),Math.cos(xa-inb.xa)));if(dd>1.25){m*=1.25;inb.flk=this.t;this.tag(inb,'cross');}}if(inb.xi===u.id||inb.xi===undefined||this.t-inb.xt>.8){inb.xa=xa;inb.xt=this.t;inb.xi=u.id;}}
@@ -1397,7 +1398,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       let best=null,bd=1e9,inb=null,ind=1e9,inS=1e9,nd=1e9;const rg=tp.range+((u.tr||u.dug)&&!u.dest?3:0)-(u.side==='E'&&tp.es||0);
       for(const e of us){if(!e.alive||e.side===u.side||e.type==='mine')continue;
         const d=HY(e.x-u.x,e.z-u.z);if(d<bd){bd=d;best=e;}
-        if(d<=rg+(e.pc&&FAR[u.type]&&ERA_ID==='ww'&&!this.L.base?12:0)+clamp((u.y-e.y)*.35,-1,4)&&d>=(tp.minRange||0)&&!(((e.smk||u.smk)&&d>5)||(e.hid&&!e.spot))){if(d<nd)nd=d;/* rockets are for steel, concrete and guns; men only when they come close */if(u.type==='rocket'&&!this.L.base&&d>12&&ERA_ID==='ww'&&!HARD[e.type]&&!T[e.type].boss&&e.type!=='arty'&&e.type!=='aa'&&e.id!==u.focus)continue;const sc=d+(this.lets(u,e)?14:0)-(e.pc?4:0)-(DRAW[u.type]&&e.type==='tank'?5:0)-(tp.pri&&tp.pri[e.type]?12:0)+(this.L.base||u.side==='E'||tp.melee?0:(1-Math.min(1,this.eff(u,e)))*9);if(sc<inS){inS=sc;ind=d;inb=e;}}}
+        if(d<=rg+(FAR[u.type]&&ERA_ID==='ww'&&!this.L.base&&(e.pc||u.fl===e.id)?12:0)+clamp((u.y-e.y)*.35,-1,4)&&d>=(tp.minRange||0)&&!(((e.smk||u.smk)&&d>5)||(e.hid&&!e.spot))){if(d<nd)nd=d;/* rockets are for steel, concrete and guns; men only when they come close */if(u.type==='rocket'&&!this.L.base&&d>12&&ERA_ID==='ww'&&!HARD[e.type]&&!T[e.type].boss&&e.type!=='arty'&&e.type!=='aa'&&e.id!==u.focus)continue;const sc=d+(this.lets(u,e)?14:0)-(e.pc?4:0)-(DRAW[u.type]&&e.type==='tank'?5:0)-(tp.pri&&tp.pri[e.type]?12:0)+(this.L.base||u.side==='E'||tp.melee?0:(1-Math.min(1,this.eff(u,e)))*9);if(sc<inS){inS=sc;ind=d;inb=e;}}}
       if(inb&&inb.type==='tank'&&ind>nd+.5)this.tag(inb,'draw');
       if(u.cargo&&(u.unl||best&&bd<(L.base?6.5:11)||!L.base&&u.hp<u.max*.45))this.unload(u);
       if(u.dest&&tp.speed>0){if(u.hopT&&u.hopT>this.t){u.moving=false;continue;}if(inb&&!u.ret&&!tp.shell&&!tp.gun)this.fire(u,tp,inb,ind,dt*(u.type==='acar'||tp.melee?1:INF[u.type]?u.hopT&&this.t-u.hopT<8?.8:.3:.6));if(this.moveTo(u,u.dest.x,u.dest.z,dt,1)<.7)this.arrive(u);else if(!L.base&&ERA_ID!=='sea'){/* held up behind friends who are standing still: file through them */if(u.pgT===undefined||this.t-u.pgT>.9){if(u.pgT!==undefined&&this.t-u.pgT<2&&HY(u.x-u.pgX,u.z-u.pgZ)<.5)u.fil=this.t+2.2;u.pgT=this.t;u.pgX=u.x;u.pgZ=u.z;}}continue;}
@@ -1406,7 +1407,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
           const on=cv&&(e.mlT>this.t&&e.mlI===u.id||u.cvI===e.id&&u.cvT>this.t-.6),at=e.tgt===u.id&&e.firing||e.focus===u.id;if(cv?!(on||at||d<11):!(d<6.5||at))continue;const sc=d-(on?12:0)-(at?6:0);if(sc<ts){ts=sc;th=e;td=d;}}
         if(th){u.thI=th.id;this.turnTo(u,Math.atan2(th.x-u.x,th.z-u.z),dt);this.fire(u,tp,th,td,dt);continue;}}
       if(u.focus){const f=this.by.get(u.focus);if(!f||!f.alive||f.inc){this.next(u);if(u.focus)continue;}else{const d=HY(f.x-u.x,f.z-u.z);
-        if(d<=rg+clamp((u.y-f.y)*.35,-1,4)&&d>=(tp.minRange||0)&&!((f.smk||u.smk)&&d>5)){inb=f;ind=d;}else if(tp.speed>0&&d>=(tp.minRange||0)){
+        if(d<=rg+(u.fl===f.id&&FAR[u.type]&&ERA_ID==='ww'?12:0)+clamp((u.y-f.y)*.35,-1,4)&&d>=(tp.minRange||0)&&!((f.smk||u.smk)&&d>5)){inb=f;ind=d;}else if(tp.speed>0&&d>=(tp.minRange||0)){
         /* somebody nearer is in the way: deal with him first, then go on */
         if(inb&&!this.L.base&&(tp.melee||ind<d-9&&ind<rg*.75)){if(u.au)u.focus=inb.id;this.fire(u,tp,inb,ind,dt);continue;}
         let ax=f.x,az=f.z;if(!this.L.base&&d>4){let n=0,k=0;for(const q of us)if(q.alive&&q.side===u.side&&q.focus===f.id){if(q.id<u.id)k++;n++;}if(n>1){const o=clamp((k-(n-1)/2)*4.6,-9,9)*Math.min(1,(d-3)/9);ax+=(f.z-u.z)/d*o;az-=(f.x-u.x)/d*o;}}
