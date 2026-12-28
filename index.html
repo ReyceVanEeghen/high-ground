@@ -2394,7 +2394,9 @@ function drawEraCav(u,v){
 }
 /* -- war machines, vehicles and strongholds -- */
 const dummy=()=>new THREE.Object3D();
-function crew(g,c,list){for(const[x,z,ry]of list){const m=part('crew'+(c===TEAM.E?'E':'P'),()=>soldierParts(c,false,true),SS);m.position.set(x,0,z);m.rotation.y=ry||0;g.add(m);}}
+function crew(g,c,list){for(const[x,z,ry]of list){const m=part('crew'+(c===TEAM.E?'E':'P'),()=>soldierParts(c,false,true),SS);m.position.set(x,0,z);m.rotation.y=ry||0;m.userData.man=1;g.add(m);}}
+/** the crew built onto the older guns: when the gun is lost they are thrown from it like any other men, not left standing at the wreck */
+function crewFall(u,v){if(!HGV.throwMan||!HGV.eras||ERA==='ww'||ERA==='sea')return;const s=VS(u.side),k=ERA==='rome'?'e_rcrew_'+s:ERA==='med'?'e_mcrew':ERA==='jp'?'j_jcrew':'e_ncrew',L=v.g.children.filter(m=>m.userData.man);if(!L.length)return;v.g.updateMatrixWorld();for(const m of L){if(m.visible){const p=m.getWorldPosition(new THREE.Vector3()),dx=p.x-v.g.position.x,dz=p.z-v.g.position.z,l=Math.hypot(dx,dz)||1;HGV.throwMan({x:p.x,y:p.y+.05,z:p.z,s:1},k,TEAM[u.side].main,{side:u.side,ry:0},dx/l*.7+(Math.random()-.5)*.6,dz/l*.7+(Math.random()-.5)*.6);}v.g.remove(m);}}
 /* ---------- Steel Seas: ships, aircraft and sea effects ---------- */
 const NAVY={rn:{hull:0x7f8c96,dk:0xb39b78,sup:0x929da6,boot:0x7a2a22,air:0x5f6b5a},km:{hull:0x5c6268,dk:0x7d7262,sup:0x6c7278,boot:0x5a2420,air:0x5a6066},usn:{hull:0x5d7186,dk:0x4a5f74,sup:0x6b7f93,boot:0x6a2622,air:0x34506e},ijn:{hull:0x6c726c,dk:0xa38c66,sup:0x7b817b,boot:0x6a2a24,air:0xa9ad9c}};
 const navyOf=s=>curL&&curL.theatre==='pac'?(s==='P'?'usn':'ijn'):(s==='P'?'rn':'km'),WY=()=>curL.water;
@@ -3449,7 +3451,7 @@ function syncUnits(dt){
       ids.add(u.id);let v=vis.get(u.id);
       if(!v){if(!u.alive)continue;v=makeVis(u);vis.set(u.id,v);}
       if(v.gone)continue;
-      if(!u.alive){if(!v.sea)v.g.traverse(o=>{if(o.isSprite)o.visible=false;});if(v.bg)v.bg.visible=v.fill.visible=false;if(v.lgS)v.lgS.visible=false;if(v.mb)v.mb.visible=v.mbb.visible=false;if(v.mark)v.mark.visible=false;if(v.sel)v.sel.visible=false;if(v.rig&&!v.gone&&HGV.gunDead)HGV.gunDead(v,TEAM[u.side].main);
+      if(!u.alive){if(!v.sea)v.g.traverse(o=>{if(o.isSprite)o.visible=false;});if(v.bg)v.bg.visible=v.fill.visible=false;if(v.lgS)v.lgS.visible=false;if(v.mb)v.mb.visible=v.mbb.visible=false;if(v.mark)v.mark.visible=false;if(v.sel)v.sel.visible=false;if(v.rig&&!v.gone&&HGV.gunDead)HGV.gunDead(v,TEAM[u.side].main);else if(!v.rig&&!v.gone&&HGV.on)crewFall(u,v);
         if(v.form&&HGV.on&&ERA==='ww'){if(v.men&&u.type==='cav'){for(let i=0;i<v.shown;i++)HGV.fellHorse(u,v,i,hgA);}else if(v.men)for(let i=0;i<v.shown;i++)HGV.fell(v.men[i],u,u.type==='cav'?'cav':({rifle:'rifle',para:'assault',escort:'rifle',mortar:'crew'})[u.type]||u.type,hgA,v);unitsG.remove(v.g);v.gone=true;continue;}
         if(v.form&&HGV.on&&HGV.eras&&v.men){HGV.fellAll(u,v,hgA,hgEra(u));unitsG.remove(v.g);v.gone=true;continue;}
         if(v.form){if(u.type!=='cav'){const c=TEAM[u.side],kd=KIND(u.type),tr=u.tr||null,rot=tr?Math.atan2(tr.nx,tr.nz):v.rot;
