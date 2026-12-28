@@ -30,7 +30,7 @@ let spec=null;function specimens(){if(spec)return spec;spec=new T.Group();const 
  for(const m of[undefined,map])for(const d of[true,false])for(const s of[true,false])add(new T.SpriteMaterial({...(m?{map:m}:{}),transparent:true,depthTest:d,sizeAttenuation:s}),1);
  for(const d of[true,false])for(const side of[T.FrontSide,T.DoubleSide])for(const m of[undefined,map])add(B({...(m?{map:m}:{}),transparent:true,depthTest:d,depthWrite:false,side}));
  add(B({}));add(B({side:T.DoubleSide}));for(const side of[T.FrontSide,T.DoubleSide]){for(const flatShading of[false,true])add(new T.MeshStandardMaterial({side,flatShading}));add(new T.MeshLambertMaterial({side}));}
- add(new T.MeshLambertMaterial({transparent:true}));if(H.vmMats)for(const m of H.vmMats())if(m)add(m);return spec;}
+ add(new T.MeshLambertMaterial({transparent:true}));if(H.gearMat){const n=g.attributes.position.count,q=new T.Mesh(g.clone(),H.gearMat()),A=(k,z)=>q.geometry.setAttribute(k,new T.BufferAttribute(new Float32Array(n*z),z));A('gr',4);A('aL',1);A('color',3);q.scale.setScalar(.001);q.castShadow=q.receiveShadow=true;spec.add(q);}if(H.vmMats)for(const m of H.vmMats())if(m)add(m);return spec;}
 const show=(on)=>{const l=document.getElementById('loading');if(l){if(on)l.textContent='Preparing the battlefield';l.hidden=!on;}};
 let held=[];function open(){const S=H.x.scene,s=specimens();s.position.set(0,-30,0);S.add(s);held=[];S.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;held.push(o);}});H._fw=0;}
 function shut(){for(const o of held)o.frustumCulled=true;held=[];if(spec&&spec.parent)spec.parent.remove(spec);}
