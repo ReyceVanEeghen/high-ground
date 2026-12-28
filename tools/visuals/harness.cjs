@@ -4,7 +4,7 @@ const {chromium}=require('/home/claude/work/deps/node_modules/playwright-core');
 const DEPS='/home/claude/work/deps/node_modules';
 const MIME={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.bin':'application/octet-stream','.glb':'model/gltf-binary','.woff2':'font/woff2','.json':'application/json'};
 const HOOK=`;window.__T={get battle(){return battle},get cam(){return cam},get cs(){return cs},get vis(){return vis},LEVELS,startLevel,get scene(){return scene},get renderer(){return renderer},get camera(){return camera},get fx(){return fx},applyPlan:typeof applyPlan==='function'?applyPlan:null,goEra:typeof goEra==='function'?goEra:null,setEra:typeof setEra==='function'?setEra:null,get ERA(){return ERA},endIntro,frame,get sty(){return styleId},setSty(v){styleId=v;},get clock(){return clock},selU,get intro(){return intro},get curH(){return curH}};`;
-async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1}){
+async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1,touch=false}){
   const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(dir,p);
     if(!f.startsWith(dir)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end();}
     let b=fs.readFileSync(f);
@@ -16,7 +16,7 @@ async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1}){
     r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});r.end(b);});
   await new Promise(r=>srv.listen(port,'127.0.0.1',r));const P=srv.address().port;
   const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--js-flags=--expose-gc']});
-  const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:dpr});const page=await ctx.newPage();
+  const ctx=await browser.newContext({...(touch?{hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{}),viewport:{width:w,height:h},deviceScaleFactor:dpr});const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push('PAGEERROR '+e.message+'\n'+(e.stack||'').split('\n').slice(0,4).join('\n')));
   page.on('console',m=>{const t=m.text();if(m.type()==='error'||/THREE|WebGL|shader|program/i.test(t))errors.push(m.type()+': '+t.slice(0,1500));});
   await page.route('**/*',async rt=>{const u=rt.request().url();

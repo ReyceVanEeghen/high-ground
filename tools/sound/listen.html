@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>High Ground sound check</title>
+<meta name="claude:search" content="A listening checklist for the sounds of the strategy game High Ground. Press a sound to hear each recorded take, mark it Right, Off or Wrong, add a note, and copy the results. Olive and sand colours, like a field radio log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece3c8,#1d2316);--ink:light-dark(#20261a,#ece3c8);--top:#3b4a2a;--card:light-dark(#f8f2df,#2a3220);--line:light-dark(#cbbf9a,#46523a);--red:#d1432b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Saira Condensed","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:6px}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>header{background:var(--top);color:#f4ecd2;padding:28px max(16px,calc(50vw - 560px)) 22px}h1{margin:0 0 6px;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:700}header p{margin:0 0 16px;max-width:60ch;font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar button{background:#f4ecd2;color:#20261a;border:0;padding:0 18px;font-weight:700}#count{font-size:18px;font-variant-numeric:tabular-nums}meter{width:180px;height:14px}</style>
+<header><h1>High Ground sound check</h1><p>Press a sound to hear it on its own; press again for the next take. Mark it, and write what is wrong if something is. In a battle most of these are quieter and further away. Use headphones or decent speakers.</p>
+<div class="bar"><span id="count" role="status"></span><meter id="m" min="0" value="0"></meter><button id="copy">Copy results</button><button id="stop">Stop sound</button></div></header>
+<style>main{padding:10px max(16px,calc(50vw - 560px)) 60px}h2{font-size:26px;line-height:1.1;margin:30px 0 4px}h2+p{margin:0 0 10px}.r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0}
+.p{background:var(--top);color:#f4ecd2;border:0;padding:4px 12px;text-align:left;font-weight:700;font-size:17px}.p small{display:block;font-weight:400;font-size:14px}.p.on{background:var(--red)}
+.v{display:flex;gap:4px}.v button{background:none;border:1px solid var(--line);padding:0 11px}.v [aria-pressed=true]{background:var(--ink);color:var(--bg)}.v [data-v=Wrong][aria-pressed=true]{background:var(--red);color:#fff}
+.r input{min-height:44px;width:100%;background:none;border:1px solid var(--line);border-radius:6px;padding:0 10px}.r b{font-size:17px}@media(max-width:760px){.r{grid-template-columns:minmax(0,1fr)}.v button{flex:1}}</style>
+<main id="list"></main>
+<script src="../../sound/hg-close.js"></script>
+<script>{
+const AT=/*AT*/{}/*END*/,pack={};/* where each sound sits inside the two packed files */
+const bytes=async n=>{const[f,a,l]=AT[n]||['../../sound/'+n+'.mp3'],d=await(pack[f]=pack[f]||fetch(f).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer();}).catch(e=>{pack[f]=null;throw e;}));return l?d.slice(a,a+l):d.slice(0);};
+const TR=/*TRIM*/{}/*END*/;
+const q=(n,c)=>Array.from({length:c},(_,i)=>n+i),E={rome:'Rome',med:'Knights',jp:'Samurai',nap:'Napoleonic',ww:'Valdren'},er=(p,f)=>Object.keys(E).map(e=>[p+' '+E[e],[p==='Drums'?'drum_'+e:p==='Horn'?'horn_'+e:p==='Victory'?'win_'+e:'music/'+f+'_'+e],0,f]);
+// [name, takes, listen for, speed, id]   takes starting with ! are made live by the game, not recorded
+const G=[
+['Guns and blasts','Do they sound heavy, dry and outdoors, never like a toy or a video-game beep?',[
+['Rifle shot',q('rifle',6),'A hard crack first, then a short tail. Each take should be a different shot of the same gun.'],
+['Rifle, old wars',q('rifle',6),'The same shots slowed for the Samurai and Napoleonic wars. Deeper and smokier, not muffled.',.74],
+['Machine gun',q('mg',2),'A steady rate you could count. No buzz.'],['Musket volley',q('volley',4),'Many guns, not quite together, like cloth tearing.'],
+['Cannon and tank gun',q('cannon',5),'You should feel it before you hear the tail.'],['Artillery',q('cannon',5),'The same guns, lower. Should sound bigger than a tank.',.84],
+['Explosion',q('boom',5),'Slap, body, then dirt falling. No clean, ringing end.'],['Grenade',q('boom',5),'Small and sharp. Clearly not a big shell.',1.55],['Battle over the hill',['far'],'Far away and soft, like thunder.']]],
+['Your own weapon, up close','These play when you lead a squad in person. They are made live by the game.',[
+['Rifle',['!rifle'],'The shot, then the bolt being worked.'],['Submachine gun',['!smg'],'Lighter than the rifle.'],['Machine gun',['!mg'],'Heavier than the submachine gun.'],['Shotgun',['!shotgun'],'The biggest kick of the hand guns.'],['Sniper rifle',['!scope'],'A long echo and a slower bolt.'],['Musket',['!musket'],'The lock clicks, then a slow heavy boom.'],['Launcher',['!tube'],'A hollow push, not a crack.'],['Sword or spear swing',['!swing'],'Only moving air.']]],
+['Blades, bows and shields','',[
+['Sword clash',q('clash',7),'Steel on steel, short. No bell ring.'],['Shields meeting',q('shield',3),'Wood and weight.'],['Body blow',q('hit',3),'A dull thump you feel.'],['Bow',q('bow',4),'String, then air.'],['Arrows in flight',q('arrows',2),'They should pass over you.'],['Arrows landing',q('thunk',2),'Into wood and earth.'],['War engine',['engine'],'Rope and timber under strain.'],['Elephant',q('ele',2),'Alive and angry.'],['Elephant footstep',['ethud'],'Very heavy.']]],
+['Men and horses','Real people? Or actors in a booth?',[
+['Effort and shouts',q('man',14),'Fourteen takes. Mark any that sounds silly.'],['Men falling',q('fallen',5),'Believable, not overdone.'],['Charge',q('charge',2),'A crowd, not five people.'],['Cheer',q('cheer',2),'A crowd that has just won.'],['Breaking and running',['rout'],'Panic.'],['Horses charging past',['hooves'],'Should ride away at the end, not stop dead.'],
+['Orders in the fight',['go','cover','reload','look','down','medic','sniper','supp','done','engage','back','help','hold'].map(n=>'say_'+n),'Thirteen lines. Clear words, right mood, and the same kind of voice.']]],
+['The air of the battle','Long sounds that run underneath. Listen for ten seconds each.',[
+['Quiet field',['bed_field'],'You should forget it is there.'],['Wind',['bed_wind'],''],['Sea',['bed_sea'],''],['Fighting all round',['bed_fight'],'A roar with no single shot standing out.'],['Marching',['bed_march'],'Many boots.'],['Many horses',['bed_hooves'],''],['Tank engines',['bed_tank'],'Weight and tracks, not a lawnmower.']]],
+['Big moments','',[['Flag going up',['banner'],''],['Headquarters falling',['collapse'],''],...er('Victory'),['Defeat',['lose'],'Sad, not comic.'],...er('Horn'),...er('Drums')]],
+['Buttons','Quiet and quick.',[['Tap',['ui_tap'],''],['Go',['ui_go'],''],['Back',['ui_back'],''],['Star earned',['ui_star'],''],['Squad placed',q('place',3),''],['Warning',['alert'],'Gets your attention without annoying you.']]],
+['Music','Does it fit the war? Would you leave it on for an hour?',[...er('Calm','calm'),...er('Battle','war')]],
+['In the game itself','Play the Valdren campaign, battle 13, with sound on. These need the real thing.',[
+['Far to near',null,'Zoom from the map view down to the men. Does the battle get louder and sharper?'],['Left and right',null,'Put a fight at the left edge of the screen. Does it come from the left?'],['Big gun, music dips',null,'When a cannon fires, does the music step back for a moment?'],['Three minutes in',null,'Is it still exciting, or tiring?'],['See it, then hear it',null,'Does a far explosion flash first and sound a moment later?'],['Loudness between wars',null,'Go from Rome to Valdren. Do you reach for the volume?']]]];
+const KEY='hg.sound.check',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');let S={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},rows=G.flatMap(([g,,L])=>L.map(r=>({g,n:r[0],t:r[1],d:r[2]||{calm:'For the map and before a fight.',war:'Drives without shouting.'}[r[3]]||'',s:+r[3]||1,id:g+'/'+r[0]})));
+const draw=()=>{$('list').innerHTML=G.map(([g,p])=>`<h2>${g}</h2><p>${p}</p>`+rows.map((r,i)=>r.g!==g?'':`<div class="r">${r.t?`<button class="p" data-i="${i}">${r.n}<small>${r.t.length>1?r.t.length+' takes':'1 take'}</small></button>`:`<b>${r.n}</b>`}<span>${r.d}</span><span class="v" role="group" aria-label="${r.n}">${['Right','Off','Wrong'].map(v=>`<button data-i="${i}" data-v="${v}" aria-pressed="${(S[r.id]||{}).v===v}">${v}</button>`).join('')}</span><input id="n${i}" data-i="${i}" placeholder="What is wrong?" aria-label="Note on ${r.n}" value="${esc((S[r.id]||{}).n||'')}"></div>`).join('')).join('');tally();};
+const tally=()=>{const d=rows.filter(r=>(S[r.id]||{}).v).length;$('count').textContent=d+' of '+rows.length+' marked';$('m').max=rows.length;$('m').value=d;};
+let ctx,out,noise,close,cur=null,turn={},tok=0;const buf={};
+const wake=()=>{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();const c=ctx.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;out=ctx.createGain();out.gain.value=.8;out.connect(c);c.connect(ctx.destination);noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;if(window.HG_CLOSE)close=HG_CLOSE({actx:ctx,muted:false,noise,bus:out});}ctx.resume();};
+const halt=()=>{tok++;if(cur){try{cur.stop();}catch(e){}cur=null;}document.querySelectorAll('.p.on').forEach(b=>b.classList.remove('on'));};
+const play=async(i,b)=>{wake();halt();const my=tok,r=rows[i],k=turn[i]=((turn[i]??-1)+1)%r.t.length,n=r.t[k],sm=b.querySelector('small');sm.textContent=r.t.length>1?`take ${k+1} of ${r.t.length}`:'1 take';b.classList.add('on');if(n[0]!=='!'&&!buf[n])sm.textContent='loading';
+ if(n[0]==='!'){if(close)n==='!swing'?close.swing():close.shot(n.slice(1));setTimeout(()=>{if(my===tok)b.classList.remove('on');},1200);return;}
+ try{if(!buf[n])buf[n]=await bytes(n).then(a=>new Promise((y,z)=>ctx.decodeAudioData(a,y,z)));}catch(e){sm.textContent='did not load, press again';b.classList.remove('on');turn[i]--;return;}
+ sm.textContent=r.t.length>1?`take ${k+1} of ${r.t.length}`:'1 take';if(my!==tok)return;const s=ctx.createBufferSource(),v=ctx.createGain();s.buffer=buf[n];s.playbackRate.value=r.s;v.gain.value=.6*Math.pow(10,(TR[n]||0)/20);if(n==='hooves')v.gain.setTargetAtTime(0,ctx.currentTime+buf[n].duration-1.3,.32);s.connect(v);v.connect(out);s.onended=()=>{if(my===tok)b.classList.remove('on');};s.start();cur=s;};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(!b.dataset.v){play(i,b);return;}const o=S[rows[i].id]=S[rows[i].id]||{};o.v=o.v===b.dataset.v?'':b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===o.v));save();tally();};
+$('list').oninput=e=>{const i=+e.target.dataset.i,o=S[rows[i].id]=S[rows[i].id]||{};o.n=e.target.value;save();};$('stop').onclick=halt;
+$('copy').onclick=async()=>{const L=v=>rows.filter(r=>(S[r.id]||{}).v===v).map(r=>'- '+r.g+': '+r.n+(S[r.id].n?' ('+S[r.id].n+')':'')),t=['High Ground sound check','','WRONG',...L('Wrong'),'','OFF',...L('Off'),'','RIGHT: '+L('Right').length+', not marked: '+rows.filter(r=>!(S[r.id]||{}).v).length].join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied';}catch(e){$('copy').textContent='Copy was blocked';}setTimeout(()=>$('copy').textContent='Copy results',1800);};
+const start=d=>{try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}if(d&&d.S)S=d.S;draw();};window.claude?.hot?.snapshot?.(()=>({S}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>
