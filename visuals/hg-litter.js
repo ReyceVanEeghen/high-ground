@@ -4,7 +4,7 @@
 const G={};const geo=(k,f)=>G[k]||(G[k]=(()=>{const b=H.builder();f(b);return b.geo();})());
 const IRON=0x8e969c,DARK=0x4a5054,WOOD=0x9a7048,GOLD=0xd8a640;
 const make={
- arrow:b=>{b.box('planks',0xa98a60,.022,.022,.74,0,0,0);b.box('paint',0x5a6064,.036,.018,.09,0,0,.38);b.box('cloth',0xb9ab8c,.062,.007,.13,0,0,-.29);b.box('cloth',0x8a7a5c,.007,.062,.13,0,0,-.29);},
+ arrow:b=>{b.cyl('planks',0xb89666,.0085,.0100,.74,6,0,0,0,Math.PI/2,0,0,.6);for(let i=0;i<3;i++){const a=i*2.094+.5,x=Math.sin(a),y=Math.cos(a);b.box('cloth',i?0xd9d2c2:0xa8362a,.0035,.040,.085,x*.027,y*.027,-.29,0,0,-a);b.box('cloth',i?0xd9d2c2:0xa8362a,.0035,.028,.060,x*.021,y*.021,-.22,0,0,-a);}b.cyl('planks',0x4a3524,.0125,.0100,.022,6,0,0,-.374,Math.PI/2,0,0,.6);},
  kat:b=>{const n=6;for(let i=0;i<n;i++){const u=i/n,z=.18+u*.74;b.box('plate',0xd8dce0,.034,.012,.13,Math.sin(u*1.2)*.05,.05,z,0,.06+u*.07,0);}b.cyl('plate',0x2a2622,.05,.05,.014,10,0,.05,.14,Math.PI/2,0,0);b.box('hessian',0x23242a,.036,.03,.28,0,.05,-.01,0,0,0);},
  jin:b=>{b.cyl('paint',0xffffff,.30,.02,.13,18,0,.08,0,.16,0,.1);},
  yar:b=>{b.cyl('planks',0x2a1c16,.017,.017,3.1,6,0,.05,0,Math.PI/2,0,0);b.box('plate',0xd8dce0,.034,.014,.26,0,.05,1.66,0,0,0);b.cyl('hessian',0xe8e0cc,.021,.021,.18,6,0,.05,1.42,Math.PI/2,0,0);},

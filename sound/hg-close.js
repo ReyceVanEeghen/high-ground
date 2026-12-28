@@ -25,6 +25,10 @@ return{
  draw(){const c=ok();if(!c)return;const t=c.currentTime;for(let i=0;i<6;i++)hiss(t+i*.11,'bandpass',380+i*45,430+i*50,5,.32+i*.05,.03,.07);},
  /** a round going past his ear */
  near(){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'highpass',3600,1900,.8,.17+R()*.07,.001,.028);hiss(t+.012,'bandpass',2600,900,3,.07,.01,.14);},
+ /** an arrow: a hiss that falls as it goes by, and the feathers fluttering */
+ whiz(){const c=ok();if(!c)return;const t=c.currentTime,v=.85+R()*.3;hiss(t,'bandpass',2900*v,1050*v,2.6,.42,.05,.16);hiss(t+.02,'bandpass',5200*v,2100*v,3.5,.16,.03,.12);},
+ hoof(g,k){const c=ok();if(!c)return;const t=c.currentTime,f=.85+R()*.3;push(t,95*f,40,.62*g,.085);hiss(t,'lowpass',k?1500:620*f,180,.9,.34*g,.003,.075);hiss(t+.012,'bandpass',1300*f,700,1.1,.10*g,.004,.05);},
+ snort(){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'bandpass',900,420,1.3,.30,.03,.26);for(let i=0;i<7;i++)hiss(t+.05+i*.028,'bandpass',520,380,3,.20-i*.02,.006,.02);},
  breath(k){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'bandpass',700,1050,1.4,.16*k,.28,.22);hiss(t+.68,'bandpass',900,480,1.2,.21*k,.14,.42);},
  heart(k){const c=ok();if(!c)return;const t=c.currentTime;push(t,62,40,.55*k,.12);push(t+.19,54,36,.38*k,.13);},
  /** one boot: the ground, then the kit he carries */
