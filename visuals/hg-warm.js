@@ -4,7 +4,7 @@
    Here (1) every compiled program is kept and handed back when the same source is asked for again, and (2) after a battlefield is built, all of
    its programs are compiled side by side behind the loading screen, then everything is drawn once before the player sees it. */
 (()=>{const H=window.HGV,T=window.THREE;if(!H||!H.on)return;
-let gl,R,raw={},ext=null,dry=false,state=0,t0=0,cb=null,wait=[];const memo=new Map(),src=new WeakMap(),stat=H.warmStat={programs:0,reused:0,late:[],ms:0};
+let gl,R,raw={},ext=null,dry=false,state=0,t0=0,cb=null,wait=[];const memo=new Map(),src=new WeakMap(),stat=H.warmStat={programs:0,reused:0,late:[],ms:0,t:{}};
 H.warmGL=r=>{R=r;gl=r.getContext();if(!gl.createProgram||H.noWarm)return;ext=gl.getExtension('KHR_parallel_shader_compile');
  // the page's own shaders are checked by the tests; asking for the log makes the browser wait for the driver on every single one
  if(!window.__glCheck)r.debug.checkShaderErrors=false;
@@ -37,12 +37,13 @@ let held=[];function open(){const S=H.x.scene,s=specimens();if((H.era0||H.era)==
 function shut(){for(const o of held)o.frustumCulled=true;held=[];if(spec&&spec.parent)spec.parent.remove(spec);}
 const each=draw=>{for(let i=0;i<2;i++){H.mark(0,0,0,.001,.001,0,0);H.warmPut();draw();}};
 /* quiet: the same work done ahead of time, behind the title and the map, so the loading screen finds it finished */
-H.warmUp=q=>{if(!R||!raw.useProgram||H.noWarm){H.quiet=false;return;}H.quiet=!!q;state=1;t0=Date.now();};
+H.warmUp=q=>{if(!R||!raw.useProgram||H.noWarm){H.quiet=false;return;}H.quiet=!!q;state=1;t0=Date.now();stat.t={};};
 /** called before each frame; true means the frame is still ours */
 H.warming=draw=>{if(!state)return false;
  if(state===1){if(!H.quiet)show(true);state=2;if(H.prepNear)H.prepNear();return true;}
- if(state===2){if(!ext){state=4;return true;}const seen=new Set(),P=R.properties,get=P.get;P.get=m=>{if(m&&m.isMaterial)seen.add(m);return get(m);};dry=true;open();try{each(draw);}finally{dry=false;P.get=get;shut();}
+ if(state===2){if(!ext){state=3;return true;}const seen=new Set(),P=R.properties,get=P.get;P.get=m=>{if(m&&m.isMaterial)seen.add(m);return get(m);};dry=true;open();try{each(draw);}finally{dry=false;P.get=get;shut();}
   for(const m of seen){const q=get(m).programs;let d=false;if(q)q.forEach(p=>{if(p.program&&p.program.dry)d=true;});if(d)m.dispose();}R.resetState();state=3;return true;}
- if(state===3){wait=wait.filter(e=>!(e.done=raw.getProgramParameter(e.p,0x91B1)));/* the driver compiles on its own threads: meanwhile build every model this battle can call up, which used to freeze the fight at each first appearance */const dtw=Date.now()-t0;if(H.idleWork&&dtw<14000&&H.idleWork())return true;if(wait.length&&dtw<15000)return true;if(H.nearBusy&&dtw<16000&&(H.nearBusy()||H.nearBuild()))return true;if(H.vmPrep&&dtw<18000&&H.vmPrep(H.era))return true;wait=[];state=4;return true;}
- open();try{each(draw);}finally{shut();}state=0;stat.ms=Date.now()-t0;if(H.quiet)H.quiet=false;else show(false);return false;};
+ if(state===3){wait=wait.filter(e=>!(e.done=raw.getProgramParameter(e.p,0x91B1)));/* the driver compiles on its own threads: meanwhile build every model this battle can call up, which used to freeze the fight at each first appearance */const dtw=Date.now()-t0,end=Date.now()+(H.quiet?1:42),job=(n,f)=>{/* on the loading screen a frame is worth a good 40 ms of work, not one small job */const a=Date.now();let more=false;do more=f();while(more&&Date.now()<end);stat.t[n]=(stat.t[n]||0)+Date.now()-a;return more;};
+  if(H.idleWork&&dtw<14000&&job('models',H.idleWork))return true;if(H.nearBusy&&dtw<16000&&job('near',()=>H.nearBuild())){return true;}if(wait.length&&dtw<15000){stat.t.shaders=dtw;return true;}if(H.nearBusy&&dtw<16000&&H.nearBusy()){stat.t.busy=dtw;return true;}if(H.vmPrep&&dtw<18000&&job('hands',()=>H.vmPrep(H.era)))return true;wait=[];state=4;return true;}
+ stat.t.draw0=Date.now()-t0;open();try{each(draw);}finally{shut();}state=0;stat.ms=Date.now()-t0;stat.t.all=stat.ms;if(H.quiet)H.quiet=false;else show(false);return false;};
 })();
