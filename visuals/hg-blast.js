@@ -7,6 +7,7 @@
 const soil=()=>{const p=K.pal();return/beach|dune|sand|desert|gold|salt|pale|wheat|summer/.test(p)?[0x5d4a30,0x8d7450,0xc7ad7c]:/frost|snow/.test(p)?[0x352d25,0x6b6156,0xd5d9dc]:/marsh|swamp/.test(p)?[0x231d16,0x40362a,0x7a6c54]:[0x2b221a,0x4c3d2b,0x937d5b];};
 /** earth thrown by one burst. r is the reach of the blast in metres; o: hot (fuel or a big charge), arm (it struck steel or stone), ux/uz (which way the shell was going) */
 function he(x,z,r,o){o=o||{};const y=K.curH(x,z)+(o.arm?1.2:0),t=o.t===undefined?K.clock:o.t,lo=K.busy(),q=lo?.34:K.coarse?.5:1,N=a=>max(1,Math.round(a*q)),S=soil(),nc=h=>new T3.Color(K.nc(h)),s=min(r,6),rt=Math.sqrt(s),ux=(o.ux||0),uz=(o.uz||0),wx=.75,wz=.35,arm=o.arm,hot=o.hot,near=K.camera.position,cd=Math.hypot(near.x-x,near.z-z);
+ if(H.shockAt&&!K.coarse&&cd<70)H.shockAt(x,y+s*.3,z,min(2.6,s*.42));
  /* light */K.flash(x,y+s*.22,z,s*3.1,.055,0xffeccb,t);K.flash(x,y+s*.18,z,s*(hot?2.0:1.35),hot?.15:.085,0xff9238,t);K.light(x,y+s*.6,z,0xffa650,s*2.0,hot?.42:.22);
  if(hot||arm)for(let i=0;i<N(hot?13:4);i++){const f=i/13,a=R()*PI2,d=s*(hot?.15:.14)*R(),z0=s*(hot?.15+R()*.13+.07*f:.16+R()*.10),up=s*(hot?.18+f*.85:.25),dl=.13+R()*(hot?.13+.20*f:.12);P(3,0xffffff,dl,t+i*.007,5.5,(T,p,b,m)=>{const e=1-exp(-9*T);b.position.set(x+Math.sin(a)*d*(1+e),y+.2+up*e,z+Math.cos(a)*d*(1+e));b.scale.setScalar(z0*(.55+1.5*e));m.opacity=min(1,p*16)*(1-p*p*p);});}
  K.sparks(x,y+.3,z,N(arm?34:hot?20:9),rt*(arm?9:7),0xffba62,arm?.85:.5,ux*.3,uz*.3,1.6,t,1.5);
@@ -29,3 +30,9 @@ function screen(x,z,r,dur,t0){const nc=h=>new T3.Color(K.nc(h)),pots=[];for(let 
  for(let i=0;i<n;i++){const p0=pots[i%5],first=i<head,tb=t0+(first?R()*1.1:.8+(dur-3.5)*(i-head)/(n-head)),life=min(max(2.5,t0+dur-tb+.6),5.5+R()*3),a=R()*PI2,sp=r*(.30+R()*.50),up=.6+R()*1.9,w=1.9+R()*1.2,op=.66+R()*.24,c0=nc(i%4?0xf4f1e8:0xdcd8cd),y0=K.curH(p0[0],p0[1]);
   P(0,c0,life,tb,1,(T,p,b,m)=>{const e=1-exp(-(first?1.9:.9)*T),X=p0[0]+Math.sin(a)*sp*e+T*.32,Z=p0[1]+Math.cos(a)*sp*e+T*.14;b.position.set(X,max(K.curH(X,Z),y0-.6)+.5+up*e+T*.10,Z);b.scale.setScalar(w*(.35+1.35*e+T*.13));m.opacity=op*min(1,T*2.6)*(p<.6?1:1-(p-.6)/.4);});}}
 return{he,gren,screen};};})();
+(()=>{'use strict';const H=window.HGV;if(!H||!H.on)return;const cl=(v,a,b)=>v<a?a:v>b?b:v;
+/* ---------- the wave in the air ----------
+   seen from close by, the pressure front bends the light for a tenth of a second. The last picture pass reads H.wave: centre on the screen, radius, strength */
+const W=[];H.wave=[0,0,0,0];H.shockAt=(x,y,z,s)=>{W.push({x,y,z,s,t:0});if(W.length>3)W.shift();};
+H.waveTick=(dt,cam)=>{const w=H.wave;w[3]=0;let v=null;for(let i=W.length-1;i>=0;i--){const q=W[i];q.t+=dt;if(q.t>.34){W.splice(i,1);continue;}const T=window.THREE;v=v||new T.Vector3();v.set(q.x,q.y,q.z);const d=v.distanceTo(cam.position);if(d>70)continue;v.project(cam);if(v.z>1||Math.abs(v.x)>1.6||Math.abs(v.y)>1.6)continue;const k=q.t/.34,a=q.s*Math.pow(1-k,1.6)*cl(1.35-d/52,0,1)*.013;if(a>w[3]){w[0]=v.x*.5+.5;w[1]=v.y*.5+.5;w[2]=(1+q.t*46)*Math.sqrt(q.s)*.5/(d*Math.tan(cam.fov*Math.PI/360));w[3]=a;}}};
+})();
