@@ -26,7 +26,7 @@ function burst(u,e,q){const v=vis.get(u.id),dx=e.x-u.x,dz=e.z-u.z,L=hy(dx,dz)||1
  for(let i=0;i<n;i++){const t0=K.clock+i*.082+R()*.012,f=i/n,w=w0+(w1-w0)*f,long=R()<.42,rg=long?1.35+R()*1.1:.90+R()*.16,x=u.x+ux*L*rg-uz*w,z=u.z+uz*L*rg+ux*w,gy=K.curH(x,z);if(i%(K.coarse?3:2)===0)K.tracer(X,Y,Z,x,long?gy+.9+R()*2.6:gy+.15+R()*.9,z,.085,t0);
   if(!long&&R()<.62)K.hit(x+(R()-.5)*.8,z+(R()-.5)*.8,t0+L/95);else if(long&&R()<.16)K.tracer(x,gy+.5,z,x+ux*22+(R()-.5)*18,gy+9+R()*12,z+uz*22+(R()-.5)*18,.05,t0+L*rg/95);
   if(i%2===0)K.flash(X,Y,Z,1.15+R()*.7,.045,0xffc070,t0);}
- if(hy(X-far.x,Z-far.z)<46)K.light(X,Y+.2,Z,0xffb060,.9,.12);K.cue('mg',u.x,u.z);
+ if(hy(X-far.x,Z-far.z)<46)K.light(X,Y+.2,Z,0xffb060,.9,.12);K.guns(u.x,u.z,n,.082,u.type==='bunker'||u.type==='tank');if(R()<.45)K.cue('mg',u.x,u.z);
  if(P){/* rounds that pass close to his head are heard, and felt */const s=cl(((P.x-u.x)*ux+(P.z-u.z)*uz)/L,0,2.2),d=hy(u.x+dx*s-P.x,u.z+dz*s-P.z);if(u.side==='E'&&(d<3.4||pl)){K.front.whiz();near=Math.min(1,near+.30);if(K.front.supp)K.front.supp(.22+.2*(d<1.5?1:0));}}}
 function tick(dt){if(!(dt>0))return;t+=dt;const on=ON(),halt=K.halt,b=K.battle;if(emb&&emb.visible&&!on)emb.visible=false;if(b&&K.screen==='game'&&K.ERA==='ww'&&lvl!==b.L&&H.ready)open(b.L);if(!on){if(b&&K.screen==='game'&&!halt)for(const q of fires)flick(q,dt);return;}if(halt)return;const C=eye(),P=K.front&&K.front.state;
  let f=0,foot=[];for(const u of b.units){if(!u.alive||u.type==='mine')continue;if(u.firing)f++;if(FOOT[u.type]&&(u.firing||b.t-(u.hurtT||-9)<3))foot.push(u);}
