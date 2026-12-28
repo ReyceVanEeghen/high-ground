@@ -1,4 +1,12 @@
 {
+ "git": {
+  "deploymentEnabled": {
+   "claude/lane3-perf": false,
+   "claude/lane2-anim": false,
+   "claude/aaa-visuals": false,
+   "claude/scifi": false
+  }
+ },
  "headers": [
   {
    "source": "/(.*)",

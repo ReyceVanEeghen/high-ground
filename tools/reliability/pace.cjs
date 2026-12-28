@@ -10,4 +10,5 @@ r=await page.evaluate(()=>1)&&await run(4,40,40,{});ok('it does not start below 
 await page.reload();await page.evaluate(()=>{window.__noDraw=true;});await page.waitForFunction(()=>HGV.ready,null,{polling:200,timeout:120000});r=await run(4,40,40,{keep:1});ok('the next visit starts near there',r.from<.88&&r.slowSecs<first,r);
 r=await run(3,9,90,{go:1,battle:1});ok('and climbs back in the next battle when the machine is free again',r.to>=.87,r);
 r=await run(45,1,60,{wipe:1});ok('when the picture is not what is slow, it stops trying and gives detail back',r.changes<=8&&r.to>=.6,r);
+r=await page.evaluate(()=>{localStorage.removeItem('hg.auto');HGV.lockQ=0;HGV.setQ(0);HGV.qReset();const s0=HGV.scale;let ch=0,l=s0;for(let i=0;i<3000;i++){const bad=i%14===0;HGV.js=bad?34:7;HGV.tune(bad?50:16.7);if(HGV.scale!==l){l=HGV.scale;ch++;}}HGV.js=0;return{from:+s0.toFixed(2),to:+HGV.scale.toFixed(2),changes:ch};});ok('hitches of our own making do not cost sharpness',r.changes===0,r);
 await H.close();console.log(bad?bad+' FAILED':'all pass');process.exit(bad?1:0);})();
