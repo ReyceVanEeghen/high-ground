@@ -3523,7 +3523,7 @@ function boom(x,z,r,t,src){if(FR&&FR.blast)FR.blast(x,z,src==='gren'?r*.8:r);if(
 }
 /* a grenade is a crack and a spray of earth, not a shell burst */
 function grenBoom(x,z,r,t){BLAST.gren(x,z,Math.max(1.6,r*.8),t);if(LAY)LAY.boom(x,z,Math.max(1.6,r*.8)*.9);if(HGV.on)HGV.mark(x,z,Math.random()*6,r*.42,r*.42,.8,.5);if(!reduced)shake=Math.max(shake,.12);snd('grenade',x,z);}
-function ringFx(x,z,r,color,t0,dur,pulse){if(HGV.on&&color===0xd9cfae)return;const mm=new THREE.MeshBasicMaterial({color,transparent:true,depthTest:false}),m=new THREE.Mesh(new THREE.RingGeometry(r*.93,r,44),mm);
+function ringFx(x,z,r,color,t0,dur,pulse){if(HGV.on&&color===0xd9cfae)return;const mm=new THREE.MeshBasicMaterial({color,transparent:true,depthTest:false}),m=new THREE.Mesh(new THREE.RingGeometry(HGV.on?Math.max(r*.9,r-.13):r*.93,r,HGV.on?72:44),mm);
   m.rotation.x=-Math.PI/2;m.renderOrder=15;m.position.set(x,curH(x,z)+.5,z);addFx(m,t0,dur,(p)=>{mm.opacity=pulse?.55+.35*Math.sin(p*46):.9*(1-p);},mm);}
 function exhaust(x,y,z,hard){const m=new THREE.MeshLambertMaterial({color:hard?0x3d3a38:0x6a6663,transparent:true,depthWrite:false}),b=new THREE.Mesh(G.ico,m),dx=(Math.random()-.5)*.7,dz=(Math.random()-.5)*.7,r0=Math.random()*6;
   addFx(b,clock,hard?.8:1.1,(p,o)=>{o.position.set(x+dx*p,y+p*(hard?1.5:1.1),z+dz*p);o.scale.setScalar((hard?.16:.1)+p*(hard?.5:.3));o.rotation.y=r0+p*3;m.opacity=(hard?.6:.4)*(1-p);},m);}
