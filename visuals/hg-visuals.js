@@ -395,8 +395,7 @@ dk=max(vColor.r,vColor.g);
 #endif
 if(hgSnow>.5&&abs(lay-HESSN.)>.5&&dk>.02){float up=dot(N,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);if(up>.2){float e=kn3(vKP*1.15)*.60+kn3(vKP*4.3)*.28+kn3(vKP*17.)*.12,c=smoothstep(.40,.56,up+(e-.5)*.55);
 if(c>.0){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.91)*(.90+.14*e),c);roughnessFactor=mix(roughnessFactor,.82,c);normal=normalize(mix(normal,N+(viewMatrix*vec4(kn3(vKP*2.6)-.5,0.,kn3(vKP*2.6+9.)-.5,0.)).xyz*.30,c*.9));}}}}`)
-  .replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse, opacity );
-').replace(/PLAS\./g,H.kitL.plaster+'.').replace(/STON\./g,H.kitL.stone+'.').replace(/PLASR/g,H.kitL.plaster).replace(/HESSN/g,H.kitL.hessian).replace(/PLANK/g,
+  .replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse, opacity );').replace(/PLAS\./g,H.kitL.plaster+'.').replace(/STON\./g,H.kitL.stone+'.').replace(/PLASR/g,H.kitL.plaster).replace(/HESSN/g,H.kitL.hessian).replace(/PLANK/g,
 H.kitL.planks).replace(/CLOTH/g,H.kitL.cloth).replace(/OUTF/g,H.kitL.outfit).replace(/PAINT/g,H.kitL.paint).replace(/CLOTH/g,H.kitL.cloth).replace(/LEATH/g,H.kitL.leather).replace(/HESS/g,H.kitL.hessian).replace(/OUTF/g,H.kitL.outfit);};
 /* everything made of wood, steel, stone or cloth, seen by a man standing next to it: grain, rolled and cast metal, chipped edges, rust that has run, dust that has settled */
 const kitN=s=>{kitF(s);s.uniforms.hgFine=fineU;s.fragmentShader=s.fragmentShader.replace('uniform float kG[24];','uniform float kG[24];uniform float hgFine;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
