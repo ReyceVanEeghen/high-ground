@@ -155,6 +155,8 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
   else if(c==='lstab'){F=thrust(get(c)[0],32);f=24;}
   if(!F){keep(c);continue;}
   if(FAST[c]&&can(F.length)){F=above(fine(F,2));f*=2;}extra+=F.length-k;put(c,F,f,m);}
+ /* on guard with the bayonet: low behind the point, left foot leading, weight shifting from one leg to the other */
+ if(C.stab&&can(32)){const G0=copy(get('stab')[0]),E0=feet(G0);move(G0,[0,-.045,.01]);turn(G0,1,X,.07,1);turn(G0,4,X,-.05,0);plant(G0,E0);const F=alive(G0,32,{k:2.1,seed:4.1,b:1.7});F.forEach((P,i)=>{const a=i/32*TAU,E=feet(P);move(P,[0,-.010*(1-cos(4*a)),.022*sin(2*a+.6)]);turn(P,2,Y,.045*sin(3*a+1),1);plant(P,E);});put('engd',F,9);}
  if(C.crun&&C.idle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
  /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];n+=SPARE;const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
  return{bones:nb,frames:n,clips,free,d:{ready:d.buffer}};};
