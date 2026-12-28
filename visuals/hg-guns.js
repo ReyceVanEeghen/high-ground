@@ -1,7 +1,7 @@
 /* High Ground, artillery. Every gun outside the Roman campaign: the model, the way it kicks, and the crew that serves it.
    Measured in metres, the muzzle towards +z. All our own work, built in code. */
 (()=>{'use strict';const H=window.HGV,T=THREE,PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t);},K1=1.22;
-const G={};let kit=null;const mat=()=>kit||(kit=H.kitMat({}));
+const G=H.store({});let kit=null;const mat=()=>kit||(kit=H.kitMat({}));
 /* 'cam' is paint with the armour finish: camouflage, chipped edges and mud */
 const geo=(k,f)=>G[k]||(G[k]=(()=>{if(!H.kitL.rk)Object.defineProperty(H.kitL,'rk',{value:H.kitL.paint+.45});if(!H.kitL.cam)Object.defineProperty(H.kitL,'cam',{value:H.kitL.paint+.15});const b=H.builder();f(b,H.rng(11));return b.geo();})());
 const mesh=(k,f)=>{const m=new T.Mesh(geo(k,f),mat());m.castShadow=m.receiveShadow=true;m.name=k;return m;};

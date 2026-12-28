@@ -1,7 +1,7 @@
 /* High Ground visual engine: everything that belongs to the samurai campaign and to no other. Castle turrets and keeps, pagodas, shrine gates, farmhouses,
    the camp curtain, bamboo fences, the bronze gun and the rocket rack, cherry, maple, pine and bamboo, and what drifts off them. Looks only. */
 (()=>{const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const PI=Math.PI,TAU=PI*2,GOLD=0xc99a3c,TILE=0x59626e,TILE2=0x4a525d,WALL=0xf6f0e2,TIM=0x4a3526,DK=0x2c2622,VER=0xc23a22,CREAM=0xe6dcc2;
-const mesh=b=>{const g=b.geo();g.userData.raw=1;return new T.Mesh(g);};const C={},geo=(k,f)=>C[k]||(C[k]=(()=>{const b=H.builder();f(b);return b.geo();})());
+const mesh=b=>{const g=b.geo();g.userData.raw=1;return new T.Mesh(g);};const C=H.store({}),geo=(k,f)=>C[k]||(C[k]=(()=>{const b=H.builder();f(b);return b.geo();})());
 /* a tiled hip roof with a sweep: hollow slopes, lifted corners, ridge caps and end tiles. W,D are the walls, ov how far the eaves reach past them, rl the length of the ridge */
 const roof=(b,W,D,y,h,ov,rl,o={})=>{const X=W/2+ov,Z=D/2+ov,R=rl/2,ox=o.x||0,oz=o.z||0,lift=o.lift===undefined?.34:o.lift,lay=o.lay||'tiles',col=o.col||TILE,nv=o.nv||4,nu=o.nu||6,cv=v=>Math.pow(v,o.sw||1.45);
  const P=(s,ax,u,v)=>{const k=1-v,e=Math.pow(Math.abs(u),3)*k*k*lift;if(ax)return[ox+u*(X*k+R*v),y+h*cv(v)+e,oz+s*Z*k];return[ox+s*(X*k+R*v),y+h*cv(v)+e,oz+u*Z*k];};
