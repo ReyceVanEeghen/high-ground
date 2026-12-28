@@ -814,7 +814,7 @@ class Battle{
   }
   addTrench(side,x1,z1,x2,z2){const dx=x2-x1,dz=z2-z1,l=HY(dx,dz)||1;let nx=-dz/l,nz=dx/l;const want=side==='P'?-1:1;if(nz*want<0||(Math.abs(nz)<.01&&nx*(x1+x2)<0)){nx=-nx;nz=-nz;}
     const t={id:this.nid++,side,x1,z1,x2,z2,nx,nz,len:l};this.trenches.push(t);return t;}
-  snapPt(side,x,z,skip){let bt=null,bd=4.2;for(const t of this.trenches){if(t.side!==side||t.wire||t.stk||t.soft)continue;const d=segD(x,z,t);if(d<bd){bd=d;bt=t;}}if(!bt)return null;
+  snapPt(side,x,z,skip){/* a bay of a fire trench holds one squad: the next goes to the nearest bay that is free */if(this.nets.length){let b=null,m=this.phase==='deploy'&&side==='P'&&this.role==='defense'?13:4.6;for(const t of this.trenches){if(!t.net||t.soft||t.side!==side)continue;const cx=(t.x1+t.x2)/2,cz=(t.z1+t.z2)/2,d=segD(x,z,t);if(d<m&&!this.units.some(u=>u!==skip&&u.alive&&u.side===side&&INF[u.type]&&HY((u.dest?u.dest.x:u.x)-cx,(u.dest?u.dest.z:u.z)-cz)<3.4)){m=d;b=[cx,cz];}}if(b)return{x:b[0],z:b[1]};if(this.trenches.every(t=>t.net||t.wire||t.stk))return null;}let bt=null,bd=4.2;for(const t of this.trenches){if(t.side!==side||t.wire||t.stk||t.soft)continue;const d=segD(x,z,t);if(d<bd){bd=d;bt=t;}}if(!bt)return null;
     const dx=bt.x2-bt.x1,dz=bt.z2-bt.z1,k0=clamp(((x-bt.x1)*dx+(z-bt.z1)*dz)/(bt.len*bt.len),0,1),st=5.2/bt.len;
     for(let i=0;i<14;i++){const k=k0+(i%2?1:-1)*Math.ceil(i/2)*st;if(k<.04||k>.96)continue;const px=bt.x1+dx*k,pz=bt.z1+dz*k;let ok=true;
       for(const u of this.units)if(u!==skip&&u.alive&&u.side===side&&u.type!=='mine'&&HY((u.dest?u.dest.x:u.x)-px,(u.dest?u.dest.z:u.z)-pz)<4.4){ok=false;break;}
