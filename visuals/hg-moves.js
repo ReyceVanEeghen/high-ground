@@ -114,6 +114,15 @@ const hold=(P,z,o={})=>{const W=P[22],G=v=>[W[0]*v[0]+W[1]*v[1]+W[2]*v[2],W[4]*v
  const K=[];K[9]=M;reach(P,7,8,9,ap(M,PV[9]),K,[.10,-.42,-.02]);if(o.elbow!==0){const Q=[];Q[13]=P[13].slice();reach(P,11,12,13,jt(P,13),Q,[-.10,-(o.elbow||.34),-.04]);}return P;};
 /** the right elbow comes down to his side, most of all as the clip begins and ends, where it has to meet the way he aims */
 const tuck=F=>F.map((P0,i)=>{const P=copy(P0),x=i/(F.length-1),e=v=>{v=cl(v,0,1);return v*v*(3-2*v);},w=.45+.55*Math.max(1-e(x/.26),e((x-.74)/.26)),S=jt(P,11),E=jt(P,12),A=jt(P,13),d=nrm(sub(A,S)),q=sub(E,S),o=nrm(add(q,d,-dot(q,d))),T=nrm([-.10,-.34,-.04]),Q=[];Q[13]=P[13].slice();reach(P,11,12,13,A,Q,[o[0]*(1-w)+T[0]*w,o[1]*(1-w)+T[1]*w,o[2]*(1-w)+T[2]*w]);return P;});
+/* ---------- lying still ----------
+   once he is down nothing of him stands in the air: a raised forearm or shin sinks to the ground, and the gun he had tips over until its muzzle rests there too. land: seconds until he hits the ground */
+const FALLS=/^(s?d(back|bell|spin|knee|head|face|side|run[abc]|kn[abc]|mt[abc])|die\d|rg\d)$/;
+const limp=(F,fps,land,sh)=>{/* the last moment is put right, and everything after he lands eases toward it */const n=F.length,Z=drained(F[n-1],sh),T=(n-1)/fps,a=Math.min(land-.12,T-.45),b=Math.max(a+.45,Math.min(T,land+.55));return F.map((P0,i)=>{const w=ss(a,b,i/fps);return w<.001?P0:w>.999?copy(Z):blend(P0,Z,w);});};
+const drained=(P0,sh)=>{const w=1,P=copy(P0),held=()=>len(sub([P[22][3],P[22][7],P[22][11]],jt(P,13)))<.20;
+ const sink=(j,e,from,lim,arm)=>{const K=jt(P,j),A=jt(P,e),d=sub(A,K),L=len(d),up=d[1];if(up<=lim)return;const S=jt(P,from);let h=[d[0],0,d[2]];const u=sub(K,S);if(Math.hypot(h[0],h[2])<L*.45)h=add(h,nrm([u[0],0,u[2]]),L*.5);const y=Math.max(.05-K[1],up+(lim-up)*w),q=cl(y,-L*.98,L*.98),r=Math.sqrt(L*L-q*q);h=nrm(h);const R=arc(d,[h[0]*r,q,h[2]*r]),gun=arm&&held();for(const b of SUB[j])P[b]=mulAt(R,P[b],K,K);if(gun)for(let b=22;b<P.length;b++)if(!nil(P[b]))P[b]=mulAt(R,P[b],K,K);};
+ for(const[u,l,e,sd]of[[7,8,9,1],[11,12,13,0]]){if(sd&&sh)continue;sink(u,l,3,.05,!sd);sink(l,e,u,.05,!sd);}for(const[u,l,e]of LEG)sink(l,e,u,.06);
+ const W=P[22];if(W&&!nil(W)){const o=[W[3],W[7],W[11]],d=nrm([W[2],W[6],W[10]]),tg=cl(-(o[1]-.035)/.80,-.92,.2);if(d[1]>tg+.01){const y=d[1]+(tg-d[1])*w,c=jt(P,0);let h=[d[0],0,d[2]];if(Math.hypot(h[0],h[2])<.35)h=add(h,nrm([o[0]-c[0],0,o[2]-c[2]]),.5);h=nrm(h);const r=Math.sqrt(1-y*y),R=arc(d,[h[0]*r,y,h[2]*r]);for(let b=22;b<P.length;b++)if(!nil(P[b]))P[b]=mulAt(R,P[b],o,o);}}
+ return P;};
 /* ---------- which clip gets what ---------- */
 const STEP={walk:1.5,mpt:1.5,run:2.24,msh:1.32,swalk:1.32,jwalk:1.32,bwalk:1.32,kwalk:1.32,pwalk:1.32,srun:2.24,jrun:2.24,brun:2.24,krun:2.24,prun:2.24,crun:2.2};
 const DROP=new Set(['slash','skick','ish']);
@@ -139,6 +148,7 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
   else if(c==='bdraw'){F=get(c).map((P0,i,a)=>{const x=i/(a.length-1),P=copy(P0),E=feet(P),w=ss(.12,.62,x);move(P,[0,-.012*w,-.030*w]);turn(P,1,X,-.055*w,1);turn(P,2,X,-.030*w,1);plant(P,E);return P;});}
   else if(c==='bloose'){F=get(c).map((P0,i,a)=>{const t=i/fps,P=copy(P0),E=feet(P),w=1-ss(.05,.75,t),k=Math.exp(-t*9)*sin(t*26);move(P,[0,-.012*w,-.030*w+.018*k]);turn(P,1,X,-.085*w+.05*k,1);plant(P,E);return P;});}
   else if(c==='sca'||c==='scb'||c==='scc'||c==='getup'||c==='getupf'||c==='throw'||c==='jthrow'||c==='stab'||c==='stab2'){F=mend(get(c));if(c==='scb')F.pop();F=above(F);}
+  else if(FALLS.test(c)){m=C[c].slice(3);F=limp(get(c),fps,m[0]||k/fps*.55,c[0]==='s');}
   else if(c==='mount'){const P=get(c)[0];put('mount',ride(P,32,0),8);put('mwalk',ride(P,20,1),20);put('mtrot',ride(P,20,2),20);put('mgal',ride(P,20,3),20);put('mchg',ride(P,20,3,{gun:sabre}),20);extra+=60;continue;}
   else if(c==='lance'){const P=get(c)[0],U=upright(1);put('lance',ride(P,32,0,{gun:U}),8);put('lwalk',ride(P,20,1,{gun:U}),20);put('ltrot',ride(P,20,2,{gun:U,sit:1}),20);put('lgal',ride(P,20,3,{gun:level,sit:1}),20);put('lcouch',ride(P,24,0,{gun:level}),8);extra+=90;continue;}
   else if(c==='lstab'){F=thrust(get(c)[0],32);f=24;}
