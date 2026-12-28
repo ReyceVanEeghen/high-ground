@@ -1719,12 +1719,12 @@ const ANS={ww:{guns:['cav','acar'],nest:['arty','flame'],rifle:['tank','mortar']
 /* three commanders. They have the same men; they use them better */
 const SIMD={d:1},DIF=[{th:-.12,ans:0,call:1.9,aim:.2,ca:1.8,buy:1.7,inc:.75,hp:.92},{th:0,ans:1.2,call:1,aim:1,ca:1,help:1,inc:1},{th:.07,ans:1.9,call:.55,aim:1,ca:.75,help:1,buy:.85,inc:1.25}];
 const EXTRA={rifle:1,assault:1,para:1,cav:1,sapper:1,flame:1,tank:1,acar:1,rocket:1};
-const LEVELK={ww:[0.7,2.7,2.05,0.2,9,1.38,0.36,3.4,0.72,7,0.33,2.2,8.5,2.4,7],rome:[0.49,0.63,1.1,0.6,0.46,0.33,0.21,0.85,0.8,1.2,0.2,1.15,0.42,0.075,1.2],med:[0.6,1.7,0.25,0.75,0.52,0.2,0.95,0.43,1.05,1.7,0.31,0.34,0.23,0.36,1.5],nap:[0.13,1.16,1.6,0.2,0.51,0.25,0.5,0.17,0.54,0.38,0.06,0.25,0.06,0.22,0.42],jp:[0.38,1.1,1.6,0.41,0.72,0.55,0.18,0.55,0.55,0.75,0.4,0.5,0.33,0.2,1.0]};
+const LEVELK={ww:[0.6,2.4,1.45,0.11,9,1.28,0.18,4.0,0.453,9,0.29,2.05,3.9,2.3,4.3],rome:[0.49,0.63,1.1,0.6,0.46,0.33,0.21,0.85,0.8,1.2,0.2,1.15,0.42,0.075,1.2],med:[0.6,1.7,0.25,0.75,0.52,0.2,0.95,0.43,1.05,1.7,0.31,0.34,0.23,0.36,1.5],nap:[0.13,1.16,1.6,0.2,0.51,0.25,0.5,0.17,0.54,0.38,0.06,0.25,0.06,0.22,0.42],jp:[0.38,1.1,1.6,0.41,0.72,0.55,0.18,0.55,0.55,0.75,0.4,0.5,0.33,0.2,1.0]};
 /* night alarms: a small garrison caught asleep, so less of everything */
 const SMALL={med:13,nap:13};
 const MONEY=(i,g)=>Math.round((300+42*i+(g?90:0))/10)*10,CAP=(i,g)=>12+Math.round(i*1.2)+(g?3:0);
 /* battles that stay easy however tough the enemy is get a tighter purse instead */
-const PURSE={rome:{14:1.06},ww:{5:1.32,10:1.42,13:1.12,14:1.08,15:1.16}};
+const PURSE={rome:{14:1.06},ww:{5:1.32,10:1.56,13:1.12,14:1.08,15:1.16}};
 function balance(e){for(const k in COST[e]||{})if(T[k])T[k].cost=COST[e][k];const K=LEVELK[e];if(!K)return;LEVELS.forEach((L,i)=>{const x=K[i]||1,d=x<1;if(L.s0===undefined)L.s0=L.supply;const sm=SMALL[e]===i+1;L.supply=sm?430:Math.round(MONEY(i,L.grand)*((PURSE[e]||{})[i+1]||1)/5)*5;L.cap=sm?16:CAP(i,L.grand);if(L.boss==='gustav'&&e==='ww'){L.supply+=150;L.cap+=5;}/* a squad is worth about the same in every battle: a harder one brings more of them, an easier one fewer */L.eh=Math.min(1.22,Math.max(.88,Math.pow(x,-.10)));L.ed=Math.min(1.10,Math.max(.90,Math.pow(x,-.05)));L.em=Math.min(3.1,Math.max(.5,Math.pow(x,-.42)));if(e==='ww'){L.eh=Math.min(1.05,L.eh);L.em=Math.min(1.15,L.em);L.supply=Math.round(L.supply*(1-.016*i)/5)*5;}});}
 function setEra(e){for(const k in T)if(T[k].fq){T[k].hp=T[k].fq[0];T[k].dps=T[k].fq[1];T[k].fq=null;}setEra1(e);balance(ERA_ID);}
 function setEra1(e){
