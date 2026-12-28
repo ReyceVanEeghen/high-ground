@@ -4,7 +4,7 @@
    Every piece moves by its own launch speed, drag and gravity. */
 (()=>{'use strict';window.HG_BLAST=K=>{const H=K.HGV,T3=window.THREE,R=Math.random,PI2=6.283,exp=Math.exp,sq=v=>v*v,min=Math.min,max=Math.max,rv=k=>(R()-.5)*k;
 /* one sprite that is moved by hand */const P=(kind,col,dur,t0,gain,up)=>{if(K.full())return;const m=H.pmat({color:col,opacity:0,rotation:R()*PI2,gain},kind),o=H.psp(m),sp=rv(.02);K.add(o,t0,dur,(p,q)=>{m.rotation+=sp;up(p*dur,p,q,m);},m);};
-const soil0=()=>{const p=K.pal();return/beach|dune|sand|desert|gold|salt|pale|wheat|summer/.test(p)?[0x5d4a30,0x8d7450,0xc7ad7c]:/frost|snow/.test(p)?[0x352d25,0x6b6156,0xd5d9dc]:/marsh|swamp/.test(p)?[0x231d16,0x40362a,0x7a6c54]:[0x2b221a,0x4c3d2b,0x937d5b];};
+const soil0=()=>{const p=K.pal();return/beach|dune|sand|desert|gold|salt|pale|wheat|summer/.test(p)?[0x6e5a3c,0x9d8259,0xd0b888]:/frost|snow/.test(p)?[0x352d25,0x6b6156,0xd5d9dc]:/canyon/.test(p)?[0x66402b,0x945f41,0xc99a72]:/ash/.test(p)?[0x201d1b,0x3d3732,0x77706a]:/marsh|swamp/.test(p)?[0x231d16,0x40362a,0x7a6c54]:[0x2b221a,0x4c3d2b,0x937d5b];};
 /* the earth that flies is the earth of this map: what lies under the surface is darker and damper than what lies on it */
 let sPal=null,sCol=null;const soil=()=>{const p=K.pal();if(p===sPal&&sCol)return sCol;sPal=p;if(!H.earth)return sCol=soil0();const m=(h,k,l=0)=>{const c=new T3.Color(h);return c.multiplyScalar(k).lerp(new T3.Color(0xe8dcc4),l).getHex();},[a,b,c]=H.earth(p);return sCol=/frost|snow/.test(p)?soil0():[m(a,.52),m(a,.95),m(c,1.02,.12)];};
 /** anything heavy that lands in water: a crown, a white column that stands and falls back as rain, and rings going out. pw: how much of it was powder */
