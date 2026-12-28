@@ -144,11 +144,34 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
   else if(c==='lstab'){F=thrust(get(c)[0],32);f=24;}
   if(!F){keep(c);continue;}
   if(FAST[c]&&can(F.length)){F=above(fine(F,2));f*=2;}extra+=F.length-k;put(c,F,f,m);}
+ if(C.crun&&C.idle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
  /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];n+=SPARE;const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
  return{bones:nb,frames:n,clips,free,d:{ready:d.buffer}};};
-const api={rework,PAR,PV,at,blend,jt,ap,stride,hf,th};
+/** up a wall or a ladder: opposite hand and foot hold while the body passes them, the other two reach on. V: how fast he rises, in his own metres a second, so nothing that holds slides */
+const scale=(P0,n,V)=>{const F=[],E0=feet(P0),duty=.56,lim=(a,hi)=>{a=((a%1)+1)%1;const run=V*duty;if(a<duty)return[hi-run*a/duty,0];const q=(a-duty)/(1-duty);return[hi-run+run*q*q*(3-2*q),sin(PI*q)];};
+ for(let i=0;i<n;i++){const a=i/n,P=copy(P0),s=sin(a*TAU);move(P,[s*.025,0,0]);turn(P,0,Z,s*.05,1);turn(P,1,X,.10,1);turn(P,2,Z,-s*.07,1);turn(P,4,X,-.34,0);turn(P,4,Y,-s*.08,0);
+  const f=nrm([.38,.92,-.04]),b=[0,.04,-1],y=nrm(add(b,f,-dot(b,f))),x=crs(y,f),c=jt(P,3),o=add(add(c,[.02,-.10,-.27]),f,-.18);P[22]=new Float64Array([x[0],y[0],f[0],o[0],x[1],y[1],f[1],o[1],x[2],y[2],f[2],o[2]]);
+  for(let k=0;k<2;k++){const sd=k?-1:1,[y1,l1]=lim(a+(k?.5:0),1.86);reach(P,k?11:7,k?12:8,k?13:9,[sd*.19,y1,.36-.10*l1],null,[sd*.35,-.30,-.10]);const[y2,l2]=lim(a+(k?0:.5),.62),A=ap(E0[k?20:16],PV[k?20:16]);reach(P,k?18:14,k?19:15,k?20:16,[sd*.13,y2+.09,.20-.13*l2],E0,[sd*.10,0,.45]);}
+  F.push(P);}return F;};
+/* ---------- hooves ----------
+   the same for a horse: a hoof that carries him stays where it was put down, and he passes over it. The joints were worked out from the way the bones move against each other.
+   s, k, a: shoulder or hip, knee or hock, fetlock; U, M, E: the bones above the knee, below it, and of the foot; c: the middle of the sole */
+const HL=[{U:[2,3,4],M:[5],E:[6,7],s:[.093,1.346,-.350],k:[.2,.527,-.729],a:[.2,.158,-.766],c:[.19,0,-.72]},{U:[8,9,10],M:[11],E:[12,13],s:[-.093,1.346,-.350],k:[-.2,.527,-.729],a:[-.2,.158,-.766],c:[-.19,0,-.72]},
+ {U:[19,20,21],M:[22],E:[23,24],s:[.107,1.451,.478],k:[.15,.519,.603],a:[.15,.221,.557],c:[.14,0,.63]},{U:[25,26,27],M:[28],E:[29,30],s:[-.107,1.451,.478],k:[-.15,.519,.603],a:[-.15,.221,.557],c:[-.14,0,.63]}];
+const hooves=(h,un)=>{const nb=h.bones,RW=nb*12,d=new Uint16Array(un(h.d)).slice();h.step={};
+ for(const c of['walk','trot','run']){const[s0,n,fps]=h.clips[c],F=[];for(let i=0;i<n;i++){const P=[];for(let b=0;b<nb;b++){const m=new Float64Array(12),o=(s0+i)*RW+b*12;for(let j=0;j<12;j++)m[j]=hf(d[o+j]);P.push(m);}F.push(P);}
+  const tol=c==='run'?.10:c==='trot'?.075:.055,W=HL.map(l=>{const e=l.E[1],T=F.map(P=>{const q=ap(P[e],[l.c[0],0,l.c[2]+.055]),r=ap(P[e],[l.c[0],0,l.c[2]-.055]);return[(q[0]+r[0])/2,Math.min(q[1],r[1]),(q[2]+r[2])/2];}),g=Math.min(...T.map(t=>t[1]));
+   /* he stands on it while it is low and on its way back */const on=T.map((t,i)=>t[1]-g<tol&&T[(i+n-1)%n][2]-T[(i+1)%n][2]>0);let a=0,m=0;for(let i=0;i<n;i++)if(on[i]&&!on[(i-1+n)%n]){let q=0;while(q<n&&on[(i+q)%n])q++;if(q>m){m=q;a=i;}}return{l,T,g,a,m,v:m>1?(T[a][2]-T[(a+m-1)%n][2])/(m-1):0};});
+  const vs=W.reduce((t,w)=>t+w.v*(w.m-1),0)/W.reduce((t,w)=>t+w.m-1,0),out=F.map(copy);h.step[c]=vs*n;
+  for(const{l,T,g,a,m}of W){if(m<2)continue;const off=Array(n),z0=T.map((_,q)=>q<m?T[(a+q)%n][2]+q*vs:0),mz=z0.slice(0,m).reduce((t,v)=>t+v,0)/m,mx=Array.from({length:m},(_,q)=>T[(a+q)%n][0]).reduce((t,v)=>t+v,0)/m;
+   for(let q=0;q<m;q++){const t=T[(a+q)%n];off[(a+q)%n]=[mx-t[0],g-t[1],mz-q*vs-t[2]];}const A0=off[(a+m-1)%n],A1=off[a],G=n-m+1;for(let q=1;q<G;q++){const k=ss(0,1,q/G),y=Math.abs(1-2*k);off[(a+m-1+q)%n]=[A0[0]+(A1[0]-A0[0])*k,(A0[1]*(1-k)+A1[1]*k)*y*y,A0[2]+(A1[2]-A0[2])*k];}
+   for(let i=0;i<n;i++){const P=out[i],S=ap(P[l.U[0]],l.s),K=ap(P[l.M[0]],l.k),A=ap(P[l.E[0]],l.a),p=len(sub(K,S)),r=len(sub(A,K));let to=add(A,off[i]),v=sub(to,S),D=len(v);const mxl=(p+r)*.999;if(D>mxl){to=add(S,v,mxl/D);v=sub(to,S);D=mxl;}v=nrm(v);let k=sub(K,S);k=nrm(add(k,v,-dot(k,v)));const x=(p*p-r*r+D*D)/(2*D),e=Math.sqrt(Math.max(0,p*p-x*x)),K2=add(add(S,v,x),k,e),R1=arc(sub(K,S),sub(K2,S)),R2=arc(sub(A,K),sub(to,K2)),I=[1,0,0,0,1,0,0,0,1];
+    for(const b of l.U)P[b]=mulAt(R1,P[b],S,S);for(const b of l.M)P[b]=mulAt(R2,P[b],K,K2);for(const b of l.E)P[b]=mulAt(I,P[b],A,to);}}
+  for(let i=0;i<n;i++)for(let b=0;b<nb;b++){const o=(s0+i)*RW+b*12;for(let j=0;j<12;j++)d[o+j]=th(out[i][b][j]);}}
+ h.d={ready:d.buffer};h.shod=1;};
+const api={rework,hooves,PAR,PV,at,blend,jt,ap,stride,hf,th};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else if(root.HGV&&root.HGV.on){const H=root.HGV,un0=H.un;H.un=b=>b&&b.ready?b.ready:un0(b);
  /** called with each pack before its table of bones is made */
- H.moves=(d,room)=>{if(!d||!d.anim||d.anim.done)return;try{const t=Date.now(),o=rework(d.anim,un0,room);Object.assign(d.anim,o,{done:1});H.movesMs=(H.movesMs||0)+Date.now()-t;}catch(e){d.anim.done=1;if(window.console)console.warn('moves: kept as packed',e);}};}
+ H.moves=(d,room)=>{if(!d||!d.anim||d.anim.done)return;if(d.hanim&&!d.hanim.shod)try{hooves(d.hanim,H.un);}catch(e){d.hanim.shod=1;d.hanim.step=null;}try{const t=Date.now(),o=rework(d.anim,un0,room);Object.assign(d.anim,o,{done:1});H.movesMs=(H.movesMs||0)+Date.now()-t;}catch(e){d.anim.done=1;if(window.console)console.warn('moves: kept as packed',e);}};}
 })(typeof window!=='undefined'?window:globalThis);
