@@ -1875,6 +1875,8 @@ const sun=new THREE.DirectionalLight(0xfff0d0,.92);sun.position.set(-55,90,40);s
 {const s=sun.shadow.camera;s.left=-95;s.right=95;s.top=80;s.bottom=-80;s.near=10;s.far=260;sun.shadow.bias=-.002;}
 scene.add(sun);
 const world=new THREE.Group(),unitsG=new THREE.Group(),fxG=new THREE.Group();scene.add(world,unitsG,fxG);
+/* puffs of smoke and earth are drawn all at once from their own list (hg-fx.js). In the scene the engine walked past every one of them, six hundred in a big fight, several times a frame */
+{const P=fxG.puffs=[],add=fxG.add,rem=fxG.remove;fxG.last=null;fxG.add=function(o){fxG.last=o;if(o&&o.hgP){P.push(o);return this;}return add.apply(this,arguments);};fxG.remove=function(o){if(o&&o.hgP){const i=P.indexOf(o);if(i>=0)P.splice(i,1);return this;}return rem.apply(this,arguments);};}
 
 const PAL0={sakura:'meadow',bamboo:'wood',momiji:'autumn',paddy:'marsh'},PAL={
  meadow:{sky:0x9fd8ff,low:0x5cae42,high:0xb7e277,rock:0x8f9a7a,tree:0x2f8f4e,kind:'round'},
@@ -3679,7 +3681,7 @@ function handleEvents0(){
         Pm('box',tc.main,.5,.16,7.5,.3,.1,0);Pm('cyl',0x2b2f36,.5,.1,.5,2.75,0,0,0,0,Math.PI/2);Pm('box',0x9fd8ff,.9,.4,.7,1.2,.5,0);}));
       const y=curH(e.x,e.z)+20,cut=e.down?(e.bombs?.62:.45):9;let smoke=0;if(dir<0)g.rotation.y=Math.PI;
       addFx(g,e.t0+off,e.dur,(p,o)=>{const fall=Math.max(0,p-cut);o.position.set(e.x-dir*100+dir*200*p,y-fall*fall*520,e.z);o.rotation.z=-fall*4*dir;
-        if(fall>0&&clock-smoke>.08){smoke=clock;puff(o.position.x,o.position.z,1.3,0x3a3632,.9);fxG.children[fxG.children.length-1].position.y=o.position.y;}});
+        if(fall>0&&clock-smoke>.08){smoke=clock;puff(o.position.x,o.position.z,1.3,0x3a3632,.9);fxG.last.position.y=o.position.y;}});
       if(e.down)aaEngage(e.side==='P'?'E':'P',e.x,e.z,26,g,e.t0+off+cut*e.dur+.12);
       if(e.down){const fx0=e.x-dir*100+dir*200*cut;for(let i=0;i<4;i++){const m1=new THREE.MeshBasicMaterial({color:0x2b2b2b,transparent:true}),b=new THREE.Mesh(G.ico,m1);
         b.position.set(fx0+(Math.random()-.5)*8,y+(Math.random()-.5)*4,e.z+(Math.random()-.5)*6);addFx(b,e.t0+off+cut*e.dur-.3+i*.12,.6,(p,o)=>{o.scale.setScalar(.6+p*1.6);m1.opacity=.8*(1-p);},m1);}
@@ -3701,7 +3703,7 @@ function handleEvents0(){
         else if(p<.62){z=e.z;y=y0+4+Math.sin(p*60)*.15;}
         else{const k=(p-.62)/.38;z=e.z+dir*75*k*k;y=y0+4+20*k;o.rotation.y=dir>0?0:Math.PI;}
         if(e.down&&p>.3){const f=p-.3;if(!flak){flak=true;snd('flak');for(let i=0;i<4;i++)puff(e.x+(Math.random()-.5)*6,z+(Math.random()-.5)*6,1.4,0x2b2b2b,.7);}
-          z=e.z+dir*75*.16;y=Math.max(y0+.6,y0+18-f*f*260);o.rotation.z=f*5;o.rotation.y+=f*14;if(clock-smoke>.09){smoke=clock;puff(e.x,z,1.3,0x3a3632,.9);fxG.children[fxG.children.length-1].position.y=y;}
+          z=e.z+dir*75*.16;y=Math.max(y0+.6,y0+18-f*f*260);o.rotation.z=f*5;o.rotation.y+=f*14;if(clock-smoke>.09){smoke=clock;puff(e.x,z,1.3,0x3a3632,.9);fxG.last.position.y=y;}
           if(y<=y0+.7&&!o.userData.hit){o.userData.hit=1;boom(e.x,z,4,clock);}}
         o.position.set(e.x,y,z);});
       snd('plane');}
