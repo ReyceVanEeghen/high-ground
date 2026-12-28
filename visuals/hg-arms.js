@@ -19,5 +19,6 @@ const MAKE={
  flame(b){MAKE.smg(b);rod(b,ST2,.012,.012,.44,.62,0,.03,14);rod(b,BR,.020,.024,.60,.66,0,.03,14);}};
 /** the ready-made mesh for one weapon, and where the soldier's own weapon is right now */
 H.arm=k=>{if(!MAKE[k])return null;if(!ME[k]){const b=H.builder();MAKE[k](b);const g=GEO[k]=b.geo();g.computeBoundingSphere();mat=mat||H.kitMat({roughness:1});const m=ME[k]=new T.Mesh(g,mat);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;m.matrixAutoUpdate=false;m.visible=false;m.userData.keep=1;H.x.scene.add(m);}return ME[k];};
+H.armMake=MAKE;H.armGroup=k=>H.arm(k);
 H.armsOff=()=>{for(const k in ME)ME[k].visible=false;};
 })();
