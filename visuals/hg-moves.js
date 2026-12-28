@@ -149,7 +149,7 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
   else if(c==='bdraw'){F=get(c).map((P0,i,a)=>{const x=i/(a.length-1),P=copy(P0),E=feet(P),w=ss(.12,.62,x);move(P,[0,-.012*w,-.030*w]);turn(P,1,X,-.055*w,1);turn(P,2,X,-.030*w,1);plant(P,E);return P;});}
   else if(c==='bloose'){F=get(c).map((P0,i,a)=>{const t=i/fps,P=copy(P0),E=feet(P),w=1-ss(.05,.75,t),k=Math.exp(-t*9)*sin(t*26);move(P,[0,-.012*w,-.030*w+.018*k]);turn(P,1,X,-.085*w+.05*k,1);plant(P,E);return P;});}
   else if(c==='sca'||c==='scb'||c==='scc'||c==='getup'||c==='getupf'||c==='throw'||c==='jthrow'||c==='stab'||c==='stab2'){F=mend(get(c));if(c==='scb')F.pop();F=above(F);}
-  else if(FALLS.test(c)){m=C[c].slice(3);F=limp(get(c),fps,m[0]||k/fps*.55,c[0]==='s');}
+  else if(FALLS.test(c)){m=C[c].slice(3);F=limp(get(c),fps,m[0]||k/fps*.55,!!C.sdback);}
   else if(c==='mount'){const P=get(c)[0];put('mount',ride(P,32,0),8);put('mwalk',ride(P,20,1),20);put('mtrot',ride(P,20,2),20);put('mgal',ride(P,20,3),20);put('mchg',ride(P,20,3,{gun:sabre}),20);extra+=60;continue;}
   else if(c==='lance'){const P=get(c)[0],U=upright(1);put('lance',ride(P,32,0,{gun:U}),8);put('lwalk',ride(P,20,1,{gun:U}),20);put('ltrot',ride(P,20,2,{gun:U,sit:1}),20);put('lgal',ride(P,20,3,{gun:level,sit:1}),20);put('lcouch',ride(P,24,0,{gun:level}),8);extra+=90;continue;}
   else if(c==='lstab'){F=thrust(get(c)[0],32);f=24;}
