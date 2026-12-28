@@ -108,7 +108,7 @@ const S=512;async function decode(){const A=H.art,J=[];
  for(const k in A.land.tree){const t=A.land.tree[k];J.push(img(t.img).then(i=>{tex.tree[k]={map:texI(i,true),l0:geo(t.l0),l1:geo(t.l1),h:t.h};t.img=null;}));}
  J.push(img(A.land.grass).then(i=>{tex.grass=texI(i,true);}));const ka=[],kn=[];A.kit.layers.forEach((l,i)=>J.push(Promise.all([img(l.a),img(l.n)]).then(r=>{ka[i]=px(r[0],S);kn[i]=px(r[1],S);l.a=l.n=null;})));
  const ui={};for(const k in A.units.img)J.push(img(A.units.img[k]).then(i=>{ui[k]=i;}));await Promise.all(J);
- tex.kitA=arr(ka,S);tex.kitN=arr(kn,S);H.kitL={};A.kit.layers.forEach((l,i)=>H.kitL[l.k]=i);tex.unit=ui;tex.prop={};for(const k in A.kit.props)if(k[0]!=='_'){const g=geo(A.kit.props[k]),n=g.attributes.position.count;g.setAttribute('aL',new T.BufferAttribute(new Float32Array(n).fill(A.kit.props[k].L),1));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(n*3).fill(255),3,true));tex.prop[k]=g;}
+ tex.kitA=arr(ka,S);tex.kitN=arr(kn,S);for(const t of[tex.kitA,tex.kitN])t.onUpdate=()=>{t.image.data=null;t.onUpdate=null;};/* the card has them: 48 MB we need not keep */H.kitL={};A.kit.layers.forEach((l,i)=>H.kitL[l.k]=i);tex.unit=ui;tex.prop={};for(const k in A.kit.props)if(k[0]!=='_'){const g=geo(A.kit.props[k]),n=g.attributes.position.count;g.setAttribute('aL',new T.BufferAttribute(new Float32Array(n).fill(A.kit.props[k].L),1));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(n*3).fill(255),3,true));tex.prop[k]=g;}
  if(H.initUnits)H.initUnits();}
 
 /* ---------- renderer side ---------- */
@@ -324,6 +324,21 @@ const IV=`attribute vec4 iA,iB;uniform vec4 hgWind;uniform float hgT;
 vec3 hgRot(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);}`;
 /* shapes made for one battlefield only: freed from the graphics card when the next one is built */
 const once=[];H.once=g=>{once.push(g);return g;};
+/* ---------- packed models ----------
+   A model straight from the sculpting tools keeps every corner once for each face that touches it, in the largest numbers there are. The finest ones together came to 640 MB, twice over on a computer whose
+   graphics chip shares its memory, and when a laptop runs out the picture stands still for half a second at random. Here equal corners are kept once and every number in the smallest form that holds it.
+   free: let go of our copy once the card has its own (only for a model nobody reads or throws away afterwards) */
+function drop(){this.array=null;}/* out here on purpose: made inside, it would hold on to everything the packing used */
+H.pack=(g,free)=>{const A=g.attributes,ks=Object.keys(A).filter(k=>!A[k].isInstancedBufferAttribute),n=A.position.count,X=g.index?g.index.array:null,m=X?X.length:n,F={};
+ const whole=(a,f)=>{for(let i=0;i<a.length;i+=1){const v=a[i]*f;if(Math.abs(v-Math.round(v))>.02)return false;}return true;};
+ for(const k of ks){const a=A[k],z=a.itemSize,s=a.array;if(!(s instanceof Float32Array)||k==='position'||k==='uv'||k==='aL'||z<3){F[k]=[s,z,!!a.normalized];continue;}const nm=k==='normal',ix=k==='sI';let lo=0,hi=0;for(let i=0;i<s.length;i++){if(s[i]<lo)lo=s[i];else if(s[i]>hi)hi=s[i];}
+  if(ix){if(lo<0||hi>255||!whole(s,1)){F[k]=[s,z,false];continue;}F[k]=[Uint8Array.from(s),z,false];continue;}if(nm?lo<-1.001||hi>1.001:lo<0||hi>1){F[k]=[s,z,false];continue;}
+  const small=!nm&&whole(s,255),q=nm?32767:small?255:65535,o=new(nm?Int16Array:small?Uint8Array:Uint16Array)(n*4);for(let i=0;i<n;i++){for(let c=0;c<z;c++)o[i*4+c]=Math.round(Math.max(nm?-1:0,Math.min(1,s[i*z+c]))*q);if(z===3&&!nm)o[i*4+3]=q;}F[k]=[o,4,true];}
+ /* the same corner is the same bits */const W=ks.map(k=>{const[a,z]=F[k],b=a.BYTES_PER_ELEMENT*z;return b%4===0&&a.byteOffset%4===0?[new Int32Array(a.buffer,a.byteOffset,a.length*a.BYTES_PER_ELEMENT/4|0),b/4]:null;});if(W.includes(null))return g;
+ let S=1;while(S<n*2)S*=2;const T0=new Int32Array(S).fill(-1),id=new Uint32Array(n),src=new Uint32Array(n);let u=0;for(let i=0;i<n;i++){let h=0;for(const[a,z]of W)for(let c=0,o=i*z;c<z;c++){h=Math.imul(h^a[o+c],0x9E3779B1);h^=h>>>15;}let p=h&(S-1);for(;;){const e=T0[p];if(e<0){T0[p]=u;src[u]=i;id[i]=u++;break;}const j=src[e];let same=true;for(let w=0;same&&w<W.length;w++){const a=W[w][0],z=W[w][1],x=i*z,y=j*z;for(let c=0;c<z;c++)if(a[x+c]!==a[y+c]){same=false;break;}}if(same){id[i]=e;break;}p=(p+1)&(S-1);}}
+ const r=new g.constructor(),I=new(u<65536?Uint16Array:Uint32Array)(m);for(let i=0;i<m;i++)I[i]=id[X?X[i]:i];for(const k of ks){const[a,z,nn]=F[k],o=new a.constructor(u*z);for(let i=0;i<u;i++)for(let c=0,s=src[i]*z,d=i*z;c<z;c++)o[d+c]=a[s+c];r.setAttribute(k,new T.BufferAttribute(o,z,nn));}r.setIndex(new T.BufferAttribute(I,1));
+ for(const k in g)if(!(k in r)||k==='userData'||k==='boundingSphere'||k==='boundingBox')if(k!=='attributes'&&k!=='index'&&k!=='uuid'&&k!=='id'&&g[k]!==null&&typeof g[k]!=='function')r[k]=g[k];
+ if(free){for(const k in r.attributes)r.attributes[k].onUpload(drop);r.index.onUpload(drop);}return r;};
 const inst=(g0,A,Bb,keep)=>{const g=H.once(new T.InstancedBufferGeometry());for(const k in g0.attributes)if(!keep||keep.includes(k))g.setAttribute(k,g0.attributes[k]);g.setIndex(g0.index);g.setAttribute('iA',new T.InstancedBufferAttribute(new Float32Array(A),4));g.setAttribute('iB',new T.InstancedBufferAttribute(new Float32Array(Bb),4));g.instanceCount=A.length/4;let a=1e9,b=-1e9,c=1e9,d=-1e9,e=0,f=0;for(let i=0;i<A.length;i+=4){a=Math.min(a,A[i]);b=Math.max(b,A[i]);c=Math.min(c,A[i+2]);d=Math.max(d,A[i+2]);e+=A[i+1];}e/=A.length/4;g.boundingSphere=new T.Sphere(new T.Vector3((a+b)/2,e+3,(c+d)/2),Math.hypot(b-a,d-c)/2+16);return g;};
 const TV=`vec3 p=position*iB.x;p=hgRot(p,iA.w);float sw=color.g;float ph=iA.x*.13+iA.z*.17;float g=.55+.45*sin(hgT*.9+ph);vec2 wd=hgWind.xy*(sin(hgT*1.5+ph)*.10+g*.10)*sw*sw*hgWind.z*iB.x*.6;p.xz+=wd;p+=vec3(sin(hgT*4.1+p.x*3.+ph),sin(hgT*3.3+p.z*3.),cos(hgT*3.7+p.y*2.))*.016*color.b*hgWind.z;vec3 transformed=p+iA.xyz;`;
 function treeMat(key){const t=tex.tree[key];if(t.mat)return t;const u=t.u={tl:{value:new T.Vector3(1,1,1)},sn:{value:0},lf:{value:new T.Vector4(...(t.leaf||[0,0,0,0]))}};
