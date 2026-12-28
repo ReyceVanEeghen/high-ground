@@ -20,7 +20,9 @@ else{if(dot(q,q)>1.)discard;float id=mod(floor(k.w*4.),4.);vec4 t=texture2D(at,(
  m.fog=true;me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=8;me.userData.lay=1;H.x.scene.add(me);}
 H.skyC={value:new T.Vector3(.5,.6,.7)};
 /** stand-ins for SpriteMaterial and Sprite: same fields the game already animates, no draw call of their own */
-H.pmat=(o,kind)=>({hgP:1,kind,color:new T.Color(o.color===undefined?0xffffff:o.color),opacity:o.opacity===undefined?1:o.opacity,rotation:o.rotation||0,gain:o.gain||6,seed:Math.random(),dispose(){}});
+/** 2380: whatever is fired burns in its army's color. Set for the length of one event, and only what glows is changed */
+H.sfC=null;H.sfCol=s=>s==='P'?0x3fd0ff:H.sfFoe==='rebel'?0xff9a24:0xff3416;const hc=new T.Color(),hw=new T.Color();H.sfHue=c=>{if(H.sfC===null)return c;hc.set(c);const mx=Math.max(hc.r,hc.g,hc.b);if(mx<.01||hc.b>hc.r)return c;const w=Math.min(1,hc.b/hc.r);hw.setHex(H.sfC);return hw.lerp(hc.setRGB(1,1,1),w*w*.75).multiplyScalar(mx).getHex();};
+H.pmat=(o,kind)=>({hgP:1,kind:H.sfC!==null&&kind===3?1:kind,color:new T.Color(H.sfC!==null&&kind?kind===3?H.sfC:H.sfHue(o.color===undefined?0xffffff:o.color):o.color===undefined?0xffffff:o.color),opacity:o.opacity===undefined?1:o.opacity,rotation:o.rotation||0,gain:H.sfC!==null&&kind===3?1.6:o.gain||6,seed:Math.random(),dispose(){}});
 H.psp=m=>{const o=new T.Object3D();o.material=m;o.hgP=1;return o;};
 /** an old sphere-shaped puff or flash, redrawn as a particle: the game keeps animating its material, we read it back */
 H.fromMesh=(o,own)=>{const c=own.color,l=c.r*.3+c.g*.59+c.b*.11,sat=Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b),smoke=own.isMeshLambertMaterial||l<.12||sat<.12,pale=smoke&&l>.8?new T.Color(H.night?0x5d5a52:0xcfc3a8):null,p=H.psp({hgP:1,kind:smoke?0:1,get color(){return pale||own.color;},get opacity(){return own.opacity;},rotation:Math.random()*6.28,seed:Math.random(),gain:3.2,dispose(){}});p.position.copy(o.position);p.scale.copy(o.scale);p.k=smoke?2.1:3;return p;};
