@@ -9,7 +9,7 @@ function hiss(t,type,f0,f1,q,g,a,d){const c=get.actx,n=c.createBufferSource(),f=
 function push(t,f0,f1,g,d){const c=get.actx,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0002,t+d);o.connect(v);v.connect(get.bus);o.start(t);o.stop(t+d+.02);live++;o.onended=()=>{live--;v.disconnect();};}
 /** a dull working noise: a bolt, a magazine, a strap. Never a ring */
 const tick=(t,f,g,d)=>hiss(t,'bandpass',f*(.93+R()*.14),f*.7,1.6,g,.002,d||.035);
-const W={rifle:{c:.50,b:.42,p:.55,e:.10,bolt:1},smg:{c:.24,b:.24,p:.26,e:.035},mg:{c:.30,b:.30,p:.40,e:.045},scope:{c:.60,b:.46,p:.66,e:.15,bolt:1.35},musket:{c:.34,b:.62,p:.80,e:.14,lock:1},tube:{c:.20,b:.66,p:.7,e:.12},bolt:{c:.05,b:.16,p:.22,e:0}};
+const W={rifle:{c:.50,b:.42,p:.55,e:.10,bolt:1},smg:{c:.24,b:.24,p:.26,e:.035},mg:{c:.30,b:.30,p:.40,e:.045},shotgun:{c:.46,b:.74,p:.92,e:.17,bolt:.95},scope:{c:.60,b:.46,p:.66,e:.15,bolt:1.35},musket:{c:.34,b:.62,p:.80,e:.14,lock:1},tube:{c:.20,b:.66,p:.7,e:.12},bolt:{c:.05,b:.16,p:.22,e:0}};
 return{
  shot(k){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=.92+R()*.16;
   hiss(t,'highpass',2400*v,1500,.7,w.c,.0015,.045);hiss(t,'lowpass',1500*v,260,.8,w.b,.003,k==='musket'||k==='tube'?.20:.11);push(t,150*v,42,w.p,k==='smg'||k==='mg'?.07:.15);
@@ -21,7 +21,7 @@ return{
  /** it lands: weight first, then what it goes through. Turned aside is short and dry */
  land(k){const c=ok();if(!c)return;const t=c.currentTime;if(k==='turned'){hiss(t,'bandpass',1500,700,1.1,.30,.001,.06);push(t,190,80,.30,.08);return;}push(t,120,46,.62,.13);hiss(t,'lowpass',900,220,.9,.40,.002,.10);hiss(t+.018,'bandpass',1700,600,.8,.16,.006,.09);},
  /** hands on the weapon, spread over the whole reload */
- load(k,s){const c=ok();if(!c)return;const t=c.currentTime,P=k==='musket'?[[.06,700],[.20,520],[.34,900],[.42,600],[.52,900],[.60,600],[.80,1100],[.94,1600]]:k==='bow'?[[.15,600],[.45,420],[.70,380],[.92,1200]]:[[.05,1500],[.13,1000],[.34,520],[.58,760],[.64,1300],[.84,1500],[.91,1100]];for(const[a,f]of P)tick(t+a*s,f,(f<800?.62:.40)+R()*.08,f<800?.075:.045);},
+ load(k,s){const c=ok();if(!c)return;const t=c.currentTime,P=k==='musket'?[[.06,700],[.20,520],[.34,900],[.42,600],[.52,900],[.60,600],[.80,1100],[.94,1600]]:k==='shells'?Array.from({length:Math.max(1,Math.round((s-.35)/.52))},(_,i,n=Math.max(1,Math.round((s-.35)/.52)))=>[(i+.52)/n,i%2?560:640]):k==='bow'?[[.15,600],[.45,420],[.70,380],[.92,1200]]:[[.05,1500],[.13,1000],[.34,520],[.58,760],[.64,1300],[.84,1500],[.91,1100]];for(const[a,f]of P)tick(t+a*s,f,(f<800?.62:.40)+R()*.08,f<800?.075:.045);},
  draw(){const c=ok();if(!c)return;const t=c.currentTime;for(let i=0;i<6;i++)hiss(t+i*.11,'bandpass',380+i*45,430+i*50,5,.32+i*.05,.03,.07);},
  /** a round going past his ear */
  near(){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'highpass',3600,1900,.8,.17+R()*.07,.001,.028);hiss(t+.012,'bandpass',2600,900,3,.07,.01,.14);},
