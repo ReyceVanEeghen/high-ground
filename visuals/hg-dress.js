@@ -4,8 +4,8 @@
 const D=H.D;let P=null,mv=[],smokeM=null,birdM=null;H.dressFlags=[];
 const pick=(r,a)=>a[Math.floor(r()*a.length)%a.length];
 /* ---------- layout, decided before the ground is painted ---------- */
-const J=()=>H.japan;const DRY={dunes:1,canyon:1},KIND={paddy:'marsh',dunes:'desert',canyon:'desert',frost:'snow',ash:'ash',beach:'coast',marsh:'marsh'};
-H.plan=(Lv,X)=>{const r=H.rng(H.sid(Lv)*6151+{ww:1,rome:2,med:3,nap:4,jp:5}[X.era]*977+7),kind=X.era==='jp'&&(Lv.pal==='dunes'||Lv.pal==='canyon')?'farm':KIND[Lv.pal]||'farm',hz=X.HQZ,base=!!Lv.base;P={kind,r,era:X.era,base,sites:[],fields:[],pools:[],roads:[],paths:[],hz};
+const J=()=>H.japan;const DRY={dunes:1,canyon:1},KIND={sfdunes:'desert',sfcanyon:'desert',sfsalt:'desert',sffrost:'snow',sfash:'ash',sfbeach:'coast',sfmarsh:'marsh',paddy:'marsh',dunes:'desert',canyon:'desert',frost:'snow',ash:'ash',beach:'coast',marsh:'marsh'};
+H.plan=(Lv,X)=>{const r=H.rng(H.sid(Lv)*6151+{ww:1,rome:2,med:3,nap:4,jp:5,sf:6}[X.era]*977+7),kind=X.era==='jp'&&(Lv.pal==='dunes'||Lv.pal==='canyon')?'farm':KIND[Lv.pal]||'farm',hz=X.HQZ,base=!!Lv.base;P={kind,r,era:X.era,base,sites:[],fields:[],pools:[],roads:[],paths:[],hz};
  const w=Lv.water,main=(Lv.roads||[]).length;if(!main&&w===undefined){const k=(r()-.5)*16;P.roads.push([[0,-hz-40],[k*.4,-hz],[k,-10],[-k*.7,12],[0,hz],[2,hz+30]]);P.roads.push([[-90,-6+k],[-30,-2],[k*.8,2],[34,6],[92,-2]]);}
  else if(main){P.roads.push([[0,hz],[r()*8-4,hz+12],[r()*20-10,hz+40]]);P.roads.push([[0,-hz-8],[r()*12-6,-hz-24],[r()*30-15,-hz-60]]);}
  /* places: own side corners, far corners, the edges and beyond both camps. The fighting ground between the camps stays open */
@@ -25,10 +25,11 @@ H.plan=(Lv,X)=>{const r=H.rng(H.sid(Lv)*6151+{ww:1,rome:2,med:3,nap:4,jp:5}[X.er
    if(last)for(const[a,b]of q()<.5?[[1,0],[-1,0],[0,1],[0,-1]]:[[0,1],[0,-1],[-1,0],[1,0]]){const u=a*(last.w*2+.7),v=b*(last.d*2+.7),g={x:last.x+u*ca-v*sa,z:last.z+u*sa+v*ca,w:last.w,d:last.d,a:ax,c};if(free(g)){f=g;break;}}
    for(let t=0;t<60&&!f;t++){const a=q()*TAU,e=13+q()*15,g={x:s.x+Math.cos(a)*e,z:s.z+Math.sin(a)*e,w,d,a:ax,c};if(free(g))f=g;}
    if(f){f.pad=wetF;P.fields.push(f);last=f;}}}if(s.role==='oasis')P.pools.push({x:s.x,z:s.z,r:s.ring===1?4.2:5.4});}
+ if(X.era==='sf'){P.fields=[];P.pools=[];}
  if(P.field){P.fields=[];for(const s of[-1,1])for(let i=0;i<4;i++)for(let j=0;j<6;j++)P.fields.push({x:s*(11.6+i*13.2),z:-40.5+j*11.6,w:6.25,d:5.45,a:0,c:0,pad:true,tol:2.6});P.ax=0;}
  H.fields=P.fields;H.ax=P.ax;H.nearSite=(x,z,d)=>P.sites.some(s=>Math.hypot(s.x-x,s.z-z)<d);
  H.inField=(x,z,p=0)=>{for(const f of H.fields){const c=Math.cos(f.a),n=Math.sin(f.a),dx=x-f.x,dz=z-f.z,u=Math.abs(dx*c+dz*n)-f.w-p,v=Math.abs(dz*c-dx*n)-f.d-p;if(u<0&&v<0)return true;}return false;};
- if(kind==='desert'&&!base)for(const[x,z]of[[-24,14],[26,-9],[-21,-18]]){P.pools.push({x:x+(r()-.5)*8,z:z+(r()-.5)*6,r:0,g:5+r()*3});}
+ if(kind==='desert'&&!base&&X.era!=='sf')for(const[x,z]of[[-24,14],[26,-9],[-21,-18]]){P.pools.push({x:x+(r()-.5)*8,z:z+(r()-.5)*6,r:0,g:5+r()*3});}
  return P;};
 const seg=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);};
 /** paints lanes, plots and oases into the ground's control maps */
@@ -112,7 +113,8 @@ H.dress=(Lv,X)=>{if(!P)return;const r=P.r,era=X.era,k=P.kind,hz=P.hz;for(const q
  const chim=(p,ry,h,a=.5)=>{if(p)smoke.push([p[0]+Math.cos(ry)*1.6,H.height(p[0],p[1])+h,p[1]-Math.sin(ry)*1.6,r(),a]);};
  const fence=(x,z,w,d,a)=>{for(const[L,off,ra]of[[w,d,0],[w,-d,0],[d,w,PI/2],[d,-w,PI/2]])for(let u=-L+1.55;u<=L-1.4;u+=3.12){const lx=ra?off:u,lz=ra?u:off,x0=x+lx*Math.cos(a)-lz*Math.sin(a),z0=z+lx*Math.sin(a)+lz*Math.cos(a);if(r()<.14||!dry(x0,z0)||H.roadD(x0,z0)<2.6||H.inField(x0,z0,.8))continue;put(D.fence(),x0,z0,ra-a);}};
  const face=(x,z)=>{/* a village is built square to its lane, not scattered */const j=(r()-.5)*(jp?.06:.22);return Math.round(Math.atan2(-x*.5,-z*.2)/(PI/2))*(PI/2)-P.ax+j;};
- for(const s of P.sites){const{x,z}=s,ry=face(x,z);let p;
+ const sf=era==='sf',sfo=sf&&{place,put,r,ok,smoke,k,Lv};
+ for(const s of P.sites){const{x,z}=s,ry=face(x,z);let p;if(sf){H.sfSite(s,ry,sfo);continue;}
   if(s.role==='hamlet'){const n=s.ring===1?(jp?2:3):4,cs=Math.cos(ry),sn=Math.sin(ry);for(let i=0;i<n;i++){const u=(i%2?1:-1)*6.1,v=(i>1?1:-1)*5.9,q=ry+(i>1?PI:0)+(r()-.5)*.07;p=place(home(),x+u*cs+v*sn,z-u*sn+v*cs,q,3.4,1);if(p&&i%2===0&&k!=='desert')chim(p,q,era==='med'?8.4:jp?5.8:6.4);}place(well(),x,z,r()*6,1.2);if(k!=='snow')place(stall([0xd8402c,0x2f6fd0,0xe0a020][r()*3|0]),x+3,z+2.5,ry,1.6);place(cart(),x-3.5,z+3,r()*6,1.5);}
   else if(s.role==='farm'){p=place(home(),x,z,ry,3.6);chim(p,ry,era==='med'?8.4:jp?5.8:6.4);place(jp?J().kura():k==='desert'?mud(0):barn(),x+9,z-2,ry+PI/2,4.2);if(era==='ww'||era==='nap')place(silo(),x+14,z+2,0,2);for(let i=0;i<5;i++)place(jp?J().rice():r()<.5?hay():bale(),x-5+r()*12,z+4+r()*5,r()*6,1.3);const pa=(r()-.5)*.5,px=x-11,pz=z-5;fence(px,pz,5,4,pa);for(let i=0;i<7;i++){const u=px+(r()-.5)*7,v=pz+(r()-.5)*5;if(dry(u,v)&&!H.inField(u,v,1))put(i%3&&!jp?sheep():H.cowG?H.cowG(i):cow(),u,v,r()*TAU);}place(cart(),x-3,z+5,r()*6,1.5);}
   else if(jp&&s.role==='mill'){p=place(J().shrine(),x,z,ry,4.4,1.05,.86);if(p){const u=p[0]+Math.sin(ry)*8.2,v=p[1]+Math.cos(ry)*8.2;if(dry(u,v)&&H.roadD(u,v)>2){put(J().torii(),u,v,ry,1.05,-.1);for(const q of[-1,1])solid(J().lantern(),u+Math.cos(ry)*2.1*q,v-Math.sin(ry)*2.1*q,ry,1);}for(let i=0;i<4;i++){const a=5.4+1.9*(i>>1),q=i%2?1:-1,U=p[0]+Math.sin(ry)*a+Math.cos(ry)*1.7*q,V=p[1]+Math.cos(ry)*a-Math.sin(ry)*1.7*q;if(dry(U,V)){put(J().lantern(),U,V,ry,1.15,-.05);solid(J().lantern(),U,V,ry,1.15);}}}place(home(),x+10,z+3,ry+.6,3.5);}
@@ -124,12 +126,13 @@ H.dress=(Lv,X)=>{if(!P)return;const r=P.r,era=X.era,k=P.kind,hz=P.hz;for(const q
   else if(s.role==='quarry'){place(crane(),x,z,ry,3,1.1,.8);for(let i=0;i<9;i++)put(D.rock(i%6),x+(r()-.5)*13,z+(r()-.5)*10,r()*6,1+r()*1.3,-.4);for(let i=0;i<3;i++)place(cart(),x+(r()-.5)*12,z+5+r()*3,r()*6,1.5);place(home(),x+9,z+1,ry,3.5);smoke.push([x-4,H.height(x-4,z-3)+.4,z-3,r(),1.4]);}
   else if(s.role==='burnt'){for(let i=0;i<9;i++){const u=x+(r()-.5)*15,v=z+(r()-.5)*12;if(ok(u,v,.8))put(burnt(i%3),u,v,r()*6,.8+r()*.6,-.1);}if(r()<.6)smoke.push([x,H.height(x,z)+.3,z,r(),1.5]);if(r()<.5)place(wreck(),x+4,z+3,ry,3.4);}
   else if(s.role==='oasis'){for(let i=0;i<11;i++){const a=i/11*TAU+r()*.4,d=s.ring===1?4.6+r()*3.4:6+r()*4,u=x+Math.cos(a)*d,v=z+Math.sin(a)*d;if(H.roadD(u,v)>2)put(palm(i%3),u,v,r()*TAU,.8+r()*.45,-.15);}p=place(mud(r()<.5?1:0),x+(x>0?-10:10),z+2,ry,3.2);place(stall(0xd8402c),x+(x>0?-7:7),z+6,ry,1.6);}}
+ if(sf){H.sfScatter(Lv,X,sfo);H.sfSky(Lv,D.G());}
  /* extras that tie a place to its age */
  if(era==='rome'&&!DRY[Lv.pal]&&!snow)for(const s of P.sites)if(s.role!=='orchard')for(let i=0;i<4;i++){const u=s.x+(i-1.5)*3.2,v=s.z-7.4;if(ok(u,v,.85))put(cypress(),u,v,r()*6,.9+r()*.35,-.1);}
  if(era==='ww')for(const pa of P.roads.concat(Lv.roads||[]).slice(0,2)){for(let i=0;i<pa.length-1;i++){const[a,c]=[pa[i],pa[i+1]],L=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.floor(L/13);for(let j=0;j<n;j++){const t=(j+.5)/n,nx=-(c[1]-a[1])/L,nz=(c[0]-a[0])/L,u=a[0]+(c[0]-a[0])*t+nx*3.6,v=a[1]+(c[1]-a[1])*t+nz*3.6;if(dry(u,v)&&Math.abs(Math.abs(v)-hz)>9)put(pole(),u,v,Math.atan2(c[0]-a[0],c[1]-a[1]));}}}
- if(k==='desert')for(let i=0;i<26;i++){const x=(r()-.5)*150,z=(r()-.5)*130;if(Math.abs(x)<44&&Math.abs(z)<hz||!ok(x,z,.8))continue;put(palm(i%3),x,z,r()*TAU,.75+r()*.5,-.15);}
- if(k==='desert')for(const q of P.pools)if(!q.r)for(let i=0;i<3;i++){const a=r()*TAU;put(palm(i),q.x+Math.cos(a)*q.g*.5,q.z+Math.sin(a)*q.g*.5,r()*TAU,.65+r()*.3,-.15);}
- if(k==='desert')for(let i=0;i<14;i++){const sd=i%2?1:-1,x=sd*(66+r()*46),z=(r()-.5)*150;for(let j=0;j<3;j++)put(D.rock((i+j)%6),x+j*2.6,z+j*1.7,r()*6,(Lv.pal==='canyon'?[3.2,5+r()*5,3.2]:[2.6,1.6+r(),2.6]),-1);}
+ if(k==='desert'&&!sf)for(let i=0;i<26;i++){const x=(r()-.5)*150,z=(r()-.5)*130;if(Math.abs(x)<44&&Math.abs(z)<hz||!ok(x,z,.8))continue;put(palm(i%3),x,z,r()*TAU,.75+r()*.5,-.15);}
+ if(k==='desert'&&!sf)for(const q of P.pools)if(!q.r)for(let i=0;i<3;i++){const a=r()*TAU;put(palm(i),q.x+Math.cos(a)*q.g*.5,q.z+Math.sin(a)*q.g*.5,r()*TAU,.65+r()*.3,-.15);}
+ if(k==='desert'&&!sf)for(let i=0;i<14;i++){const sd=i%2?1:-1,x=sd*(66+r()*46),z=(r()-.5)*150;for(let j=0;j<3;j++)put(D.rock((i+j)%6),x+j*2.6,z+j*1.7,r()*6,(Lv.pal==='canyon'?[3.2,5+r()*5,3.2]:[2.6,1.6+r(),2.6]),-1);}
  if(H.seaZ==null&&(k==='coast'||Lv.water!==undefined)){const wl=Lv.water;let n=0;for(let i=0;i<260&&n<(k==='coast'?9:4);i++){const x=(r()-.5)*112,z=(r()-.5)*110,h=H.height(x,z);/* a boat is pulled up beside water, never left in a meadow */if(h>wl+.12&&h<wl+.75&&!H.inField(x,z,2)&&[0,1,2,3,4,5,6,7].some(i=>H.height(x+Math.cos(i*.785)*3,z+Math.sin(i*.785)*3)<wl-.12)&&H.roadD(x,z)>5&&Math.hypot(x,Math.abs(z)-hz)>8){put(boat(),x,z,r()*TAU,1.15,-.05,.04,.1);n++;}}}
  /* the fleet that brought you: ships standing off, and boats run up on the sand behind your line */
  if(H.seaZ!=null){const q=H.rng(H.sid(Lv)*53+7),wl=Lv.water,sea=(g,x,z,ry,s,dy)=>put(g,x,z,ry,s,wl-H.height(x,z)+dy),e=SHIP[era]?era:'ww',g=geo('ship'+e,SHIP[e]);let edge=x=>{for(let z=H.seaZ-16;z<H.seaZ+40;z+=.5)if(H.height(x,z)<wl-.15)return z;return null;};
@@ -139,12 +142,12 @@ H.dress=(Lv,X)=>{if(!P)return;const r=P.r,era=X.era,k=P.kind,hz=P.hz;for(const q
  if(jp){const at=Lv.name&&/Castle/.test(Lv.name)?(Lv.mode==='defense'?1:-1):0;const rd=(Lv.roads||[]).concat(P.roads)[0];if(rd&&!at&&Lv.water===undefined)for(const[x0,z0]of rd)if(Math.abs(z0)>hz+3&&Math.abs(z0)<hz+26&&Math.abs(x0)<30){put(J().torii(),x0,z0,0,1.25,-.1);break;}}
  if(H.siteDress)H.siteDress(Lv,X,P,put,f=>mv.push(f),smoke);
  /* command camps. Yours behind the flag, theirs filling the far side */
- const TX=tex=>tex;for(const side of['P','E']){const s=side==='P'?1:-1,z0=s*hz,E=side==='E',T0=era==='jp'?J().jtent(side):tentS(era,side);
+ const TX=tex=>tex;for(const side of['P','E']){const s=side==='P'?1:-1,z0=s*hz,E=side==='E',T0=era==='jp'?J().jtent(side):era==='sf'?H.sfTent(side):tentS(era,side);
   if(!P.base||E||true){const rows=E?3:2,cols=E?9:6;for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=(i-(cols-1)/2)*5.6+(j%2)*2.2+(r()-.5),z=z0+s*((P.base||E?9:15)+j*5.2)+(r()-.5);if(Math.abs(x)<2.4&&j===0||!dry(x,z)||H.roadD(x,z)<2.4||!flat(x,z,.82))continue;const ta=(s>0?-PI/2:PI/2)+(r()-.5)*.2;put(T0,x,z,ta,1.05);solid(T0,x,z,ta,1.05);P.used.push([x,z,2]);}
-   for(const x of[-6.2,6.2]){if(!P.base&&dry(x,z0-s*1)){put(brazier(),x,z0-s*1.2,0,1.15);solid(brazier(),x,z0-s*1.2,0,1.15,0);{const fy=H.height(x,z0-s*1.2)+1.88;D.G().add(H.flame(x,fy-.04,z0-s*1.2,1.15,1.55));H.coals(D.G(),x,fy+.02,z0-s*1.2);}smoke.push([x,H.height(x,z0)+2.2,z0-s*1.2,r(),.35]);}if(!P.base&&dry(x*1.25,z0+s*4)){put(era==='jp'?J().jrack():rack(era),x*1.25,z0+s*3.6,s>0?PI:0,1.05);solid(era==='jp'?J().jrack():rack(era),x*1.25,z0+s*3.6,s>0?PI:0,1.05);}}
+   for(const x of[-6.2,6.2]){if(!P.base&&dry(x,z0-s*1)){put(brazier(),x,z0-s*1.2,0,1.15);solid(brazier(),x,z0-s*1.2,0,1.15,0);{const fy=H.height(x,z0-s*1.2)+1.88;D.G().add(H.flame(x,fy-.04,z0-s*1.2,1.15,1.55));H.coals(D.G(),x,fy+.02,z0-s*1.2);}smoke.push([x,H.height(x,z0)+2.2,z0-s*1.2,r(),.35]);}if(!P.base&&dry(x*1.25,z0+s*4)){put(era==='jp'?J().jrack():era==='sf'?H.sfRack():rack(era),x*1.25,z0+s*3.6,s>0?PI:0,1.05);solid(era==='jp'?J().jrack():era==='sf'?H.sfRack():rack(era),x*1.25,z0+s*3.6,s>0?PI:0,1.05);}}
    const fl=E?[[-11,12],[11,13],[-21,17],[21,16],[-5,20],[6,21],[-30,12],[30,12]]:[[-8,7],[8,7],[-15,11],[15,11]];if(!P.base||E)for(const[x,d]of fl)if(dry(x,z0+s*d))H.dressFlags.push([x,H.height(x,z0+s*d),z0+s*d,s>0?PI:0,side,E?1.9:1.7]);
    if(E)for(let i=0;i<3;i++){const x=(i-1)*13+(r()-.5)*4,z=z0-13-r()*6;if(dry(x,z))smoke.push([x,H.height(x,z)+.4,z,r(),.75]);}}}
- for(const q in bag){const[g,l]=bag[q];const m=D.imesh(g,l);m.userData.dress=1;}
+ for(const q in bag){const[g,l]=bag[q];const m=D.imesh(g,l);m.userData.dress=1;}if(era==='sf')H.sfLit(bag,D.G());
  {for(const s of[-1,1]){const q=(P.base?1:s>0?.78:1.45)*3.1;H.solid(0,s*hz,0,-q,q,-q,q);}}
  pools();smokes(smoke);birds(Lv);H.dressInfo={sites:P.sites.length,smoke:smoke.length,flags:H.dressFlags.length,pieces:Object.values(bag).reduce((a,b)=>a+b[1].length,0)};};
 /* desert pools: a still blue-green disc in its green hollow */

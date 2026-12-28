@@ -290,7 +290,7 @@ const jgate=()=>geo('jgate',(b,r)=>{const W0=0xf4efe2,VR=0x4a3426,rf=(w,d,y,h,x,
  b.box('paint',W0,15,3.4,6.4,0,6.8,0,0,0,0,.24);b.box('planks',VR,15.3,.4,6.8,0,5.1,0,0,0,0,.4);b.box('planks',VR,15.2,.3,6.6,0,8.4,0,0,0,0,.4);for(const s of[-1,1])for(let i=0;i<6;i++){b.box('paint',0x14110f,1.3,1.2,.1,-6+i*2.4,6.9,s*3.22);for(let k=0;k<4;k++)b.box('planks',0xcfc4ac,.1,1.2,.16,-6.45+i*2.4+k*.3,6.9,s*3.24);b.box('planks',VR,.24,3.4,.14,-7.2+i*2.88,6.8,s*3.24);}rf(15,6.4,8.5,3.4,0,0,{shachi:1,nv:6,nu:10,lift:.8});});
 /* ---------- plugged into the layout ---------- */
 let M=[];
-H.sitePlan=(Lv,X,P)=>{M=[];if(P.base||!SITE[X.era])return;const f=SITE[X.era][Lv.name];if(!f)return;M=f(P);P.field=M.some(m=>m.field);
+H.sitePlan=(Lv,X,P)=>{M=[];if(H.SFSITE)SITE.sf=H.SFSITE;if(P.base||!SITE[X.era])return;const f=SITE[X.era][Lv.name];if(!f)return;M=f(P);P.field=M.some(m=>m.field);
  P.sites=P.sites.filter(s=>!M.some(m=>m.x!==undefined&&(m.wall?hyp(s.x-m.x,s.z-m.z)<m.wall[3]+4:m.wide?Math.abs(s.x-m.x)<m.wide+6&&Math.abs(s.z-m.z)<m.R+4:m.R&&hyp(s.x-m.x,s.z-m.z)<m.R+8)));};
 H.siteBase=f=>{for(const m of M)if(m.hill)m.y0=f(m.x,m.z);};
 H.siteY=(x,z,y,X)=>{for(const m of M){if(!m.hill||m.y0===undefined)continue;const o=Math.max(Math.abs(x)-X.FX,Math.abs(z)-X.FZ);if(o<=0)continue;const d=m.wide?hyp(Math.max(0,Math.abs(x-m.x)-m.wide),(z-m.z)*1.9)+m.hill[1]-14:hyp(x-m.x,z-m.z);if(d>m.hill[0])continue;const k=ss(m.hill[0],m.hill[1],d)*ss(0,7,o);y+=(m.y0+m.hill[2]-y)*k;}return y;};
