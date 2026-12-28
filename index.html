@@ -1097,9 +1097,9 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     if(this.inWood(e.x,e.z))m*=.75;if(e.type==='sniper'&&!melee&&HY(ax-e.x,az-e.z)>12)m*=.45;return m;
   }
   /** a tank shell lands: the squad it was aimed at takes the hit, whoever stands close takes part of it */
-  /* a blast is murderous where it lands and fades towards its edge instead of stopping dead there. Over the whole circle it hurts as much as before */
+  /* a blast is murderous where it lands and fades towards its edge instead of stopping dead there. Over the whole circle it hurts as much as before. High explosive only: a stone or a fire pot keeps the older, flatter rule */
   shellHit(p){const mt=CANM[p.by],bg=p.by==='stug',soft=p.side==='E'?bg?.4:.62:1;let arm=0;this.xpl=1;for(const u of this.units.slice()){if(!u.alive||u.side===p.side)continue;const d=Math.max(0,HY(u.x-p.x,u.z-p.z)-(u.id===p.to?1.2:0));if(d>=p.r)continue;if(u.type==='mine'){u.alive=false;this.ev.push({k:'boom',x:u.x,z:u.z,r:2});continue;}if(u.type==='pit'||u.hid&&!u.spot)continue;
-      let m=(mt[u.type]||.6)*(u.id===p.to?1:(bg?.85:.5)*(1.2-.9*d/p.r))*(VEH[u.type]||u.type==='bunker'||T[u.type].boss?1:this.cover(u,p.x,p.z,true));if(VEH[u.type]||u.type==='jagd'){if(u.id===p.to)arm=1;const jx=p.fx-u.x,jz=p.fz-u.z,q=(Math.sin(u.face)*jx+Math.cos(u.face)*jz)/(HY(jx,jz)||1);if(u.type==='jagd'){if(q>.3)m*=.25;else this.tag(u,'flank');}else if(q<-.1&&(u.type==='tank'||u.type==='stug')){m*=1.35;this.tag(u,'flank');}}else if(u.type==='bunker')arm=1;
+      let m=(mt[u.type]||.6)*(u.id===p.to?1:(bg?.85:.5)*(ERA_ID==='ww'?1.2-.9*d/p.r:1-.6*d/p.r))*(VEH[u.type]||u.type==='bunker'||T[u.type].boss?1:this.cover(u,p.x,p.z,true));if(VEH[u.type]||u.type==='jagd'){if(u.id===p.to)arm=1;const jx=p.fx-u.x,jz=p.fz-u.z,q=(Math.sin(u.face)*jx+Math.cos(u.face)*jz)/(HY(jx,jz)||1);if(u.type==='jagd'){if(q>.3)m*=.25;else this.tag(u,'flank');}else if(q<-.1&&(u.type==='tank'||u.type==='stug')){m*=1.35;this.tag(u,'flank');}}else if(u.type==='bunker')arm=1;
       /* the big gun stuns whoever it does not kill: crews lose their aim, men lose their nerve */if(bg){u.kb=this.t;if(VEH[u.type]&&!T[u.type].boss&&u.cnT!==undefined&&u.cnT<1e8)u.cnT=Math.max(u.cnT,this.t+2.4);}
       this.hurt(u,p.dmg*m*soft);if(MORT[u.type]&&u.alive)u.mor=Math.max(0,u.mor-(u.id===p.to?bg?24:9:bg?14:4)*soft);}
     this.xpl=0;this.ev.push({k:'boom',x:p.x,z:p.z,r:p.r,src:'cannon',arm,big:p.by==='stug'?1:0,fx:p.fx,fz:p.fz});}
@@ -1110,7 +1110,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     this.ev.push({k:'boom',x:p.x,z:p.z,r:p.r,src:p.src,fx:p.fx,fz:p.fz,arm:p.src==='shell'||p.src==='rkt'||p.src==='mort'?this.units.some(q=>q.alive&&HARD[q.type]&&HY(q.x-p.x,q.z-p.z)<2.6)?1:0:0});this.xpl=1;
     for(const u of this.units){if(!u.alive||u.side===p.side)continue;const d=HY(u.x-p.x,u.z-p.z);if(d>=p.r)continue;
       if(u.type==='mine'){u.alive=false;this.ev.push({k:'boom',x:u.x,z:u.z,r:2});continue;}if(u.hid&&!u.spot)continue;
-      this.hurt(u,p.dmg*(1.35-1.025*d/p.r)*((M[p.src]&&M[p.src][AK(u.type)])||1)*this.cover(u,p.x,p.z,true)*(u.type==='jagd'?.55:1)*(u.form==='square'?1.5:u.form==='column'?1.25:1)*(low&&!T[u.type].boss?.22:1));if(p.side==='P')this.shT=this.t;if(MORT[u.type]&&u.alive)u.mor=Math.max(0,u.mor-(low?1:5));}
+      this.hurt(u,p.dmg*(ERA_ID==='ww'?1.35-1.025*d/p.r:1-.5*d/p.r)*((M[p.src]&&M[p.src][AK(u.type)])||1)*this.cover(u,p.x,p.z,true)*(u.type==='jagd'?.55:1)*(u.form==='square'?1.5:u.form==='column'?1.25:1)*(low&&!T[u.type].boss?.22:1));if(p.side==='P')this.shT=this.t;if(MORT[u.type]&&u.alive)u.mor=Math.max(0,u.mor-(low?1:5));}
     this.xpl=0;}
   sail(u,gx,gz,dt,mult){const tp=T[u.type],dx=gx-u.x,dz=gz-u.z,d=HY(dx,dz);if(d<2.4){u.sv=(u.sv||0)*Math.max(0,1-2.5*dt);return .5;}
     const W=this.L.water,want=Math.atan2(dx,dz);let hd=u.face,df=Math.atan2(Math.sin(want-hd),Math.cos(want-hd));const look=4.5+(RAD[u.type]||2),
