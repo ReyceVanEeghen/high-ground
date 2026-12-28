@@ -3727,7 +3727,7 @@ function impulse(sec){const sr=actx.sampleRate,n=Math.floor(sr*sec),b=actx.creat
     for(const[tm,am]of[[.09,.55],[.17,.4],[.29,.3],[.46,.2]]){const i0=Math.floor(sr*(tm+c*.011));for(let j=0;j<220&&i0+j<n;j++)d[i0+j]+=(Math.random()*2-1)*am*(1-j/220);}}return b;}
 function mkBus(send){const g=actx.createGain();let v=1,pan=0,lp=20000;const mf=FR&&outB!==uiB?FR.muffle():0;
   if(sndP){const dx=sndP[0]-cs.tx,dz=sndP[1]-cs.tz,d=Math.hypot(dx,dz);v=clamp(1.2-d/(cs.dist*.9+25)*.7,.22,1.15)*clamp(Math.sqrt(60/cs.dist),.55,1.35);pan=clamp((dx*Math.cos(cs.yaw)-dz*Math.sin(cs.yaw))/(cs.dist*.7),-1,1)*.75;lp=clamp(20000*Math.pow(.5,(d+cs.dist*.6)/42),1500,20000);}if(mf){lp=Math.min(lp,mf);v*=.8;}
-  g.gain.value=v;const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.3;g.connect(f);let node=f;
+  if(!Number.isFinite(v+pan+lp)){v=.7;pan=0;lp=12000;}g.gain.value=v;const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.3;g.connect(f);let node=f;
   if(actx.createStereoPanner){const p=actx.createStereoPanner();p.pan.value=pan;node.connect(p);node=p;}
   node.connect(outB||fxB||comp);if(send>0&&rev){const s=actx.createGain();s.gain.value=send*(1.7-v*.6);node.connect(s);s.connect(rev);}return g;}
 function nzS(t,dur,type,f0,f1,q,vol,att){const s=actx.createBufferSource();s.buffer=noise;s.loop=true;const f=actx.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);f.Q.value=q;
@@ -3827,7 +3827,7 @@ function introTick(dt){if(intro<=0)return;intro-=dt;
   if(introS===0&&intro<3){introS=1;if(MO&&HGV.on)MO.open();const p=cen('P');Object.assign(cam,{tx:p[0],tz:p[1]+2,dist:22,pitch:.24,yaw:0});/* a landing is seen from the ships first */if(HGV.on&&HGV.seaZ!=null&&battle.role==='attack'){Object.assign(cs,{tx:p[0]+4,tz:HGV.seaZ-6,dist:86,pitch:.13,yaw:.42});Object.assign(cam,{dist:52,pitch:.24,yaw:.16,tz:p[1]+8});}}
   else if(introS===1&&intro<1.3){introS=2;resetCam();}
   if(intro<=0)endIntro();}
-let camG=null,camL=0;function applyCam(dt){const over=battle&&battle.phase==='over'&&screen==='game'&&HGV.on&&!reduced;if(over)cam.yaw+=(dt||0)*.055;/* the last shot drifts round the field instead of freezing */
+let camG=null,camL=0;function applyCam(dt){/* one bad number must never outlive the moment it came from: it would follow the camera into every later battle */for(const p in cam){if(!Number.isFinite(cam[p]))cam[p]=p==='dist'?60:p==='pitch'?.8:0;if(!Number.isFinite(cs[p]))cs[p]=cam[p];}if(!Number.isFinite(camG))camG=null;if(!Number.isFinite(camL))camL=0;if(!Number.isFinite(shake))shake=0;const over=battle&&battle.phase==='over'&&screen==='game'&&HGV.on&&!reduced;if(over)cam.yaw+=(dt||0)*.055;/* the last shot drifts round the field instead of freezing */
   const rt=intro>0?(introS===1?1.9:1.2):over?1.5:MO&&MO.soft&&MO.soft()?3.4:9,k=HGV.on?1-Math.exp(-(dt||.016)*rt):Math.min(1,(dt||.016)*rt);for(const p in cam)cs[p]+=(cam[p]-cs[p])*(p==='pitch'&&introS===2&&intro>0?1-Math.exp(-(dt||.016)*7):k);
   const cp=Math.cos(cs.pitch),sp=Math.sin(cs.pitch),st=performance.now()*.001,sx=shake*.42*(Math.sin(st*37)+.5*Math.sin(st*61.3)),sy=shake*.42*(Math.sin(st*43.7+1)+.5*Math.sin(st*71.1));
   const g0=curH(cs.tx,cs.tz);camG=camG===null||!HGV.on||Math.abs(g0-camG)>12?g0:camG+(g0-camG)*(1-Math.exp(-(dt||.016)*7));const kk=clamp((75-cs.dist)/45,0,1),ty=3+(camG+1.6-3)*kk,px=cs.tx+Math.sin(cs.yaw)*cp*cs.dist+sx,pz=cs.tz+Math.cos(cs.yaw)*cp*cs.dist;

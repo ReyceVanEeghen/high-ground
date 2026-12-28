@@ -24,7 +24,7 @@ const MOVE={foot:{walk:2.1,jog:3.3,run:5},horse:{w:[0,2,4.2,6.6,9.6,12.8]},beast
 const eyeH=()=>U.role==='foot'?(F.cr?1.12:1.66)*SC:U.role==='horse'?2.72*SC:U.role==='beast'?5.95:U.role==='gun'?1.6*SC:U.role==='tank'?(F.seat===1?3.15:1.95)*US:U.t==='bunker'?(K.ERA==='ww'?2.6:K.ERA==='nap'?3:9.4):1.5*SC;
 
 /* ---------- taking command of a unit, and handing it back ---------- */
-function startBlend(slow){const d=cfg.trans==='instant'||K.reduced?0:(cfg.trans==='quick'?.35:.95)*(slow||1);blend=d?{t:0,d,p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov}:null;}
+function startBlend(slow){if(!Number.isFinite(camera.position.x+camera.quaternion.x)){blend=null;return;}const d=cfg.trans==='instant'||K.reduced?0:(cfg.trans==='quick'?.35:.95)*(slow||1);blend=d?{t:0,d,p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov}:null;}
 function take(u){if(!can(u))return false;const b=K.battle,from=B;startBlend(from?.75:1);if(U)letGo(1);Q.length=0;down=null;B=u;b.wasSpeed=b.wasSpeed||K.speed();K.setSpeed(1);V=vis.get(u.id)||null;const role=roleOf(u),g=gunOf(u);
  U={role,g,t:u.type};const near=nearestFoe(u.x,u.z,200),yaw=u.moving||!near?u.face:Math.atan2(near.x-u.x,near.z-u.z);
  F={x:u.x,z:u.z,yaw,pitch:-.03,hull:role==='tank'||role==='horse'||role==='beast'?u.face:yaw,tur:u.face,v:0,vx:0,vz:0,hp:u.pHp===undefined?100:u.pHp,st:100,cr:false,view:F&&F.view!==undefined?F.view:1,seat:1,mag:g.mag||1,rel:0,cd:.35,kp:0,kv:0,ky:0,kw:0,bl:0,sw:0,swN:0,dr:0,nades:u.nades===undefined?nadesOf(u):u.nades,last:u.hp,hurtT:-9,dist:0,bob:0,fy:yaw,shotT:-9,heat:0,spr:0,ads:0,t:0,kills:0,hits:0,dir:0};
@@ -183,6 +183,7 @@ function crush(){const b=K.battle;for(const e of b.units){if(!e.alive||e.side===
 function pre(dt,halt){armsOff();genTick(halt?0:dt*.62);if(!F&&!down)return;const b=K.battle;if(!b||K.screen!=='game'){hardStop();return;}if(b.phase!=='battle'){leave(1);return;}pad();if(!F)return;if(halt){hold();return;}F.t+=dt;
  if(!B||!B.alive){fallen(1);return;}due(dt);
  /* what the squad loses, its leader feels too */const lost=F.last-B.hp;if(lost>0){F.hurtT=F.t;if(U.role==='foot'||U.role==='horse'||U.role==='gun'){const block=but.aim&&U.g.k==='cut'&&U.role==='foot'&&F.st>5;if(block)F.st-=lost/B.max*90;F.hp-=lost/B.max*(block?30:U.role==='horse'?78:F.near?46:84);}hurtFx(lost/B.max);}else if(F.t-F.hurtT>5)F.hp=Math.min(100,F.hp+dt*5);F.last=B.hp;if(U.role==='tank'||U.role==='beast'||U.role==='post')F.hp=B.hp/B.max*100;
+ for(const k of['yaw','pitch','x','z']){if(Number.isFinite(F[k]))F['ok_'+k]=F[k];else F[k]=F['ok_'+k]||0;}
  if(F.hp<=0){fallen(0);return;}
  if(but.aim&&!F.aim0)F.blkT=F.t;F.aim0=but.aim;look(dt);if(!wheel)shootT(dt);duel(dt);move(dt);B.x=F.x;B.z=F.z;B.ix=F.x;B.iz=F.z;B.pv=Math.abs(F.v);F.fy=wrap(F.fy+wrap(F.dir-F.fy)*(F.v>.4?ease(dt,1.6):0));B.fy=F.fy;B.face=U.role==='foot'||U.role==='gun'||U.role==='post'?B.firing&&U.role==='foot'?B.face:F.yaw:F.hull;if(U.role==='gun')B.cf=B.face;
  F.dist+=Math.abs(F.v)*dt;steps();body(dt);if(U.role==='horse'){trample();couch();}if((F.rjT=(F.rjT||0)-dt)<=0){F.rjT=.5;let n=0;for(const q of b.units)if(q.alive&&q.fl&&q.follow!==B.id)n++;if(n&&!F.rj){K.log('The army charges with you.');K.voice('go',F.x,F.z);}F.rj=n;}}
