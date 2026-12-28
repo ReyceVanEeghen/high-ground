@@ -30,6 +30,7 @@ const blast=(x,z,r,F)=>{if(!F)return;const dx=x-F.x,dz=z-F.z,d=Math.hypot(dx,dz)
  if(d<r*4.2)dirt=Math.min(1,dirt+p*.62);ev=Math.max(ev,1+p*1.1);evT=Math.min(evT,1-.38*p);if(p>.42){deaf=Math.min(1,Math.max(deaf,(p-.25)*1.15));see=Math.min(1,Math.max(see,(p-.3)*1.1));if(K.ring)K.ring(p);}};
 /** his own weapon goes off */
 const shot=k=>{tr=Math.min(1,Math.max(tr,.16+.20*k));S.z.v-=.22*k;S.p.v+=.16*k;S.r.v+=(R()-.5)*.30*k;ev=Math.max(ev,1+.10*k);};
+/* rounds cracking past his head: he flinches, and the world narrows for a moment */const supp=k=>{tr=Math.min(.9,tr+k*.55);see=Math.min(.7,see+k*.35);S.y.v-=k*.7;S.p.v-=k*.5;S.r.v+=(R()-.5)*k;};
 const hurt=f=>{tr=Math.min(1.2,tr+.35+f*2);S.r.v+=(R()<.5?-1:1)*(.6+f*4);S.p.v+=(R()-.3)*(.5+f*3);see=Math.min(1,see+f*1.5);};
 /** the picture is somebody else's again */
 const off=()=>{if(!on)return;on=0;if(K.deafen)K.deafen(0);if(H.lens)H.lens.k=0;reset();};
@@ -40,4 +41,4 @@ H.lensTex=()=>{const W=1024,Hh=576,D=new Float32Array(W*Hh),M=new Float32Array(W
  /* mud thrown up: a few splashes near the edges, each with a spray of drops leading away from it */for(let i=0;i<15;i++){const e=r()<.8,X=e?(r()<.5?r()*.22:1-r()*.22)*W:r()*W,Y=r()<.6?Hh*(.6+r()*.4):r()*Hh,v=.35+r()*.6,an=r()*6.28;spot(D,X,Y,4+r()*7,v,1.1+r()*.8,an);for(let k=0;k<16;k++){const l=8+r()*r()*85,a=an+(r()-.5)*.9;spot(D,X+Math.cos(a)*l,Y+Math.sin(a)*l,.8+(1-l/95)*r()*3.4,v*(.6+r()*.4),1+r()*1.6,a);}}
  /* where a sleeve wiped it: faint streaks */for(let i=0;i<9;i++){const X=r()*W,Y=r()*Hh,a=r()*.7-.35,l=90+r()*230;for(let k=0;k<26;k++)spot(M,X+Math.cos(a)*l*k/26,Y+Math.sin(a)*l*k/26+(r()-.5)*10,3+r()*9,.10+r()*.22,3.5,a);}
  const c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d'),I=x.createImageData(W,Hh);for(let i=0;i<W*Hh;i++){I.data[i*4]=D[i]*255;I.data[i*4+1]=M[i]*255;I.data[i*4+3]=255;}x.putImageData(I,0,0);const t=new K.THREE.CanvasTexture(c);t.minFilter=t.magFilter=K.THREE.LinearFilter;t.generateMipmaps=false;return t;};
-return{o,tick,blast,shot,hurt,off,get deaf(){return deaf;}};};
+return{o,tick,blast,shot,supp,hurt,off,get deaf(){return deaf;}};};
