@@ -45,4 +45,6 @@ function tick(dt){if(!(dt>0))return;t+=dt;const on=ON(),halt=K.halt,b=K.battle;i
  for(let i=fires.length-1;i>=0;i--){const q=fires[i];flick(q,dt);if(q.d0&&q.d<=0)fires.splice(i,1);}
  embers();const want=(b.L.ember||0)+(fires.some(q=>hy(q.x-C.x,q.z-C.z)<26)?.5:0);emb.visible=want>0;if(want>0){const m=emb.material.uniforms;m.t.value=t;m.o.value.set(C.x,Math.max(K.curH(C.x,C.z),C.y-6),C.z);m.k.value=cl(want*(.55+.45*heat),0,1);m.h.value=K.camera.isPerspectiveCamera?innerHeight/Math.tan(K.camera.fov*Math.PI/360)*.5*(K.dpr||1):600;}}
 const later=[];
-return{tick,clear,open,burn,get heat(){return heat;},get fires(){return fires;}};};})();
+/** they go in with the bayonet: a whole squad shouting */
+function yell(x,z){for(let i=0;i<4;i++)later.push([.05+i*.16+R()*.12,()=>K.say('man',x+(R()-.5)*4,z+(R()-.5)*4)]);later.push([.1,()=>K.play('charge'+(R()*2|0),.20,1.05+R()*.1,x,z)]);}
+return{tick,clear,open,burn,yell,get heat(){return heat;},get fires(){return fires;}};};})();
