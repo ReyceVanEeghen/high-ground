@@ -30,7 +30,7 @@ let spec=null;function specimens(){if(spec)return spec;spec=new T.Group();const 
  for(const m of[undefined,map])for(const d of[true,false])for(const s of[true,false])add(new T.SpriteMaterial({...(m?{map:m}:{}),transparent:true,depthTest:d,sizeAttenuation:s}),1);
  for(const d of[true,false])for(const side of[T.FrontSide,T.DoubleSide])for(const m of[undefined,map])add(B({...(m?{map:m}:{}),transparent:true,depthTest:d,depthWrite:false,side}));
  add(B({}));add(B({side:T.DoubleSide}));for(const side of[T.FrontSide,T.DoubleSide]){for(const flatShading of[false,true])add(new T.MeshStandardMaterial({side,flatShading}));add(new T.MeshLambertMaterial({side}));}
- add(new T.MeshLambertMaterial({transparent:true}));return spec;}
+ add(new T.MeshLambertMaterial({transparent:true}));if(H.vmMats)for(const m of H.vmMats())if(m)add(m);return spec;}
 const show=(on)=>{const l=document.getElementById('loading');if(l){if(on)l.textContent='Preparing the battlefield';l.hidden=!on;}};
 let held=[];function open(){const S=H.x.scene,s=specimens();s.position.set(0,-30,0);S.add(s);held=[];S.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;held.push(o);}});H._fw=0;}
 function shut(){for(const o of held)o.frustumCulled=true;held=[];if(spec&&spec.parent)spec.parent.remove(spec);}
@@ -38,9 +38,9 @@ const each=draw=>{for(let i=0;i<2;i++){H.mark(0,0,0,.001,.001,0,0);H.warmPut();d
 H.warmUp=()=>{if(!R||!raw.useProgram||H.noWarm)return;state=1;t0=Date.now();};
 /** called before each frame; true means the frame is still ours */
 H.warming=draw=>{if(!state)return false;
- if(state===1){show(true);state=2;return true;}
+ if(state===1){show(true);state=2;if(H.prepNear)H.prepNear();return true;}
  if(state===2){if(!ext){state=4;return true;}const seen=new Set(),P=R.properties,get=P.get;P.get=m=>{if(m&&m.isMaterial)seen.add(m);return get(m);};dry=true;open();try{each(draw);}finally{dry=false;P.get=get;shut();}
   for(const m of seen){const q=get(m).programs;let d=false;if(q)q.forEach(p=>{if(p.program&&p.program.dry)d=true;});if(d)m.dispose();}R.resetState();state=3;return true;}
- if(state===3){wait=wait.filter(e=>!(e.done=raw.getProgramParameter(e.p,0x91B1)));if(wait.length&&Date.now()-t0<15000)return true;wait=[];state=4;return true;}
+ if(state===3){wait=wait.filter(e=>!(e.done=raw.getProgramParameter(e.p,0x91B1)));if(wait.length&&Date.now()-t0<15000)return true;if(H.nearBusy&&Date.now()-t0<9000&&(H.nearBusy()||H.nearBuild()))return true;if(H.vmPrep&&Date.now()-t0<12000&&H.vmPrep(H.era))return true;wait=[];state=4;return true;}
  open();try{each(draw);}finally{shut();}state=0;stat.ms=Date.now()-t0;show(false);return false;};
 })();
