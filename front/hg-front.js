@@ -100,7 +100,7 @@ function hear(k,a,b){if(CL)CL[k](a,b);}
 function body(dt){if(!CL||U.role==='tank'||U.t==='fort')return;const tired=1-(F.st===undefined?100:F.st)/45,hurt=1-F.hp/38;if((F.brT=(F.brT||0)-dt)<=0&&tired>0){F.brT=1.35-tired*.3;hear('breath',.5+tired);}if((F.hbT=(F.hbT||0)-dt)<=0&&hurt>0){F.hbT=.95-hurt*.3;hear('heart',.35+hurt*.6);}
  if((F.nrT=(F.nrT||0)-dt)<=0){F.nrT=.16;let n=0;for(const e of K.battle.units)if(e.alive&&e.side!=='P'&&e.firing&&e.tgt===B.id&&!T[e.type].melee&&(K.ERA==='ww'||K.ERA==='nap'))n++;if(n&&R()<Math.min(.55,.14*n))hear('near');}}
 /* ---------- man against man ---------- */
-const SWG={shield:['sslash','scut','sca'],shieldless:['sslash','scut'],kat:['kc1','kc2','kc3'],yari:['pst1','pst2'],gun:['stab']};
+const SWG={shield:['sslash','scut','sca'],shieldless:['sslash','scut'],kat:['kc1','kc2','kc3'],yari:['pst1','pst2'],gun:['stab','butt','bkick']};
 /** whoever is close enough picks his moment: a swing you can see coming, that you can block, catch, or step away from */
 function duel(dt){if(U.role!=='foot'){F.near=0;return;}let bm=null,be=null,bd=3.1*SC,n=0;for(const e of K.battle.units){if(!e.alive||e.side==='P'||e.rout||e.inc||e.type==='mine'||hy(e.x-F.x,e.z-F.z)>12)continue;const v=vis.get(e.id);if(!v||!v.men)continue;for(let i=0;i<(v.shown||0);i++){const m=v.men[i];if(!m||isNaN(m.x)||m.kd>0||!SWG[m.fm])continue;const d=hy(m.x-F.x,m.z-F.z);if(d<3.1*SC)n++;if(d<bd&&!(m.stg>F.t)){bd=d;bm=m;be=e;}}}
  F.near=n;F.du=(F.du===undefined?.7:F.du)-dt;if(!bm||F.du>0)return;F.du=(n>3?.75:n>1?1:1.35)+R()*.7;const L=SWG[bm.fm];bm.re=L[R()*L.length|0];bm.foe=null;K.play('bow',.3,.55,bm.x,bm.z);const m=bm,e=be;
