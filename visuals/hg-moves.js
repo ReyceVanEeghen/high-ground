@@ -145,7 +145,7 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
  const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
  const spare=()=>(room||4096)-an.frames-120-SPARE;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
  for(const c in C){if(DROP.has(c)){extra-=C[c][1];continue;}const[,k,fps]=C[c];let F=null,f=fps,m=null;
-  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],c==='aim'||c==='kaim'?40:56,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:7;}
+  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],40,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:5;}
   else if(STEP[c]){F=get(c==='crun'?'run':c);if(c!=='walk'&&c!=='mpt')F=close(F,4);if(c==='crun'){F=stoop(F);f=24;}F=stride(F,STEP[c]);}
   else if(HURT[c]){const G=get(c==='sknock'?'shit':c);F=reel(G[G.length-1],c==='hit'?14:c==='sknock'?22:17,24,HURT[c]);f=24;}
   else if(BLOW[c])F=drive(get(c),BLOW[c]);
