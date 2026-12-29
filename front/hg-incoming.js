@@ -30,13 +30,13 @@ function arrows(F,u,d){const n=3+(R()*6|0);for(let i=0;i<n;i++){const a=R()*6.28
 function ball(b,F){const p=spot(b,F,6,19,1.5,4);if(!p)return;const[x,z]=p,h=K.battle.hqE,l=hy(x-h.x,z-h.z)||1,ux=(x-h.x)/l,uz=(z-h.z)/l;stat.shells++;K.whistle(x,z);later(.62,()=>{/* it strikes, throws up the turf, skips and goes on */for(let j=0;j<3;j++)later(j*.13,()=>{const X=x+ux*j*4.4,Z=z+uz*j*4.4,Y=K.curH(X,Z);for(let i=0;i<(j?4:9);i++)K.smoke(X+(R()-.5)*.5,Y+.15,Z+(R()-.5)*.5,.3+R()*.35,.9+R()*.6,ux*3+(R()-.5)*2,3.4-j+R()*2,uz*3+(R()-.5)*2,0x6e5c46);});K.play('cannon'+(R()*5|0),.35,.7,x,z,1);K.shake(.34);if(K.front.supp)K.front.supp(.35);});}
 function tick(dt){const b=K.battle,fr=K.front,F=fr&&fr.on&&fr.state;if(b!==B0){B0=b;Q=[];tR=1;tS=3.5;tB=14;}if(!(dt>0)||!b||K.screen!=='game'||b.phase!=='battle'||b.L.base||K.ERA==='sea'){if(!b||b.phase!=='battle')Q.length=0;return;}
  for(let i=Q.length-1;i>=0;i--)if((Q[i][0]-=dt)<=0){const f=Q[i][1];Q.splice(i,1);f();}
- if(!F||!(fr.role==='foot'||fr.role==='horse'||fr.role==='gun'))return;const e=K.ERA,trn=b.L.trn,o=foes(b,F),I=cl(o.n/6,0,1.35)*(trn?1.25:1),rm=H.roomAt&&H.roomAt(F.x,F.z);
+ if(!F||!(fr.role==='foot'||fr.role==='horse'||fr.role==='gun'))return;const e=K.ERA,trn=b.L.trn,o=foes(b,F),ln=b.ln?1:0,I=cl(o.n/6,0,1.35)*(trn?1.25:ln?1.45:1),rm=H.roomAt&&H.roomAt(F.x,F.z);
  if(o.n>0&&(tR-=dt*(.25+I))<=0){const[,u,d]=pick(o);if(rm){/* in here it is only a hammering on the wall, and dust */tR=.5+R();K.play('thunk'+(R()*2|0),.2,.6,rm.x,rm.z+rm.nz*rm.w,1);if(R()<.4)K.smoke(F.x+(R()-.5)*3,rm.under-.1,F.z+(R()-.5)*2,.2,1.4,0,-.5,0,0x6a655c);}
   else if(e==='ww'){if((u.type==='gunner'||u.type==='bunker'||u.type==='acar'||u.type==='htrack')?R()<.6:R()<.10){tR=1.3+R()*1.2;rake(F,u,d);}else{tR=.16+R()*.52;const n=R()<.22?3:1;for(let i=0;i<n;i++)later(i*.09,()=>{if(K.front.state===F&&u.alive)round(F,u,d,{});});}
-   if(R()<.045*open1(F)*cl(1.25-d/70,.3,1))later(d/95,()=>{if(K.front.state===F)hurt(F,u,6+R()*7);});}
+   if(R()<.045*open1(F)*cl(1.25-d/70,.3,1))later(d/95,()=>{if(K.front.state===F)hurt(F,u,(ln?8:6)+R()*(ln?9:7));});}
   else if(e==='nap'){tR=.4+R()*1.0;const n=2+(R()*5|0);for(let i=0;i<n;i++)later(R()*.35,()=>{if(K.front.state===F)round(F,u,d,{w:.03});});}
   else{tR=1.5+R()*2.2;if(e==='jp'&&u.type==='sniper')round(F,u,d,{w:.03});else arrows(F,u,d);}}
- if(e==='ww'){if((tS-=dt*(.35+I*.75))<=0){tS=2.4+R()*3.2;if(!rm){const p=spot(b,F,R()<.35?8:12,trn?25:32,R()<.8?1.5:6.2,5.2);if(p)shell(F,p);}else{const p=spot(b,F,8,20,6.2,5);if(p)shell(F,p);}}
-  if(I>.15&&(tB-=dt)<=0){tB=(trn?24:36)+R()*20;barrage(b,F);}}
+ if(e==='ww'){if((tS-=dt*(.35+I*.75))<=0){tS=(2.4+R()*3.2)*(ln?.62:1);if(!rm){const p=spot(b,F,R()<.35?8:12,trn?25:32,R()<.8?1.5:6.2,5.2);if(p)shell(F,p);}else{const p=spot(b,F,8,20,6.2,5);if(p)shell(F,p);}}
+  if(I>.15&&(tB-=dt)<=0){tB=(trn?24:ln?21:36)+R()*(ln?13:20);barrage(b,F);}}
  else if(e==='nap'&&b.units.some(u=>u.alive&&u.side==='E'&&u.type==='arty')&&(tS-=dt)<=0){tS=3.4+R()*4.5;ball(b,F);}}
 return{tick,stat,shell:(x,z,r)=>{const F=K.front.state;if(F)shell(F,[x,z,hy(F.x-x,F.z-z)],r);},barrage:()=>K.front.state&&barrage(K.battle,K.front.state)};};})();
