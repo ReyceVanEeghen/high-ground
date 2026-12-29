@@ -74,7 +74,7 @@ const build=()=>{const Lv=LV,X=X0,r=H.rng(H.sid(Lv)*5531+77),hf=H.height,trn=!!L
   for(const[x,z]of WA.xt||[])if(ok(x,z,2.6,2))add(x,z,.9+r()*.8,Math.abs(x)>90||Math.abs(z)>84);
   for(let i=0,n=0;i<500&&n<(co?22:44);i++){const x=(r()-.5)*(FX*2+14),z=(r()-.5)*(FZ*2+12);if(!ok(x,z,3.4,2.6)||H.fbm(x*.05+7,z*.05+2)<.48)continue;add(x,z,.8+r()*.8);n++;}
   for(let i=0;i<(co?260:620);i++){const x=(r()-.5)*330,z=(r()-.5)*320,o=Math.max(Math.abs(x)-FX-6,Math.abs(z)-FZ-5);if(o<0||H.roadD(x,z)<4||!dry(x,z)||H.siteClear&&H.siteClear(x,z)||H.fbm(x*.022+70,z*.022+20)<.46)continue;add(x,z,1+r()*.9,o>34);}
-  if(H.sf&&H.mdBirch){H.mdBelts(add,r,ok,FX,FZ);/* most of them birches, a few black stumps of something else */const Q=[[],[],[],[]],U=[[],[],[],[]];for(let i=0;i<3;i++){for(const[a,o]of[[B[i],Q],[F[i],U]])for(let j=a.length-1;j>=0;j--)if((j*7+i)%5)o[(j*3+i)%4].push(a.splice(j,1)[0]);}for(let i=0;i<4;i++){many(H.mdBirch(i),Q[i],1);many(H.mdBirch(i,1),U[i],0);}}
+  if(H.sf&&H.mdBirch){H.mdBelts(add,r,ok,FX,FZ);/* most of them birches, a few black stumps of something else */const Q=[[],[],[],[]],U=[[],[],[],[]];for(let i=0;i<3;i++){for(const[a,o]of[[B[i],Q],[F[i],U]])for(let j=a.length-1;j>=0;j--)if((j*7+i)%5)o[(j*3+i)%4].push(a.splice(j,1)[0]);}for(let i=0;i<4;i++){{const m=many(H.mdBirch(i),Q[i],1);if(m)m.userData.sl=H.mdBirch(i,1);}many(H.mdBirch(i,1),U[i],0);}}
   for(let i=0;i<3;i++){const g=H.models.burnt(i);many(g,B[i],1);many(g.userData.far||g,F[i],0);}}
  /* houses */const HS=[[],[],[],[]],cl0=[];WA.fires=[];
  const room=(x,z,R0)=>!(Math.abs(x)-R0*.7<44&&Math.abs(z)<HQ+5)&&H.roadD(x,z)>R0*.8+1.6&&dry(x,z)&&D.nrm(x,z,3)[1]>.88&&camp(x,z)>12&&!(H.siteClear&&H.siteClear(x,z,R0*.8))&&!cl0.some(q=>HY(q[0]-x,q[1]-z)<q[2]+R0)&&!(H.seaZ!=null&&z>H.seaZ-22);
