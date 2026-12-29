@@ -366,7 +366,7 @@ nap:{
  'The Capital Road':q=>[{g:()=>arch(),x:0,z:-84,ry:0,s:1.3,R:13,wide:20,f:c=>{for(const s of[-1,1]){c.fire(s*12,-80,1.8,2.6);for(let i=0;i<6;i++)c.put(J().lantern?H.models.brazier():H.models.brazier(),c.roadX(-40+i*9)+s*4,-40+i*9,0,1,-.05);}}},{g:()=>city(1),x:0,z:-124,ry:0,s:1.05,R:16,wide:62,hill:[90,70,4],f:c=>{for(let i=0;i<26;i++)c.glowAt((c.r()-.5)*110,-119-c.r()*24,3+c.r()*5,1.6);}}],
  'The Old Guard':q=>[{g:()=>chateau(1,0),x:-80,z:-26,ry:1.0,s:1.15,R:25,hill:[38,25,7]},{g:()=>city(0),x:10,z:-116,ry:0,s:1.05,R:16,wide:60,hill:[80,66,3]},fires([[58,-34],[64,2]])]},
 ww:{
- 'Greenfield Ridge':q=>[{g:()=>crash(),x:-68,z:-20,ry:.7,s:1.25,R:14,f:c=>c.fire(-64,-17,1.6,2.2)},{g:()=>farmW(),x:71,z:-36,ry:-.9,s:1,R:18}],
+ 'Greenfield Ridge':q=>[{g:()=>crash(),x:-68,z:-20,ry:.7,s:1.25,R:14,f:c=>c.fire(-64,-17,1.6,2.2)},/* the farm that stood here is a ruin now: hg-waste.js */],
  'Stonewater Ford':q=>[span(31,L=>truss(L+4),1.8),{g:()=>factory(1),x:-76,z:-44,ry:.9,s:1,R:19}],
  'Amber Dunes Pass':q=>[{f:c=>{for(const[x,z]of[[-66,-16],[-74,-38],[66,-24],[78,-44],[-58,-74],[24,-92],[-20,-98]])if(true)c.put(derrick(),x,z,c.r()*6,1.1,-.3);c.fire(-74,-38,3,6,18);}},{x:-68,z:-26,R:19},{x:71,z:-34,R:17},{g:()=>colonnade(),x:56,z:-88,ry:.4,s:1,R:15}],
  'Skywatch Station':q=>[{g:()=>mast(),x:-70,z:-32,ry:.8,s:1.2,R:14,hill:[32,15,12]},{g:()=>mast(),x:84,z:-112,ry:-.3,s:1.2,R:14,hill:[46,16,20]}],

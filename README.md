@@ -11,7 +11,7 @@ A 3D commander strategy game that runs in the browser. You play a general: place
 | Napoleonic | `nap` | 15 |
 | Valdren (World War II) | `ww` | 15 |
 
-**The Trenches** (a button on the map bar) holds two more, outside the campaigns: The Drowned Line, where you take a trench, and Dead Man's Trench, where you hold one. Night, first person, concrete bunkers to fight through, gas, and gore for adults that the Blood switch in Settings turns off. Rules: `LEVELS.tr1` and `tr2` in `index.html`; look: `visuals/hg-horror.js`; sound and menu: `front/hg-horror.js`. `front/hg-incoming.js` is the fire that comes at the man you lead, in every campaign.
+**The Trenches** (a button on the map bar) holds two more, outside the campaigns: The Drowned Line, where you take a trench, and Dead Man's Trench, where you hold one. Night, first person, concrete bunkers to fight through, gas, and gore for adults that the Blood switch in Settings turns off. Every land battle of the WWII campaign is fought over the same kind of ground (`visuals/hg-waste.js`): shell holes full of water, trunks for woods, shells of houses, wreckage, standing smoke and the dead. Looks only. Rules: `LEVELS.tr1` and `tr2` in `index.html`; look: `visuals/hg-horror.js`; sound and menu: `front/hg-horror.js`. `front/hg-incoming.js` is the fire that comes at the man you lead, in every campaign.
 
 Every battle is open from the start and nothing is for sale. Progress is kept per campaign. A naval campaign (`sea`) is still in the code but is not on the campaign bar. Outside the campaigns there are a daily battle, Base Battle and a service record.
 

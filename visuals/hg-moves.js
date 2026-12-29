@@ -129,6 +129,24 @@ const drained=(P0,sh)=>{const w=1,P=copy(P0),held=()=>len(sub([P[22][3],P[22][7]
  /* a shield does not stand on its edge: it comes down flat, over him if it can */if(sh){const K=jt(P,8),A=jt(P,9),a=nrm(sub(A,K)),m=P[8],n0=[m[1],m[5],m[9]],n=nrm(add(n0,a,-dot(n0,a))),g=n0[1]<-.55?-1:1,t=nrm(add([0,g,0],a,-a[1]*g)),R=arc(n,t);for(const b of SUB[8])P[b]=mulAt(R,P[b],K,K);if(jt(P,8)[1]<.14&&g>0){const y=.14-jt(P,8)[1];for(const b of SUB[8])P[b][7]+=y*.5;}}
  const W=P[22];if(W&&!nil(W)){const o=[W[3],W[7],W[11]],d=nrm([W[2],W[6],W[10]]),tg=cl(-(o[1]-.035)/.80,-.92,.2);if(d[1]>tg+.01){const y=d[1]+(tg-d[1])*w,c=jt(P,0);let h=[d[0],0,d[2]];if(Math.hypot(h[0],h[2])<.35)h=add(h,nrm([o[0]-c[0],0,o[2]-c[2]]),.5);h=nrm(h);const r=Math.sqrt(1-y*y),R=arc(d,[h[0]*r,y,h[2]*r]);for(let b=22;b<P.length;b++)if(!nil(P[b]))P[b]=mulAt(R,P[b],o,o);}}
  return P;};
+/* ---------- dying slowly, and dying under automatic fire ----------
+   Made out of the falls there already are. seq: poses in a row, eased into each other */
+const noise=(i,s)=>sin(i*1.7+s)*.6+sin(i*2.9+s*2.3)*.4;
+/** round after round goes into him and he is not allowed to fall yet: shoulders thrown back one after the other, the gun leaving his hands, a step back at each. n: how many */
+const riddle=(P0,fall,fps,n,s)=>{const F=[],per=Math.round(fps*.105),N=n*per,A=at(fall,Math.min(fall.length-1,fps*.10));for(let i=0;i<N;i++){const h=i/per|0,q=(i%per)/per,u=i/N,k=Math.exp(-q*2.6)*(q<.18?q/.18:1),sd=(h+s)%2?1:-1,P=copy(P0),E=feet(P);
+  move(P,[sd*.018*k,-.05*u-.030*k,-.05*u-.045*k]);turn(P,0,Y,sd*.16*k,1);turn(P,1,X,-.20*k-.10*u,1);turn(P,2,Y,sd*.46*k,1);turn(P,3,X,-.16*k,1);turn(P,2,Z,sd*.13*k,1);turn(P,4,X,.34*k-.30*u*q,0);turn(P,4,Y,-sd*.42*k,0);
+  /* the arms come away from the gun */turn(P,7,Z,(.35+.5*u)*k+.35*u,0);turn(P,11,Z,-(.30+.4*u)*k-.25*u,0);turn(P,7,Y,.4*u*k,0);
+  const st=ss(.1,.8,u);plant(P,E,[[0,.02*k,-.10*st-(sd>0?.03*k:0)],[0,.02*k,.05*st]]);F.push(blend(P,A,ss(.55,1,u)));}
+ return F.concat(fall.slice(Math.min(fall.length-2,Math.round(fps*.10))));};
+/** down on his knees, hands at his belly, looking at what is there; and then over. at: the moment in the fall where he kneels */
+const kneel=(fall,fps,x,hold)=>{const k0=Math.round((fall.length-1)*x),K=fall[k0],N=Math.round(hold*fps),F=fall.slice(0,k0);for(let i=0;i<N;i++){const t=i/fps,u=i/N,P=copy(K),E=feet(P),br=sin(t*7.5)*(1-u*.5),w=ss(0,.35,u)*(1-ss(.86,1,u));turn(P,1,X,.10*w+.045*br*w,1);turn(P,2,Z,.10*sin(t*2.3)*w,1);turn(P,3,X,.10*w,1);turn(P,4,X,(.42*ss(.05,.4,u)-.75*ss(.5,.8,u))*(1-ss(.9,1,u)),0);turn(P,4,Y,.20*sin(t*1.4)*w,0);
+  const c=add(jt(P,1),[.05,-.02,.17]),g=add(jt(P,1),[-.05,.02,.16]);if(w>.01){const a=jt(P,9),b=jt(P,13);reach(P,7,8,9,add(a,sub(c,a),w),null,[.25,-.1,-.05]);reach(P,11,12,13,add(b,sub(g,b),w),null,[-.25,-.1,-.05]);}plant(P,E);F.push(P);}return F.concat(fall.slice(k0));};
+/** he is down but not gone: heels dig, the back arches, an arm goes up for somebody, and it all runs out of him. face: he lies on his front, and tries to drag himself */
+const linger=(fall,fps,sec,s,face)=>{const Z=fall[fall.length-1],N=Math.round(sec*fps),F=fall.slice();for(let i=1;i<=N;i++){const t=i/fps,u=i/N,k=ss(0,.12,u)*Math.pow(1-u,.75),b=sin(t*8.5+s),P=copy(Z),q=noise(t*2.2,s);
+  turn(P,1,X,(face?-.16:-.13)*k*(.6+.4*b),0);turn(P,3,X,(face?-.22:-.10)*k*(.5+.5*sin(t*2.1+s)),0);turn(P,4,Y,.55*k*sin(t*2.7+s*2),0);turn(P,4,X,(face?-.45:-.20)*k*(.6+.4*sin(t*1.9)),0);
+  const lg=(U,L,ph)=>{const a=k*(.5+.5*sin(t*3.6+ph));turn(P,U,X,-(face?.10:.55)*a,0);turn(P,L,X,(face?.25:.95)*a,0);};lg(14,15,s);lg(18,19,s+2.6);
+  /* the near arm searches; the other lies where it fell */const S=jt(P,face?11:7),H0=jt(P,face?13:9),up=k*ss(.05,.25,u)*(1-ss(.55,.80,u)),to=face?add(S,[(.10+.08*q),-.02+.10*up,.52]):add(S,[.10+.10*q,.50*up+.02,.18+.10*sin(t*2.4)]);if(up>.01)reach(P,face?11:7,face?12:8,face?13:9,add(H0,sub(to,H0),up),null,face?[-.3,.05,0]:[.3,.05,0]);
+  if(P[22]&&!nil(P[22]))for(let j=22;j<P.length;j++)P[j]=Z[j].slice();F.push(P);}return F;};
 /* ---------- which clip gets what ---------- */
 const STEP={walk:1.5,mpt:1.5,run:2.24,msh:1.32,swalk:1.32,jwalk:1.32,bwalk:1.32,kwalk:1.32,pwalk:1.32,srun:2.24,jrun:2.24,brun:2.24,krun:2.24,prun:2.24,crun:2.2};
 const DROP=new Set(['slash','skick','ish']);
@@ -142,7 +160,7 @@ const SPARE0=96;const FAST={sca:2,scb:2,scc:2,rcut2:2,rcut3:2,kc1:2,kc2:2,kc3:2,
 const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two moves. The Japanese pack shares the ones the other armies have */const SPARE=ns===undefined?SPARE0:ns,nb=an.bones,u=new Uint16Array(un(an.d)),C=an.clips,RW=nb*12,rows=[],clips={};let n=0;
  const get=c=>{const[s,k]=C[c],F=[];for(let i=0;i<k;i++){const P=[];for(let b=0;b<nb;b++){const m=new Float64Array(12),o=(s+i)*RW+b*12;for(let j=0;j<12;j++)m[j]=hf(u[o+j]);P.push(m);}F.push(P);}return F;};
  const put=(c,F,fps,more)=>{clips[c]=[n,F.length,fps,...(more||[])];const o=new Uint16Array(F.length*RW);let q=0;for(const P of F)for(let b=0;b<nb;b++)for(let j=0;j<12;j++)o[q++]=th(P[b][j]);rows.push(o);n+=F.length;};
- const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
+ const made={};const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
  const spare=()=>(room||4096)-an.frames-120-SPARE;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
  for(const c in C){if(DROP.has(c)){extra-=C[c][1];continue;}const[,k,fps]=C[c];let F=null,f=fps,m=null;
   if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],40,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:5;}
@@ -159,6 +177,7 @@ const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two mov
   else if(c==='lance'){const P=get(c)[0],U=upright(1);put('lance',ride(P,32,0,{gun:U}),8);put('lwalk',ride(P,20,1,{gun:U}),20);put('ltrot',ride(P,20,2,{gun:U,sit:1}),20);put('lgal',ride(P,20,3,{gun:level,sit:1}),20);put('lcouch',ride(P,24,0,{gun:level}),8);extra+=90;continue;}
   else if(c==='lstab'){F=thrust(get(c)[0],32);f=24;}
   if(!F){keep(c);continue;}
+  if(FALLS.test(c)&&F)made[c]=[F,fps,m];
   if(FAST[c]&&can(F.length)){F=above(fine(F,2));f*=2;}extra+=F.length-k;put(c,F,f,m);}
  /* on guard with the bayonet: low behind the point, left foot leading, weight shifting from one leg to the other */
  if(C.stab&&can(32)){const G0=copy(get('stab')[0]),E0=feet(G0);move(G0,[0,-.045,.01]);turn(G0,1,X,.07,1);turn(G0,4,X,-.05,0);plant(G0,E0);const F=alive(G0,32,{k:2.1,seed:4.1,b:1.7});F.forEach((P,i)=>{const a=i/32*TAU,E=feet(P);move(P,[0,-.010*(1-cos(4*a)),.022*sin(2*a+.6)]);turn(P,2,Y,.045*sin(3*a+1),1);plant(P,E);});put('engd',F,9);}
@@ -167,6 +186,8 @@ const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two mov
  if(C.stab&&C.parry&&n+32<(room||4096)-SPARE)put('stabd',pin(above(mend(get('stab')))).filter((_,i)=>i%2===0),C.stab[2]/2);
  if(C.crun&&C.idle&&!C.sidle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
  /* what a modern rifleman does with his hands, and his feet in a trench */if(C.mpt&&C.kaim&&C.aim&&C.crun&&!C.sidle&&n+250<(room||4096)-SPARE)try{const A=hold(copy(get('aim')[0]),.30),K=hold(copy(get('kaim')[0]),.30);put('bolt',boltF(A,20),24);put('kbolt',boltF(K,20),24);put('load',fillF(A,48,{right:1,low:.13,keys:CLIPK}),16);put('kload',fillF(K,40,{right:1,low:.04,keys:CLIPK}),14);put('feed',fillF(A,52,{low:.13,up:.30,roll:-.35,keys:SHELLK}),18);put('pump',pumpF(A,14),24);put('leap',leapF(A,28),24);put('stalk',stalkF(stride(get('walk'),STEP.walk),A),C.walk[2]);}catch(e){if(typeof console!=='undefined')console.warn('drill',e);}
+ /* the slow ones and the riddled ones: only for the men who carry guns, and only while there is room */if(room===4096&&C.dback&&C.kaim&&C.aim){const J=(nm,src,f)=>{const q=made[src];if(!q)return;let[F,fps,m]=q;const G=f(F,fps);if(!G||n+G[0].length>(room||4096)-SPARE)return;put(nm,above(G[0]),fps,[G[1]+(m[0]||.6),m[1]||0,m[2]||0,...m.slice(3)]);};const A=()=>get('aim')[0];
+  J('drida','dback',(F,f)=>[riddle(A(),F,f,5,0),5*.105]);J('dridb','dspin',(F,f)=>[riddle(A(),F,f,4,1),4*.105]);J('dridc','dknee',(F,f)=>[riddle(A(),F,f,6,0),6*.105]);J('dslow','dknee',(F,f)=>[kneel(F,f,.42,1.5),1.5]);J('dlna','dback',(F,f)=>[linger(F,f,5,.4,0),0]);J('dlnb','dbell',(F,f)=>[linger(F,f,4.2,2.1,0),0]);J('dlnc','dface',(F,f)=>[linger(F,f,5,1.3,1),0]);}
  /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];rows.push(new Uint16Array(SPARE*RW));n+=SPARE;const base=n;
  /* moves only some armies have, after everything that is shared */if(C.sidle&&C.srun&&C.sguard&&C.jthrow){if(n+171<4096){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);
   /* and what a blow does to him, the spear still in his fist */const g=G.hgrd[0][0];if(n+63+185<4096)for(const[nm,k,o]of[['hhit',17,{fw:-1,sd:.30,tw:.40,nod:-.28,two:1,dip:.07}],['hhit2',17,{fw:-.7,sd:-.45,tw:-.38,nod:.10,fold:.22,two:1,dip:.09}],['hhitf',17,{fw:.95,sd:.2,tw:.22,nod:-.30,two:1,dip:.07}],['hblk',12,{fw:-.55,sd:.05,tw:.12,nod:.05,two:1,dip:.07,st:.10}]])put(nm,above(reel(g,k,24,o)),24);}if(n+185<4096)wards(get,put);}
