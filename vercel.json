@@ -8,7 +8,8 @@
    "claude/scifi": false,
    "claude/follow-me": false,
    "claude/greek": false,
-   "claude/trench-horror": false
+   "claude/trench-horror": false,
+   "claude/trench-layers": false
   }
  },
  "headers": [
