@@ -8,7 +8,7 @@ const GUN={ww:{rifle:1,assault:.4,para:.9,sniper:.5,gunner:3,bunker:3,tank:1.2,a
 const foes=(b,F)=>{const g=GUN[K.ERA]||{},m=REACH[K.ERA]||50,L=[];let n=0;for(const u of b.units){if(!u.alive||u.side!=='E'||u.inc||u.rout||u.hid&&!u.spot||!g[u.type])continue;const d=hy(u.x-F.x,u.z-F.z);if(d>m||d<3.5)continue;const w=g[u.type]*(u.firing?1.6:.8)*(1.15-d/m*.6);L.push([w,u,d]);n+=w;}return{L,n};};
 const pick=o=>{let k=R()*o.n;for(const e of o.L)if((k-=e[0])<=0)return e;return o.L[0];};
 /** how much of him there is to hit */
-const open1=F=>(F.low?F.cr?0:.32:F.cr?.55:1)*(cl(1.15-Math.abs(F.v||0)*.09,.55,1));
+/* a light in the dark is something to shoot at */const open1=F=>(H.hor&&H.hor.on&&H.hor.lamp?1.3:.8)*(F.low?F.cr?0:H.netAt(F.x,F.z)>1.8?.06:.32:F.cr?.55:1)*(cl(1.15-Math.abs(F.v||0)*.09,.55,1));
 const hurt=(F,u,d)=>{const l=hy(F.x-u.x,F.z-u.z)||1;stat.hits++;if(K.front.wing)K.front.wing(d,(F.x-u.x)/l,(F.z-u.z)/l);};
 /** one round from him, past the player's head, and on into whatever is behind */
 function round(F,u,d,o){const y0=K.curH(u.x,u.z)+(u.type==='tank'||u.type==='bunker'?2:1.35),ey=K.camera.position.y,dx=(F.x-u.x)/d,dz=(F.z-u.z)/d,side=o.side===undefined?(R()<.5?-1:1)*(.35+R()*R()*2.6):o.side,up=o.up===undefined?-.45+R()*1.1:o.up,px=F.x-dz*side,pz=F.z+dx*side,py=ey+up,on=9+R()*22,x1=px+dx*on,z1=pz+dz*on,y1=py+(py-y0)/d*on,g=K.curH(x1,z1);stat.rounds++;

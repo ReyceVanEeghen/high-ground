@@ -748,26 +748,26 @@ T.gustav.hp=2800;LEVELS.forEach((l,i)=>{l.time=Math.round(l.time*(i===8?2.1:1.35
 /* The Trenches: two night battles outside the campaign, one to take a trench and one to keep one. Grown-up ones: see visuals/hg-horror.js.
    They hang on LEVELS by name (like the daily battle), so the campaign still has its fifteen. r: rooms, the concrete dugouts a man can walk into; the flag is in the last of them. gas: clouds that roll over the ground */
 {const trn=(k,o)=>{LEVELS[k]=Object.assign({trn:1,pal:'hell',grand:0,em:1,eh:1,ed:1,trench:false,wire:true,terrain:[],woods:[],roads:[]},o);};
- trn('tr1',{id:101,name:'The Drowned Line',place:'No man\'s land, four in the morning, rain',mode:'attack',time:480,supply:390,em:1.05,cap:17,tr:.42,etr:.12,
+ trn('tr1',{id:101,name:'The Drowned Line',place:'No man\'s land, four in the morning, rain',mode:'attack',time:600,supply:255,em:1,cap:8,tr:.42,etr:.12,fz:53,hqz:44,lth:.5,ed:.6,
   units:['rifle','assault','flame','sniper','sapper','mortar'],callins:['barrage','smoke'],ecalls:['barrage'],
-  net:{P:{f:[[-30,-6,22.5],[6,30,22.5]],b:[-17,17],bl:7,d:[-22,22]},E:{f:[[-35,-8,-7],[8,35,-7]],s:[[-27,-8.6,-34],[8.6,27,-34]],c:[-25,-13,13,25],r:[[0,-7,8],[0,-34,9]],d:[-30,30]},cr:120,cz:[-3,19]},
-  ewire:[[-37,-26,1.5],[-20,-7,2.2],[7,20,2.2],[26,37,1.5]].map(w=>[w[0],w[2],w[1],w[2]]),
-  enemy:[{type:'gunner',x:-15,z:-2.4},{type:'gunner',x:16,z:-2.4},{type:'rifle',x:-28,z:-7},{type:'rifle',x:-13,z:-7},{type:'rifle',x:13,z:-7},{type:'rifle',x:28,z:-7},{type:'assault',x:0,z:-7},
-   {type:'flame',x:-19,z:-20},{type:'assault',x:19,z:-20},{type:'rifle',x:-18,z:-34},{type:'rifle',x:18,z:-34},{type:'assault',x:0,z:-34},{type:'mortar',x:-12,z:-41},{type:'mortar',x:12,z:-41},
-   {type:'mine',x:-4,z:7},{type:'mine',x:9,z:9},{type:'mine',x:-12,z:8},{type:'mine',x:23,z:7}],
-  reserves:[{t:95,units:['rifle','assault','flame']},{t:210,units:['rifle','rifle','assault']}],gas:[{t:75,x:-24,z:-2,dx:.7,dz:.55,r:8,dur:34},{t:190,x:22,z:-10,dx:-.6,dz:.5,r:8,dur:34}],
-  goal:'Go over the top, cross no man\'s land and take their trench. The flag is in the command bunker behind the second line. Clear it and stand in it.',
-  intel:'Two trench lines joined by crawling ways, a concrete bunker in the middle of each, two machine guns and wire. The last three attacks on it are still lying out there.',
-  tip:'Shell the wire and the machine guns before you go. Once you are in, stay in: their guns cannot reach you in their own trench. Shotguns and flame for the bunkers, and mind the dark.'});
- const W=[{t:9,type:'rifle',x:-14,n:3},{t:11,type:'rifle',x:15,n:3},{t:40,type:'assault',x:-6,n:2},{t:42,type:'flame',x:9,n:1},{t:44,type:'rifle',x:24,n:2},{t:74,type:'rifle',x:-22,n:3},{t:76,type:'assault',x:12,n:2},{t:78,type:'mortar',x:0,n:2},
-  {t:112,type:'rifle',x:0,n:4},{t:114,type:'flame',x:-16,n:2},{t:116,type:'assault',x:20,n:2},{t:150,type:'assault',x:-10,n:3},{t:152,type:'rifle',x:10,n:3},{t:182,type:'flame',x:4,n:2},{t:184,type:'rifle',x:-20,n:3},{t:186,type:'assault',x:18,n:3},{t:215,type:'rifle',x:0,n:5}];
- trn('tr2',{id:102,name:'Dead Man\'s Trench',place:'The same mud, the next night',mode:'defense',time:245,supply:560,em:.8,cap:18,tr:.5,etr:.1,es0:0,
+  net:{P:{wide:1,f:[[-40,-6,31.5],[6,40,31.5]],b:[-22,22],bl:7,d:[-28,28]},E:{wide:1,f:[[-46,-8.4,-4],[8.4,46,-4]],s:[[-40,-9,-43],[9,40,-43]],c:[-36,-14,14,36],r:[[0,-4,9],[0,-43,10]],d:[-40,-20,20,40]},cr:120,cz:[0,28]},
+  ewire:[[-44,-28,5],[-20,-7,5.8],[7,20,5.8],[28,44,5]].map(w=>[w[0],w[2],w[1],w[2]]),
+  enemy:[{type:'gunner',x:-20,z:.6},{type:'gunner',x:20,z:.6},{type:'rifle',x:-31,z:-4},{type:'rifle',x:13,z:-4},{type:'rifle',x:32,z:-4},{type:'assault',x:0,z:-4},
+   {type:'flame',x:-25,z:-24},{type:'assault',x:24,z:-24},{type:'rifle',x:-20,z:-43},{type:'rifle',x:20,z:-43},{type:'assault',x:0,z:-43},
+   {type:'mine',x:-4,z:13},{type:'mine',x:9,z:16},{type:'mine',x:-14,z:14},{type:'mine',x:25,z:12}],
+  reserves:[{t:110,units:['rifle','assault']},{t:240,units:['rifle','assault']}],gas:[{t:85,x:-26,z:4,dx:.7,dz:.4,r:8,dur:34},{t:230,x:24,z:-18,dx:-.6,dz:.3,r:8,dur:34}],
+  goal:'Go over the top, cross no man\'s land and get down into their trench. Work your way back through it to the command bunker behind the second line, clear it and stand in it.',
+  intel:'Two trench lines joined by long crawling ways, a concrete bunker in the middle of each, two machine guns and wire. The last three attacks on it are still lying out there.',
+  tip:'Shell the wire and the machine guns before you go. Once you are in, stay in: their guns cannot reach you in their own trench. L is your lamp. It shows you the trench, and it shows them you.'});
+ const W=[{t:14,type:'rifle',x:-16,n:2},{t:16,type:'rifle',x:16,n:1},{t:52,type:'assault',x:-8,n:2},{t:55,type:'rifle',x:26,n:1},{t:92,type:'rifle',x:-26,n:2},{t:94,type:'flame',x:12,n:1},
+  {t:132,type:'rifle',x:0,n:2},{t:134,type:'assault',x:22,n:2},{t:172,type:'assault',x:-12,n:2},{t:174,type:'rifle',x:14,n:2},{t:206,type:'flame',x:4,n:1},{t:208,type:'rifle',x:-24,n:2},{t:236,type:'rifle',x:0,n:3}];
+ trn('tr2',{id:102,name:'Dead Man\'s Trench',place:'The same mud, the next night',mode:'defense',time:270,supply:345,em:1,cap:11,guard:[['rifle',-8,41],['assault',9,41]],capt:15,tr:.5,etr:.1,es0:0,fz:53,hqz:44,lth:.5,ed:.8,pz:[8,3],
   units:['rifle','assault','flame','sniper','gunner','mortar','mine'],callins:['barrage'],ecalls:['barrage'],
-  net:{P:{f:[[-34,-8,9],[8,34,9]],s:[[-26,-8.6,33.5],[8.6,26,33.5]],c:[-25,-13,13,25],r:[[0,9,8],[0,34,9]],d:[-30,30]},E:{f:[[-34,-5,-31],[5,34,-31]],b:[-18,18],bl:7},cr:120,cz:[-24,5]},
-  ewire:[],waves:[W,mirror(W)],reserves:[{t:100,units:['rifle','assault']}],gas:[{t:58,x:-22,z:-16,dx:.5,dz:.95,r:8.5,dur:38},{t:140,x:16,z:-18,dx:-.35,dz:1,r:9,dur:40}],
+  net:{P:{wide:1,f:[[-46,-8.4,8],[8.4,46,8]],s:[[-38,-9,43],[9,38,43]],c:[-36,-14,14,36],r:[[0,8,9],[0,43,10]],d:[-40,-20,20,40]},E:{f:[[-38,-5,-40],[5,38,-40]],b:[-18,18],bl:7},cr:120,cz:[-34,4]},
+  ewire:[],waves:[W,mirror(W)],reserves:[{t:120,units:['rifle','assault']}],gas:[{t:70,x:-22,z:-16,dx:.5,dz:.95,r:8.5,dur:38},{t:165,x:16,z:-18,dx:-.35,dz:1,r:9,dur:40}],
   goal:'They are coming back for it. Hold the trench until the clock runs out, and do not let them into the command bunker behind you.',
   intel:'Raiders with trench guns, flamethrowers and gas, in waves, all night. You will hear the whistle first. Then you will see them when the flare goes up.',
-  tip:'Machine guns in front, riflemen in every bay, shotguns behind for whatever gets in. Fight them on the fire step, and fall back down the crawling ways, not over open ground.'});}
+  tip:'Machine guns in front, riflemen in every bay, shotguns behind for whatever gets in. Fight them on the fire step, and fall back down the crawling ways, not over open ground. L is your lamp.'});}
 /* how hard every blow lands. Under 1 the lines hold for longer, so there is time to see a fight going wrong and do something about it */
 const FAR={rifle:1,para:1,assault:1,gunner:1,bunker:1,tank:1,acar:1,htrack:1,aa:1,mammoth:1},CW2={tank:1,stug:1,bunker:1,fort:1,acar:1,htrack:1,radar:1},LETH=.38,HACK=.42,ORBIT=3.2;
 /* campaign guns: [range, power, blind spot]. Base Battle keeps its own */
@@ -810,7 +810,7 @@ function netGen(spec,side){const n=side==='P'?-1:1,S=[],N=[],E=[],LAD=[],NEST=[]
   for(const[x,l]of spec.p||[]){const a=near(F,x,'B');if(a){const e=[a[0]+(x-a[0])*.5,a[1]+n*l];wind(a,e,'p');S.push({x1:e[0]-.01,z1:e[1],x2:e[0]+.01,z2:e[1],k:'n',len:.02,ux:1,uz:0,nx:0,nz:n,side,w:1.55});NEST.push([e[0],e[1]]);noLad(a);}}
   for(const x of spec.d||[]){const L0=spec.v?[F,U,V][Math.floor(Math.abs(x)/1000)]:F.concat(U),xx=spec.v?Math.sign(x)*(Math.abs(x)%1000):x,a=near(L0.map(l=>({K:l.K.filter(p=>!p.u),B:[]})),xx,'K');if(a&&Math.abs(a[0]-xx)<9){a.u=1;const q=S.length;seg(a[0],a[1],a[0],a[1]-n*4.6,'d');if(S.length===q)continue;}}
   const adj=N.map(()=>[]);for(const[a,b]of E){const l=hy(N[a][0]-N[b][0],N[a][1]-N[b][1]);adj[a].push([b,l]);adj[b].push([a,l]);}const out=[];for(const s of S)if(s.r===2)out.push(node(s.x2,s.z2));
-  return{side,n,segs:S,nodes:N,adj,out,edges:E,ladders:LAD.map(p=>[p[0],p[1]+n*.95,n]),nests:NEST,lines:F.concat(U,V)};}
+  return{side,n,wide:!!spec.wide,segs:S,nodes:N,adj,out,edges:E,ladders:LAD.map(p=>[p[0],p[1]+n*(spec.wide?1.44:.95),n]),nests:NEST,lines:F.concat(U,V)};}
 const netD=(net,x,z)=>{let m=99;for(const s of net.segs){if(Math.abs((s.z1+s.z2)/2-z)>9||Math.abs((s.x1+s.x2)/2-x)>12)continue;const d=segD(x,z,s)-(s.w?s.w-.8:0);if(d<m)m=d;}return m;};
 /** the way through the trenches from one place to another, or nothing if it is quicker over the top */
 const L_CN=[25,55,75];function netWay(net,x0,z0,x1,z1,k){const N=net.nodes,n=N.length,D=new Array(n).fill(1e9),V=new Array(n).fill(-1),Q=new Array(n).fill(0),in0=netD(net,x0,z0)<1.5,dir=HY(x1-x0,z1-z0);if(netD(net,x1,z1)>1.5)return null;
@@ -826,6 +826,7 @@ class Battle{
     this.aiT=3;this.eCool=14;this.eBuy=20;this.rcd=0;this.ri=0;if(L.lines)this.lnInit();
     /* an easy battle is a thinner garrison, not a weaker one: every so many squads of each arm stay at home */const thin=L.em<1&&!L.base?(c=>t=>{if(!EXTRA[t])return true;c[t]=(c[t]===undefined?.5:c[t])+L.em;if(c[t]<1)return false;c[t]--;return true;})({}):()=>true;
     if(L.mine)for(const[ty,x,z]of L.mine){const u=this.add('P',ty,x,z);this.snap(u);u.home={x:u.x,z:u.z};u.paid=T[ty].cost;this.placed.push(u);this.value+=u.paid;}
+    /* men who are already there when you take over: they hold the command bunker, whatever else happens */for(const g of L.guard||[]){const u=this.add('P',g[0],g[1],g[2]);u.hf=1;u.gd=1;u.home={x:g[1],z:g[2]};}
     if(L.mode==='attack'){if(!this.nets.length)for(const t of L.etrench||[])this.addTrench('E',t[0],t[1],t[2],t[3]);for(const e of L.enemy)if(thin(e.type))this.snap(this.add('E',e.type,e.x,e.z,e));
       /* a stronger enemy means extra squads, always whole and at full health; what does not make a whole squad is carried to the next arm, and the last scrap is shared out over his whole army */
       if(L.em>1){const by={};for(const e of L.enemy)if(EXTRA[e.type])(by[e.type]=by[e.type]||[]).push(e);let rest=0;for(const k of Object.keys(by).sort((p,q)=>(T[eraType(q)].cost||20)-(T[eraType(p)].cost||20))){const a=by[k],ck=T[eraType(k)].cost||20;let x=a.length*(L.em-1)*1.3+rest/ck;rest=x>=a.length*2?0:Math.max(0,x-Math.floor(x+1e-6))*ck;x=Math.floor(x+1e-6);for(let i=0;x>0&&i<a.length*2;i++,x--){const e=a[(i*2+(i*2>=a.length?1-a.length%2:0))%a.length],d=e.x<0?3.4:-3.4,o={...e,x:e.x+d,z:e.z-3.2-(i>=a.length?3.2:0)},u=this.add('E',e.type,o.x,o.z,o);this.snap(u);}}this.share(rest,L.enemy.reduce((v,e)=>v+(EXTRA[e.type]?T[eraType(e.type)].cost||20:0),0)*L.em);for(const u of this.units)if(u.side==='E'&&EXTRA[u.type])u.hp=u.max=u.max*this.lh;}if(!L.base&&ERA_ID!=='sea'){this.gen=Math.floor(this.rand()*3);if(this.gen===0)this.caT=24+this.rand()*14;}}
@@ -913,6 +914,7 @@ class Battle{
     const hk=(side==='E'&&this.L.eh?this.L.eh:1)*(side==='E'&&!this.L.base&&ERA_ID!=='sea'&&!T[type].boss?DIF[SIMD.d].hp||1:1)*(side==='E'&&this.phase==='battle'&&EXTRA[type]&&this.lh||1),u={id:this.nid++,side,type,x,z,y:this.h(x,z),hp:tp.hp*hk,max:tp.hp*hk,cd:this.rand()*1.5,fx:0,alive:true,
       order:side==='P'&&(ERA_ID!=='ww'||!this.L.base)?'hold':(side==='P')===(this.role==='attack')?'advance':'hold',dug:!!o.dug,face:side==='P'?Math.PI:0,cf:side==='P'?Math.PI:0,moving:false,firing:false,tgt:0,trig:o.trig,
       dest:null,ch:null,cht:0,hit:{},post:{x,z},tr:null,focus:0,follow:0,route:null,run:0,mor:100,form:'line',rf:0,hitT:-9,flk:-9,rout:false,/* not set yet: named here only so that every squad's record has the same shape, which is what lets the browser read them quickly and without making waste */hurtT:undefined,idl:undefined,still:undefined,ix:undefined,iz:undefined,jx:undefined,jz:undefined,lpx:undefined,lpz:undefined,shk:undefined,dgI:undefined,dgh:undefined,bsT:undefined,rsT:undefined,rsA:undefined,thr:undefined,vx:undefined,vz:undefined,sup:undefined,au:undefined,stn:undefined,smk:undefined,cvT:undefined,cvD:undefined,cvI:undefined,skT:undefined,skx:undefined,skz:undefined,mvX:undefined,gnT:undefined,fgT:undefined,acc:undefined,vph:undefined,hlp:undefined,pit:undefined,gh:undefined,gmv:undefined,gmT:undefined,inc:undefined,chH:undefined,lastCh:undefined,rpT:undefined,rpx:undefined,rpz:undefined,xa:undefined,xt:undefined,xi:undefined,thI:undefined,name:undefined,paid:undefined,home:undefined,fil:undefined,brc:undefined,pin:undefined,pc:undefined,ride:undefined,hop:undefined,tcd:undefined,sv:undefined,cargo:undefined,nades:undefined,lnf:undefined,hf:undefined,qk:undefined,ew:undefined,eo:undefined,ret:undefined,hd:undefined,gsp:undefined,grd:undefined,ka:undefined,rkC:undefined,grT:undefined,jw:undefined};
+    /* down here a squad is a handful of men */if(this.L.trn){const m={rifle:6,para:6,assault:4,flame:3,sapper:4}[type];if(m)u.men=m;}
     if(side==='P'&&this.phase==='battle'&&!this.L.base&&T[type].speed)u.nw=1;
     if(type==='htrack'&&ERA_ID!=='sea')u.cargo=1;if(o.f!==undefined)u.face=u.cf=o.f;if(ERA_ID==='sea'){u.sv=0;u.tcd=3+this.rand()*4;if(type==='mammoth'&&this.L.bossK){u.max=Math.round(u.max*this.L.bossK);u.hp=u.max;u.bk=this.L.bossK;}}
     if(tp.boss){this.boss=u;if(this.phase==='battle')this.ev.push({k:'alert',msg:'The '+tp.name+' has arrived. Destroy it before it reaches your flag.',bad:1});}
@@ -1191,7 +1193,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       this.ev.push({k:'impact',x:(a.x+e.x)/2,z:(a.z+e.z)/2});if(a.type==='tank'||a.type==='mammoth')this.ride({run:12,id:a.id},e,-fx/fd,-fz/fd,false);}}}
   flushDQ(){if(!this.dq||!this.dq.length)return;for(let i=this.dq.length-1;i>=0;i--){const q=this.dq[i];if(q.t<=this.t){this.dq.splice(i,1);const e=this.by.get(q.id);if(e&&e.alive)this.hurt(e,q.d);}}}
   /* your own horse in the campaigns: a touch tougher and a touch harder-hitting */
-  hurt(u,d){if(u.side==='P'&&this.L.ed)d*=this.L.ed;if(u.type==='cav'&&u.side==='P'&&!this.L.base&&ERA_ID!=='sea')d*=.87;if(!this.L.base&&ERA_ID!=='sea'&&!T[u.type].boss)d*=ERA_ID==='ww'&&!CW2[u.type]?LETH*.78:LETH;u.hp-=d;u.hurtT=this.t;if(MORT[u.type]&&u.alive){u.mor=Math.max(0,u.mor-d/u.max*(u.tr||u.dug?50:105)*(this.t-u.flk<.6?1.7:1)*(u.form==='square'?.7:1)*(u.rf>0?1.3:1)*(u.stdy>this.t?.6:1));u.hitT=this.t;}
+  hurt(u,d){if(u.side==='P'&&this.L.ed)d*=this.L.ed;/* a few men, each of them worth something: nobody is gone in a second */if(this.L.lth)d*=this.L.lth*(u.pc?.6:1);if(u.type==='cav'&&u.side==='P'&&!this.L.base&&ERA_ID!=='sea')d*=.87;if(!this.L.base&&ERA_ID!=='sea'&&!T[u.type].boss)d*=ERA_ID==='ww'&&!CW2[u.type]?LETH*.78:LETH;u.hp-=d;u.hurtT=this.t;if(MORT[u.type]&&u.alive){u.mor=Math.max(0,u.mor-d/u.max*(u.tr||u.dug?50:105)*(this.t-u.flk<.6?1.7:1)*(u.form==='square'?.7:1)*(u.rf>0?1.3:1)*(u.stdy>this.t?.6:1));u.hitT=this.t;}
     if(u.hp<=0&&u.alive){for(const q of this.units)if(q.alive&&q!==u&&q.side===u.side&&MORT[q.type]&&HY(q.x-u.x,q.z-u.z)<14){q.mor=Math.max(0,q.mor-11);q.hitT=this.t;}}
     if(u.hp<=0&&u.alive){u.alive=false;if(T[u.type].boss)this.ev.push({k:'alert',msg:u.type==='radar'?'The Radar Station is destroyed. Your aircraft are cleared to fly.':'The '+T[u.type].name+' is destroyed.'});const b=Math.round(T[u.type].cost*.4);
     if(u.side==='P'&&u.type!=='mine'){let k=this.xpl?'guns':null;if(!k){let bd=1e9;for(const e of this.units)if(e.alive&&e.side==='E'&&e.type!=='mine'){const d=HY(e.x-u.x,e.z-u.z)-(e.tgt===u.id?60:0);if(d<bd){bd=d;k=e.type;}}}if(k){this.fell=this.fell||{};this.fell[k]=(this.fell[k]||0)+1;}}
@@ -1634,7 +1636,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     if(na>0)this.ever=true;
     if(!L.base&&ERA_ID!=='sea'){let any=this.pending.some(p=>p.spawn&&p.side!=='E')||this.ri<(L.reserves||[]).length;if(!any)for(const u of us)if(u.alive&&u.side==='P'&&u.type!=='mine'){any=true;break;}if(any)this.goneT=0;else if((this.goneT=(this.goneT||0)+dt)>12)return this.finish(false);}
     if(L.bossWin&&this.boss&&!this.boss.alive)return this.finish(true);
-    if(this.cap>=8&&!(L.bossWin&&this.role==='attack'))return this.finish(this.atk==='P');
+    if(this.cap>=(L.capt||8)&&!(L.bossWin&&this.role==='attack'))return this.finish(this.atk==='P');
     if(this.role==='attack'){if(!eAlive&&this.t>1&&!L.bossWin)return this.finish(true);if(this.t>=L.time)return this.finish(false);}
     else{if(this.t>=L.time)return this.finish(true);if(this.wi>=this.waves.length&&!eAlive)return this.finish(true);}
   }
@@ -3100,7 +3102,7 @@ const PRE=[
  {n:{rome:'Hammer and anvil',med:"Knights' hammer",jp:'Fire and wind',nap:'Cavalry flank',scifi:'Armour hook',ww:'Hammer and anvil'},d:'Foot soldiers hold the enemy in front while all your cavalry gathers on the right to hit them from the side.',rows:[['line',0,[-9,0,9]],['missile',6,[-6,6]],['shock',2,[27,34]],['heavy',4,[20]],['shock',8,[30,38]],['guns',13,[-14]],['line',0,[-18]],['missile',6,[-16]],['support',9,[0]],['line',5,[-4,4]]]},
  {n:{rome:'Shield wall',med:'Stakes and bows',jp:'Spears and guns',nap:'Squares and guns',scifi:'Fortified line',ww:'Hold the line'},d:'Towers on the sides, a solid line, and everyone who shoots behind it. Cavalry waits at the back until you need it.',rows:[['fort',-2,[-26,26]],['line',-1,[-12,-4,4,12]],['missile',5,[-16,-8,0,8,16]],['guns',12,[-10,10]],['shock',10,[0]],['support',8,[-22,22]],['line',-1,[-20,20]],['missile',5,[-24,24]]]},
  {n:{rome:'Wedge',med:'Spearhead',jp:'Arrowhead',nap:'Attack column',scifi:'Spearhead',ww:'Spearhead'},d:'Your strongest troops punch through the center, archers and guns cover both sides, and cavalry follows through the gap.',rows:[['heavy',-2,[0]],['line',0,[-4,4]],['line',5,[-4,4]],['missile',9,[-13,13]],['shock',7,[-24,24]],['guns',14,[0]],['line',10,[0]],['support',12,[-8,8]],['missile',9,[-20,20]]]}];
-PRE.forEach((p,i)=>{p.n.sea=PRES[i][0];p.ds=PRES[i][1];p.sr=SEAROWS[i];});const pd=p=>ERA==='sea'?p.ds:p.d;
+PRE.forEach((p,i)=>{p.n.sea=PRES[i][0];p.ds=PRES[i][1];p.sr=SEAROWS[i];});const pd=p=>ERA==='sea'?p.ds:ERA==='ww'?p.d.replace('archers','snipers'):p.d;
 
 const PLAN2={land:[
  [{r:'fort',k:0,al:'w',cols:1,w:1,cap:2},{r:'line',k:0,al:'c',w:5},{r:'shock',k:0,al:'w',cols:2,w:2.2,cap:6},{r:'missile',k:1,al:'c',w:3.2},{r:'guns',k:2,al:'c',w:2,cap:4},{r:'heavy',k:2,al:'c',w:1.6,cap:3},{r:'support',k:3,al:'c',w:1,cap:3}],
@@ -3150,7 +3152,7 @@ function reformArmy(us){const inFight=u=>{for(const e of battle.units)if(e.alive
   for(const[u,lx,lz]of out){const f=depth/2-lz,x=clamp(cx+fc*lx+fs*f,-SIM.FX+3,SIM.FX-3),z=clamp(cz-fs*lx+fc*f,-FZ+3,FZ-3);if(!sea0&&inFight(u)){u.pend={x,z,f:fa};u.gid=gidN+1;continue;}battle.command(u,x,z,fa,true,false,1);u.gid=gidN+1;u.qk=1;if(!sea0){u.grd=1;u.lnf=fa;if(battle.role==='defense'&&SIM.DIGS[u.type])u.dgh=1;}}gidN++;
   snd('place');logMsg((selU.size?mob.length+(mob.length===1?' squad':' squads'):'Army')+': forming a line.'+(joined?' '+joined+(joined===1?' broken squad joins':' broken squads join')+' another.':'')+(busy?' '+busy+(busy===1?' squad':' squads')+' will fall in after the fight.':''));}
 function clearPlan(){if(!battle||battle.phase!=='deploy')return;let k=0;while(battle.placed.length&&k++<200&&battle.undo()){}}
-function applyPlan(i){if(!battle||battle.phase!=='deploy')return;clearPlan();battle.dearT=1;/* our own plan never scolds */const P=PRE[i],att=battle.role==='attack',z0=att?HQZ-15:HQZ-24,zMin=att?HQZ-16.5:HQZ-42,cnt={};let placed=0;
+function applyPlan(i){if(!battle||battle.phase!=='deploy')return;clearPlan();battle.dearT=1;/* our own plan never scolds */const P=PRE[i],att=battle.role==='attack',z0=battle.L.pz?battle.L.pz[0]:att?HQZ-15:HQZ-24,zMin=battle.L.pz?battle.L.pz[1]:att?HQZ-16.5:HQZ-42,cnt={};let placed=0;
   if(!att&&battle.L.trench&&i!==3){battle.trench(-25,z0-1.2,-2.5,z0-1.2);battle.trench(2.5,z0-1.2,25,z0-1.2);if(battle.L.wire){battle.wire(-22,z0-8,-3,z0-8);battle.wire(3,z0-8,22,z0-8);}}
   placed=planLayout(i,z0,zMin);
   sel=null;selU.clear();renderTray();cmdSig='';renderCmd();snd('place');toast(placed?PRE[i].n[ERA]+': '+placed+' units deployed':'Not enough supply for that plan',!placed);
@@ -3251,7 +3253,7 @@ let INC=null,HOR=null,CMD=null,FR=null,AIR=null,WAR=null,BLAST=null,LAY=null;fun
   /* behind a palisade the squad lines the wall in two ranks, wherever on it the squad stands: nobody grows through the stakes */
   if(tr&&tr.w){const t=tr.w,dx=(t.x2-t.x1)/t.len,dz=(t.z2-t.z1)/t.len,n=Math.ceil(show/2),r=i%2,k=i>>1,a=clamp((u.x-t.x1)*dx+(u.z-t.z1)*dz,Math.min(n*.42,t.len/2),Math.max(t.len-n*.42,t.len/2))+(k-(n-1)/2)*.84+r*.38,d=r?-1.75:-.78;return[t.x1+dx*a+t.nx*d,t.z1+dz*a+t.nz*d];}
   /* in a real trench: along the fire step, elbow to elbow, and the rest on the boards behind them */
-  if(tr&&tr.net&&!(u.pc&&FR)){const dx=(tr.x2-tr.x1)/tr.len,dz=(tr.z2-tr.z1)/tr.len,m=Math.max(1,Math.floor((tr.len-.9)/.80)),n=Math.min(show,m),r=i<m?0:1,k=r?i-m:i,nn=r?show-m:n,sp=r?Math.min(.8,(tr.len-.9)/nn):.80,half=(nn-1)*sp/2,a=clamp((u.x-tr.x1)*dx+(u.z-tr.z1)*dz,half+.4,Math.max(half+.4,tr.len-half-.4))+(k-(nn-1)/2)*sp,d=r?-.42:.62;return[tr.x1+dx*a+tr.nx*d,tr.z1+dz*a+tr.nz*d];}
+  if(tr&&tr.net&&!(u.pc&&FR)){const dx=(tr.x2-tr.x1)/tr.len,dz=(tr.z2-tr.z1)/tr.len,m=Math.max(1,Math.floor((tr.len-.9)/.80)),n=Math.min(show,m),r=i<m?0:1,k=r?i-m:i,nn=r?show-m:n,sp=r?Math.min(.8,(tr.len-.9)/nn):.80,half=(nn-1)*sp/2,a=clamp((u.x-tr.x1)*dx+(u.z-tr.z1)*dz,half+.4,Math.max(half+.4,tr.len-half-.4))+(k-(nn-1)/2)*sp,wd=battle&&battle.L.trn,d=r?wd?-.85:-.42:wd?1.14:.62;return[tr.x1+dx*a+tr.nx*d,tr.z1+dz*a+tr.nz*d];}
   /* along a trench men go one behind another, where the man in front has trodden */
   if(HGV.netOn&&HGV.netOn()&&v.trl&&v.trl.length>1&&(u.nth>battle.t-1.2||u.pc)){let w=.2+i*.92,L=v.trl,j=L.length-1,px=u.x,pz=u.z;for(;j>=0;j--){const d=Math.hypot(px-L[j][0],pz-L[j][1]);if(d>=w&&d>.01){const f=w/d;return[px+(L[j][0]-px)*f,pz+(L[j][1]-pz)*f];}w-=d;px=L[j][0];pz=L[j][1];}return[px,pz];}
   if(tr){lx=(i-(show-1)/2)*.45;lz=-.15;}else{lx=v.slots[i][0];lz=v.slots[i][1];/* a charge is not a parade: the quick ones get there first */if(u.stmT>battle.t&&u.moving){const h=Math.sin(i*12.99+u.id*4.1)*43758.5,q=h-Math.floor(h),h2=Math.sin(i*78.2+u.id)*12543.3,w=h2-Math.floor(h2);lx=lx*1.18+(q-.5)*1.5;lz=lz*1.1+(w-.5)*3.0;}}
