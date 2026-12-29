@@ -4,7 +4,8 @@
    "claude/lane3-perf": false,
    "claude/lane2-anim": false,
    "claude/aaa-visuals": false,
-   "claude/scifi": false
+   "claude/scifi": false,
+   "claude/march-as-one": false
   }
  },
  "headers": [
