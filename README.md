@@ -17,9 +17,9 @@ Every battle is open from the start and nothing is for sale. Progress is kept pe
 
 Serve this folder with any static web server and open it, for example `python3 -m http.server` and then `http://localhost:8000`. Everything the game loads is in the repository, so it needs no other site.
 
-Keyboard in the general's view: Space pauses, P plans, 1 to 9 pick a card, Tab selects all, G advances, H holds, L re-forms, B retreats, V changes the view, F follows a squad, C leads the selected squad, N leads as the general, Escape lets go of a selection or closes a dialog.
+Keyboard in the general's view: Space pauses, P plans, 1 to 9 pick a card, Tab selects all, Shift with 1 to 8 picks a wing, T draws a line, K flanks, G advances, H holds, L re-forms, B retreats, V changes the view, F follows a squad, C leads the selected squad, N leads as the general, Escape lets go of a selection or closes a dialog.
 
-Leading a squad in person: W A S D and the mouse, Shift runs, C crouches, left button strikes or fires, right button guards or aims. Hand to hand:
+Leading a squad in person: W A S D and the mouse, Shift runs, C crouches, left button strikes or fires, right button guards or aims. T calls the three nearest squads to follow you and attack whoever you attack, while the rest of the army keeps its orders; T again sends them back. Hand to hand:
 
 - **Strike.** Move the mouse left, right or down as you click to choose the cut, or up to thrust. Hold the button to draw a heavy blow, which breaks a guard.
 - **Guard.** Hold the right button. Men with guns or bows guard when an enemy is close in front. A guard costs breath and breaks when there is none left.
@@ -29,7 +29,7 @@ Leading a squad in person: W A S D and the mouse, Shift runs, C crouches, left b
 Leading the army as the general (N): you ride behind the line and the whole army answers to you.
 
 - **1 to 6** are orders to everybody: follow, attack, advance, hold, re-form, fall back. The order starts with you and runs down the line, nearest squads first. On an advance the cavalry keeps pace with the foot.
-- **T** is the war cry. It steadies your men within 58 m and shakes enemies within 34 m. It needs 11 seconds before the next one.
+- **B** is the war cry. It steadies your men within 58 m and shakes enemies within 34 m. It needs 11 seconds before the next one.
 - Ride along the front at a canter and each squad cheers you as you pass, which lifts its nerve.
 - **H** takes the helmet rim off the screen (Greek campaign only).
 

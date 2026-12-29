@@ -8,6 +8,7 @@ The art and sounds below are CC0 (public domain dedication); the fonts and three
 | Quaternius | CC0 1.0 | https://quaternius.com/packs/universalbasecharacters.html |
 | Mesh2Motion | art, rigs and animation CC0 (its code is MIT) | https://github.com/Mesh2Motion/mesh2motion-app (README, LICENSE-CC0.MD) |
 | Wyzowl SFX Kit (npm `@fastmotion/sfx` 0.7.0) | sounds CC0 1.0 | LICENSE-SOUNDS in the package |
+| Kenney: Impact Sounds, RPG Audio (from npm `game-sound-effects` 0.2.6) | CC0 1.0 | https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio |
 | Fonts: Inter, Saira Condensed (screens); Cinzel, Cormorant Garamond, Crimson Pro, IM Fell English, Shippori Mincho (names on the maps) | SIL Open Font License 1.1 | `lib/fonts-LICENSE.txt`; LICENSE in each fontsource package |
 
 Files were fetched from GitHub copies, because the build machine cannot reach the art sites directly: `zhangjiashu210303/cc0-assets-cn` (Poly Haven), `Dallolz/moorfall-assets` (Quaternius, LICENSE.md CC0 1.0) and `Mesh2Motion/mesh2motion-app`.
@@ -40,3 +41,5 @@ Samurai soldiers, armour, helmets, banners, castle and buildings (`tools/visuals
 
 ## Sound
 Battle sounds are layered from the CC0 samples above and our own synthesis (`tools/sound/`). All music, horns and drums are our own synthesis. The Greek war cries, hymn and shield beats (`sound/gk_*.mp3`, `tools/sound/greek.py`) are our own synthesis layered with the CC0 shouts already in the bank. Greek and Persian helmets, shields, spears and armour (`visuals/hg-greek.js`) are drawn by our own code.
+
+The inside of a tank (`tk_*`, `bed_tk*`, built by `tools/sound/tank.py`): steel plate, metal and pot hits and creaks by Kenney, latches, slides and thuds by Wyzowl. The ring of the spent case, the engine and the turret gear are our own synthesis; the case is worked out from the size of a real 75 mm one.
