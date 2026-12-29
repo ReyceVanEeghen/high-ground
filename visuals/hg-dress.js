@@ -190,7 +190,7 @@ const rack=era=>withFar(rackN(era),()=>rackF(era)),rackN=era=>{if(era!=='ww'&&er
  H.relayer(b);return C[k]=b.geo();};
 /* ---------- put it all in ---------- */
 /* what a man cannot walk through: the model's own footprint, a little inside its eaves */
-const solid=(g,x,z,ry,s=1,e=.12)=>{if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;H.solid(x,z,ry,(b.min.x+e)*s,(b.max.x-e)*s,(b.min.z+e)*s,(b.max.z-e)*s);};
+const solid=(g,x,z,ry,s=1,e=.12)=>{if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;H.solid(x,z,ry,(b.min.x+e)*s,(b.max.x-e)*s,(b.min.z+e)*s,(b.max.z-e)*s,b.max.y*s);};
 /* the corners of a building's footprint: it stands level on the highest, and a stone footing fills the gap below the lowest */
 const plinth=v=>HP(v),plinth0=v=>geo('plinth'+v,b=>{b.box(v?'plaster':'stone',v?0xd8ac78:0x9c968a,1,1,1,0,-.5,0,0,0,0,.3);}),HP=v=>{const g=plinth0(v);g.userData.cut1=1;return g;};
 const sit=H.sit=(g,x,z,ry,s=1)=>{if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,k=.88,w=(b.max.x-b.min.x)*s*k,d=(b.max.z-b.min.z)*s*k,mx=(b.max.x+b.min.x)/2*s,mz=(b.max.z+b.min.z)/2*s,c=Math.cos(ry),n=Math.sin(ry),X=x+mx*c+mz*n,Z=z-mx*n+mz*c;let hi=-1e9,lo=1e9;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const u=i*w/2,v=j*d/2,h=H.height(X+u*c+v*n,Z-u*n+v*c);hi=Math.max(hi,h);lo=Math.min(lo,h);}return{hi,lo,x:X,z:Z,w,d};};
