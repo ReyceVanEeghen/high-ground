@@ -32,12 +32,12 @@ hr=hh<.40?vec3(.30,.19,.080):hh<.65?vec3(.22,.080,.028):hh<.88?vec3(.115,.065,.0
 if(vK.y<.16+.30*bs)discard;diffuseColor.rgb=hr*(.45+1.05*bs);roughnessFactor=.62;}
 else{float st=(vK.x-2.)/.98,br=vK.y,tn=fract(vHr*3.7),hh=fract(vHr*7.31);c*=mix(vec3(.74,.70,.68),vec3(1.10,1.08,1.06),tn);
 #ifdef HG_NEAR
-vec3 o=vO;float g1=kn3(o*430.),g2=kn3(o*95.),g3=kn3(o*24.);vec3 hair=mix(vec3(.030,.020,.014),vec3(.16,.095,.045),hh*hh);
+vec3 o=vO;float wa=fw(430.),wb=fw(95.),g1=wa>.01?mix(.5,kn3(o*430.),wa):.5,g2=wb>.01?mix(.5,kn3(o*95.),wb):.5,g3=kn3(o*24.);vec3 hair=mix(vec3(.030,.020,.014),vec3(.16,.095,.045),hh*hh);
 c*=.90+.12*g2+.10*(g1-.5);c=mix(c,c*vec3(1.16,.86,.80),smoothstep(.50,.80,g3)*.35);
-float bs=kn3(vec3(o.x*620.+o.y*300.,o.y*180.-o.x*120.,o.z*200.));c=mix(c,hair,nk*clamp(br*1.25,0.,1.)*smoothstep(.22,.58,bs+br*.25)*.92);
+float bs=mix(.5,kn3(vec3(o.x*620.+o.y*300.,o.y*180.-o.x*120.,o.z*200.)),fw(620.));c=mix(c,hair,clamp(br*1.25,0.,1.)*smoothstep(.22,.58,bs+br*.25)*.92);
 c=mix(c,c*.52+hair*.18,st*(.25+.75*tn)*(.40+.60*smoothstep(.35,.70,g1)));
 /* dirt and sweat of the day */float dt=smoothstep(.55,.82,kn3(o*13.+vHr*9.));c=mix(c,vec3(.17,.12,.080),dt*.42);roughnessFactor=mix(.50,.72,g1)-.12*smoothstep(.45,.7,g2)+dt*.12+st*.10;
-vec3 e=vec3(.0011,0.,0.);normal=normalize(normal-nk*.16*vec3(kn3((o+e.xyy)*430.)-g1,kn3((o+e.yxy)*430.)-g1,kn3((o+e.yyx)*430.)-g1));
+if(wa>.01){vec3 e=vec3(.0011,0.,0.);normal=normalize(normal-nk*.16*vec3(kn3((o+e.xyy)*430.)-g1,kn3((o+e.yxy)*430.)-g1,kn3((o+e.yyx)*430.)-g1));}
 #else
 c=mix(c,vec3(.05,.034,.024),br*.75);c*=1.-.38*st*(.3+.7*tn);roughnessFactor=.62;
 #endif

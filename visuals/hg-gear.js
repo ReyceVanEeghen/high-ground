@@ -23,24 +23,26 @@ const linksOf=(S,B,off)=>{const at=t=>{t=((t%B.L)+B.L)%B.L;let i=1;while(i<B.s.l
  Q.forEach((q,i)=>{const r=Q[(i+1)%S.n];let d=r.a-q.a;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<.012){q.m=2;q.g=[(r.z-q.z)/B.pit,(r.y-q.y)/B.pit,0];}
   else{/* the one point that stays still when this link becomes the next */const c=Math.cos(d),s=Math.sin(d),tx=r.z-(c*q.z-s*q.y),ty=r.y-(s*q.z+c*q.y),k=2*(1-c);q.m=1;q.g=[(tx*(1-c)-ty*s)/k,(tx*s+ty*(1-c))/k,d/B.pit];}});return Q;};
 /** every point of the hull model is told what carries it */
-const mark=(geo,S)=>{const p=geo.attributes.position.array,n=geo.attributes.position.count,o=new Float32Array(n*4);let Q=null,pit=0;
+const mark=function*(geo,S){const p=geo.attributes.position.array,n=geo.attributes.position.count,o=new Float32Array(n*4),at=new T.BufferAttribute(o,4);/* until it is known what carries each point they all stand still: the card has to be given something */geo.setAttribute('gr',at);yield;let Q=null,pit=0;
  if(S.tr){/* the first link may sit anywhere on the loop: take the start that fits the links that are there */const B=belt(S),V=[];pit=B.pit;for(let t=0;t<n&&V.length<1500;t+=3){const x=Math.abs(p[t*3]);if(x<S.x-S.w||x>S.x+S.w)continue;const y=(p[t*3+1]+p[t*3+4]+p[t*3+7])/3;if(y<.03&&y>-.06)V.push((p[t*3+2]+p[t*3+5]+p[t*3+8])/3);}
-  let best=1e9;for(let k=0;k<24;k++){const q=linksOf(S,B,k/24*pit),low=q.filter(l=>Math.abs(l.a)<.05).map(l=>l.z);let e=0;for(const z of V){let d=9;for(const c of low)d=Math.min(d,Math.abs(z-c));e+=d*d;}if(e<best){best=e;Q=q;}}}
- for(let t=0;t<n;t+=3){const a=t*3,x=(p[a]+p[a+3]+p[a+6])/3,y=(p[a+1]+p[a+4]+p[a+7])/3,z=(p[a+2]+p[a+5]+p[a+8])/3,ax=Math.abs(x);if(ax<S.x-S.w-.02||ax>S.x+S.w+.02||y>1.45)continue;let g=null,md=0;
-  if(Q){let b=null,bd=9,bo=0,bt=0;for(const q of Q){const dz=z-q.z,dy=y-q.y;if(dz*dz+dy*dy>.09)continue;const c=Math.cos(q.a),s=Math.sin(q.a),u=dz*c+dy*s,v=-dz*s+dy*c,d=Math.abs(u)+Math.abs(v)*.2;if(d<bd){bd=d;b=q;bo=v;bt=u;}}
+  let best=1e9;for(let k=0;k<24;k++){const q=linksOf(S,B,k/24*pit),low=q.filter(l=>Math.abs(l.a)<.05).map(l=>l.z);let e=0;for(const z of V){let d=9;for(const c of low)d=Math.min(d,Math.abs(z-c));e+=d*d;}if(e<best){best=e;Q=q;}if(k&1)yield;}}
+ /* only the links within reach of the spot are asked: a third of a metre along the hull at a time. Asking all sixty for every face stopped the picture for a twentieth of a second when a tank first moved */const cell=new Map(),near=z=>{const c=Math.floor(z/.3);let l=cell.get(c);if(!l)cell.set(c,l=Q.filter(q=>q.z>(c-1)*.3-.001&&q.z<(c+2)*.3+.001));return l;};
+ for(let t=0;t<n;t+=3){if(t%4500===0)yield;const a=t*3,x=(p[a]+p[a+3]+p[a+6])/3,y=(p[a+1]+p[a+4]+p[a+7])/3,z=(p[a+2]+p[a+5]+p[a+8])/3,ax=Math.abs(x);if(ax<S.x-S.w-.02||ax>S.x+S.w+.02||y>1.45)continue;let g=null,md=0;
+  if(Q){let b=null,bd=9,bo=0,bt=0;for(const q of near(z)){const dz=z-q.z,dy=y-q.y;if(dz*dz+dy*dy>.09)continue;const c=Math.cos(q.a),s=Math.sin(q.a),u=dz*c+dy*s,v=-dz*s+dy*c,d=Math.abs(u)+Math.abs(v)*.2;if(d<bd){bd=d;b=q;bo=v;bt=u;}}
    if(b&&Math.abs(bt)<pit*.75&&(bo>-S.th*1.3&&bo<S.th*.40||bo<.125&&bo>0&&Math.abs(ax-S.x)<.03)){g=b.g;md=b.m+pit;}}
   if(!g&&!(S.arm&&ax<S.arm)){let bd=9;for(const w of S.wh){const q=Math.hypot(z-w[0],y-w[1]);if(q>w[2]+.025)continue;const d=q/w[2]+(w[3]!==undefined?Math.abs(ax-S.x-w[3])*4:0);if(d<bd){bd=d;g=[w[0],w[1],1/w[2]];md=3;}}}
   if(g)for(let k=0;k<3;k++){const q=(t+k)*4;o[q]=g[0];o[q+1]=g[1];o[q+2]=g[2];o[q+3]=md;}}
- geo.setAttribute('gr',new T.BufferAttribute(o,4));};
-const GL=`attribute vec4 gr;uniform vec2 gD;vec3 hgGr(vec3 p,float t){if(gr.w<1.01)return p;float D=position.x>0.?gD.x:gD.y,m=floor(gr.w),d=-D;if(m<2.5)d=mod(d,fract(gr.w));if(m>1.5&&m<2.5)return p+t*d*vec3(0.,gr.y,gr.x);float a=gr.z*d,c=cos(a),s=sin(a);vec2 o=vec2(p.z,p.y)-t*gr.xy;o=vec2(c*o.x-s*o.y,s*o.x+c*o.y)+t*gr.xy;return vec3(p.x,o.y,o.x);}
+ at.needsUpdate=true;};
+/* a tank has up to a hundred and forty thousand points. All of them in one go stopped the picture for six frames just as it began to roll; now it is a slice a frame, and its wheels start turning half a second later */const jobs=[];let jobF=-1;const work=()=>{if(H.frameN===jobF||!jobs.length)return;jobF=H.frameN;if(jobs[0].next().done)jobs.shift();},give=(g,S)=>{if(done.has(g)&&g.attributes.gr)return;done.add(g);const j=mark(g,S);j.next();jobs.push(j);};
+const done=new WeakSet();const GL=`attribute vec4 gr;uniform vec2 gD;vec3 hgGr(vec3 p,float t){if(gr.w<1.01)return p;float D=position.x>0.?gD.x:gD.y,m=floor(gr.w),d=-D;if(m<2.5)d=mod(d,fract(gr.w));if(m>1.5&&m<2.5)return p+t*d*vec3(0.,gr.y,gr.x);float a=gr.z*d,c=cos(a),s=sin(a);vec2 o=vec2(p.z,p.y)-t*gr.xy;o=vec2(c*o.x-s*o.y,s*o.x+c*o.y)+t*gr.xy;return vec3(p.x,o.y,o.x);}
 `;
 /** the usual paint, with wheels that turn */
 H.gearMat=()=>{const m=H.kitMat(),f=m.onBeforeCompile,D=new T.Vector2();m.userData.gD=D;m.onBeforeCompile=s=>{f(s);s.uniforms.gD={value:D};s.vertexShader=GL+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=hgGr(objectNormal,0.);').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=hgGr(transformed,1.);');};m.customProgramCacheKey=()=>'kitgear';return m;};
-const done=new WeakSet();
+
 /** v: the machine on screen, k: which, us: its scale. Takes the ground covered since last time, each side for itself */
 H.gearRoll=(v,k,x,z,rot,us)=>{const S=SPEC[k];if(!S)return;let G=v.gear;
  if(!G){let hull=null;for(const o of v.g.children)if(o.isMesh&&o.geometry.attributes.aL&&o.geometry.attributes.position.count>6000&&(!hull||o.geometry.attributes.position.count>hull.geometry.attributes.position.count))hull=o;if(!hull)return;
-  /* one machine a frame, so a new column never makes the picture stop */if(!done.has(hull.geometry)){if(H.frameN===H.gearF)return;H.gearF=H.frameN;mark(hull.geometry,S);done.add(hull.geometry);}hull.material=H.gearMat();G=v.gear={m:hull,D:hull.material.userData.gD,x,z,r:rot,v:0,w:0};}
- /* the weathered finish arrives seconds after the plain model and has more points: every one must know its wheel again, or a Mac's graphics card refuses to draw the hull at all */{const q=G.m.geometry,a=q.attributes;if(a.gr&&a.gr.count!==a.position.count||!a.gr&&G.m.geometry!==G.m.userData.g1){mark(q,S);done.add(q);}}
+  /* one machine a frame, so a new column never makes the picture stop */if(!done.has(hull.geometry)){if(H.frameN===H.gearF)return;H.gearF=H.frameN;give(hull.geometry,S);}hull.material=H.gearMat();G=v.gear={m:hull,D:hull.material.userData.gD,x,z,r:rot,v:0,w:0};}
+ /* the weathered finish arrives seconds after the plain model and has more points: every one must know its wheel again, or a Mac's graphics card refuses to draw the hull at all */{const q=G.m.geometry,a=q.attributes;if(a.gr&&a.gr.count!==a.position.count||!a.gr){done.delete(q);give(q,S);}}work();
  const ds=((x-G.x)*Math.sin(rot)+(z-G.z)*Math.cos(rot))/us;let dr=rot-G.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));G.x=x;G.z=z;G.r=rot;if(Math.abs(ds)>2)return;const t=S.tr?S.x*.92:0;G.D.x+=ds-dr*t;G.D.y+=ds+dr*t;G.v=ds;G.w=dr;};
 })();
