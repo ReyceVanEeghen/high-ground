@@ -7,7 +7,7 @@ H.STR={ww:{arty:.64,fort:.70,bunker:.84},jp:{bunker:.80},med:{bunker:.78},rome:{
 const TOP={jp:[[.62,3.02,1.14],[-.62,3.02,1.14],[1.14,3.02,-.30],[-1.14,3.02,-.30],[0,3.02,-1.14]],med:[[.85,5.46,1.05],[-.9,5.46,1.0],[1.3,5.46,-.4],[-1.25,5.46,-.5],[0,5.46,-1.35]],rome:[[.75,4.62,.95],[-.8,4.62,.9],[.8,4.62,-.7],[-.8,4.62,-.75]]};
 const V=new T.Vector3();H.towerTop=era=>TOP[era];
 /** draws the men on a tower, each turned to the target, drawing and loosing */
-H.towerMen=(u,v,dt,era,E,tgt,clock)=>{const L=TOP[era];if(!L||!H.extra||!E)return;const n=Math.max(1,Math.ceil(cl(u.hp/u.max+.15,0,1)*L.length)),g=v.g;g.updateMatrixWorld();const a0=tgt?Math.atan2(tgt.x-u.x,tgt.z-u.z):v.rot,bow=E.fam==='bow',M=v.tm||(v.tm=L.map(()=>[0,0,0,0]));
+H.towerMen=(u,v,dt,era,E,tgt,clock)=>{const L=TOP[era];if(!L||!H.extra||!E)return;const n=Math.max(1,Math.ceil(cl(u.hp/u.max+.15,0,1)*L.length)),g=v.g;g.updateMatrixWorld();const a0=tgt?Math.atan2(tgt.x-u.x,tgt.z-u.z):v.rot,bow=E.fam==='bow',M=v.tm&&v.tm.length===L.length?v.tm:(v.tm=L.map(()=>[0,0,0,0]));/* a tower of another campaign has another crew */
  for(let i=0;i<n;i++){V.set(...L[i]).applyMatrix4(g.matrixWorld);const t=clock-(v.twT||-9)-i*.07,yaw=a0+(tgt?0:(i-n/2)*.7);const clip=tgt?(bow?(t<.45?'bloose':'bdraw'):t<.35||t>1.1?'aim':'reload'):bow?'bidle':'idle';M[i][0]=V.x;M[i][1]=V.y;M[i][2]=V.z;M[i][3]=yaw;H.extra('t'+u.id+'_'+i,E.k,false,E.hue,V.x,V.y,V.z,yaw,clip,dt,1,1,u.side);}};
 /* ---------- coming down ---------- */
 const live=[],piles=[];let mat=null;const DS=()=>mat||(mat=H.kitMat({side:T.DoubleSide}));

@@ -129,6 +129,24 @@ const drained=(P0,sh)=>{const w=1,P=copy(P0),held=()=>len(sub([P[22][3],P[22][7]
  /* a shield does not stand on its edge: it comes down flat, over him if it can */if(sh){const K=jt(P,8),A=jt(P,9),a=nrm(sub(A,K)),m=P[8],n0=[m[1],m[5],m[9]],n=nrm(add(n0,a,-dot(n0,a))),g=n0[1]<-.55?-1:1,t=nrm(add([0,g,0],a,-a[1]*g)),R=arc(n,t);for(const b of SUB[8])P[b]=mulAt(R,P[b],K,K);if(jt(P,8)[1]<.14&&g>0){const y=.14-jt(P,8)[1];for(const b of SUB[8])P[b][7]+=y*.5;}}
  const W=P[22];if(W&&!nil(W)){const o=[W[3],W[7],W[11]],d=nrm([W[2],W[6],W[10]]),tg=cl(-(o[1]-.035)/.80,-.92,.2);if(d[1]>tg+.01){const y=d[1]+(tg-d[1])*w,c=jt(P,0);let h=[d[0],0,d[2]];if(Math.hypot(h[0],h[2])<.35)h=add(h,nrm([o[0]-c[0],0,o[2]-c[2]]),.5);h=nrm(h);const r=Math.sqrt(1-y*y),R=arc(d,[h[0]*r,y,h[2]*r]);for(let b=22;b<P.length;b++)if(!nil(P[b]))P[b]=mulAt(R,P[b],o,o);}}
  return P;};
+/* ---------- dying slowly, and dying under automatic fire ----------
+   Made out of the falls there already are. seq: poses in a row, eased into each other */
+const noise=(i,s)=>sin(i*1.7+s)*.6+sin(i*2.9+s*2.3)*.4;
+/** round after round goes into him and he is not allowed to fall yet: shoulders thrown back one after the other, the gun leaving his hands, a step back at each. n: how many */
+const riddle=(P0,fall,fps,n,s)=>{const F=[],per=Math.round(fps*.105),N=n*per,A=at(fall,Math.min(fall.length-1,fps*.10));for(let i=0;i<N;i++){const h=i/per|0,q=(i%per)/per,u=i/N,k=Math.exp(-q*2.6)*(q<.18?q/.18:1),sd=(h+s)%2?1:-1,P=copy(P0),E=feet(P);
+  move(P,[sd*.018*k,-.05*u-.030*k,-.05*u-.045*k]);turn(P,0,Y,sd*.16*k,1);turn(P,1,X,-.20*k-.10*u,1);turn(P,2,Y,sd*.46*k,1);turn(P,3,X,-.16*k,1);turn(P,2,Z,sd*.13*k,1);turn(P,4,X,.34*k-.30*u*q,0);turn(P,4,Y,-sd*.42*k,0);
+  /* the arms come away from the gun */turn(P,7,Z,(.35+.5*u)*k+.35*u,0);turn(P,11,Z,-(.30+.4*u)*k-.25*u,0);turn(P,7,Y,.4*u*k,0);
+  const st=ss(.1,.8,u);plant(P,E,[[0,.02*k,-.10*st-(sd>0?.03*k:0)],[0,.02*k,.05*st]]);F.push(blend(P,A,ss(.55,1,u)));}
+ return F.concat(fall.slice(Math.min(fall.length-2,Math.round(fps*.10))));};
+/** down on his knees, hands at his belly, looking at what is there; and then over. at: the moment in the fall where he kneels */
+const kneel=(fall,fps,x,hold)=>{const k0=Math.round((fall.length-1)*x),K=fall[k0],N=Math.round(hold*fps),F=fall.slice(0,k0);for(let i=0;i<N;i++){const t=i/fps,u=i/N,P=copy(K),E=feet(P),br=sin(t*7.5)*(1-u*.5),w=ss(0,.35,u)*(1-ss(.86,1,u));turn(P,1,X,.10*w+.045*br*w,1);turn(P,2,Z,.10*sin(t*2.3)*w,1);turn(P,3,X,.10*w,1);turn(P,4,X,(.42*ss(.05,.4,u)-.75*ss(.5,.8,u))*(1-ss(.9,1,u)),0);turn(P,4,Y,.20*sin(t*1.4)*w,0);
+  const c=add(jt(P,1),[.05,-.02,.17]),g=add(jt(P,1),[-.05,.02,.16]);if(w>.01){const a=jt(P,9),b=jt(P,13);reach(P,7,8,9,add(a,sub(c,a),w),null,[.25,-.1,-.05]);reach(P,11,12,13,add(b,sub(g,b),w),null,[-.25,-.1,-.05]);}plant(P,E);F.push(P);}return F.concat(fall.slice(k0));};
+/** he is down but not gone: heels dig, the back arches, an arm goes up for somebody, and it all runs out of him. face: he lies on his front, and tries to drag himself */
+const linger=(fall,fps,sec,s,face)=>{const Z=fall[fall.length-1],N=Math.round(sec*fps),F=fall.slice();for(let i=1;i<=N;i++){const t=i/fps,u=i/N,k=ss(0,.12,u)*Math.pow(1-u,.75),b=sin(t*8.5+s),P=copy(Z),q=noise(t*2.2,s);
+  turn(P,1,X,(face?-.16:-.13)*k*(.6+.4*b),0);turn(P,3,X,(face?-.22:-.10)*k*(.5+.5*sin(t*2.1+s)),0);turn(P,4,Y,.55*k*sin(t*2.7+s*2),0);turn(P,4,X,(face?-.45:-.20)*k*(.6+.4*sin(t*1.9)),0);
+  const lg=(U,L,ph)=>{const a=k*(.5+.5*sin(t*3.6+ph));turn(P,U,X,-(face?.10:.55)*a,0);turn(P,L,X,(face?.25:.95)*a,0);};lg(14,15,s);lg(18,19,s+2.6);
+  /* the near arm searches; the other lies where it fell */const S=jt(P,face?11:7),H0=jt(P,face?13:9),up=k*ss(.05,.25,u)*(1-ss(.55,.80,u)),to=face?add(S,[(.10+.08*q),-.02+.10*up,.52]):add(S,[.10+.10*q,.50*up+.02,.18+.10*sin(t*2.4)]);if(up>.01)reach(P,face?11:7,face?12:8,face?13:9,add(H0,sub(to,H0),up),null,face?[-.3,.05,0]:[.3,.05,0]);
+  if(P[22]&&!nil(P[22]))for(let j=22;j<P.length;j++)P[j]=Z[j].slice();F.push(P);}return F;};
 /* ---------- which clip gets what ---------- */
 const STEP={walk:1.5,mpt:1.5,run:2.24,msh:1.32,swalk:1.32,jwalk:1.32,bwalk:1.32,kwalk:1.32,pwalk:1.32,srun:2.24,jrun:2.24,brun:2.24,krun:2.24,prun:2.24,crun:2.2};
 const DROP=new Set(['slash','skick','ish']);
@@ -137,15 +155,15 @@ const BLOW={kc1:{t0:.24,t1:.44,back:.05,go:.20,dip:.075,tw:.10,ln:.20,step:.26},
  pst1:{t0:.24,t1:.44,back:.09,go:.27,dip:.070,tw:.16,ln:.19,step:.32},pst2:{t0:.24,t1:.44,back:.08,go:.24,dip:.045,tw:.18,ln:.13,step:.28},pst3:{t0:.26,t1:.47,back:.05,go:.18,dip:.075,tw:.05,ln:.24,step:.22},
  sslash:{t0:.25,t1:.42,back:.02,go:.10,dip:.04,tw:.08,ln:.07,step:.12},scut:{t0:.30,t1:.72,back:.02,go:.09,dip:.035,tw:.08,ln:.06,step:.10},sbash:{t0:.05,t1:.20,back:.04,go:.24,dip:.05,tw:-.08,ln:.14,step:.26},sblock:{t0:.02,t1:.12,back:0,go:-.06,dip:.02,tw:.05,ln:-.05,step:0,heel:0}};
 const HURT={shit:{fw:-1,sd:.25,tw:.42,nod:-.30,two:1,dip:.06},shit2:{fw:-.7,sd:-.5,tw:-.40,nod:.10,fold:.24,two:1,dip:.09},ghit:{fw:-1,sd:.35,tw:.50,nod:-.34,two:1},ghit2:{fw:-.55,sd:-.45,tw:-.38,nod:.16,fold:.36,two:1,dip:.10},bhit:{fw:-1,sd:-.35,tw:-.48,nod:-.32},jhit:{fw:-.9,sd:.4,tw:.46,nod:-.28,arm:.4},khit:{fw:-1,sd:-.3,tw:-.44,nod:-.30,two:1},phit:{fw:-.9,sd:.35,tw:.40,nod:-.26,two:1},sknock:{fw:-1.5,sd:.2,tw:.55,nod:-.40,two:1,dip:.13,st:.24},hit:{fw:-1,sd:.3,tw:.45,nod:-.30,two:1}};
-const SPARE=96;const FAST={sca:2,scb:2,scc:2,rcut2:2,rcut3:2,kc1:2,kc2:2,kc3:2,kc4:2,pst1:2,pst2:2,pst3:2};
+const SPARE0=96;const FAST={sca:2,scb:2,scc:2,rcut2:2,rcut3:2,kc1:2,kc2:2,kc3:2,kc4:2,pst1:2,pst2:2,pst3:2};
 /** anim: {bones, frames, d, clips}. un turns its text into bytes. era: '', 'eras' or 'jp'. room: how many rows the finished table may have */
-const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.clips,RW=nb*12,rows=[],clips={};let n=0;
+const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two moves. The Japanese pack shares the ones the other armies have */const SPARE=ns===undefined?SPARE0:ns,nb=an.bones,u=new Uint16Array(un(an.d)),C=an.clips,RW=nb*12,rows=[],clips={};let n=0;
  const get=c=>{const[s,k]=C[c],F=[];for(let i=0;i<k;i++){const P=[];for(let b=0;b<nb;b++){const m=new Float64Array(12),o=(s+i)*RW+b*12;for(let j=0;j<12;j++)m[j]=hf(u[o+j]);P.push(m);}F.push(P);}return F;};
  const put=(c,F,fps,more)=>{clips[c]=[n,F.length,fps,...(more||[])];const o=new Uint16Array(F.length*RW);let q=0;for(const P of F)for(let b=0;b<nb;b++)for(let j=0;j<12;j++)o[q++]=th(P[b][j]);rows.push(o);n+=F.length;};
- const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
+ const made={};const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
  const spare=()=>(room||4096)-an.frames-120-SPARE;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
  for(const c in C){if(DROP.has(c)){extra-=C[c][1];continue;}const[,k,fps]=C[c];let F=null,f=fps,m=null;
-  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],c==='aim'||c==='kaim'?40:56,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:7;}
+  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],40,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:5;}
   else if(STEP[c]){F=get(c==='crun'?'run':c);if(c!=='walk'&&c!=='mpt')F=close(F,4);if(c==='crun'){F=stoop(F);f=24;}F=stride(F,STEP[c]);}
   else if(HURT[c]){const G=get(c==='sknock'?'shit':c);F=reel(G[G.length-1],c==='hit'?14:c==='sknock'?22:17,24,HURT[c]);f=24;}
   else if(BLOW[c])F=drive(get(c),BLOW[c]);
@@ -159,20 +177,60 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
   else if(c==='lance'){const P=get(c)[0],U=upright(1);put('lance',ride(P,32,0,{gun:U}),8);put('lwalk',ride(P,20,1,{gun:U}),20);put('ltrot',ride(P,20,2,{gun:U,sit:1}),20);put('lgal',ride(P,20,3,{gun:level,sit:1}),20);put('lcouch',ride(P,24,0,{gun:level}),8);extra+=90;continue;}
   else if(c==='lstab'){F=thrust(get(c)[0],32);f=24;}
   if(!F){keep(c);continue;}
+  if(FALLS.test(c)&&F)made[c]=[F,fps,m];
   if(FAST[c]&&can(F.length)){F=above(fine(F,2));f*=2;}extra+=F.length-k;put(c,F,f,m);}
  /* on guard with the bayonet: low behind the point, left foot leading, weight shifting from one leg to the other */
  if(C.stab&&can(32)){const G0=copy(get('stab')[0]),E0=feet(G0);move(G0,[0,-.045,.01]);turn(G0,1,X,.07,1);turn(G0,4,X,-.05,0);plant(G0,E0);const F=alive(G0,32,{k:2.1,seed:4.1,b:1.7});F.forEach((P,i)=>{const a=i/32*TAU,E=feet(P);move(P,[0,-.010*(1-cos(4*a)),.022*sin(2*a+.6)]);turn(P,2,Y,.045*sin(3*a+1),1);plant(P,E);});put('engd',F,9);}
  {const mid=(c,x)=>{const F=get(c);return F[Math.round((F.length-1)*x)];},hold1=(nm,c,x,o)=>{if(C[c]&&!C[nm]&&n+12<(room||4096)-SPARE)put(nm,strain(mid(c,x),12,o),5.25);};hold1('bindg','parry',.45);hold1('binds','sguard',.9);hold1('bindk','kblk',.5,{ld:1});}
+ /* the same blow from the other side, and from behind */for(const[nm,c,o]of[['khit2','khit',{fw:-.8,sd:.45,tw:.42,nod:.12,fold:.18,two:1,dip:.09}],['phit2','phit',{fw:-.7,sd:-.45,tw:-.40,nod:.12,fold:.22,two:1,dip:.09}],['ghitf','ghit',{fw:.95,sd:.2,tw:.22,nod:-.34,two:1,dip:.07}],['shitf','shit',{fw:.95,sd:-.2,tw:-.22,nod:-.34,two:1,dip:.07}],['khitf','khit',{fw:.95,sd:.2,tw:.22,nod:-.34,two:1,dip:.07}],['phitf','phit',{fw:.9,sd:-.2,tw:-.20,nod:-.32,two:1,dip:.07}]])if(C[c]&&!C[nm]&&n+17<(room||4096)-SPARE-60){const G=get(c);put(nm,reel(G[G.length-1],17,24,o),24);}
  if(C.stab&&C.parry&&n+32<(room||4096)-SPARE)put('stabd',pin(above(mend(get('stab')))).filter((_,i)=>i%2===0),C.stab[2]/2);
  if(C.crun&&C.idle&&!C.sidle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
- /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];n+=SPARE;const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
- return{bones:nb,frames:n,clips,free,d:{ready:d.buffer}};};
+ /* what a modern rifleman does with his hands, and his feet in a trench */if(C.mpt&&C.kaim&&C.aim&&C.crun&&!C.sidle&&n+250<(room||4096)-SPARE)try{const A=hold(copy(get('aim')[0]),.30),K=hold(copy(get('kaim')[0]),.30);put('bolt',boltF(A,20),24);put('kbolt',boltF(K,20),24);put('load',fillF(A,48,{right:1,low:.13,keys:CLIPK}),16);put('kload',fillF(K,40,{right:1,low:.04,keys:CLIPK}),14);put('feed',fillF(A,52,{low:.13,up:.30,roll:-.35,keys:SHELLK}),18);put('pump',pumpF(A,14),24);put('leap',leapF(A,28),24);put('stalk',stalkF(stride(get('walk'),STEP.walk),A),C.walk[2]);}catch(e){if(typeof console!=='undefined')console.warn('drill',e);}
+ /* the slow ones and the riddled ones: only for the men who carry guns, and only while there is room */if(room===4096&&C.dback&&C.kaim&&C.aim){const J=(nm,src,f)=>{const q=made[src];if(!q)return;let[F,fps,m]=q;const G=f(F,fps);if(!G||n+G[0].length>(room||4096)-SPARE)return;put(nm,above(G[0]),fps,[G[1]+(m[0]||.6),m[1]||0,m[2]||0,...m.slice(3)]);};const A=()=>get('aim')[0];
+  J('drida','dback',(F,f)=>[riddle(A(),F,f,5,0),5*.105]);J('dridb','dspin',(F,f)=>[riddle(A(),F,f,4,1),4*.105]);J('dridc','dknee',(F,f)=>[riddle(A(),F,f,6,0),6*.105]);J('dslow','dknee',(F,f)=>[kneel(F,f,.42,1.5),1.5]);J('dlna','dback',(F,f)=>[linger(F,f,5,.4,0),0]);J('dlnb','dbell',(F,f)=>[linger(F,f,4.2,2.1,0),0]);J('dlnc','dface',(F,f)=>[linger(F,f,5,1.3,1),0]);}
+ /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];rows.push(new Uint16Array(SPARE*RW));n+=SPARE;const base=n;
+ /* moves only some armies have, after everything that is shared */if(C.sidle&&C.srun&&C.sguard&&C.jthrow){if(n+171<4096){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);
+  /* and what a blow does to him, the spear still in his fist */const g=G.hgrd[0][0];if(n+63+185<4096)for(const[nm,k,o]of[['hhit',17,{fw:-1,sd:.30,tw:.40,nod:-.28,two:1,dip:.07}],['hhit2',17,{fw:-.7,sd:-.45,tw:-.38,nod:.10,fold:.22,two:1,dip:.09}],['hhitf',17,{fw:.95,sd:.2,tw:.22,nod:-.30,two:1,dip:.07}],['hblk',12,{fw:-.55,sd:.05,tw:.12,nod:.05,two:1,dip:.07,st:.10}]])put(nm,above(reel(g,k,24,o)),24);}if(n+185<4096)wards(get,put);}
+ const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
+ return{bones:nb,frames:n,base,clips,free,d:{ready:d.buffer}};};
+/** the right fist, with the spear in it, goes to a place and the spear points along dir; the arm follows. to: from the middle of the chest */
+const spearTo=(P,to,dir,pole)=>{const c=jt(P,3),g=[P[22][3],P[22][7],P[22][11]],R=arc([P[22][2],P[22][6],P[22][10]],dir),A=jt(P,13),d=sub(g,A),off=[0,1,2].map(i=>R[i*3]*d[0]+R[i*3+1]*d[1]+R[i*3+2]*d[2]),E=[];E[13]=mulAt(R,P[13],A,A);reach(P,11,12,13,sub(add(c,to),off),E,pole||[-.35,-.45,-.10]);const G=add(jt(P,13),off);P[22]=mulAt(R,P[22],g,G);return P;};
+/** the round shield covers him from chin to knee: the elbow comes down by d and the shield goes with it, still upright */
+const lowShield=(P,d)=>{const S=jt(P,7),A=jt(P,8),v=sub(A,S),L=Math.hypot(...v),w=nrm([v[0],v[1]-d,v[2]]),B=add(S,w,L),m=sub(B,A);P[7]=mulAt(arc(v,w),P[7],S,S);for(const b of[8,9,10])for(let k=0;k<3;k++)P[b][3+k*4]+=m[k];return P;};
+/** standing with the spear upright, marching, running with it level, on guard with it held overhand above the shield rim, and two thrusts from there: at the face, and down over the other man's shield */
+const hoplite=(get,step)=>{const o={},UP=nrm([-.05,.985,.16]),bob=(a,k)=>sin(a)*k;
+ {const F=alive(get('sidle')[0],36,{k:.9,seed:1.3,b:1.1});F.forEach((P,i)=>{const a=i/36*TAU;lowShield(P,.17);spearTo(P,[-.285,-.20,.17],nrm([-.05+bob(a,.018),.985,.13+bob(a+1,.02)]));});o.hidle=[F,7];}
+ {const F=step('swalk');F.forEach((P,i)=>{const a=i/F.length*TAU*2;lowShield(P,.20);spearTo(P,[-.275,-.19+bob(a,.010),.16],nrm([-.04,.97,.22+bob(a+.8,.025)]));});o.hwalk=[F,24];}
+ {const F=step('srun');F.forEach((P,i)=>{const a=i/F.length*TAU*2;lowShield(P,.11);spearTo(P,[-.255,-.27+bob(a,.018),.03],nrm([.05,.10+bob(a+.6,.03),.99]),[-.4,-.1,-.5]);});o.hrun=[F,24];}
+ const G0=get('sguard'),g0=lowShield(blend(get('sidle')[0],G0[Math.round((G0.length-1)*.9)],.34),.24),HI=[-.235,.36,-.02],hd=nrm([.10,-.10,.99]);
+ {const F=alive(g0,28,{k:1.3,seed:2.7,b:1.6});F.forEach((P,i)=>{const a=i/28*TAU;spearTo(P,[HI[0],HI[1]+bob(a*2,.012),HI[2]+bob(a*2+1,.022)],nrm([hd[0],hd[1]+bob(a,.02),hd[2]]),[-.5,-.05,-.15]);});o.hgrd=[F,9];}
+ const thrust2=(n,low)=>{const F=[];for(let i=0;i<n;i++){const x=i/(n-1),b=x<.26?ss(0,.26,x):x<.42?1-ss(.26,.42,x):0,g=x<.26?0:x<.42?ss(.26,.42,x):1-ss(.50,1,x),P=copy(g0),E=feet(P);/* the hips and the shoulder go with it */move(P,[0,-.020*b-.035*g,-.05*b+.17*g]);turn(P,1,Y,-.18*b+.34*g,1);turn(P,2,Y,-.10*b+.16*g,1);turn(P,1,X,-.05*b+(low?.20:.12)*g,1);turn(P,4,X,-.10*g,0);plant(P,E,[[0,sin(PI*cl((x-.2)/.24,0,1))*.05,.16*g],null]);
+   spearTo(P,[HI[0]+.10*g,HI[1]+.03*b-(low?.10:.05)*g,HI[2]-.13*b+.50*g],nrm([hd[0]+.02*g,hd[1]+(low?-.30:.02)*g,hd[2]]),[-.5,-.05,-.15]);F.push(P);}return F;};
+ o.hst1=[thrust2(24,0),24];o.hst2=[thrust2(26,1),24];return o;};
 /** up a wall or a ladder: opposite hand and foot hold while the body passes them, the other two reach on. V: how fast he rises, in his own metres a second, so nothing that holds slides */
 const scale=(P0,n,V)=>{const F=[],E0=feet(P0),duty=.56,lim=(a,hi)=>{a=((a%1)+1)%1;const run=V*duty;if(a<duty)return[hi-run*a/duty,0];const q=(a-duty)/(1-duty);return[hi-run+run*q*q*(3-2*q),sin(PI*q)];};
  for(let i=0;i<n;i++){const a=i/n,P=copy(P0),s=sin(a*TAU);move(P,[s*.025,0,0]);turn(P,0,Z,s*.05,1);turn(P,1,X,.10,1);turn(P,2,Z,-s*.07,1);turn(P,4,X,-.34,0);turn(P,4,Y,-s*.08,0);
   const f=nrm([.38,.92,-.04]),b=[0,.04,-1],y=nrm(add(b,f,-dot(b,f))),x=crs(y,f),c=jt(P,3),o=add(add(c,[.02,-.10,-.27]),f,-.18);P[22]=new Float64Array([x[0],y[0],f[0],o[0],x[1],y[1],f[1],o[1],x[2],y[2],f[2],o[2]]);
   for(let k=0;k<2;k++){const sd=k?-1:1,[y1,l1]=lim(a+(k?.5:0),1.86);reach(P,k?11:7,k?12:8,k?13:9,[sd*.19,y1,.36-.10*l1],null,[sd*.35,-.30,-.10]);const[y2,l2]=lim(a+(k?0:.5),.62),A=ap(E0[k?20:16],PV[k?20:16]);reach(P,k?18:14,k?19:15,k?20:16,[sd*.13,y2+.09,.20-.13*l2],E0,[sd*.10,0,.45]);}
   F.push(P);}return F;};
+/* ---------- shields up ----------
+   The shield is bolted to the forearm, so it is the forearm that is placed: N is the way the board faces, d the way the arm runs from elbow to wrist, C its middle, measured from the shoulders */
+const board=(P,o)=>{if(o.cl)turn(P,6,Z,o.cl,0);const S=jt(P,7),K=jt(P,8),d=nrm(o.d||[-1,0,0]),n=nrm(add(o.N,d,-dot(o.N,d))),z=crs(d,n),M=[d[0],n[0],z[0],d[1],n[1],z[1],d[2],n[2],z[2]],c=[.56-PV[8][0],1.565-PV[8][1],-.02-PV[8][2]],G=i=>M[i*3]*c[0]+M[i*3+1]*c[1]+M[i*3+2]*c[2],a=len(sub(K,S));
+ const e=sub([o.C[0]-G(0),S[1]+o.C[1]-G(1),S[2]+o.C[2]-G(2)],S),l=len(e),E2=add(S,e,cl(l,a*.72,a*(o.st||1.04))/l),B=P[8],R=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)R.push(M[i*3]*B[j*4]+M[i*3+1]*B[j*4+1]+M[i*3+2]*B[j*4+2]);
+ P[7]=mulAt(arc(sub(K,S),sub(E2,S)),P[7],S,S);for(const b of SUB[8])P[b]=mulAt(R,P[b],K,E2);return P;};
+/** the body under it: dn how far he sinks, ln how far he leans, nk how far he tucks his head in, sw: the sword arm drawn in */
+const under=(P0,o,w=1,off)=>{const P=copy(P0),E=feet(P);move(P,[0,-(o.dn||0)*w,(o.fw||0)*w]);turn(P,0,X,(o.ln||0)*.5*w,1);turn(P,1,X,(o.ln||0)*.5*w,1);turn(P,4,X,(o.nk||0)*w,0);if(o.tw){turn(P,2,Y,o.tw*w,1);turn(P,4,Y,-o.tw*w,0);}
+ if(o.sw){const h=jt(P,13),K=[];K[13]=P[13].slice();const to=add(jt(P,11),o.sw),R=rotM(1,0,0,o.sr||0);for(let b=22;b<P.length;b++)if(!nil(P[b]))P[b]=mulAt(R,P[b],h,to);K[13]=mulAt(R,K[13],h,h);reach(P,11,12,13,to,K,[-.20,-.20,-.10]);}
+ plant(P,E,off);board(P,o);return P;};
+/* up: caught in the open, he hunches behind it with the top tilted back over his head. wall: the front of the turtle, shield planted before him. side: its flanks. roof: held flat overhead, front edge a little low so each board tucks under the one ahead */
+const WARD={up:{N:[0,.36,.93],C:[.02,.10,.40],dn:.085,ln:.16,nk:.22,cl:.10,st:1.12,sw:[-.10,-.44,.02],sr:.35},wall:{N:[0,.20,.98],C:[0,-.07,.38],dn:.21,ln:.10,nk:.20,st:1.10,sw:[-.06,-.42,.06],sr:.30},side:{N:[0,.46,.888],C:[0,.05,.34],dn:.20,ln:.06,nk:.34,cl:.18,st:1.22,sw:[-.06,-.42,.04],sr:.30},roof:{N:[0,.985,.16],C:[0,.45,.20],dn:.09,ln:.05,nk:.46,cl:.34,st:1.34,sw:[-.06,-.44,.04],sr:.30}};
+const wards=(get,put)=>{const S0=get('sidle')[0],hold=(o,n,seed,k)=>alive(S0,n,{k,seed,b:.8}).map(P=>under(P,o)),
+ /* an arrow lands on it: the board is driven back at him, his knees give, and he has it up again in a third of a second */hit=o=>{const F=[];for(let i=0;i<8;i++){const t=i/20,q=t<.05?t/.05:Math.exp(-(t-.05)*9)*cos((t-.05)*13),v=o===WARD.roof;F.push(under(S0,{...o,dn:o.dn+.035*q,ln:o.ln-(v?0:.05*q),nk:o.nk+.10*q,N:v?[.05*q,o.N[1],o.N[2]-.10*q]:[.05*q,o.N[1]+.13*q,o.N[2]],C:v?[o.C[0],o.C[1]-.055*q,o.C[2]]:[o.C[0],o.C[1]+.01*q,o.C[2]-.075*q]}));}return F;};
+ const go=(c,o,s)=>{const F=stride(close(get(c),4),STEP[c]);return F.filter((_,i)=>i%s===0).map(P=>under(P,o));};
+ put('shup',hold(WARD.up,12,.7,.7),3.8);put('shhit',hit(WARD.up),20);put('shrun',go('srun',{...WARD.up,dn:.03,ln:0,C:[.02,.10,.50],st:1.34},2),24/19*10);
+ {const n=39;put('shwalk',go('swalk',{...WARD.up,dn:.05,C:[.02,.10,.50],st:1.34,ln:-.02,sw:[-.08,-.46,-.10],sr:.15},2),24/n*20);put('twalkf',go('swalk',{...WARD.wall,dn:.09,C:[0,-.04,.53],st:1.42,ln:-.14,nk:-.02,sw:[-.07,-.46,-.12],sr:.15},3),24/n*13);put('twalkr',go('swalk',{...WARD.roof,dn:.06},2),24/n*20);}
+ put('tfront',hold(WARD.wall,10,1.9,.45),3.2);put('troof',hold(WARD.roof,10,3.1,.45),3.2);put('tside',hold(WARD.side,10,2.2,.45),3.2);put('tfhit',hit(WARD.wall),20);put('trhit',hit(WARD.roof),20);
+ /* the same behind a round shield with a spear in the other hand, held upright out of the way */{const o={...WARD.up,sw:null},sp=F=>F.map(P=>spearTo(P,[-.285,-.16,.12],nrm([-.05,.985,.10])));put('hsup',sp(hold(o,12,1.4,.7)),3.8);put('hshit',sp(hit(o)),20);put('hsrun',sp(go('srun',{...o,dn:.03,ln:0,C:[.02,.10,.50],st:1.34},2)),24/19*10);put('hswalk',sp(go('swalk',{...o,dn:.05,C:[.02,.10,.50],st:1.34,ln:-.02},2)),24/39*20);}};
 /* ---------- hooves ----------
    the same for a horse: a hoof that carries him stays where it was put down, and he passes over it. The joints were worked out from the way the bones move against each other.
    s, k, a: shoulder or hip, knee or hock, fetlock; U, M, E: the bones above the knee, below it, and of the foot; c: the middle of the sole */
@@ -189,9 +247,42 @@ const hooves=(h,un)=>{const nb=h.bones,RW=nb*12,d=new Uint16Array(un(h.d)).slice
     for(const b of l.U)P[b]=mulAt(R1,P[b],S,S);for(const b of l.M)P[b]=mulAt(R2,P[b],K,K2);for(const b of l.E)P[b]=mulAt(I,P[b],A,to);}}
   for(let i=0;i<n;i++)for(let b=0;b<nb;b++){const o=(s0+i)*RW+b*12;for(let j=0;j<12;j++)d[o+j]=th(out[i][b][j]);}}
  h.d={ready:d.buffer};h.shod=1;};
-const api={rework,hooves,PAR,PV,at,blend,jt,ap,stride,hf,th};
+/* ---------- the modern soldier's drill ----------
+   Working the bolt, filling the rifle from a clip, feeding a shotgun shell by shell, racking its slide, coming down into a trench, and going along one with the gun up.
+   The gun is moved first and the hands then find it, so no hand ever hangs in the air beside what it is doing. Places on the gun are in its own measure: z runs to the muzzle, -x is the bolt's side */
+const key=(K,x)=>{let i=0;while(i<K.length-2&&x>=K[i+1][0])i++;const a=K[i],b=K[i+1];return[a,b,ss(a[0],b[0],x)];};
+/** the gun, and the hand on its grip, turned by R and shifted by d */
+const swingGun=(P,R,d)=>{const p=jt(P,13),q=add(p,d),K=[];K[13]=mulAt(R,P[13],p,q);for(let b=22;b<P.length;b++)if(!nil(P[b]))P[b]=mulAt(R,P[b],p,q);reach(P,11,12,13,q,K,[-.10,-.34,-.04]);return P;};
+/** a hand goes where the keys say: ['g',v] is a place on the gun away from the grip, ['b',v] a place on his belt, 0 is back on the gun */
+const handAt=(P,g0,k)=>{if(!k)return ap(P[22],g0);return k[0]==='g'?ap(P[22],add(g0,k[1])):add(jt(P,0),k[1]);};
+const fetch=(P,right,g0,keys,x)=>{const[a,b,w]=key(keys,x),A=handAt(P,g0,a[1]),B=handAt(P,g0,b[1]),to=add(A,sub(B,A),w),e=right?13:9,K=[];K[e]=P[e].slice();reach(P,right?11:7,right?12:8,e,to,K,right?[-.18,-.34,-.06]:[.16,-.38,-.04]);return P;};
+const inv=(W,p)=>{const d=[p[0]-W[3],p[1]-W[7],p[2]-W[11]];return[W[0]*d[0]+W[4]*d[1]+W[8]*d[2],W[1]*d[0]+W[5]*d[1]+W[9]*d[2],W[2]*d[0]+W[6]*d[1]+W[10]*d[2]];};
+/** one shot's worth: hand off the grip, bolt up, back, home, down. The rifle stays in the shoulder and only rocks */
+const boltF=(P0,n)=>{const F=[],g=inv(P0[22],jt(P0,13)),O=[-.02,.055,.045],B=[-.02,.060,-.050],D=[-.045,.015,.045];for(let i=0;i<n;i++){const x=i/(n-1),P=copy(P0),E=feet(P),w=ss(0,.18,x)*(1-ss(.80,1,x)),pull=bell(x,.30,.46,.60);
+  turn(P,1,X,-.03*w-.03*pull,1);turn(P,2,Y,-.07*w,1);turn(P,4,X,.10*w,0);turn(P,4,Z,.05*w,0);swingGun(P,mulR(rotM(0,0,1,.16*w),rotM(1,0,0,.10*w+.05*pull)),[0,-.015*w,-.012*pull]);hold(P,.30,{elbow:0});
+  fetch(P,1,g,[[0,0],[.16,['g',D]],[.28,['g',O]],[.46,['g',B]],[.60,['g',O]],[.70,['g',D]],[1,0]],x);plant(P,E);F.push(P);}return F;};
+/** the gun comes down across his chest, he bends over it and fills it, and up it goes again. right: which hand does the feeding */
+const fillF=(P0,n,o)=>{const F=[],g=inv(P0[22],jt(P0,13)),h0=inv(P0[22],jt(hold(copy(P0),.30),9));for(let i=0;i<n;i++){const x=i/(n-1),P=copy(P0),E=feet(P),w=ss(0,.13,x)*(1-ss(.86,1,x)),sh=sin(x*TAU*3)*w;
+  move(P,[0,-(o.low||.10)*w,-.02*w]);turn(P,0,X,.05*w,1);turn(P,1,X,.14*w+.010*sh,1);turn(P,3,X,.08*w,1);turn(P,2,Y,-.10*w,1);turn(P,4,X,.22*w,0);turn(P,4,Y,.10*w+.05*sh,0);
+  swingGun(P,mulR(rotM(1,0,0,-(o.up||.42)*w),rotM(0,0,1,(o.roll||.30)*w)),[.03*w,-.155*w+.006*sh,.015*w]);
+  if(o.right){hold(P,.22,{elbow:0});fetch(P,1,g,o.keys,x);}else{const[a,b]=key(o.keys,x);if(a[1]||b[1])fetch(P,0,h0,o.keys,x);else hold(P,.30,{elbow:0});}
+  plant(P,E);F.push(P);}return F;};
+const mulR=(A,B)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j];return o;};
+const BELTR=[-.17,.05,.15],BELTL=[.17,.05,.16];
+const CLIPK=[[0,0],[.10,0],[.17,['g',[-.02,.055,.045]]],[.24,['g',[-.02,.060,-.050]]],[.36,['b',BELTR]],[.42,['b',BELTR]],[.53,['g',[.012,.135,.055]]],[.58,['g',[.012,.085,.050]]],[.62,['g',[.012,.105,.050]]],[.66,['g',[.012,.070,.050]]],[.72,['g',[-.02,.060,-.050]]],[.79,['g',[-.02,.055,.045]]],[.84,['g',[-.045,.015,.045]]],[.95,0],[1,0]];
+/* four shells, one after another, up through the floor of the gun */const SHELLK=(()=>{const K=[[0,0],[.10,0]];for(let i=0;i<4;i++){const a=.13+i*.185;K.push([a+.03,['b',BELTL]],[a+.10,['g',[.01,-.035,-.13]]],[a+.145,['g',[.01,.012,-.10]]]);}K.push([.93,0],[1,0]);return K;})();
+/** the slide racked back and home, the gun kicking in his shoulder */
+const pumpF=(P0,n)=>{const F=[];for(let i=0;i<n;i++){const x=i/(n-1),P=copy(P0),E=feet(P),k=bell(x,.10,.42,.82);turn(P,2,Y,.05*k,1);swingGun(P,rotM(1,0,0,-.07*bell(x,0,.22,.75)),[0,.010*k,-.012*k]);hold(P,.32-.13*k,{elbow:0});plant(P,E);F.push(P);}return F;};
+/** over the edge and down: he goes off the lip with his knees up, hits the boards, folds right down over the gun, and comes up looking along it. The game drops him; this is only how he takes it */
+const leapF=(P0,n)=>{const F=[],T=1.15;for(let i=0;i<n;i++){const t=i/(n-1)*T,P=copy(P0),E=feet(P),air=ss(0,.12,t)*(1-ss(.36,.46,t)),hit=ss(.40,.54,t)*(1-ss(.66,1.10,t)),up=sin(PI*cl((t-.40)/.75,0,1));
+  move(P,[0,-.10*air-.40*hit,.02*air-.03*hit]);turn(P,0,X,.10*air+.26*hit,1);turn(P,1,X,.10*air+.24*hit,1);turn(P,3,X,.08*hit,1);turn(P,1,Z,.06*air,1);turn(P,4,X,.20*air-.42*hit,0);turn(P,4,Y,.16*up*sin(t*9),0);
+  swingGun(P,rotM(1,0,0,-.40*air-.52*hit),[.02*air,-.02*air-.03*hit,.02*air]);hold(P,.30,{elbow:0});
+  plant(P,E,[[.05*hit,.24*air,.12*air+.10*hit],[-.05*hit,.15*air,-.02*air-.10*hit]]);F.push(P);}return F;};
+/** along the trench with the gun at the shoulder: the legs walk, knees bent, and everything above the hips stays on the target */
+const stalkF=(W,A0,o)=>W.map((P1,i)=>{const n=W.length,a=i/n*TAU,P=copy(P1),d=sub(jt(P1,0),jt(A0,0));for(let b=1;b<P.length;b++)if(b<14||b>21){P[b]=A0[b].slice();if(b<22||!nil(P[b])){P[b][3]+=d[0]*.5;P[b][7]+=d[1];P[b][11]+=d[2]*.6;}}knit(P);const E=feet(P1);move(P,[0,-(o||.085)+.008*sin(2*a),.02]);turn(P,0,X,.08,1);turn(P,1,X,.05,1);swingGun(P,rotM(1,0,0,-.24),[0,.012,0]);turn(P,2,Y,.03*sin(a),1);turn(P,4,X,-.12,0);turn(P,4,Y,.07*sin(a+1),0);hold(P,.30);plant(P,E);return P;});
+const api={WARD,rework,hooves,PAR,PV,at,blend,jt,ap,stride,hf,th};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else if(root.HGV&&root.HGV.on){const H=root.HGV,un0=H.un;H.un=b=>b&&b.ready?b.ready:un0(b);
  /** called with each pack before its table of bones is made */
- H.moves=(d,room)=>{if(!d||!d.anim||d.anim.done)return;if(d.hanim&&!d.hanim.shod)try{hooves(d.hanim,H.un);}catch(e){d.hanim.shod=1;d.hanim.step=null;}try{const t=Date.now(),o=rework(d.anim,un0,room);Object.assign(d.anim,o,{done:1});H.movesMs=(H.movesMs||0)+Date.now()-t;}catch(e){d.anim.done=1;if(window.console)console.warn('moves: kept as packed',e);}};}
+ H.moves=(d,room,ns)=>{if(!d||!d.anim||d.anim.done)return;if(d.hanim&&!d.hanim.shod)try{hooves(d.hanim,H.un);}catch(e){d.hanim.shod=1;d.hanim.step=null;}try{const t=Date.now(),o=rework(d.anim,un0,room,ns);Object.assign(d.anim,o,{done:1});H.movesMs=(H.movesMs||0)+Date.now()-t;}catch(e){d.anim.done=1;if(window.console)console.warn('moves: kept as packed',e);}};}
 })(typeof window!=='undefined'?window:globalThis);
