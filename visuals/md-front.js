@@ -23,8 +23,8 @@ MD.dug=(x,z)=>{for(const n of H.nets||[]){if(z<n.bz0-2||z>n.bz1+2)continue;for(c
 /** bunks, tables, stoves and crates below ground: a man walks round them */
 MD.props=[];MD.prop=(x,z,ry,hx,hz)=>MD.props.push([x,z,Math.cos(ry),Math.sin(ry),hx,hz]);
 MD.hit=(x,z,r)=>{for(const q of MD.props){const dx=x-q[0],dz=z-q[1];if(dx>3||dx<-3||dz>3||dz<-3)continue;const a=Math.abs(dx*q[2]-dz*q[3])-q[4],b=Math.abs(dx*q[3]+dz*q[2])-q[5];if(a<r&&b<r&&(a<0||b<0||a*a+b*b<r*r))return true;}return false;};
-MD.cover=(x,z)=>{if(!H.nets||!H.nets.length||H.netAt(x,z)<.9)return 0;if(MD.dug(x,z))return 1;return MD.roofs.length&&MD.top&&MD.top(x,z)!==null&&!MD.mouth(x,z)?1:0;};
-MD.floor2=(x,z)=>{if(MD.roofs.length&&MD.top){const t=MD.top(x,z);if(t!==null&&!MD.mouth(x,z))return t;}return MD.dug(x,z)?H.height(x,z)+Math.max(0,H.netAt(x,z))+.42:null;};
+MD.cover=(x,z)=>{if(!H.nets||!H.nets.length||H.netAt(x,z)<.9)return 0;if(MD.dug(x,z)&&!MD.mouth(x,z))return 1;return MD.roofs.length&&MD.top&&MD.top(x,z)!==null&&!MD.mouth(x,z)?1:0;};
+MD.floor2=(x,z)=>{if(MD.roofs.length&&MD.top){const t=MD.top(x,z);if(t!==null&&!MD.mouth(x,z))return t;}return MD.dug(x,z)&&!MD.mouth(x,z)?H.height(x,z)+Math.max(0,H.netAt(x,z))+.42:null;};
 /* ---------- shoring, floor and everything men have carried in ---------- */
 const LOG=[0x6b5540,0x5c4937,0x7a634b,0x4e3f30],PLY=[0xa58a5c,0x967b50,0xb09468],DIRT=[0x4a3b2d,0x403326,0x54432f],BAG=[0x777568,0x6b685a,0x4b533a,0x555b41,0x696049,0x5c5441];
 H.mdSeg=(s,X)=>{const{height,h0,r,BO,bk,bag,board,inside,net}=X,w=s.wd,an=Math.atan2(s.ux,s.uz)-PI/2,K=H.kitL,roof=s.k==='u'||s.k==='d';
