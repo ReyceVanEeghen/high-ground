@@ -900,7 +900,7 @@ class Battle{
   turn(u,da){u.face+=da;u.cf=u.face;u.df=undefined;u.lock=1e9;}
   group(us){let m=1e9;for(const u of us){const tp=T[u.type];if(tp.speed>0&&u.type!=='arty'&&u.type!=='mortar')m=Math.min(m,tp.speed*(MV[u.type]||1));}for(const u of us)u.gsp=u.type==='arty'||u.type==='mortar'||m>1e8?0:m;}
   attack(u,id){const tq=this.by.get(id);if(u.inc)u.inc.go=1;u.chs=tq&&tq.rout?1:0;u.gmv=null;u.grd=0;u.join=0;u.pend=null;u.whl=0;u.hf=0;u.gsp=0;u.ret=0;u.qk=0;u.au=0;u.pl=0;u.stn=0;u.idl=0;if(this.role==='defense'&&!u.home)u.home={x:u.post.x,z:u.post.z};u.wp=[];u.focus=id;u.dest=null;u.follow=0;u.ch=null;return true;}
-  followCmd(u,id){if(!T[u.type].speed)return T[u.type].name+' cannot move';if(u.id===id)return true;u.join=0;u.pend=null;u.follow=id;u.dest=null;u.focus=0;u.ch=null;return true;}
+  followCmd(u,id){if(!T[u.type].speed)return T[u.type].name+' cannot move';if(u.id===id)return true;u.join=0;u.pend=null;u.hd={x:u.x,z:u.z};/* a new order: whatever it was in the middle of, such as a flank, is over */u.follow=id;u.dest=null;u.focus=0;u.ch=null;return true;}
   stance(u,o){u.gmv=null;u.grd=0;u.join=0;u.pend=null;u.whl=0;u.mlT=0;u.order=o;u.ret=0;u.qk=0;u.au=0;u.gsp=0;u.pl=0;u.idl=0;u.home={x:u.x,z:u.z};u.dest=null;u.focus=0;u.follow=0;u.post={x:u.x,z:u.z};u.cf=u.face;}
   setOrder(type,o){this.orders[type]=o;for(const u of this.units)if(u.side==='P'&&u.type===type)this.stance(u,o);}
   buyPrice(ty){return this.L.base||ERA_ID==='sea'?T[ty].cost:priceN(ty,this.fielded(ty),this.L.cap);}
@@ -4011,7 +4011,7 @@ addEventListener('keydown',e=>{const d=DLG.find(q=>$(q[0])&&!$(q[0]).hidden);if(
 addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)keys[e.key.toLowerCase()]=true;
   if(e.repeat){if(e.key===' '&&screen==='game')e.preventDefault();return;}
   if(e.key===' '&&screen==='game'&&battle&&battle.phase==='battle'){e.preventDefault();togglePause();}
-  if(screen==='game'&&battle&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(CMD&&CMD.key(e)){e.preventDefault();return;}const k=e.key.toLowerCase(),hit=q=>{const b=document.querySelector(q);if(b&&!b.hidden){b.click();return true;}return false;};
+  if(screen==='game'&&battle&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(CMD&&!(FR&&FR.busy)&&!(AIR&&AIR.on)&&CMD.key(e)){e.preventDefault();return;}const k=e.key.toLowerCase(),hit=q=>{const b=document.querySelector(q);if(b&&!b.hidden){b.click();return true;}return false;};
     if(k>='1'&&k<='9'){const c=$('tray').querySelectorAll('.card')[+k-1];if(c){c.click();c.scrollIntoView({block:'nearest',inline:'nearest'});}}
     else if(k==='tab'){if(hit('[data-g="all"]'))e.preventDefault();}else if(k==='l')hit('.ord.cmd[data-c="reform"]');else if(k==='h')hit('.ord.cmd[data-c="hold"]');else if(k==='g')hit('.ord.cmd[data-c="adv"]');else if(k==='b')hit('.ord.cmd[data-c="retreat"]');else if(k==='v')setView((viewN+1)%3);else if(k==='f'){const q=selList();if(battle.phase==='battle'&&(q.length||camF))setFollow(q[0]||null);}}
   if(screen==='game'&&battle&&e.key.toLowerCase()==='p')setPlan(!planning);
