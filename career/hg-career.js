@@ -73,7 +73,7 @@ window.HG_CAREER = K => {
   /* ---------- after a battle ---------- */
   let fresh = [];
   const bank = b => { const r = b && b.result, L = b && b.L; if (!r || r.rec) return; r.rec = 1; fresh = []; rec.battles++; rec.kills += r.kills || 0; rec.time += Math.round(r.time || 0); const d = L.base ? -1 : SIM.SIMD.d, e = L.era || K.era();
-    if (r.win) { rec.wins++; rec.era[e] = (rec.era[e] || 0) + 1; if (d === 2) { rec.vet++; if (!L.daily && !L.base) K.vet(L.id); } }
+    if (r.win) { rec.wins++; rec.era[e] = (rec.era[e] || 0) + 1; if (d === 2) { rec.vet++; if (!L.daily && !L.base && !L.trn) K.vet(L.id); } }
     if (L.daily) { const o = rec.daily[L.daily] || { s: 0, w: 0 }, s = score(r, L, b); r.wasS = o.s; r.score = s; rec.daily[L.daily] = { s: Math.max(o.s, s), w: o.w || (r.win ? 1 : 0) }; const ks = Object.keys(rec.daily).sort(); while (ks.length > 400) delete rec.daily[ks.shift()]; }
     if (r.win && !L.base) { const p = K.tally(), c = { r, L, b, dif: d, rec, done: p.done, stars: p.stars }; for (const m of MED) if (!rec.med[m[0]] && m[3](c)) { rec.med[m[0]] = today(); fresh.push(m); } }
     save(); };
