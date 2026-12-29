@@ -6,7 +6,8 @@
    "claude/lane2-anim": false,
    "claude/aaa-visuals": false,
    "claude/scifi": false,
-   "claude/march-as-one": false
+   "claude/march-as-one": false,
+   "claude/follow-me": false
   }
  },
  "headers": [
