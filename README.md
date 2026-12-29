@@ -25,6 +25,8 @@ Leading a squad in person: W A S D and the mouse, Shift runs, C crouches, left b
 - **Parry.** Raise the guard just as the ring turns gold. The man who swung is left open, and your next blow does far more. The ring starts red for a heavy blow.
 - **Dodge.** X, or tap A, D or S twice. **F** shoves, or uses the bayonet and butt.
 
+Everybody fights back: horsemen cut and thrust from the saddle, and archers, crossbowmen and javelin throwers kick, shove and use the butt. A unit is taken over through its own eyes; V steps outside, and the choice is remembered. On foot or mounted as the general, F rallies: every squad within reach cheers, marching, firing or in the saddle.
+
 ## Deploy
 
 There is no build step. Vercel serves the folder as it is, and every push to `main` goes live. `vercel.json` holds the security headers and lists the branches that get no preview.

@@ -92,6 +92,8 @@ const hail=(F0,n,o)=>{const F=[],m=F0.length;for(let i=0;i<n;i++){const x=i/n,P=
   if(!o.two){turn(P,11,X,.62*c*(o.arm||1),0);const E2=[...SUB[11]],p=jt(P,11),R=rotM(1,0,0,.62*c*(o.arm||1));for(let b=22;b<P.length;b++)P[b]=mulAt(R,P[b],p,p);const p2=jt(P,12),R2=rotM(1,0,0,-.40*c*(o.arm||1));for(const b of SUB[12])P[b]=mulAt(R2,P[b],p2,p2);for(let b=22;b<P.length;b++)P[b]=mulAt(R2,P[b],p2,p2);void E2;turn(P,7,X,-.25*lg,0);turn(P,7,Z,.10*lg,0);}
   else{const d=-.13*c;for(const b of[...SUB[6],...SUB[10]]){P[b][7]+=0;}const gr=[jt(P,9),jt(P,13)],K=[];for(const b of[9,13])K[b]=P[b].slice();reach(P,7,8,9,add(gr[0],[0,d,.05*c]),K);reach(P,11,12,13,add(gr[1],[0,d,.05*c]),K);for(let b=22;b<P.length;b++){P[b][7]+=d;P[b][11]+=.05*c;}}
   turn(P,4,X,-.13*u+.03*c,0);turn(P,4,Y,sin(x*TAU+.8)*.16,0);/* up on his toes at the top */const hl=.20*u;if(hl>.02)for(const e of[16,20]){const p=ap(E[e+1],PV[e+1]);E[e]=mulAt(rotM(1,0,0,hl),E[e],p,p);}plant(P,E);F.push(P);}return F;};
+/** one man's arms on another man's legs: the joints are put together again, and what he holds goes with his hand */
+const UPPER=[1,2,3,4,5,6,7,8,9,10,11,12,13],RARM=[10,11,12,13];const wear=(L,U,S)=>{const P=copy(L);for(const b of S)P[b]=U[b].slice();knit(P);const d=sub(jt(P,13),jt(U,13));for(let b=22;b<P.length;b++){P[b]=U[b].slice();if(!nil(P[b])){P[b][3]+=d[0];P[b][7]+=d[1];P[b][11]+=d[2];}}return P;};
 /* ---------- in the saddle ----------
    One turn of the clip is one stride of the horse; the game sets the moment from the horse itself. The feet stay in the stirrups and everything above them gives */
 const ride=(P0,n,g,o={})=>{const F=[],E0=feet(P0),G=o.gun,all=o.tilt?1:0;for(let i=0;i<n;i++){const a=i/n*TAU,P=copy(P0);let y=0,z=0,ln=0,rk=0,ny=0,hd=0,rl=0;
@@ -165,6 +167,10 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
  {const mid=(c,x)=>{const F=get(c);return F[Math.round((F.length-1)*x)];},hold1=(nm,c,x,o)=>{if(C[c]&&!C[nm]&&n+12<(room||4096)-SPARE)put(nm,strain(mid(c,x),12,o),5.25);};hold1('bindg','parry',.45);hold1('binds','sguard',.9);hold1('bindk','kblk',.5,{ld:1});}
  if(C.stab&&C.parry&&n+32<(room||4096)-SPARE)put('stabd',pin(above(mend(get('stab')))).filter((_,i)=>i%2===0),C.stab[2]/2);
  if(C.crun&&C.idle&&!C.sidle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
+ /* rallied, they shout and shake their weapons without stopping: the legs of the walk, the run or the saddle under the arms of the cheer */
+ if(C.cheer&&C.walk&&C.run){const G=hail(get('cheer'),36,{beats:2}),fits=k=>n+k<=(room||4096)-SPARE,go=(nm,L,at0,fps)=>{if(fits(L.length))put(nm,close(L.map((P,i)=>wear(P,at(G,at0(i/L.length),true),UPPER)),3),fps);};
+  go('cheerw',stride(get('walk'),STEP.walk),x=>x*18,C.walk[2]);/* running, it stays aloft and only shakes */go('cheerr',stride(close(get('run'),4),STEP.run),x=>5.5+1.6*sin(x*TAU),C.run[2]);
+  if(C.mount){const P=get('mount')[0];if(fits(36))put('mcheer',ride(P,36,0).map((q,i)=>wear(q,G[i],RARM)),16);if(fits(20))put('gcheer',ride(P,20,3).map((q,i)=>wear(q,at(G,5.5+1.6*sin(i/20*TAU),true),RARM)),20);}}
  /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];n+=SPARE;const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
  return{bones:nb,frames:n,clips,free,d:{ready:d.buffer}};};
 /** up a wall or a ladder: opposite hand and foot hold while the body passes them, the other two reach on. V: how fast he rises, in his own metres a second, so nothing that holds slides */
