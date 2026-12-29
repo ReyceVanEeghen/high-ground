@@ -3849,7 +3849,7 @@ function handleEvents0(){
       else if(mort){snd('mortar');const va=vis.get(e.id);if(va)va.kick=1;puff(e.x0,e.z0,.9,0xdadada,.7);}
       else if(e.src==='rkt'){snd('flame');puff(e.x0,e.z0,.8,0xe8e8e8,.6);}else if(!e.sat)snd('whistle');}
     else if(e.k==='gren'){grenFx(e,by);}
-    else if(e.k==='cshot'){const a=by.get(e.a),b=by.get(e.b);if(!a)continue;const va=vis.get(a.id),st=a.type==='stug',k=st?1.35:1,f=Math.atan2(e.x-a.x,e.z-a.z),fs=Math.sin(f),fc=Math.cos(f),ml=(st?4.4:3.0)*US,g0=curH(a.x,a.z),mx=a.x+fs*ml,mz=a.z+fc*ml,my=g0+(st?1.45:1.9)*US;if(va){va.rec=1;va.rf=f;}
+    else if(e.k==='cshot'){const a=by.get(e.a),b=by.get(e.b);if(!a)continue;const va=vis.get(a.id),st=a.type==='stug',k=st?1.35:1,f=Math.atan2(e.x-a.x,e.z-a.z),fs=Math.sin(f),fc=Math.cos(f),ml=(st?4.4:3.0)*US,g0=curH(a.x,a.z),MZ=HGV.sf&&HGV.mdMuz&&HGV.mdMuz[a.type],m1=MZ?MZ[0]*US:ml,mx=a.x+fs*m1,mz=a.z+fc*m1,my=g0+(MZ?MZ[1]:st?1.45:1.9)*US;if(va){va.rec=1;va.rf=f;}
       tankShot(mx,my,mz,f,a.x,a.z,k);if(!reduced)shake=Math.max(shake,(st?.7:.5)*shakeAt(a.x,a.z));snd('cannon');if(st)snd('arty');
       const y1=curH(e.x,e.z)+(b&&HARD[b.type]?1.5:.5);hgTracer(mx,my,mz,e.x,y1,e.z,.24*k,clock);hgTracer(mx,my,mz,e.x,y1,e.z,.13*k,clock+.012);
       const rx=fc,rz=-fs,cz=mk('cyl',0xc9a13c,.075,.42,.075,0,0,0),sd=Math.random()<.5?1:-1;addFx(cz,clock+.35,6,(q,o)=>{const j=Math.min(1,q*11);o.position.set(a.x+rx*sd*(1+j*1.4),g0+2.6*(1-j)+.1+Math.sin(j*3.14)*.8,a.z+rz*sd*(1+j*1.4));o.rotation.set(1.57,0,j*9);});}
