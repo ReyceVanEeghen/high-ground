@@ -32,7 +32,7 @@ const mark=(geo,S)=>{const p=geo.attributes.position.array,n=geo.attributes.posi
   if(!g&&!(S.arm&&ax<S.arm)){let bd=9;for(const w of S.wh){const q=Math.hypot(z-w[0],y-w[1]);if(q>w[2]+.025)continue;const d=q/w[2]+(w[3]!==undefined?Math.abs(ax-S.x-w[3])*4:0);if(d<bd){bd=d;g=[w[0],w[1],1/w[2]];md=3;}}}
   if(g)for(let k=0;k<3;k++){const q=(t+k)*4;o[q]=g[0];o[q+1]=g[1];o[q+2]=g[2];o[q+3]=md;}}
  geo.setAttribute('gr',new T.BufferAttribute(o,4));};
-const GL=`attribute vec4 gr;uniform vec2 gD;vec3 hgGr(vec3 p,float t){if(gr.w<.5)return p;float D=position.x>0.?gD.x:gD.y,m=floor(gr.w),d=-D;if(m<2.5)d=mod(d,fract(gr.w));if(m>1.5&&m<2.5)return p+t*d*vec3(0.,gr.y,gr.x);float a=gr.z*d,c=cos(a),s=sin(a);vec2 o=vec2(p.z,p.y)-t*gr.xy;o=vec2(c*o.x-s*o.y,s*o.x+c*o.y)+t*gr.xy;return vec3(p.x,o.y,o.x);}
+const GL=`attribute vec4 gr;uniform vec2 gD;vec3 hgGr(vec3 p,float t){if(gr.w<1.01)return p;float D=position.x>0.?gD.x:gD.y,m=floor(gr.w),d=-D;if(m<2.5)d=mod(d,fract(gr.w));if(m>1.5&&m<2.5)return p+t*d*vec3(0.,gr.y,gr.x);float a=gr.z*d,c=cos(a),s=sin(a);vec2 o=vec2(p.z,p.y)-t*gr.xy;o=vec2(c*o.x-s*o.y,s*o.x+c*o.y)+t*gr.xy;return vec3(p.x,o.y,o.x);}
 `;
 /** the usual paint, with wheels that turn */
 H.gearMat=()=>{const m=H.kitMat(),f=m.onBeforeCompile,D=new T.Vector2();m.userData.gD=D;m.onBeforeCompile=s=>{f(s);s.uniforms.gD={value:D};s.vertexShader=GL+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=hgGr(objectNormal,0.);').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=hgGr(transformed,1.);');};m.customProgramCacheKey=()=>'kitgear';return m;};
@@ -41,5 +41,6 @@ const done=new WeakSet();
 H.gearRoll=(v,k,x,z,rot,us)=>{const S=SPEC[k];if(!S)return;let G=v.gear;
  if(!G){let hull=null;for(const o of v.g.children)if(o.isMesh&&o.geometry.attributes.aL&&o.geometry.attributes.position.count>6000&&(!hull||o.geometry.attributes.position.count>hull.geometry.attributes.position.count))hull=o;if(!hull)return;
   /* one machine a frame, so a new column never makes the picture stop */if(!done.has(hull.geometry)){if(H.frameN===H.gearF)return;H.gearF=H.frameN;mark(hull.geometry,S);done.add(hull.geometry);}hull.material=H.gearMat();G=v.gear={m:hull,D:hull.material.userData.gD,x,z,r:rot,v:0,w:0};}
+ /* the weathered finish arrives seconds after the plain model and has more points: every one must know its wheel again, or a Mac's graphics card refuses to draw the hull at all */{const q=G.m.geometry,a=q.attributes;if(a.gr&&a.gr.count!==a.position.count||!a.gr&&G.m.geometry!==G.m.userData.g1){mark(q,S);done.add(q);}}
  const ds=((x-G.x)*Math.sin(rot)+(z-G.z)*Math.cos(rot))/us;let dr=rot-G.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));G.x=x;G.z=z;G.r=rot;if(Math.abs(ds)>2)return;const t=S.tr?S.x*.92:0;G.D.x+=ds-dr*t;G.D.y+=ds+dr*t;G.v=ds;G.w=dr;};
 })();

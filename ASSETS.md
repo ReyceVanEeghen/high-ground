@@ -20,6 +20,9 @@ Files were fetched from GitHub copies, because the build machine cannot reach th
 ## Quaternius
 - Male Peasant (Modular Character Outfits) and Superhero Male (Universal Base Characters): the body, head, hands and clothing under every soldier's kit
 
+## MakeHuman
+- Base body mesh, face and body targets, joints and weights (makehumancommunity/makehuman, assets released CC0 1.0, LICENSE.ASSETS.md): the faces, necks, hands and arms of every soldier (`visuals/art-man.js`), and the body on which our own uniforms were cut and hung (`visuals/art-coat.js`). Built by `tools/visuals/man/*.py`. None of its program code (AGPL) is used
+
 ## Mesh2Motion
 - Human clips: rifle idle, walk, run, fire and reload; bow pull and release; shield idle; one-hand slash; spear thrust and throw; grenade throw; kneel; walk; jog; idle; mounted idle; fixing while kneeling; cheer; hit; four deaths
 - Horse model with idle, walk, trot, run, rear and death

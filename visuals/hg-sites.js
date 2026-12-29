@@ -3,7 +3,7 @@
 (()=>{const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const PI=Math.PI,TAU=PI*2,D=H.D;
 /* 'rk' is bare rock: plain colour here, grain and cracks from the shader */
 const RK=()=>{if(!H.kitL.rk)Object.defineProperty(H.kitL,'rk',{value:H.kitL.paint+.45});return H.kitL.rk;};
-const C={},geo=(k,f)=>C[k]||(C[k]=(()=>{RK();const b=H.builder();f(b,H.rng(k.length*97+k.charCodeAt(0)*13+k.charCodeAt(k.length-1)));const g=b.geo();g.userData.keep=1;return g;})());
+const C=H.store({}),geo=(k,f)=>C[k]||(C[k]=(()=>{RK();const b=H.builder();f(b,H.rng(k.length*97+k.charCodeAt(0)*13+k.charCodeAt(k.length-1)));const g=b.geo();g.userData.keep=1;return g;})());
 const ss=H.ss,hyp=Math.hypot;
 /* ---------- shapes ---------- */
 const ball=(b,l,col,rx,ry,rz,x,y,z,o={})=>{const n0=b.count(),n=o.n||12,m=o.m||8,a0=o.a||0,q=(i,j)=>{const t=j/m*PI,a=i/n*TAU+a0,s=Math.sin(t);return[x+Math.sin(a)*s*rx,y+Math.cos(t)*ry,z+Math.cos(a)*s*rz];};for(let j=o.top||0;j<(o.bot||m);j++)for(let i=0;i<n;i++)b.quad(q(i,j+1),q(i+1,j+1),q(i+1,j),q(i,j),l,col,o.sc||.4);b.smooth(n0,(X,Y,Z)=>[(X-x)/(rx*rx),(Y-y)/(ry*ry),(Z-z)/(rz*rz)]);};
