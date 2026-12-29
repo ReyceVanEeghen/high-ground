@@ -83,7 +83,7 @@ float low=smoothstep(.75,.05,o.y);
 /* cloth: threads both ways, soft folds, wear on the high places, dust up from the hem */
 vec2 wv=sin(vec2(o.x+o.z,o.y)*1500.);float th=(wv.x*wv.y)*.5+.5;float fold=abs(cr-.5)*2.;
 vec3 c=diffuseColor.rgb;float rl=step(.01,vL-lay)*step(vL-lay,.028);/* cloth that has its own folds needs none painted on */c=mix(c,c*(.80+.28*th)*mix(.74+.42*smoothstep(.0,.45,fold),1.,rl*.85)*(.90+.20*cr2),cl0*fk);
-c=mix(c,mix(c,vec3(.23,.17,.11)*(.6+.8*gr),.55),(cl0+le)*fk*max(low*.75,dirt*.35));
+c=mix(c,mix(c,vec3(.23,.17,.11)*(.6+.8*gr),.55),(cl0+le*(.16+.62*smoothstep(.055,.0,o.y)+.45*dirt))*fk*max(low*.75,dirt*.35));
 c=mix(c,c*(.70+.55*cr2)*(1.-.35*smoothstep(.44,.5,cr)*smoothstep(.56,.5,cr)),le*fk);
 float sc=smoothstep(.80,.90,kn3(o*vec3(260.,18.,260.)+9.))+smoothstep(.83,.92,kn3(o*vec3(22.,240.,30.)+3.));c=mix(c,c*(.80+.30*cr2)+vec3(.035)*sc,me*fk*.8);c=mix(c,vec3(.13,.075,.04),me*fk*smoothstep(.66,.86,kn3(o*24.+8.))*.35);
 c=mix(c,c*(.88+.20*gr)*mix(vec3(1.),vec3(1.08,.86,.80),smoothstep(.45,.8,cr2)*.6),sk*fk);diffuseColor.rgb=c;
