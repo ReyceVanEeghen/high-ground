@@ -8,7 +8,7 @@ const build=()=>{const g=new T.InstancedBufferGeometry(),p=[],ix=[];for(let i=0;
   fragmentShader:'varying float k,r;uniform float nt;void main(){float e=smoothstep(0.,.75,r)*smoothstep(1.,.93,r);gl_FragColor=vec4(vec3(.92,.96,1.)*k*e*mix(.045,.004,nt),1.);}'});
  me=new T.Mesh(g,m);me.frustumCulled=false;me.renderOrder=5;me.userData.keep=1;};
 /* how each cut travels: tilt of the arc in radians, and which way round */
-const ARC={kc1:1.25,kc2:-.35,kc3:.45,kc4:-1.05,sslash:.55,scut:-.30,sca:.35,scb:-.55,scc:1.20,rcut1:.75,rcut2:-.60,rcut3:1.10};
+const ARC={kc1:1.25,kc2:-.35,kc3:.45,kc4:-1.05,sslash:.55,scut:-.30,sca:.35,scb:-.55,scc:1.20,rcut1:.75,rcut2:-.60,rcut3:1.10};H.ARC=ARC;
 /** a blade is swung: x,y,z of the shoulder, which way he faces, how far he reaches */
 H.swingArc=(clip,x,y,z,yaw,reach)=>{const a=ARC[clip];if(a===undefined)return;const c=H.camP;if(c&&(x-c.x)**2+(y-c.y)**2+(z-c.z)**2>4200)return;if(!me)build();const i=at++%N;A.array.set([x,y,z,yaw],i*4);B.array.set([clk.value,(a<0?-1:1)*(1+Math.abs(a)),reach,0],i*4);A.needsUpdate=B.needsUpdate=true;hot=clk.value+.4;};
 /* drawn once behind the loading screen, or the first sword stroke of a battle stops the picture while the card builds it */
