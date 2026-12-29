@@ -10,8 +10,8 @@ H.wary=(v,m,t)=>{const a=v.aw;if(!a)return false;const d=Math.max(.2,a.t1-a.t0);
 H.places=(v,show)=>{const S=v.tgtS||v.slots,P=v.tp||(v.tp=[]);let f=-1e9,w=0;for(let i=0;i<show;i++){f=Math.max(f,S[i][1]);w=Math.max(w,Math.abs(S[i][0]));}for(let i=0;i<show;i++)P[i]=S[i][1]>f-.3?1:Math.abs(S[i][0])>w-.2&&w>.9?(S[i][0]<0?2:3):4;return P;};
 const HITS={shup:'shhit',shhit:'shhit',tfront:'tfhit',tfhit:'tfhit',tside:'shhit',troof:'trhit',trhit:'trhit'},WALK={shwalk:1,twalkf:1,twalkr:1};
 /** what he does with it. pl: his place in the turtle, or 0 in the open. go: how fast his feet are going. Gives how fast the move plays */
-H.ward=(m,an,pl,go,run,walk)=>{const C=an.set;m.re=0;m.hit=Math.min(m.hit,.5);if(go>(an.c==='shrun'?2.5:3.0)){m.shU=1;an.play('shrun',.18,m.lag);return go/run*C.shrun[1]/C.shrun[2];}
+H.ward=(m,an,pl,go,run,walk,hop)=>{const C=an.set;if(hop&&C.hsup&&!pl){m.re=0;m.hit=Math.min(m.hit,.5);m.shU=1;const c=an.c;if(go>(c==='hsrun'?2.5:3.0)){an.play('hsrun',.18,m.lag);return go/run*C.hsrun[1]/C.hsrun[2];}if(go>(c==='hswalk'?.20:.42)){an.play('hswalk',.24,m.lag*1.2);return Math.max(.35,go/walk*C.hswalk[1]/C.hswalk[2]);}if(m.jl){m.jl=0;an.play('hshit',.05,0,true);if(an.c==='hshit')an.t=0;return 1;}if(c==='hshit'&&!an.done())return 1;an.play('hsup',c==='hshit'?.12:.20,m.lag*3);return 1;}m.re=0;m.hit=Math.min(m.hit,.5);if(go>(an.c==='shrun'?2.5:3.0)){m.shU=1;an.play('shrun',.18,m.lag);return go/run*C.shrun[1]/C.shrun[2];}
  if(go>(WALK[an.c]?.20:.42)){const c=pl===0?'shwalk':pl===1?'twalkf':'twalkr';m.shU=pl>1?2:1;an.play(c,WALK[an.c]?.35:.22,m.lag*1.2);return Math.max(.35,go/walk*C[c][1]/C[c][2]);}
  const c=pl===0?'shup':pl===1?'tfront':pl===4?'troof':'tside',h=HITS[c];m.shU=pl===4?2:1;if(m.jl){m.jl=0;an.play(h,.05,0,true);if(an.c===h)an.t=0;return 1;}if(an.c===h&&!an.done())return 1;an.play(c,an.c===h?.12:.20,m.lag*3);return 1;};
-H.WARDS=new Set(['shup','shhit','shrun','shwalk','twalkf','twalkr','tfront','troof','tside','tfhit','trhit']);
+H.WARDS=new Set(['shup','shhit','shrun','shwalk','twalkf','twalkr','tfront','troof','tside','tfhit','trhit','hsup','hshit','hsrun','hswalk']);
 })();

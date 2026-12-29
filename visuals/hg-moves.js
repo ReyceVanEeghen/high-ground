@@ -165,9 +165,24 @@ const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two mov
  {const mid=(c,x)=>{const F=get(c);return F[Math.round((F.length-1)*x)];},hold1=(nm,c,x,o)=>{if(C[c]&&!C[nm]&&n+12<(room||4096)-SPARE)put(nm,strain(mid(c,x),12,o),5.25);};hold1('bindg','parry',.45);hold1('binds','sguard',.9);hold1('bindk','kblk',.5,{ld:1});}
  if(C.stab&&C.parry&&n+32<(room||4096)-SPARE)put('stabd',pin(above(mend(get('stab')))).filter((_,i)=>i%2===0),C.stab[2]/2);
  if(C.crun&&C.idle&&!C.sidle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
- if(C.sidle&&C.srun&&C.sguard&&n+140<(room||4096)-SPARE)wards(get,put);
- /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];n+=SPARE;const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
- return{bones:nb,frames:n,clips,free,d:{ready:d.buffer}};};
+ /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];rows.push(new Uint16Array(SPARE*RW));n+=SPARE;const base=n;
+ /* moves only some armies have, after everything that is shared */if(C.sidle&&C.srun&&C.sguard&&C.jthrow){if(n+171<4096){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);}if(n+185<4096)wards(get,put);}
+ const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
+ return{bones:nb,frames:n,base,clips,free,d:{ready:d.buffer}};};
+/** the right fist, with the spear in it, goes to a place and the spear points along dir; the arm follows. to: from the middle of the chest */
+const spearTo=(P,to,dir,pole)=>{const c=jt(P,3),g=[P[22][3],P[22][7],P[22][11]],R=arc([P[22][2],P[22][6],P[22][10]],dir),A=jt(P,13),d=sub(g,A),off=[0,1,2].map(i=>R[i*3]*d[0]+R[i*3+1]*d[1]+R[i*3+2]*d[2]),E=[];E[13]=mulAt(R,P[13],A,A);reach(P,11,12,13,sub(add(c,to),off),E,pole||[-.35,-.45,-.10]);const G=add(jt(P,13),off);P[22]=mulAt(R,P[22],g,G);return P;};
+/** the round shield covers him from chin to knee: the elbow comes down by d and the shield goes with it, still upright */
+const lowShield=(P,d)=>{const S=jt(P,7),A=jt(P,8),v=sub(A,S),L=Math.hypot(...v),w=nrm([v[0],v[1]-d,v[2]]),B=add(S,w,L),m=sub(B,A);P[7]=mulAt(arc(v,w),P[7],S,S);for(const b of[8,9,10])for(let k=0;k<3;k++)P[b][3+k*4]+=m[k];return P;};
+/** standing with the spear upright, marching, running with it level, on guard with it held overhand above the shield rim, and two thrusts from there: at the face, and down over the other man's shield */
+const hoplite=(get,step)=>{const o={},UP=nrm([-.05,.985,.16]),bob=(a,k)=>sin(a)*k;
+ {const F=alive(get('sidle')[0],36,{k:.9,seed:1.3,b:1.1});F.forEach((P,i)=>{const a=i/36*TAU;lowShield(P,.17);spearTo(P,[-.285,-.20,.17],nrm([-.05+bob(a,.018),.985,.13+bob(a+1,.02)]));});o.hidle=[F,7];}
+ {const F=step('swalk');F.forEach((P,i)=>{const a=i/F.length*TAU*2;lowShield(P,.20);spearTo(P,[-.275,-.19+bob(a,.010),.16],nrm([-.04,.97,.22+bob(a+.8,.025)]));});o.hwalk=[F,24];}
+ {const F=step('srun');F.forEach((P,i)=>{const a=i/F.length*TAU*2;lowShield(P,.11);spearTo(P,[-.255,-.27+bob(a,.018),.03],nrm([.05,.10+bob(a+.6,.03),.99]),[-.4,-.1,-.5]);});o.hrun=[F,24];}
+ const G0=get('sguard'),g0=lowShield(blend(get('sidle')[0],G0[Math.round((G0.length-1)*.9)],.34),.24),HI=[-.235,.36,-.02],hd=nrm([.10,-.10,.99]);
+ {const F=alive(g0,28,{k:1.3,seed:2.7,b:1.6});F.forEach((P,i)=>{const a=i/28*TAU;spearTo(P,[HI[0],HI[1]+bob(a*2,.012),HI[2]+bob(a*2+1,.022)],nrm([hd[0],hd[1]+bob(a,.02),hd[2]]),[-.5,-.05,-.15]);});o.hgrd=[F,9];}
+ const thrust2=(n,low)=>{const F=[];for(let i=0;i<n;i++){const x=i/(n-1),b=x<.26?ss(0,.26,x):x<.42?1-ss(.26,.42,x):0,g=x<.26?0:x<.42?ss(.26,.42,x):1-ss(.50,1,x),P=copy(g0),E=feet(P);/* the hips and the shoulder go with it */move(P,[0,-.020*b-.035*g,-.05*b+.17*g]);turn(P,1,Y,-.18*b+.34*g,1);turn(P,2,Y,-.10*b+.16*g,1);turn(P,1,X,-.05*b+(low?.20:.12)*g,1);turn(P,4,X,-.10*g,0);plant(P,E,[[0,sin(PI*cl((x-.2)/.24,0,1))*.05,.16*g],null]);
+   spearTo(P,[HI[0]+.10*g,HI[1]+.03*b-(low?.10:.05)*g,HI[2]-.13*b+.50*g],nrm([hd[0]+.02*g,hd[1]+(low?-.30:.02)*g,hd[2]]),[-.5,-.05,-.15]);F.push(P);}return F;};
+ o.hst1=[thrust2(24,0),24];o.hst2=[thrust2(26,1),24];return o;};
 /** up a wall or a ladder: opposite hand and foot hold while the body passes them, the other two reach on. V: how fast he rises, in his own metres a second, so nothing that holds slides */
 const scale=(P0,n,V)=>{const F=[],E0=feet(P0),duty=.56,lim=(a,hi)=>{a=((a%1)+1)%1;const run=V*duty;if(a<duty)return[hi-run*a/duty,0];const q=(a-duty)/(1-duty);return[hi-run+run*q*q*(3-2*q),sin(PI*q)];};
  for(let i=0;i<n;i++){const a=i/n,P=copy(P0),s=sin(a*TAU);move(P,[s*.025,0,0]);turn(P,0,Z,s*.05,1);turn(P,1,X,.10,1);turn(P,2,Z,-s*.07,1);turn(P,4,X,-.34,0);turn(P,4,Y,-s*.08,0);
@@ -190,7 +205,8 @@ const wards=(get,put)=>{const S0=get('sidle')[0],hold=(o,n,seed,k)=>alive(S0,n,{
  const go=(c,o,s)=>{const F=stride(close(get(c),4),STEP[c]);return F.filter((_,i)=>i%s===0).map(P=>under(P,o));};
  put('shup',hold(WARD.up,12,.7,.7),3.8);put('shhit',hit(WARD.up),20);put('shrun',go('srun',{...WARD.up,dn:.03,ln:0,C:[.02,.10,.50],st:1.34},2),24/19*10);
  {const n=39;put('shwalk',go('swalk',{...WARD.up,dn:.05,C:[.02,.10,.50],st:1.34,ln:-.02,sw:[-.08,-.46,-.10],sr:.15},2),24/n*20);put('twalkf',go('swalk',{...WARD.wall,dn:.09,C:[0,-.04,.53],st:1.42,ln:-.14,nk:-.02,sw:[-.07,-.46,-.12],sr:.15},3),24/n*13);put('twalkr',go('swalk',{...WARD.roof,dn:.06},2),24/n*20);}
- put('tfront',hold(WARD.wall,10,1.9,.45),3.2);put('troof',hold(WARD.roof,10,3.1,.45),3.2);put('tside',hold(WARD.side,10,2.2,.45),3.2);put('tfhit',hit(WARD.wall),20);put('trhit',hit(WARD.roof),20);};
+ put('tfront',hold(WARD.wall,10,1.9,.45),3.2);put('troof',hold(WARD.roof,10,3.1,.45),3.2);put('tside',hold(WARD.side,10,2.2,.45),3.2);put('tfhit',hit(WARD.wall),20);put('trhit',hit(WARD.roof),20);
+ /* the same behind a round shield with a spear in the other hand, held upright out of the way */{const o={...WARD.up,sw:null},sp=F=>F.map(P=>spearTo(P,[-.285,-.16,.12],nrm([-.05,.985,.10])));put('hsup',sp(hold(o,12,1.4,.7)),3.8);put('hshit',sp(hit(o)),20);put('hsrun',sp(go('srun',{...o,dn:.03,ln:0,C:[.02,.10,.50],st:1.34},2)),24/19*10);put('hswalk',sp(go('swalk',{...o,dn:.05,C:[.02,.10,.50],st:1.34,ln:-.02},2)),24/39*20);}};
 /* ---------- hooves ----------
    the same for a horse: a hoof that carries him stays where it was put down, and he passes over it. The joints were worked out from the way the bones move against each other.
    s, k, a: shoulder or hip, knee or hock, fetlock; U, M, E: the bones above the knee, below it, and of the foot; c: the middle of the sole */
