@@ -748,7 +748,7 @@ T.gustav.hp=2800;LEVELS.forEach((l,i)=>{l.time=Math.round(l.time*(i===8?2.1:1.35
 /* The Trenches: two night battles outside the campaign, one to take a trench and one to keep one. Grown-up ones: see visuals/hg-horror.js.
    They hang on LEVELS by name (like the daily battle), so the campaign still has its fifteen. r: rooms, the concrete dugouts a man can walk into; the flag is in the last of them. gas: clouds that roll over the ground */
 {const trn=(k,o)=>{LEVELS[k]=Object.assign({trn:1,pal:'hell',grand:0,em:1,eh:1,ed:1,trench:false,wire:true,terrain:[],woods:[],roads:[]},o);};
- trn('tr1',{id:101,name:'The Drowned Line',place:'No man\'s land, four in the morning, rain',mode:'attack',time:600,supply:255,em:1,cap:8,tr:.42,etr:.12,fz:53,hqz:44,lth:.5,ed:.68,
+ trn('tr1',{id:101,name:'The Drowned Line',place:'No man\'s land, four in the morning, rain',mode:'attack',time:600,supply:255,em:1,cap:8,tr:.42,etr:.12,fz:53,hqz:44,lth:.5,ed:.8,
   cqb:3.4,units:['rifle','assault','flame','sapper'],callins:['barrage','smoke'],ecalls:['barrage'],
   net:{P:{wide:1,f:[[-40,-6,31.5],[6,40,31.5]],b:[-22,22],bl:7,d:[-28,28]},E:{wide:1,f:[[-46,-8.4,-4],[8.4,46,-4]],s:[[-40,-9,-43],[9,40,-43]],c:[-36,-14,14,36],r:[[0,-4,9],[0,-43,10]],d:[-40,-20,20,40]},cr:120,cz:[0,28]},
   ewire:[[-44,-28,5],[-20,-7,5.8],[7,20,5.8],[28,44,5]].map(w=>[w[0],w[2],w[1],w[2]]),
@@ -761,7 +761,7 @@ T.gustav.hp=2800;LEVELS.forEach((l,i)=>{l.time=Math.round(l.time*(i===8?2.1:1.35
   tip:'Shell the wire and the machine guns before you go. Once you are in, stay in: their guns cannot reach you in their own trench. L is your lamp. It shows you the trench, and it shows them you.'});
  const W=[{t:14,type:'rifle',x:-16,n:2},{t:16,type:'rifle',x:16,n:1},{t:52,type:'assault',x:-8,n:2},{t:55,type:'rifle',x:26,n:1},{t:92,type:'rifle',x:-26,n:2},{t:94,type:'flame',x:12,n:1},
   {t:132,type:'rifle',x:0,n:2},{t:134,type:'assault',x:22,n:2},{t:172,type:'assault',x:-12,n:2},{t:174,type:'rifle',x:14,n:2},{t:206,type:'flame',x:4,n:1},{t:208,type:'rifle',x:-24,n:2},{t:236,type:'rifle',x:0,n:3}];
- trn('tr2',{id:102,name:'Dead Man\'s Trench',place:'The same mud, the next night',mode:'defense',time:270,supply:345,em:1,cap:11,guard:[['rifle',-8,41],['assault',9,41]],capt:15,tr:.5,etr:.1,es0:0,fz:53,hqz:44,lth:.5,ed:.92,cqb:2.4,pz:[8,3],
+ trn('tr2',{id:102,name:'Dead Man\'s Trench',place:'The same mud, the next night',mode:'defense',time:270,supply:345,em:1,cap:11,guard:[['rifle',-8,41],['assault',9,41]],capt:15,tr:.5,etr:.1,es0:0,fz:53,hqz:44,lth:.5,ed:.86,cqb:2.4,pz:[8,3],
   units:['rifle','assault','flame','sniper','gunner','mortar','mine'],callins:['barrage'],ecalls:['barrage'],
   net:{P:{wide:1,f:[[-46,-8.4,8],[8.4,46,8]],s:[[-38,-9,43],[9,38,43]],c:[-36,-14,14,36],r:[[0,8,9],[0,43,10]],d:[-40,-20,20,40]},E:{f:[[-38,-5,-40],[5,38,-40]],b:[-18,18],bl:7},cr:120,cz:[-34,4]},
   ewire:[],waves:[W,mirror(W)],reserves:[{t:120,units:['rifle','assault']}],gas:[{t:70,x:-22,z:-16,dx:.5,dz:.95,r:8.5,dur:38},{t:165,x:16,z:-18,dx:-.35,dz:1,r:9,dur:40}],
@@ -1421,8 +1421,8 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
       const go=(x,z)=>{if(u.dest&&HY(u.dest.x-x,u.dest.z-z)<2.4)return;this.command(u,x,z,undefined,true);u.pl=0;u.home=null;};
       const inn=inz(u)&&u.z<zf+2.5||u.z<zf-1.5;if(!inn&&!u.stI){go(u.lane[0],u.lane[1]);continue;}u.stI=1;
       /* somebody close enough to fight is fought where he is */let e=null,bs=1e9;for(const q of foe){const d=HY(q.x-u.x,q.z-u.z),w=d+(q.z<mid&&!on?90:0)+Math.abs(q.z-u.z)*.5;if(w<bs){bs=w;e=q;}}
-      if(e&&bs<80){const d=HY(e.x-u.x,e.z-u.z);if(d<5&&u.firing)continue;if(u.stE!==e.id||!u.dest&&d>3){u.stE=e.id;const g=netD(net,e.x,e.z)<2?[e.x,e.z]:[e.x,zf];go(g[0],g[1]);}continue;}
-      if(on){const h=this.hqE;if(HY(h.x-u.x,h.z-u.z)>4&&!u.dest)go(h.x+((u.id%3)-1)*2.4,back.length?zb:h.z);}
+      const ed=e?HY(e.x-u.x,e.z-u.z):1e9;/* once their first line is gone nobody runs back along it after a straggler: on, and down to their colours, and only a man in the way is fought */if(e&&(on?ed<13:bs<80)){if(ed<5&&u.firing)continue;if(u.stE!==e.id&&this.t>(u.stH||0)||!u.dest&&ed>3){u.stE=e.id;u.stH=this.t+3;const g=netD(net,e.x,e.z)<2?[e.x,e.z]:on?[u.x,u.z-6]:[e.x,zf];if(on&&g[1]>u.z+5)g[1]=u.z;go(g[0],g[1]);}continue;}
+      if(on){const h=this.hqE;if(HY(h.x-u.x,h.z-u.z)>4&&(!u.dest||u.dest.z>mid))go(h.x+((u.id%3)-1)*2.4,back.length?zb:h.z);}
       else if(!u.dest&&HY(u.lane[0]-u.x,u.lane[1]-u.z)>3)go(u.lane[0],u.lane[1]);}}
   step(dt){
     if(this.phase!=='battle')return;
@@ -3675,6 +3675,7 @@ if(HGV.on){const hp=(kind,x,y,z,col,dur,t0,o,up)=>{if(fx.length>FXCAP)return;con
     if(!reduced)shake=Math.max(shake,(big?1:.4)*shakeAt(x,z));blastR=r;snd('boom',x,z);};
   /** one round from one man in the trenches. mz: the end of his barrel. Says no if that end is in the earth: then he is not firing at all */
   hgA.burst=(u,m,mz,k)=>{const b=battle&&battle.by.get(u.tgt),c=camera.position;if(!b||!m.aq||isNaN(m.aq.x))return false;/* nobody he can see: he holds his fire */const q=m.aq,qy=q.py!==undefined&&!isNaN(q.py)?q.py:curH(q.x,q.z),at=[q.x,qy+(q.kd>0?.3:.75+Math.random()*.75),q.z];{let w=Math.atan2(q.x-m.x,q.z-m.z)-m.yaw;w=Math.atan2(Math.sin(w),Math.cos(w));if(Math.abs(w)>.45){m.f=0;return false;}}const X=mz[0],Y=mz[1],Z=mz[2];if(curH(X,Z)>Y-.02){m.f=0;return false;}const D=Math.hypot(at[0]-X,at[2]-Z)||1,sc=.012+.010*Math.random(),ex=at[0]+rv(D*sc*2),ey=at[1]-.1+rv(D*sc*1.6),ez=at[2]+rv(D*sc*2),f=Math.atan2(ex-X,ez-Z),near=(X-c.x)**2+(Z-c.z)**2;if(HGV.shotStop&&HGV.shotStop(X,Y,Z,ex,ey,ez)<.05){m.f=0;return false;}
+   if(near<2.4){/* right beside the player's own head: the round is seen, the flash is not in his face */hgTracer(X,Y,Z,ex,ey,ez,.05,clock);m.f=.4;return false;}
    if(k==='assault'){const n=coarse?4:8,V=Math.hypot(ex-X,ey-Y,ez-Z)||1,d=[(ex-X)/V,(ey-Y)/V,(ez-Z)/V];if(HGV.jet&&HGV.jet.on&&near<900)HGV.jet.shot([X,Y,Z],d,.85);else hgA.muz(X,Y,Z,f,k);for(let i=0;i<n;i++){const L=Math.min(D*1.3,D+6),w=.11*L;hgTracer(X,Y,Z,X+d[0]*L+rv(w),Y+d[1]*L+rv(w*.7),Z+d[2]*L+rv(w),.034,clock);}if(Math.random()<.6&&fx.length<FXCAP*.6)bulletHit(ex+rv(1.4),ez+rv(1.4),clock+.05,HARD_[b.type]);return false;}
    /* past him and on into whatever is behind, unless it finds him */const on=1+(6+Math.random()*10)/D;hgTracer(X,Y,Z,X+(ex-X)*on,Y+(ey-Y)*on,Z+(ez-Z)*on,.05,clock);if(Math.random()<.35&&fx.length<FXCAP*.6)bulletHit(ex+rv(2.4),ez+rv(2.4),clock+.06,HARD_[b.type]);return true;};
   hgA.muz=(x,y,z,f,k)=>{const fs=Math.sin(f),fc=Math.cos(f);if(fx.length>FXCAP*.8)return;flash(x+fs*.12,y,z+fc*.12,.34,.05,0xff9a48);if(isNight()&&Math.random()<.4)flashLight(x+fs*.6,y+.3,z+fc*.6,0xffb060,.9,.07);const sz=.42+Math.random()*.34;hp(5,x+fs*sz*.42,y,z+fc*sz*.42,0xffffff,.05,clock,{dir:[fs,0,fc],len:sz*.5},(p,o,m)=>{o.scale.setScalar(sz*(.8+.5*p));m.opacity=1-p*.7;});if(Math.random()<.5)hp(5,x+fs*sz*.9,y+rv(.05),z+fc*sz*.9,0xffffff,.04,clock,null,(p,o,m)=>{o.scale.setScalar(sz*.55);m.opacity=.8*(1-p);});smokeS(x+fs*.3,y,z+fc*.3,.26,1.5+Math.random()*.8,nc(0xd9d4c8),fs*1.1,.28,fc*1.1,.34,clock,2.6,true);};
