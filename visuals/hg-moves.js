@@ -137,9 +137,9 @@ const BLOW={kc1:{t0:.24,t1:.44,back:.05,go:.20,dip:.075,tw:.10,ln:.20,step:.26},
  pst1:{t0:.24,t1:.44,back:.09,go:.27,dip:.070,tw:.16,ln:.19,step:.32},pst2:{t0:.24,t1:.44,back:.08,go:.24,dip:.045,tw:.18,ln:.13,step:.28},pst3:{t0:.26,t1:.47,back:.05,go:.18,dip:.075,tw:.05,ln:.24,step:.22},
  sslash:{t0:.25,t1:.42,back:.02,go:.10,dip:.04,tw:.08,ln:.07,step:.12},scut:{t0:.30,t1:.72,back:.02,go:.09,dip:.035,tw:.08,ln:.06,step:.10},sbash:{t0:.05,t1:.20,back:.04,go:.24,dip:.05,tw:-.08,ln:.14,step:.26},sblock:{t0:.02,t1:.12,back:0,go:-.06,dip:.02,tw:.05,ln:-.05,step:0,heel:0}};
 const HURT={shit:{fw:-1,sd:.25,tw:.42,nod:-.30,two:1,dip:.06},shit2:{fw:-.7,sd:-.5,tw:-.40,nod:.10,fold:.24,two:1,dip:.09},ghit:{fw:-1,sd:.35,tw:.50,nod:-.34,two:1},ghit2:{fw:-.55,sd:-.45,tw:-.38,nod:.16,fold:.36,two:1,dip:.10},bhit:{fw:-1,sd:-.35,tw:-.48,nod:-.32},jhit:{fw:-.9,sd:.4,tw:.46,nod:-.28,arm:.4},khit:{fw:-1,sd:-.3,tw:-.44,nod:-.30,two:1},phit:{fw:-.9,sd:.35,tw:.40,nod:-.26,two:1},sknock:{fw:-1.5,sd:.2,tw:.55,nod:-.40,two:1,dip:.13,st:.24},hit:{fw:-1,sd:.3,tw:.45,nod:-.30,two:1}};
-const SPARE=96;const FAST={sca:2,scb:2,scc:2,rcut2:2,rcut3:2,kc1:2,kc2:2,kc3:2,kc4:2,pst1:2,pst2:2,pst3:2};
+const SPARE0=96;const FAST={sca:2,scb:2,scc:2,rcut2:2,rcut3:2,kc1:2,kc2:2,kc3:2,kc4:2,pst1:2,pst2:2,pst3:2};
 /** anim: {bones, frames, d, clips}. un turns its text into bytes. era: '', 'eras' or 'jp'. room: how many rows the finished table may have */
-const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.clips,RW=nb*12,rows=[],clips={};let n=0;
+const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two moves. The Japanese pack shares the ones the other armies have */const SPARE=ns===undefined?SPARE0:ns,nb=an.bones,u=new Uint16Array(un(an.d)),C=an.clips,RW=nb*12,rows=[],clips={};let n=0;
  const get=c=>{const[s,k]=C[c],F=[];for(let i=0;i<k;i++){const P=[];for(let b=0;b<nb;b++){const m=new Float64Array(12),o=(s+i)*RW+b*12;for(let j=0;j<12;j++)m[j]=hf(u[o+j]);P.push(m);}F.push(P);}return F;};
  const put=(c,F,fps,more)=>{clips[c]=[n,F.length,fps,...(more||[])];const o=new Uint16Array(F.length*RW);let q=0;for(const P of F)for(let b=0;b<nb;b++)for(let j=0;j<12;j++)o[q++]=th(P[b][j]);rows.push(o);n+=F.length;};
  const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
@@ -166,10 +166,11 @@ const rework=(an,un,room)=>{const nb=an.bones,u=new Uint16Array(un(an.d)),C=an.c
  /* the same blow from the other side, and from behind */for(const[nm,c,o]of[['khit2','khit',{fw:-.8,sd:.45,tw:.42,nod:.12,fold:.18,two:1,dip:.09}],['phit2','phit',{fw:-.7,sd:-.45,tw:-.40,nod:.12,fold:.22,two:1,dip:.09}],['ghitf','ghit',{fw:.95,sd:.2,tw:.22,nod:-.34,two:1,dip:.07}],['shitf','shit',{fw:.95,sd:-.2,tw:-.22,nod:-.34,two:1,dip:.07}],['khitf','khit',{fw:.95,sd:.2,tw:.22,nod:-.34,two:1,dip:.07}],['phitf','phit',{fw:.9,sd:-.2,tw:-.20,nod:-.32,two:1,dip:.07}]])if(C[c]&&!C[nm]&&n+17<(room||4096)-SPARE-60){const G=get(c);put(nm,reel(G[G.length-1],17,24,o),24);}
  if(C.stab&&C.parry&&n+32<(room||4096)-SPARE)put('stabd',pin(above(mend(get('stab')))).filter((_,i)=>i%2===0),C.stab[2]/2);
  if(C.crun&&C.idle&&!C.sidle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
- /* spear and round shield, for the Greeks */if(C.sidle&&C.jthrow&&n+170<(room||4096)-SPARE){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);
-  /* and what a blow does to him, the spear still in his fist */const g=G.hgrd[0][0];if(n+63<(room||4096)-SPARE)for(const[nm,k,o]of[['hhit',17,{fw:-1,sd:.30,tw:.40,nod:-.28,two:1,dip:.07}],['hhit2',17,{fw:-.7,sd:-.45,tw:-.38,nod:.10,fold:.22,two:1,dip:.09}],['hhitf',17,{fw:.95,sd:.2,tw:.22,nod:-.30,two:1,dip:.07}],['hblk',12,{fw:-.55,sd:.05,tw:.12,nod:.05,two:1,dip:.07,st:.10}]])put(nm,above(reel(g,k,24,o)),24);}
- /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];n+=SPARE;const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
- return{bones:nb,frames:n,clips,free,d:{ready:d.buffer}};};
+ /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];rows.push(new Uint16Array(SPARE*RW));n+=SPARE;const base=n;
+ /* moves only some armies have, after everything that is shared */if(C.sidle&&C.srun&&C.sguard&&C.jthrow){if(n+171<4096){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);
+  /* and what a blow does to him, the spear still in his fist */const g=G.hgrd[0][0];if(n+63+185<4096)for(const[nm,k,o]of[['hhit',17,{fw:-1,sd:.30,tw:.40,nod:-.28,two:1,dip:.07}],['hhit2',17,{fw:-.7,sd:-.45,tw:-.38,nod:.10,fold:.22,two:1,dip:.09}],['hhitf',17,{fw:.95,sd:.2,tw:.22,nod:-.30,two:1,dip:.07}],['hblk',12,{fw:-.55,sd:.05,tw:.12,nod:.05,two:1,dip:.07,st:.10}]])put(nm,above(reel(g,k,24,o)),24);}if(n+185<4096)wards(get,put);}
+ const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
+ return{bones:nb,frames:n,base,clips,free,d:{ready:d.buffer}};};
 /** the right fist, with the spear in it, goes to a place and the spear points along dir; the arm follows. to: from the middle of the chest */
 const spearTo=(P,to,dir,pole)=>{const c=jt(P,3),g=[P[22][3],P[22][7],P[22][11]],R=arc([P[22][2],P[22][6],P[22][10]],dir),A=jt(P,13),d=sub(g,A),off=[0,1,2].map(i=>R[i*3]*d[0]+R[i*3+1]*d[1]+R[i*3+2]*d[2]),E=[];E[13]=mulAt(R,P[13],A,A);reach(P,11,12,13,sub(add(c,to),off),E,pole||[-.35,-.45,-.10]);const G=add(jt(P,13),off);P[22]=mulAt(R,P[22],g,G);return P;};
 /** the round shield covers him from chin to knee: the elbow comes down by d and the shield goes with it, still upright */
@@ -190,6 +191,24 @@ const scale=(P0,n,V)=>{const F=[],E0=feet(P0),duty=.56,lim=(a,hi)=>{a=((a%1)+1)%
   const f=nrm([.38,.92,-.04]),b=[0,.04,-1],y=nrm(add(b,f,-dot(b,f))),x=crs(y,f),c=jt(P,3),o=add(add(c,[.02,-.10,-.27]),f,-.18);P[22]=new Float64Array([x[0],y[0],f[0],o[0],x[1],y[1],f[1],o[1],x[2],y[2],f[2],o[2]]);
   for(let k=0;k<2;k++){const sd=k?-1:1,[y1,l1]=lim(a+(k?.5:0),1.86);reach(P,k?11:7,k?12:8,k?13:9,[sd*.19,y1,.36-.10*l1],null,[sd*.35,-.30,-.10]);const[y2,l2]=lim(a+(k?0:.5),.62),A=ap(E0[k?20:16],PV[k?20:16]);reach(P,k?18:14,k?19:15,k?20:16,[sd*.13,y2+.09,.20-.13*l2],E0,[sd*.10,0,.45]);}
   F.push(P);}return F;};
+/* ---------- shields up ----------
+   The shield is bolted to the forearm, so it is the forearm that is placed: N is the way the board faces, d the way the arm runs from elbow to wrist, C its middle, measured from the shoulders */
+const board=(P,o)=>{if(o.cl)turn(P,6,Z,o.cl,0);const S=jt(P,7),K=jt(P,8),d=nrm(o.d||[-1,0,0]),n=nrm(add(o.N,d,-dot(o.N,d))),z=crs(d,n),M=[d[0],n[0],z[0],d[1],n[1],z[1],d[2],n[2],z[2]],c=[.56-PV[8][0],1.565-PV[8][1],-.02-PV[8][2]],G=i=>M[i*3]*c[0]+M[i*3+1]*c[1]+M[i*3+2]*c[2],a=len(sub(K,S));
+ const e=sub([o.C[0]-G(0),S[1]+o.C[1]-G(1),S[2]+o.C[2]-G(2)],S),l=len(e),E2=add(S,e,cl(l,a*.72,a*(o.st||1.04))/l),B=P[8],R=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)R.push(M[i*3]*B[j*4]+M[i*3+1]*B[j*4+1]+M[i*3+2]*B[j*4+2]);
+ P[7]=mulAt(arc(sub(K,S),sub(E2,S)),P[7],S,S);for(const b of SUB[8])P[b]=mulAt(R,P[b],K,E2);return P;};
+/** the body under it: dn how far he sinks, ln how far he leans, nk how far he tucks his head in, sw: the sword arm drawn in */
+const under=(P0,o,w=1,off)=>{const P=copy(P0),E=feet(P);move(P,[0,-(o.dn||0)*w,(o.fw||0)*w]);turn(P,0,X,(o.ln||0)*.5*w,1);turn(P,1,X,(o.ln||0)*.5*w,1);turn(P,4,X,(o.nk||0)*w,0);if(o.tw){turn(P,2,Y,o.tw*w,1);turn(P,4,Y,-o.tw*w,0);}
+ if(o.sw){const h=jt(P,13),K=[];K[13]=P[13].slice();const to=add(jt(P,11),o.sw),R=rotM(1,0,0,o.sr||0);for(let b=22;b<P.length;b++)if(!nil(P[b]))P[b]=mulAt(R,P[b],h,to);K[13]=mulAt(R,K[13],h,h);reach(P,11,12,13,to,K,[-.20,-.20,-.10]);}
+ plant(P,E,off);board(P,o);return P;};
+/* up: caught in the open, he hunches behind it with the top tilted back over his head. wall: the front of the turtle, shield planted before him. side: its flanks. roof: held flat overhead, front edge a little low so each board tucks under the one ahead */
+const WARD={up:{N:[0,.36,.93],C:[.02,.10,.40],dn:.085,ln:.16,nk:.22,cl:.10,st:1.12,sw:[-.10,-.44,.02],sr:.35},wall:{N:[0,.20,.98],C:[0,-.07,.38],dn:.21,ln:.10,nk:.20,st:1.10,sw:[-.06,-.42,.06],sr:.30},side:{N:[0,.46,.888],C:[0,.05,.34],dn:.20,ln:.06,nk:.34,cl:.18,st:1.22,sw:[-.06,-.42,.04],sr:.30},roof:{N:[0,.985,.16],C:[0,.45,.20],dn:.09,ln:.05,nk:.46,cl:.34,st:1.34,sw:[-.06,-.44,.04],sr:.30}};
+const wards=(get,put)=>{const S0=get('sidle')[0],hold=(o,n,seed,k)=>alive(S0,n,{k,seed,b:.8}).map(P=>under(P,o)),
+ /* an arrow lands on it: the board is driven back at him, his knees give, and he has it up again in a third of a second */hit=o=>{const F=[];for(let i=0;i<8;i++){const t=i/20,q=t<.05?t/.05:Math.exp(-(t-.05)*9)*cos((t-.05)*13),v=o===WARD.roof;F.push(under(S0,{...o,dn:o.dn+.035*q,ln:o.ln-(v?0:.05*q),nk:o.nk+.10*q,N:v?[.05*q,o.N[1],o.N[2]-.10*q]:[.05*q,o.N[1]+.13*q,o.N[2]],C:v?[o.C[0],o.C[1]-.055*q,o.C[2]]:[o.C[0],o.C[1]+.01*q,o.C[2]-.075*q]}));}return F;};
+ const go=(c,o,s)=>{const F=stride(close(get(c),4),STEP[c]);return F.filter((_,i)=>i%s===0).map(P=>under(P,o));};
+ put('shup',hold(WARD.up,12,.7,.7),3.8);put('shhit',hit(WARD.up),20);put('shrun',go('srun',{...WARD.up,dn:.03,ln:0,C:[.02,.10,.50],st:1.34},2),24/19*10);
+ {const n=39;put('shwalk',go('swalk',{...WARD.up,dn:.05,C:[.02,.10,.50],st:1.34,ln:-.02,sw:[-.08,-.46,-.10],sr:.15},2),24/n*20);put('twalkf',go('swalk',{...WARD.wall,dn:.09,C:[0,-.04,.53],st:1.42,ln:-.14,nk:-.02,sw:[-.07,-.46,-.12],sr:.15},3),24/n*13);put('twalkr',go('swalk',{...WARD.roof,dn:.06},2),24/n*20);}
+ put('tfront',hold(WARD.wall,10,1.9,.45),3.2);put('troof',hold(WARD.roof,10,3.1,.45),3.2);put('tside',hold(WARD.side,10,2.2,.45),3.2);put('tfhit',hit(WARD.wall),20);put('trhit',hit(WARD.roof),20);
+ /* the same behind a round shield with a spear in the other hand, held upright out of the way */{const o={...WARD.up,sw:null},sp=F=>F.map(P=>spearTo(P,[-.285,-.16,.12],nrm([-.05,.985,.10])));put('hsup',sp(hold(o,12,1.4,.7)),3.8);put('hshit',sp(hit(o)),20);put('hsrun',sp(go('srun',{...o,dn:.03,ln:0,C:[.02,.10,.50],st:1.34},2)),24/19*10);put('hswalk',sp(go('swalk',{...o,dn:.05,C:[.02,.10,.50],st:1.34,ln:-.02},2)),24/39*20);}};
 /* ---------- hooves ----------
    the same for a horse: a hoof that carries him stays where it was put down, and he passes over it. The joints were worked out from the way the bones move against each other.
    s, k, a: shoulder or hip, knee or hock, fetlock; U, M, E: the bones above the knee, below it, and of the foot; c: the middle of the sole */
@@ -206,9 +225,9 @@ const hooves=(h,un)=>{const nb=h.bones,RW=nb*12,d=new Uint16Array(un(h.d)).slice
     for(const b of l.U)P[b]=mulAt(R1,P[b],S,S);for(const b of l.M)P[b]=mulAt(R2,P[b],K,K2);for(const b of l.E)P[b]=mulAt(I,P[b],A,to);}}
   for(let i=0;i<n;i++)for(let b=0;b<nb;b++){const o=(s0+i)*RW+b*12;for(let j=0;j<12;j++)d[o+j]=th(out[i][b][j]);}}
  h.d={ready:d.buffer};h.shod=1;};
-const api={rework,hooves,PAR,PV,at,blend,jt,ap,stride,hf,th};
+const api={WARD,rework,hooves,PAR,PV,at,blend,jt,ap,stride,hf,th};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else if(root.HGV&&root.HGV.on){const H=root.HGV,un0=H.un;H.un=b=>b&&b.ready?b.ready:un0(b);
  /** called with each pack before its table of bones is made */
- H.moves=(d,room)=>{if(!d||!d.anim||d.anim.done)return;if(d.hanim&&!d.hanim.shod)try{hooves(d.hanim,H.un);}catch(e){d.hanim.shod=1;d.hanim.step=null;}try{const t=Date.now(),o=rework(d.anim,un0,room);Object.assign(d.anim,o,{done:1});H.movesMs=(H.movesMs||0)+Date.now()-t;}catch(e){d.anim.done=1;if(window.console)console.warn('moves: kept as packed',e);}};}
+ H.moves=(d,room,ns)=>{if(!d||!d.anim||d.anim.done)return;if(d.hanim&&!d.hanim.shod)try{hooves(d.hanim,H.un);}catch(e){d.hanim.shod=1;d.hanim.step=null;}try{const t=Date.now(),o=rework(d.anim,un0,room,ns);Object.assign(d.anim,o,{done:1});H.movesMs=(H.movesMs||0)+Date.now()-t;}catch(e){d.anim.done=1;if(window.console)console.warn('moves: kept as packed',e);}};}
 })(typeof window!=='undefined'?window:globalThis);
