@@ -51,7 +51,7 @@ const KIT=[
 const SIZE=[2.2,1.4,1.3,1.7,1.7,1.3,1.2,.7],LIE=[0,.6,.9,.5,.5,.3,.8,.2];
 
 /* ---------- standing water in the holes ---------- */
-let wmat=null;const water=()=>wmat||(wmat=new T.MeshStandardMaterial({color:0x17150f,roughness:.13,metalness:0,envMapIntensity:.9,transparent:true,opacity:.90,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
+let wmat=null;const water=()=>wmat||(wmat=new T.MeshStandardMaterial({color:0x17150f,roughness:.13,metalness:0,envMapIntensity:.9,transparent:true,opacity:.90,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),wmat=H.hook(wmat,s=>{H.mirror(s,.3);/* rain and a little wind in it */s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 w=(hgCam*vec4(-vViewPosition,1.)).xyz;vec2 a=texture2D(hgNoise,w.xz*.35+hgT*vec2(.02,.014)).rg-.5;normal=normalize((viewMatrix*vec4(normalize(vec3(a.x*.10,1.,a.y*.10)),0.)).xyz);}');},'crater'),wmat.userData.mir=1,wmat);
 
 /* ---------- smoke: columns that stand all day, and what creeps along the ground. All of it moves in the shader, one drawing ---------- */
 let sm=null;const puffTex=()=>{const N=128,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),f=H.fbm;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const u=(i+.5)/N*2-1,v=(j+.5)/N*2-1,d=HY(u,v),n=f(i*.055+3,j*.055+9)*.65+f(i*.14+40,j*.14+2)*.35,a=cl((1-d)*1.9-(1-n)*.95,0,1)*ss(1,.72,d),o=(i+j*N)*4,l=cl(.62+.42*(f(i*.055+3.5,j*.055+7.6)-f(i*.055+3,j*.055+9))*2.6-v*.22,0,1);im.data[o]=im.data[o+1]=im.data[o+2]=l*255;im.data[o+3]=a*a*(3-2*a)*255;}x.putImageData(im,0,0);const tx=new T.CanvasTexture(c);tx.encoding=T.LinearEncoding;return tx;};
