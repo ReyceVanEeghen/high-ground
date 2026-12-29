@@ -412,9 +412,9 @@ vec3 q=mix(c,c*mix(vec3(.40,.46,.42),vec3(.50,.66,.50),tan1),a);q=mix(q,c*mix(ve
 float st=kn3(vec3(p.x*8.,p.y*.8,p.z*8.));q*=1.-.30*smoothstep(.55,.85,st);q+=vec3(.05,.043,.03)*smoothstep(.62,.9,kn3(vec3(p.x*6.+9.,p.y*.7,p.z*6.)));
 q*=.86+.28*kn3(p*5.7+3.);float ch=kn3(p*13.)*.62+kn3(p*31.)*.38;q=mix(q,vec3(.040,.034,.030),smoothstep(.76,.785,ch)*.7);q=mix(q,vec3(.20,.195,.18),smoothstep(.805,.825,ch)*.7);
 if(hull>.5){float md=smoothstep(1.15,.35,p.y+kn3(p*4.)*.55);q=mix(q,vec3(.105,.080,.052)*(.75+.5*kn3(p*9.)),md*.78);}return q;}
-`+s.fragmentShader.replace('#include <map_fragment>',`float lay=floor(vL+.5);vec3 kn=vec3(.5,.5,.8);float kh=0.;float sfk=lay-vL;vec3 sfb=diffuseColor.rgb,sfc=sfb;
+`+s.fragmentShader.replace('#include <map_fragment>',`float lay=floor(vL+.5);vec3 kn=vec3(.5,.5,.8);float kh=0.;float sfk=abs(lay-PAINT.)<.5?lay-vL:0.;vec3 sfb=diffuseColor.rgb,sfc=sfb;
 #ifdef USE_COLOR
-sfc*=vColor;
+sfc*=vColor.rgb;
 #endif
 if(lay>=0.){vec4 a=texture(kA,vec3(vK,lay));vec3 kt=pow(a.rgb,vec3(2.2));if(abs(lay-PLANK.)<.5)kt=mix(vec3(dot(kt,vec3(.3,.59,.11))),kt,.55);kt*=kG[int(lay)];/* old plaster is patchy, not spotted like a cow */if(abs(lay-PLASR.)<.5)kt=mix(kt,pow(texture(kA,vec3(vK,lay),7.).rgb,vec3(2.2))*kG[int(lay)],.50);{float kl=dot(kt,vec3(.3,.59,.11));if(abs(lay-CLOTH.)<.5||abs(lay-OUTF.)<.5)kt=vec3(mix(1.,kl,.42));else if(abs(lay-PAINT.)<.5)kt=mix(vec3(mix(1.,kl,.85)),kt,.12);}diffuseColor.rgb*=kt;{float ar=vL-lay;if(ar>.1)diffuseColor.rgb=ar>.4?rockC(diffuseColor.rgb,vKO):armour(diffuseColor.rgb,vKO,step(ar,.25));}kn=texture(kN,vec3(vK,lay)).rgb;if(sfk>.1){diffuseColor.rgb=sfb*(sfk>.3?.2:1.);kn=vec3(.5,.5,.3);if(sfk>.3)totalEmissiveRadiance+=sfc*mix(1.25,3.0,hgNt);}
 #ifndef HG_UNIT
