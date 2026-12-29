@@ -1,7 +1,7 @@
 {
  "name": "High Ground",
  "short_name": "High Ground",
- "description": "A 3D battle strategy game. Five campaigns, seventy-five battles.",
+ "description": "A 3D battle strategy game. Six campaigns, ninety battles.",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",

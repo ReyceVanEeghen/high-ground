@@ -7,7 +7,8 @@
    "claude/aaa-visuals": false,
    "claude/scifi": false,
    "claude/march-as-one": false,
-   "claude/follow-me": false
+   "claude/follow-me": false,
+   "claude/greek": false
   }
  },
  "headers": [
