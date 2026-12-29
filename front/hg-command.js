@@ -100,12 +100,12 @@ function along(us,a,b){let dx=b.x-a.x,dz=b.z-a.z,L=hy(dx,dz);const cx=(a.x+b.x)/
  const lay=(g,w)=>{const s=Math.max(...g.map(sp)),cap=Math.max(1,Math.floor(w/s)+1),rows=Math.ceil(g.length/cap),per=Math.ceil(g.length/rows);for(let i=0;i<g.length;i+=per){const o=g.slice(i,i+per).sort((p,q)=>ac(p)-ac(q)),gap=o.length>1?Math.max(s,Math.min(L?w/(o.length-1):s,s*2.6)):0;o.forEach((u,j)=>out.push([u,(j-(o.length-1)/2)*gap,row*5.6]));if(!row)ext=(o.length-1)/2*gap+s/2;row++;}};
  if(ft.length)for(const g of ft)lay(g,room);else lay(hs,wide);
  if(h2){const o=hs.sort((p,q)=>ac(p)-ac(q));o.forEach((u,i)=>{const lf=i<h2,j=lf?h2-1-i:i-h2;out.push([u,(lf?-1:1)*(ext+1.4+hw*(j%2+.5)),(j>>1)*5.6]);});}
- return{face:fa,at:out.map(([u,l,d])=>[u,cl(cx+dx*l-fs*d,-FX()+2,FX()-2),cl(cz+dz*l-fc*d,-FZ()+2,FZ()-2)])};}
+ return{face:fa,at:out.map(([u,l,d])=>[u,cl(cx+dx*l-fs*d,-FX()+2,FX()-2),cl(cz+dz*l-fc*d,-FZ()+2,FZ()-2)]),as:out.map(([u,l,d])=>[u,dx<0?-l:l,d])};}
 function arm(v){v=v===undefined?!armed:!!v;if(v&&(!on()||!force().length))v=false;armed=v;a0=null;clear();document.body.classList.toggle('lining',v);K.refresh(1);if(v)K.hint(K.coarse?'Slide your finger across the field. Your troops form a line where you draw it.':'Drag across the field. Your troops form a line where you draw it. Escape cancels.');else if(on())K.rehint();}
 function down(p){if(!armed||!on()||!p)return false;a0=p;move(p);return true;}
 function move(p){if(!a0||!p)return;ribbon(a0,p);const f=along(force(),a0,p);ghost(f.at.map(q=>[q[1],q[2],f.face]));}
 function up(p){const a=a0;a0=null;clear();if(!a)return;const us=force();arm(false);if(!on()||!us.length)return;const f=along(us,a,p||a),b=K.battle,gid=K.gid();b.stay=1;
- for(const[u,x,z]of f.at){b.command(u,x,z,f.face,true,false,K.ERA!=='ww');u.gid=gid;u.grd=1;u.lnf=f.face;}const p1=p||a;plant(us,(a.x+p1.x)/2,(a.z+p1.z)/2);K.armyOrder('');K.voice('go');K.log((K.selList().length?title(K.selList())||us.length+(us.length===1?' squad':' squads'):'The army')+': forming your line.');}
+ for(const[u,x,z]of f.at){b.command(u,x,z,f.face,true,false,K.ERA!=='ww');u.gid=gid;u.grd=1;u.lnf=f.face;}if(b.drawn&&!b.L.base&&K.ERA!=='sea')b.drawn(f.as);const p1=p||a;plant(us,(a.x+p1.x)/2,(a.z+p1.z)/2);K.armyOrder('');K.voice('go');K.log((K.selList().length?title(K.selList())||us.length+(us.length===1?' squad':' squads'):'The army')+': forming your line.');}
 const stop=()=>{if(armed)arm(false);a0=null;clear();};
 
 /* ---------- Flank ---------- */
