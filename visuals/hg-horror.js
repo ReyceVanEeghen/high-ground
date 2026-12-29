@@ -3,7 +3,7 @@
    Looks only: who is hurt is decided elsewhere. The Blood switch in Settings takes the blood, the wounds and the pieces away; the dark stays. Original work, no outside source. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;
 const R=Math.random,PI=Math.PI,HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k;
-const HO=H.hor={on:0,rooms:[],gas:[],lit:0,room:null,gore:()=>HO.on&&H.blood};let G=null,hf=null,LV=null,t=0;const O=new T.Object3D(),v=new T.Vector3(),q=new T.Quaternion(),UP=new T.Vector3(0,1,0),FW=new T.Vector3(0,0,1),c0=new T.Color();O.rotation.order='YXZ';
+const HO=H.hor={on:0,rooms:[],gas:[],lit:0,room:null,gore:()=>(HO.on||HO.wet)&&H.blood};let G=null,hf=null,LV=null,t=0;const O=new T.Object3D(),v=new T.Vector3(),q=new T.Quaternion(),UP=new T.Vector3(0,1,0),FW=new T.Vector3(0,0,1),c0=new T.Color();O.rotation.order='YXZ';
 const add=o=>{o.userData.hor=1;H.x.scene.add(o);return o;};
 
 /* ---------- a concrete room ----------
@@ -49,8 +49,8 @@ const DN=H.coarse?90:220;let dc=null;const DEC=[[],[]],HD=[0,0];
 const decals=()=>{if(dc)return dc;dc=[0,1].map(k=>{const g=new T.PlaneGeometry(1,1);if(!k)g.rotateX(-PI/2);const m=new T.InstancedMesh(g,new T.MeshStandardMaterial({map:blot(k?77:31,k),color:k?0x520604:0x560501,roughness:k?.6:.50,metalness:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-22,envMapIntensity:.45}),DN);m.frustumCulled=false;m.receiveShadow=true;m.renderOrder=26;m.count=0;return add(m);});return dc;};
 const nrmAt=(x,z)=>{const e=.22;return v.set(hf(x-e,z)-hf(x+e,z),e*2,hf(x,z-e)-hf(x,z+e)).normalize();};
 /** a pool on the ground: it spreads for as long as he has any left */
-HO.pool=(x,z,s,grow)=>{if(!HO.on||!hf)return;const d={x,z,s,t:grow?0:1e3,T:grow||1,a:R()*6.28,k:0};DEC[0][HD[0]++%DN]=d;d.dirty=1;};
-HO.splat=(x,y,z,nx,nz,s)=>{if(!HO.on)return;DEC[1][HD[1]++%DN]={x,y,z,nx,nz,s,a:(R()-.5)*.6,dirty:1};};
+HO.pool=(x,z,s,grow)=>{if(!HO.on&&!HO.wet||!hf)return;const d={x,z,s,t:grow?0:1e3,T:grow||1,a:R()*6.28,k:0};DEC[0][HD[0]++%DN]=d;d.dirty=1;};
+HO.splat=(x,y,z,nx,nz,s)=>{if(!HO.on&&!HO.wet)return;DEC[1][HD[1]++%DN]={x,y,z,nx,nz,s,a:(R()-.5)*.6,dirty:1};};
 const decTick=dt=>{const show=HO.gore();for(const k of[0,1]){const m=dc[k];m.visible=!!show&&DEC[k].length>0;if(!m.visible)continue;let up=0;DEC[k].forEach((d,i)=>{const live=!k&&d.t<d.T;if(!d.dirty&&!live)return;d.t+=dt;d.dirty=0;up=1;if(k){O.position.set(d.x,d.y,d.z);O.quaternion.setFromUnitVectors(FW,v.set(d.nx,0,d.nz).normalize());O.rotateZ(d.a);O.scale.setScalar(d.s);}else{const g=1-Math.exp(-3*Math.min(1,d.t/d.T));O.position.set(d.x,hf(d.x,d.z)+(H.netAt&&H.netAt(d.x,d.z)>.6?.105:.022),d.z);O.quaternion.setFromUnitVectors(UP,nrmAt(d.x,d.z));O.rotateY(d.a);O.scale.setScalar(d.s*(.25+.75*g));}O.updateMatrix();m.setMatrixAt(i,O.matrix);});m.count=DEC[k].length;if(up)m.instanceMatrix.needsUpdate=true;}};
 
 /* ---------- what a shell leaves ---------- */
@@ -72,7 +72,7 @@ const burst=(c,ex,ez,p)=>{const y=hf(c.x,c.z)+.9,l=HY(c.x-ex,c.z-ez)||1,ux=(c.x-
  go(1,3);if(R()<.7)go(1,3);go(0,4);if(R()<.6)go(0,4);go(2,2);go(3,2);for(let i=0;i<5;i++)go(4,6);for(let i=0;i<3;i++)H.spray(c.x,y,c.z,ux+(R()-.5),uz+(R()-.5),1.6,0);HO.pool(c.x,c.z,1.3+R()*.8,2);if(H.puffFx)for(let i=0;i<3;i++)H.puffFx(c.x+(R()-.5)*.6,y+(R()-.3)*.8,c.z+(R()-.5)*.6,.5,ux,uz,0x5a0f0b);if(HO.near)HO.near(c.x,c.z,1);};
 H.onBoom=(x,z,r,src)=>{if(!HO.on)return;const C=H.corpses;for(const l of HO.lights)l.dip=.5+R()*.4;/* the blast shakes every lamp */if(!HO.gore()||src==='arrow')return;let n=0;for(let i=C.length-1;i>=0&&n<4;i--){const c=C[i];if(c.horse)continue;const d=HY(c.x-x,c.z-z);/* the men it has just killed, and the old dead it digs up again */if(d<r*(c.old?.45:.8)&&(c.old?R()<.7:c.t<.45&&R()<.62)){C.splice(i,1);burst(c,x,z,cl(1.3-d/r*.6,.6,1.3));n++;}}};
 /* every man who falls bleeds where he lies */
-const f0=H.fell;H.fell=function(m,u,k,A,V,E){const x=m&&m.x,z=m&&m.z,C=H.corpses,n=C.length;f0.apply(this,arguments);if(!HO.on||isNaN(x))return;const c=C[C.length-1];if(!c||c.t>0||C.length===n&&c.x!==x)return;c.life=Math.max(c.life,400);const px=x+(c.ox||0)*.7,pz=z+(c.oz||0)*.7;late.push([1.1+R()*.8,()=>HO.pool(px,pz,.75+R()*.75,9+R()*8)]);
+const f0=H.fell;H.fell=function(m,u,k,A,V,E){const x=m&&m.x,z=m&&m.z,C=H.corpses,n=C.length;f0.apply(this,arguments);if(!HO.on&&!HO.wet||isNaN(x))return;const c=C[C.length-1];if(!c||c.t>0||C.length===n&&c.x!==x)return;c.life=Math.max(c.life,HO.on?400:H.coarse?45:150);const px=x+(c.ox||0)*.7,pz=z+(c.oz||0)*.7;late.push([1.1+R()*.8,()=>HO.pool(px,pz,.75+R()*.75,9+R()*8)]);
  /* a wall close behind him takes some of it */if(HO.gore())for(let i=0;i<8;i++){const a=i*.785,dx=Math.sin(a),dz=Math.cos(a),g=hf(x,z);if(hf(x+dx*1.0,z+dz*1.0)-g>1){let d=.3;while(d<1.1&&hf(x+dx*d,z+dz*d)-g<.9)d+=.06;if(R()<.6)HO.splat(x+dx*(d-.20),g+.75+R()*.6,z+dz*(d-.20),-dx,-dz,.6+R()*.6);if(R()<.6)break;}}
  if(HO.near)HO.near(x,z,0);};
 const late=[];
@@ -89,7 +89,7 @@ HO.flare=(x,z)=>{FL.push({x,z,y:hf(x,z)+2,t:0,T:7.5+R()*2.5,ph:R()*6});};
 const flTick=dt=>{let k=0;for(let i=FL.length-1;i>=0;i--){const f=FL[i];f.t+=dt;if(f.t>f.T+1.2){FL.splice(i,1);continue;}const up=ss(0,1.2,f.t);f.y+=(f.t<1.2?34*(1-up)+4:-2.1)*dt;f.x+=dt*.8;const e=f.t<1.1?.05:ss(1.1,1.35,f.t)*(1-ss(f.T-2.5,f.T+1,f.t));f.e=e*(.88+.12*Math.sin(t*31+f.ph)*Math.sin(t*17));k=Math.max(k,f.e);}
  spr.forEach((s,i)=>{const f=FL[i];s.visible=!!f;if(f){s.position.set(f.x+Math.sin(t*1.3+f.ph)*.7,f.y,f.z);s.scale.setScalar(2+13*(f.e||0));s.material.opacity=Math.min(1,.25+(f.e||0));}});HO.lit=k;return k;};
 const lightTick=(dt,k)=>{const U=H.U,sun=H.x.sun;/* inside there is only the lamp */const rm=HO.room;HO.in=(HO.in||0)+((rm?1:0)-(HO.in||0))*Math.min(1,dt*3.2);const a=mix(1,.30,HO.in),sw=Math.sin(t*1.5)*.12*k,g=HO.gasIn||0;
- const hi=HO.hi=(HO.hi||0)+((HO.fp?0:1)-(HO.hi||0))*Math.min(1,dt*3);/* the general on his map needs to see the ground he is ordering men over */sun.intensity=base.si*(1+1.75*k)*(1+1.6*hi);sun.color.copy(base.sc).lerp(c0.setRGB(.78,1,.74),k*.8);U.hgSunC.value.set(sun.color.r*sun.intensity,sun.color.g*sun.intensity,sun.color.b*sun.intensity).multiplyScalar(.30);
+ const hi=HO.hi=dt?(HO.hi||0)+((HO.fp?0:1)-(HO.hi||0))*Math.min(1,dt*3):HO.fp?0:1;/* the general on his map needs to see the ground he is ordering men over */sun.intensity=base.si*(1+1.75*k)*(1+1.6*hi);sun.color.copy(base.sc).lerp(c0.setRGB(.78,1,.74),k*.8);U.hgSunC.value.set(sun.color.r*sun.intensity,sun.color.g*sun.intensity,sun.color.b*sun.intensity).multiplyScalar(.30);
  U.hgAC.value.forEach((c,i)=>{const b=base.ac[i],m=a*(1+.75*k*(1+sw))*(1+2.0*hi);c.set(b.x*m*(1-.1*k),b.y*m,b.z*m*(1-.12*k));});H.x.hemi.intensity=base.hi*a*(1+.6*k)*(1+1.5*hi);
  const f=base.fog;U.hgFogC.value.set(mix(f.x*(1+1.3*k),.16,g*.7),mix(f.y*(1+1.7*k),.18,g*.7),mix(f.z*(1+1.2*k),.05,g*.7));U.hgFogP.value.x=base.fp*(1+7*g)*(1-.25*k)*(1-.8*hi);};
 
@@ -120,10 +120,11 @@ const CL=['dback','dface','dside','dbell','dhead','die1','die3'];const bury=()=>
 /* ---------- plugged in ---------- */
 /* nobody lives here any more: no farms, orchards, roads, camps or washing lines */if(H.plan){const p0=H.plan;H.plan=function(Lv){const P=p0.apply(this,arguments);if(Lv.trn)for(const k of['sites','fields','pools','roads','paths'])if(P[k])P[k].length=0;return P;};}if(H.dress){const d0=H.dress;H.dress=function(Lv){if(LV&&LV.trn){H.dressFlags.length=0;H.dressInfo={sites:0,smoke:0,flags:0,pieces:0};return;}return d0.apply(this,arguments);};}
 const w0=H.world;H.world=function(Lv,h0,X){HO.rooms.length=0;DEC[0].length=DEC[1].length=0;GI.length=0;gh=HD[0]=HD[1]=0;late.length=0;FL.length=0;RA.length=0;HO.on=Lv.trn?1:0;HO.room=null;HO.gasIn=0;H.masks=!!Lv.trn;HO.buried=0;LV=Lv;const r=w0.apply(this,arguments);G=H.G;hf=H.height;
- if(HO.on){decals();gibs();lamps();if(!rain)rainMk();if(!rat)ratMk();if(!spr)spr=[0,1,2].map(()=>{const s=add(new T.Sprite(new T.SpriteMaterial({map:glow(),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false})));s.renderOrder=61;s.visible=false;return s;});stumps();
+ if(HO.wet)decals();if(HO.on){decals();gibs();lamps();if(!rain)rainMk();if(!rat)ratMk();if(!spr)spr=[0,1,2].map(()=>{const s=add(new T.Sprite(new T.SpriteMaterial({map:glow(),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false})));s.renderOrder=61;s.visible=false;return s;});stumps();
   LA=[];for(const m of HO.rooms)LA.push(...m.lamps);for(const l of H.netLamps)LA.push([l[0],l[1],l[2],.8]);const U=H.U;base={si:H.x.sun.intensity,sc:H.x.sun.color.clone(),ac:U.hgAC.value.map(c=>c.clone()),hi:H.x.hemi.intensity,fog:U.hgFogC.value.clone(),fp:U.hgFogP.value.x};flT=2.5;}
  if(HO.on)spr.forEach(s=>{s.visible=true;s.scale.setScalar(.001);});/* so its shader is made behind the loading screen */
- for(const L of HO.lights){L.p.visible=!!HO.on;L.l=null;L.p.intensity=0;}for(const o of[rain,rat,...(gm||[]),...(dc||[])])if(o)o.visible=!!HO.on;if(!HO.on&&spr)spr.forEach(s=>{s.visible=false;});return r;};
+ for(const L of HO.lights){L.p.visible=!!HO.on;L.l=null;L.p.intensity=0;}for(const o of[rain,rat,...(gm||[]),...(dc||[])])if(o)o.visible=!!HO.on||!!HO.wet&&!!dc&&dc.includes(o);if(!HO.on&&spr)spr.forEach(s=>{s.visible=false;});return r;};
+/** the ordinary battles of the modern war: only the blood on the ground */HO.wetTick=dt=>{if(!HO.wet||!dc)return;for(let i=late.length-1;i>=0;i--)if((late[i][0]-=dt)<=0)late.splice(i,1)[0][1]();decTick(dt);};
 /** the dead are put out once the men's own models are ready */
 HO.tick=(dt,cam)=>{if(!HO.on||!base)return;t+=dt;if(!HO.buried){HO.buried=1;bury();}for(let i=late.length-1;i>=0;i--)if((late[i][0]-=dt)<=0)late.splice(i,1)[0][1]();HO.room=inRoom(cam.x,cam.z);decTick(dt);gibTick(dt);lampTick(dt,cam);ratTick(dt,cam);
  if((flT-=dt)<=0){flT=17+R()*13;HO.flare((R()-.5)*60,(R()-.5)*44);if(R()<.3)late.push([1.5+R()*2,()=>HO.flare((R()-.5)*60,(R()-.5)*44)]);}lightTick(dt,flTick(dt));const u=rain.material.uniforms;u.t.value=t%4000;u.o.value.copy(cam);u.k.value+=((HO.room||LV.dry?0:1)-u.k.value)*Math.min(1,dt*6);const k=HO.lit;u.c.value.setRGB(.075+.22*k,.09+.28*k,.10+.23*k);};
