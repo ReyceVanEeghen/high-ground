@@ -22,6 +22,9 @@ H.netDig=(h0,w)=>{R=[];for(const q of H.nets){const x0=q.bx0-4,z0=q.bz0-4,nx=Mat
 /** how deep it is dug here; less than nothing where earth is heaped up */
 H.netAt=(x,z)=>{for(let q=0;q<R.length;q++){const r=R[q];if(x<=r.x0||z<=r.z0||x>=r.x1||z>=r.z1)continue;const u=(x-r.x0)/S,v=(z-r.z0)/S,i=u|0,j=v|0,f=u-i,g=v-j,o=i+j*r.nx,D=r.D,a=D[o],b=D[o+1],c=D[o+r.nx],d=D[o+r.nx+1];return a+(b-a)*f+(c-a)*g+(a-b-c+d)*f*g;}return 0;};
 H.netOn=()=>R.length>0;
+/** the ground on top of whatever is roofed: a dugout's logs and bags, a covered way, a concrete slab. null: open to the sky. A man whose boots are up there stands on it, a man below walks under it */
+H.overAt=(x,z)=>{if(!H.nets.length)return null;if(H.sf&&H.md&&H.md.floor2)return H.md.floor2(x,z);const n0=()=>H.height(x,z)+Math.max(0,H.netAt(x,z));const rm=H.hor&&H.hor.rooms||[];for(const r of rm)if(Math.abs(x-r.x)<r.L+r.w+.35&&Math.abs(z-r.z)<r.w+.45&&r.top)return r.top;
+ for(const q of H.nets){if(z<q.bz0-2||z>q.bz1+2)continue;for(const s of q.segs){if(s.k!=='d')continue;const dx=x-s.x1,dz=z-s.z1,u=dx*s.ux+dz*s.uz;if(u<.98||u>s.len+1.05)continue;const o=Math.abs(dx*s.uz-dz*s.ux),w=(s.wd||1)+.66;if(o<w)return n0()+.17+.42*Math.min(1,Math.min((w-o)/.55,(u-.98)/.5,(s.len+1.05-u)/.5));}}return null;};
 /** how much of the way a round gets, 0 to 1, before earth, a wall of boards or a concrete roof stops it. 1: nothing in the way */
 H.shotStop=(x0,y0,z0,x1,y1,z1)=>{const L=HY(x1-x0,y1-y0,z1-z0);if(L<.05)return 1;const n=Math.max(2,Math.ceil(L/.26)),RM=H.hor&&H.hor.rooms||[];let was=null;for(let i=0;i<=n;i++){const k=i/n,x=x0+(x1-x0)*k,y=y0+(y1-y0)*k,z=z0+(z1-z0)*k;if(i&&H.height(x,z)>y+.02)return Math.max(0,(i-1)/n);
  if(RM.length){let now=null;for(const r of RM){const dx=Math.abs(x-r.x),dz=Math.abs(z-r.z);if(dx<r.L+r.w*.9&&dz<r.w+.30&&y<r.under+.52&&y>r.fl-.3){now=r;break;}}

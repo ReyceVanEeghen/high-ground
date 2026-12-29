@@ -26,7 +26,7 @@ H.roomDress=(s,X)=>{const{height,h0,r,BO,bag,bk,board,PL,w}=X,nz=s.nz,L=s.len/2,
  for(let i=-3;i<=3;i++)b.box('rust',0x3a322c,.13,.12,RW-.5,cx+i/3*(L+.9),under-.03,cz);
  for(const e of[-1,1]){const x=cx+e*(L+W*.90);for(const k of[-1,1])BO(x).box('planks',0x4a3b2b,.18,under-fl+.1,.18,x,(under+fl)/2,cz+k*1.02,0,0,0);BO(x).box('planks',0x54432f,.20,.18,2.3,x,under-.10,cz,0,0,0);
   /* a gas curtain, tied right back to the post, out of the way */BO(x).box('hessian',0x5b5340,.09,under-fl-.55,.20,x+e*.05,(under+fl)/2+.24,cz-.93*nz,.03,e*.10,.02);}
- /* earth and bags on the roof */const top=under+.50;for(let i=0;i<Math.round(RL*8);i++){const e=r(),x=cx+(r()-.5)*(RL-.4),z=cz+(e<.5?-1:1)*(RW/2-.25-r()*r()*1.6);bag(x,z,top+.06+(r()<.25?.17:0),r()*.7+(r()<.7?0:PI/2));}
+ /* earth and bags on the roof */const top=under+.50;rm.top=top;for(let i=0;i<Math.round(RL*8);i++){const e=r(),x=cx+(r()-.5)*(RL-.4),z=cz+(e<.5?-1:1)*(RW/2-.25-r()*r()*1.6);bag(x,z,top+.06+(r()<.25?.17:0),r()*.7+(r()<.7?0:PI/2));}
  b.box('burnt'in H.kitL?'burnt':'hessian',0x3a3128,RL-1.4,.16,RW-1.5,cx,top+.03,cz,.01,0,.01,.5);
  /* inside: boards on the floor, bunks at the back, a table with a map nobody will need again */
  for(let x=-L-.9;x<L+.9;x+=.21){if(r()<.09)continue;board(bk(cx+x),c0.set(PL[Math.floor(r()*5)]).multiplyScalar(.42+r()*.16).getHex(),.17,.03,W*1.25,cx+x,fl+.05+(r()-.5)*.012,cz-.15*nz,(r()-.5)*.03,(r()-.5)*.04,0,2,r()<.5);}
