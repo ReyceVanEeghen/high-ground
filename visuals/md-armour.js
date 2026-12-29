@@ -3,8 +3,8 @@
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const PI=Math.PI,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},both=f=>{f(1);f(-1);};
 /* ---------- noise, for paint and mud ---------- */
 const hs=(x,y,z)=>{let n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n);},ns=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),f=v=>v*v*(3-2*v),a=f(x-X),b=f(y-Y),c=f(z-Z);let r=0;for(let i=0;i<8;i++){const p=i&1,q=i>>1&1,s=i>>2&1;r+=hs(X+p,Y+q,Z+s)*(p?a:1-a)*(q?b:1-b)*(s?c:1-c);}return r;};
-const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255].map(v=>Math.pow(v,2.2));const MUD=rgb(0x77634a),MUD2=rgb(0x514231),DUST=rgb(0x948668);
-const PAL={P:{c:[0x555c40,0x30362a,0x7d7050],tape:0x46a566,rub:0x1d1d1c,st:0x3b3d3c},E:{c:[0x495037,0x2a2f24,0x6b5a3c],tape:0xe0592c,rub:0x1b1b1a,st:0x383937}};
+const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255].map(v=>Math.pow(v,2.2));const MUD=rgb(0x554a3b),MUD2=rgb(0x3a3228),DUST=rgb(0x6f6655);
+const PAL={P:{c:[0x474d36,0x282d23,0x625940],tape:0x2f7449,rub:0x1d1d1c,st:0x3b3d3c},E:{c:[0x3e4430,0x23281f,0x524631],tape:0xa2482a,rub:0x1b1b1a,st:0x383937}};
 /* ---------- the workshop: flat plates with worn edges, turned parts, chains of links ---------- */
 class M{constructor(s,o={}){this.s=s;this.F=PAL[s];this.p=[];this.n=[];this.u=[];this.k=[];this.a=[];this.S=[];this.m=new T.Matrix4();this.mud=o.mud===undefined?1:o.mud;this.y0=o.y0||0;this.top=o.top||1.5;this.C=this.F.c.map(rgb);}
  at(x=0,y=0,z=0,rx=0,ry=0,rz=0){this.S.push(this.m.clone());this.m.multiply(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(1,1,1)));return this;}

@@ -23,7 +23,7 @@ MD.dug=(x,z)=>{for(const n of H.nets||[]){if(z<n.bz0-2||z>n.bz1+2)continue;for(c
 MD.cover=(x,z)=>{if(!H.nets||!H.nets.length||H.netAt(x,z)<.9)return 0;if(MD.dug(x,z))return 1;return MD.roofs.length&&MD.top&&MD.top(x,z)!==null&&!MD.mouth(x,z)?1:0;};
 MD.floor2=(x,z)=>{if(MD.roofs.length&&MD.top){const t=MD.top(x,z);if(t!==null&&!MD.mouth(x,z))return t;}return MD.dug(x,z)?H.height(x,z)+Math.max(0,H.netAt(x,z))+.42:null;};
 /* ---------- shoring, floor and everything men have carried in ---------- */
-const LOG=[0x6b5540,0x5c4937,0x7a634b,0x4e3f30],PLY=[0xa58a5c,0x967b50,0xb09468],DIRT=[0x4a3b2d,0x403326,0x54432f],BAG=[0x9c9d90,0x8b8d82,0x5e6b4a,0x6f7a58,0x8f8568,0x7b7359];
+const LOG=[0x6b5540,0x5c4937,0x7a634b,0x4e3f30],PLY=[0xa58a5c,0x967b50,0xb09468],DIRT=[0x4a3b2d,0x403326,0x54432f],BAG=[0x777568,0x6b685a,0x4b533a,0x555b41,0x696049,0x5c5441];
 H.mdSeg=(s,X)=>{const{height,h0,r,BO,bk,bag,board,inside,net}=X,w=s.wd,an=Math.atan2(s.ux,s.uz)-PI/2,K=H.kitL,roof=s.k==='u'||s.k==='d';
  const at=(u,o)=>[s.x1+s.ux*u-s.uz*o,s.z1+s.uz*u+s.ux*o];
  /* a face of cut earth: spade marks, stones, roots hanging out of the top */
@@ -78,7 +78,7 @@ const join=(L,k)=>{const P=[],U=[],I=[];for(const s of L){const o=P.length/3;P.p
 let nm=null,cm=null,fm=null;
 H.mdHang=(G,Lv,X)=>{const r=H.rng(4471),hf=H.height,h0=(x,z)=>hf(x,z)+Math.max(0,H.netAt?H.netAt(x,z):0),N=[],C=[],b=H.builder();MD.nets=[];
  const pole=(x,z,h)=>{const y=hf(x,z);if(H.netAt&&H.netAt(x,z)>.4)return;b.cyl('bark',0x5e4c3a,.035,.028,h,6,x,y+h/2-.1,z,(r()-.5)*.12,r()*6,(r()-.5)*.12,.8);};
- for(const n of H.nets)for(const s of n.segs){if(s.k==='c'||s.k==='t'&&r()<.35||s.k==='f'&&r()<.36||s.k==='s'&&r()<.5){const ry=Math.atan2(-s.uz,s.ux),x=(s.x1+s.x2)/2,z=(s.z1+s.z2)/2,W=3.6+r()*.5,L=s.len+.5,y=h0(x,z)+1.75+r()*.25;N.push(sheet(x,z,ry,L,W,y,.42,hf));MD.nets.push({x,z,ux:s.ux,uz:s.uz,l:L/2,w:W/2});for(const e of[-1,1])for(const q of[-1,1])pole(x+s.ux*q*L*.48-s.uz*e*W*.48,z+s.uz*q*L*.48+s.ux*e*W*.48,2.1);}}
+ for(const n of H.nets)for(const s of n.segs){if(s.k==='c'||s.k==='t'&&r()<.35||s.k==='f'&&r()<.36||s.k==='s'&&r()<.5){const ry=Math.atan2(-s.uz,s.ux),x=(s.x1+s.x2)/2,z=(s.z1+s.z2)/2,W=3.6+r()*.5,L=s.len+.5,y=h0(x,z)+2.35+r()*.25;N.push(sheet(x,z,ry,L,W,y,.34,hf));MD.nets.push({x,z,ux:s.ux,uz:s.uz,l:L/2,w:W/2});for(const e of[-1,1])for(const q of[-1,1])pole(x+s.ux*q*L*.48-s.uz*e*W*.48,z+s.uz*q*L*.48+s.ux*e*W*.48,2.75);}}
  /* camouflage over what stands behind the lines */for(const[x,z,L,W]of Lv.cams||[]){const y=hf(x,z);C.push(sheet(x,z,(r()-.5)*.3,L,W,y+3.1,.7,hf));for(const e of[-1,1])for(const q of[-1,1])pole(x+q*L*.47,z+e*W*.47,3.0);}
  if(N.length){nm=nm||new T.MeshStandardMaterial({map:netTex(),color:0x5d6350,transparent:true,alphaTest:.22,opacity:.9,side:T.DoubleSide,roughness:1,metalness:0});const m=new T.Mesh(join(N,.55),nm);m.receiveShadow=true;m.renderOrder=27;G.add(m);}
  if(C.length){cm=cm||new T.MeshStandardMaterial({map:camTex(),alphaTest:.5,side:T.DoubleSide,roughness:1,metalness:0,color:0xb8b890});const m=new T.Mesh(join(C,.42),cm);m.castShadow=m.receiveShadow=true;G.add(m);}
