@@ -39,7 +39,7 @@ J.burst=(x,y,z,k)=>{if(!P)return;k=k||1;const n=H.coarse?.45:1;
  for(let i=0;i<5*n;i++)add(5,x+rv(.2),y+.3+R()*.4,z+rv(.2),rv(1),1,rv(1),.05+R()*.04,.6*k,1.3*k,[1,1,1],{pw:.4});
  for(let i=0;i<46*n;i++){const a=R()*6.28,e=-.05+R()*1.3,V=(14+R()*26)*k;add(2,x,y+.2,z,Math.cos(a)*Math.cos(e)*V,Math.sin(e)*V,Math.sin(a)*Math.cos(e)*V,.22+R()*.5,.018,.005,[1,.58+R()*.25,.22],{st:.020,drag:3.2,g:9.8,gn:5});}
  for(let i=0;i<16*n;i++){const a=R()*6.28,V=(2+R()*5)*k;add(4,x,y+.05,z,Math.cos(a)*V*.55,4.5+R()*6.5*k,Math.sin(a)*V*.55,.55+R()*.5,.16,.42*k,[.13,.105,.08],{g:12,drag:.7,st:.085,op:.95});}
- for(let i=0;i<13*n;i++){const a=R()*6.28,V=1.4+R()*5.5;add(0,x+rv(.3),y+.25,z+rv(.3),Math.cos(a)*V,.6+R()*3.6,Math.sin(a)*V,3.0+R()*3.2,.40*k,(1.7+R()*1.5)*k,i%3?[.115,.105,.095]:[.23,.20,.165],{drag:3.1,op:1,pw:.42,cf:.12,buoy:.35});}
+ for(let i=0;i<13*n;i++){const a=R()*6.28,V=1.4+R()*5.5;add(0,x+rv(.3),y+.25,z+rv(.3),Math.cos(a)*V,1.2+R()*4.6,Math.sin(a)*V,3.0+R()*3.2,.40*k,(1.7+R()*1.5)*k,i%3?[.185,.165,.145]:[.27,.235,.195],{drag:3.0,op:.92,pw:.42,cf:.14,buoy:2.6});}
  if(K.light){K.light(x,y+.9,z,0xffb868,6.5*k,.16);K.light(x,y+2.2,z,0xff7a30,3*k,.34);}};
 /* ---------- every frame ---------- */
 J.clear=()=>{if(P)for(const p of P){p.on=0;p.o.visible=false;}ST.clear();GF.length=MB.length=0;};J.fires=GF;J.men=MB;
