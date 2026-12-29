@@ -1265,7 +1265,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
         if(!act&&(lk?!this.inReach(u,e,lk+2):HY(e.x-u.post.x,e.z-u.post.z)>(u.side==='P'?this.L.base?24:32:20)))continue;const s=d*CW[e.type]*(e.form==='square'?3:1)*(this.pinned(e)?.5:1);if(s<ts){ts=s;tg=e;}}
       if(!tg&&!act&&!this.L.base&&!u.hf&&(u.idl||0)>.6){tg=this.beside(u);if(!tg)for(const e of this.units){/* nothing soft left: gunners, crews and cars will do, before standing still */if(!e.alive||e.side===u.side||e.rout||e.inc||e.type==='mine'||e.type==='pit'||e.type==='bunker'||e.type==='fort'||e.type==='tank'||T[e.type].boss||e.form==='square'||lk&&!this.inReach(u,e,lk+2))continue;const d=HY(e.x-u.x,e.z-u.z);if(d<ts&&d<24){ts=d;tg=e;}}if(tg){u.focus=u.sup=tg.id;u.au=1;u.idl=0;}}
       if(!tg&&!act&&!u.hf&&(u.idl||0)>2.5){tg=this.aid(u);if(tg){u.focus=u.sup=tg.id;u.au=1;u.idl=0;}}}
-    if(tg){const dx=tg.x-u.x,dz=tg.z-u.z,d=HY(dx,dz)||1;u.ch={x:clamp(tg.x+dx/d*8,-FX,FX),z:clamp(tg.z+dz/d*8,-FZ,FZ)};u.cht=d/tp.speed+2.5;u.chH=0;
+    if(tg&&!u.pace/* the general holds them level with the foot */){const dx=tg.x-u.x,dz=tg.z-u.z,d=HY(dx,dz)||1;u.ch={x:clamp(tg.x+dx/d*8,-FX,FX),z:clamp(tg.z+dz/d*8,-FZ,FZ)};u.cht=d/tp.speed+2.5;u.chH=0;
       if(this.t-(u.lastCh||-9)>3.5){u.lastCh=this.t;this.ev.push({k:'charge',id:u.id,side:u.side});}return;}
     if(u.order==='advance'&&u.side===this.atk){const g=this.goal(u);this.moveTo(u,g[0],g[1],dt,this.L.base?.45:u.side==='P'?.95:.6);}
     else if(u.order==='advance'&&u.side==='P'&&!this.L.base){if(u.lx===undefined)u.lx=u.x;this.moveTo(u,u.lx,-FZ+6,dt,.95);}
