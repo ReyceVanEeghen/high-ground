@@ -18,6 +18,10 @@ H.mdMound=(G,height,nrm,mat)=>{MD.roofs.length=0;for(const n of H.nets)for(const
 /** the open trench a roofed way runs into is not roofed over */
 MD.mouth=(x,z)=>{for(const n of H.nets){if(z<n.bz0-2||z>n.bz1+2)continue;for(const s of n.segs){if(s.k==='u')continue;const dx=x-s.x1,dz=z-s.z1,u=cl(dx*s.ux+dz*s.uz,0,s.len);if(HY(dx-s.ux*u,dz-s.uz*u)<(s.wd||1)+.12)return true;}}for(const s of MD.roofs)if(s.r===2&&HY(x-s.x2,z-s.z2)<1.5)return true;return false;};
 
+/** what is overhead at a place: 0 open sky, 1 a roof. floor2 is how high the ground on top of it is */
+MD.dug=(x,z)=>{for(const n of H.nets||[]){if(z<n.bz0-2||z>n.bz1+2)continue;for(const s of n.segs){if(s.k!=='d')continue;const dx=x-s.x1,dz=z-s.z1,u=dx*s.ux+dz*s.uz;if(u<.75||u>s.len+.2)continue;if(HY(dx-s.ux*u,dz-s.uz*u)<(s.wd||1)+.15)return true;}}return false;};
+MD.cover=(x,z)=>{if(!H.nets||!H.nets.length||H.netAt(x,z)<.9)return 0;if(MD.dug(x,z))return 1;return MD.roofs.length&&MD.top&&MD.top(x,z)!==null&&!MD.mouth(x,z)?1:0;};
+MD.floor2=(x,z)=>{if(MD.roofs.length&&MD.top){const t=MD.top(x,z);if(t!==null&&!MD.mouth(x,z))return t;}return MD.dug(x,z)?H.height(x,z)+Math.max(0,H.netAt(x,z))+.42:null;};
 /* ---------- shoring, floor and everything men have carried in ---------- */
 const LOG=[0x6b5540,0x5c4937,0x7a634b,0x4e3f30],PLY=[0xa58a5c,0x967b50,0xb09468],DIRT=[0x4a3b2d,0x403326,0x54432f],BAG=[0x9c9d90,0x8b8d82,0x5e6b4a,0x6f7a58,0x8f8568,0x7b7359];
 H.mdSeg=(s,X)=>{const{height,h0,r,BO,bk,bag,board,inside,net}=X,w=s.wd,an=Math.atan2(s.ux,s.uz)-PI/2,K=H.kitL,roof=s.k==='u'||s.k==='d';

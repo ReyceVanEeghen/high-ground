@@ -101,8 +101,8 @@ const CLP=['dback','dface','dside','dbell','dhead','die1','die3'];const bury=()=
 
 /* ---------- plugged in ---------- */
 const w0=H.world;H.world=function(Lv,h0,X){H.era0=X.era;WA.on=WA.is(Lv)?1:0;WA.dead=0;WA.fires=[];LV=Lv;X0=X;if(H.hor)H.hor.wet=WA.on&&!Lv.trn?1:0;const o=w0.apply(this,arguments);G=H.G;if(WA.on)build();fog0=null;return o;};
-let fog0=null,ex0=1,near=0;
+let fog0=null,ex0=1,near=0,covK=0;
 /** called every frame of a battle. fp: the player is down among them, so the murk may close in; from above it thins, because orders have to be given through it */
 WA.tick=(dt,fp)=>{if(!WA.on)return;t+=dt;if(!WA.dead)bury();near+=((fp?1:0)-near)*Math.min(1,(dt||.016)*2.5);if(sm){const u=sm.uniforms;u.t.value=t%6000;u.mk.value=mix(.22,1,near);u.lit.value=1;}
- const P=H.U.hgFogP.value;if(fog0===null){fog0=P.x;ex0=H.expo();}if(LV.trn)H.expo(ex0*mix(2.1,1,near));else{P.x=fog0*mix(.55,2.1,near);/* lighter from above: men in drab on mud have to be found at a glance */H.expo(ex0*mix(1.34,1,near));if(H.hor&&H.hor.wetTick)H.hor.wetTick(dt);}};
+ const P=H.U.hgFogP.value;if(fog0===null){fog0=P.x;ex0=H.expo();}if(LV.trn)H.expo(ex0*mix(2.1,1,near));else{P.x=fog0*mix(.55,2.1,near);/* lighter from above: men in drab on mud have to be found at a glance */{const F=H.front&&H.front.on&&H.front.state,c=F&&F.cov&&H.sf?1:0;/* his eyes take a second to get used to the dark, and again to the light */covK+=(c-covK)*Math.min(1,(dt||.016)*(c?1.5:3.2));H.expo(ex0*mix(1.34,1,near)*(1+1.15*covK));}if(H.hor&&H.hor.wetTick)H.hor.wetTick(dt);}};
 })();
