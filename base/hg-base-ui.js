@@ -63,13 +63,13 @@ const tn = k => { const F = SIM.FAC, b = K.battle, s = b && b.facSide ? b.facSid
 /* ---------- Setup ---------- */
 let from0 = null;
 function openSetup() {
-  if (setup.hidden) from0 = K.ERA; K.initAudio(); if (!ERANAME[K.ERA]) K.setEra('med'); /* the samurai have no base battle: open on the knights */ const era = K.ERA, row = (name, key, list, cur) => '<div><div class="k">' + name + '</div><div class="bseg" role="group" aria-label="' + name + '">' + list.map(([k, t]) => '<button data-g="' + key + '" data-v="' + k + '"' + (k === cur ? ' class="on" aria-pressed="true"' : '') + '>' + t + '</button>').join('') + '</div></div>';
+  if (setup.hidden) from0 = K.CAMP || K.ERA; if (K.CAMP === 'scifi') K.setEra('ww'); K.initAudio(); if (!ERANAME[K.ERA]) K.setEra('med'); /* the samurai have no base battle: open on the knights */ const era = K.ERA, row = (name, key, list, cur) => '<div><div class="k">' + name + '</div><div class="bseg" role="group" aria-label="' + name + '">' + list.map(([k, t]) => '<button data-g="' + key + '" data-v="' + k + '"' + (k === cur ? ' class="on" aria-pressed="true"' : '') + '>' + t + '</button>').join('') + '</div></div>';
   setup.innerHTML = '<div class="sheet"><h2>Base battle</h2><p class="sub">Put up buildings, train an army and take the ridge. Hold it until you lead by ' + H.score.lead + ' points, or destroy the enemy headquarters.</p>' +
     row('Era', 'era', Object.entries(ERANAME), era) + row('Ground', 'map', Object.entries(MAPS).map(([k, m]) => [k, m.name]), cfg.map) + (NATIONS[era] ? row('You lead', 'nat', Object.entries(NATIONS[era]).map(([k, n]) => [k, n.name]), NATIONS[era][cfg.nat] ? cfg.nat : Object.keys(NATIONS[era])[0]) + '<p class="sub bsay">' + (NATIONS[era][cfg.nat] || Object.values(NATIONS[era])[0]).say + '</p>' : '') + row('Enemy general', 'level', Object.entries(LV).map(([k, m]) => [k, m.name]), cfg.level) +
     '<p class="sub">At every level the enemy pays the same prices and earns the same income as you. A harder general just plays better.</p><div class="go"><button class="btn ghost" id="bsBack">Back</button><button class="btn" id="bsGo">Start battle</button></div></div>';
   setup.hidden = false;
   setup.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; if (g === 'era') K.setEra(v); else { cfg[g] = v; keep(); } openSetup(); });
-  $('bsBack').onclick = () => { setup.hidden = true; if (from0 && from0 !== K.ERA) K.setEra(from0); }; $('bsGo').onclick = () => { setup.hidden = true; LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level, cfg.nat); K.startLevel('base'); };
+  $('bsBack').onclick = () => { setup.hidden = true; if (from0 && from0 !== (K.CAMP || K.ERA)) K.setEra(from0); }; $('bsGo').onclick = () => { setup.hidden = true; LEVELS.base = E.makeLevel(K.ERA, cfg.map, cfg.level, cfg.nat); K.startLevel('base'); };
 }
 
 /* ---------- Starting and leaving ---------- */
