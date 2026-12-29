@@ -84,13 +84,17 @@ A white cross, .28 s, shrinking from 1.35 to 1. Red and thicker for a kill. Soun
 
 MacBook Air, 1710 × 895 window at 2× pixels, first person in Valdren 13, 9 s a sample, battle clock running at full speed, page in focus.
 
-| Quality step | Live | Branch | Live p95 | Branch p95 |
-|---|---|---|---|---|
-| 2, the one this Mac picks | 48.8 fps | 57.4 | 23.4 ms | 19.7 |
-| 1 | 37.1 | 44.5 | 30.9 | 25.6 |
-| 0, sharpest | 32.2 | 38.5 | 33.6 | 29.7 |
+Live and branch were run one after the other, so the machine was equally warm.
 
-With the branch's new sharpness cap (what a player on Auto gets): 54.8, 46.0 and 45.3 fps, later in the same battle.
+| Battle, first person | Quality step | Live | Branch, same sharpness | Branch as a player on Auto gets it | p95, live to Auto |
+|---|---|---|---|---|---|
+| Valdren 13 | 2, the one this Mac picks | 53.6 fps | 59.6 | **60.0** | 21.0 to 18.1 ms |
+| | 1 | 40.7 | 44.1 | **58.5** | 29.0 to 19.6 |
+| | 0, sharpest | 33.5 | 41.1 | not run | 32.8 to 26.7 (same sharpness) |
+| Samurai 15, standing in his own army | 2 | 42.6 | not run | **49.6** | 25.4 to 22.5 |
+| | 1 | 27.4 | not run | **38.7** | 40.5 to 28.0 |
+
+An hour earlier, on a warmer machine, live gave 48.8 at step 2 in Valdren 13. Auto on the branch draws at most 1.5 pixels to a point (1.4 at step 2), so part of its gain is a slightly softer picture.
 
 Faces a frame, the same moment in both builds: Valdren 13 3.36 to 1.46 million, Napoleonic 15 2.77 to 2.16, Samurai 15 3.36 to 2.34.
 
@@ -100,21 +104,28 @@ Faces a frame, the same moment in both builds: Valdren 13 3.36 to 1.46 million, 
 
 **Sound:** the battle starts about 100 voices a game second in Valdren before the player fires. Caps are 120 for his own weapon and 64 for the field. There is no shared cap and no limiter beyond one compressor.
 
-**Room for more at quality 2:** about 0 to 1 ms of card time a frame, and 10 ms of script. So richer effects should be script and sound first (flight, material, pattern, cries, wounded), and anything covering much of the screen (smoke, blood on the lens, haze) has to be paid for.
+**Room for more at quality 2:** in Valdren the frame waits for the screen, in Samurai 15 there is none. Count on 0 to 1 ms of card time a frame, and 10 ms of script. So richer effects should be script and sound first (flight, material, pattern, cries, wounded), and anything covering much of the screen (smoke, blood on the lens, haze) has to be paid for.
 
 ## 5. Against the budgets
 
 | | Budget | Branch, Valdren 13 |
 |---|---|---|
-| p95 frame | 22 ms | 19.7 at step 2, over at 1 and 0 |
-| Draw calls | 200 | about 245 to 260 |
-| Faces | .8 million | 1.6 to 1.8 million on the Mac |
+| p95 frame | 22 ms | 18.1 at step 2, 19.6 at step 1 (Samurai 15: 22.5 and 28.0) |
+| Draw calls | 200 | 206 to 253 |
+| Faces | .8 million | 1.2 to 1.5 million (Samurai 15: 2.8 to 3.4) |
 | Pixels to a point | 1.5 | 1.5 at most on Auto |
 | Load | 5 s | about a tenth faster than live in the workspace (Valdren 13: 10.8 s against 12.0); on the Mac live takes 8.2 s |
 
 ## 6. Not measured
 
 - Card memory. The browser does not say.
-- Samurai 15 on the branch, on the Mac: the Mac went away in the middle of it.
+- Sixty men and four tanks in a scripted fight, and a ten-minute soak.
 - Heat: a fanless machine slows after some minutes, and no run was longer than a minute or two.
 - How any of it sounds. That needs ears.
+
+## 7. Bugs found on the way
+
+- **Fixed on the branch, still in live:** a blow struck at a man who has just dropped out of the fight asked for a sound at no place. It threw, and every squad after him was not drawn that frame (`sound/hg-layers.js`).
+- **Open, on live too:** in Rome 15 a squadmate's horse now and then comes within about a metre of the rider's eye (1 of 5 runs on live, 1 of 6 on the branch).
+- **Open, on live too:** three flamethrower checks in `tools/front/melee.cjs` fail because the man is down before the parry is tried.
+- **Seen, for the hands lane:** the player's own sleeve is a clean pale camouflage, while the squad beside him wears muddy plain green.
