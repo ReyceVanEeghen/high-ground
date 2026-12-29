@@ -839,7 +839,7 @@ class Battle{
   /* ---------- the war of lines ----------
      Two armies dug in opposite each other, each with three trenches one behind the other. Nobody is the attacker: whoever goes over the top can take the line in front of him, the men who held it run back to the next,
      and then either side may strike. A line falls when his men are in it and the ones who held it are dead, gone or badly outnumbered. The same rules and the same orders for both. */
-  lnInit(){const L=this.L,n=L.lines.length;this.noMatch=1;this.stay=1;this.ln={z:L.lines,own:L.lines.map((_,i)=>i<n/2?'E':'P'),cap:L.lines.map(()=>0),T:0,P:{m:'hold',t0:0},E:{m:'hold',t0:0,nx:L.first||38},took:0,lost:0};
+  lnInit(){const L=this.L,n=L.lines.length;this.noMatch=1;this.stay=1;this.lnRest=L.rest===undefined?24:L.rest;this.ln={z:L.lines,own:L.lines.map((_,i)=>i<n/2?'E':'P'),cap:L.lines.map(()=>0),T:0,P:{m:'hold',t0:0},E:{m:'hold',t0:0,nx:L.first||38},took:0,lost:0};
     for(const t of this.trenches)if(t.net)t.ln=this.lnAt((t.z1+t.z2)/2);for(const q of this.nets)for(const s of q.segs)if(s.k==='u')(this.tun=this.tun||[]).push(s);}
   lnAt(z){let b=0;const Z=this.ln.z;for(let i=1;i<Z.length;i++)if(Math.abs(Z[i]-z)<Math.abs(Z[b]-z))b=i;return b;}
   /** the line nearest the enemy that a side still holds; -1 when it holds none */
@@ -852,7 +852,7 @@ class Battle{
   lnBay(u,i,far){let b=null,bs=1e9;for(const t of this.trenches){if(t.ln!==i)continue;const x=(t.x1+t.x2)/2,z=(t.z1+t.z2)/2;let n=0;for(const q of this.units)if(q!==u&&q.alive&&q.side===u.side&&(INF[q.type]||q.type==='mortar'&&far)&&HY((q.dest||q).x-x,(q.dest||q).z-z)<3)n++;const s=Math.abs(x-u.x)+n*(far?60:26);if(s<bs){bs=s;b=[x,z,n];}}return b;}
   lnSend(u,x,z,q){u.dest={x,z};u.post={x,z};u.home={x,z};u.hd={x,z};u.focus=0;u.au=0;u.order='hold';u.hf=1;u.dug=false;u.ch=null;u.qk=q?1:0;u.follow=0;u.stmT=0;}
   /** an order for the whole army: attack the next line, hold, or give one up */
-  linesOrder(sd,m){const S=this.ln[sd];if(m==='back'){const f=this.lnFront(sd),k=f+(sd==='P'?1:-1);if(f<0||this.ln.own[k]!==sd)return false;S.bk=k;}S.m=m;S.t0=this.t;S.n=0;for(const u of this.units)if(u.side===sd){u.lnO=0;if(sd==='P'&&!u.pl2)u.pl=0;}if(sd==='P')for(const u of this.units)if(u.side==='P')u.pl2=0;this.lnT=0;return true;}
+  linesOrder(sd,m){const S=this.ln[sd];/* men who have just cleared a trench cannot get up and do it again that minute: they are out of breath, out of ammunition and half of them are looking after somebody */if(sd==='P'&&m==='attack'&&(S.wt||0)>this.t)return false;if(m==='back'){const f=this.lnFront(sd),k=f+(sd==='P'?1:-1);if(f<0||this.ln.own[k]!==sd)return false;S.bk=k;}S.m=m;S.t0=this.t;S.n=0;for(const u of this.units)if(u.side===sd){u.lnO=0;if(sd==='P'&&!u.pl2)u.pl=0;}if(sd==='P')for(const u of this.units)if(u.side==='P')u.pl2=0;this.lnT=0;return true;}
   /** where everybody should be, looked at twice a second */
   lnDrive(sd){const N=this.ln,S=N[sd],f=this.lnFront(sd),d=sd==='P'?-1:1;if(f<0)return;const A=[],V=[];
     for(const u of this.units){if(!u.alive||u.side!==sd||u.pc||u.gen||u.rout||u.inc||u.bld>this.t||u.type==='mine'||!T[u.type].speed)continue;const l=u.follow&&this.by.get(u.follow);if(l&&l.alive&&(l.pc||l.gen))continue;if(u.pl&&sd==='P'&&(u.dest||u.focus||this.t-(u.plT||0)<20)){if(!u.plT)u.plT=this.t;continue;}u.plT=0;(this.lnFoot(u)?A:V).push(u);}
@@ -876,7 +876,7 @@ class Battle{
       if(a>.3&&a>h*1.6)N.cap[f]+=dt*clamp((a-h)/1.6,.45,1.5);else N.cap[f]=Math.max(0,N.cap[f]-dt*.8);N.hot=N.hot||{};N.hot[f]=[a,h];
       if(N.cap[f]>=(L.hold||6)){this.lnFall(f,foe);if(this.phase!=='battle')return;}}
     if(this.t>=L.time){const k=N.own.filter(o=>o==='P').length,m=s=>this.units.reduce((a,u)=>a+(u.alive&&u.side===s&&INF[u.type]?u.hp/u.max:0),0);this.finish(k>N.own.length/2||k===N.own.length/2&&m('P')>m('E'));}}
-  lnFall(i,to){const N=this.ln,fr=to==='P'?'E':'P',d=to==='P'?-1:1;N.own[i]=to;N.cap[i]=0;if(to==='P')N.took++;else N.lost++;
+  lnFall(i,to){const N=this.ln,fr=to==='P'?'E':'P',d=to==='P'?-1:1;N.own[i]=to;N.cap[i]=0;if(to==='P')N.P.wt=this.t+this.lnRest;if(to==='P')N.took++;else N.lost++;
     for(const t of this.trenches)if(t.ln===i){t.side=to;t.nx=-t.nx;t.nz=-t.nz;}
     /* whoever is left in it runs for the next line; guns that cannot be moved are wrecked */const nx=N.own[i+d]===fr?i+d:-1;
     for(const u of this.units){if(!u.alive||u.side!==fr||u.type==='mine'||!(to==='P'?u.z>N.z[i]-5:u.z<N.z[i]+5))continue;if(!T[u.type].speed||u.type==='arty'){u.hp=0;u.alive=false;this.ev.push({k:'die',id:u.id,x:u.x,z:u.z});continue;}if(u.pc)continue;if(nx>=0&&this.lnFoot(u)){const b=this.lnBay(u,nx,1);if(b){this.lnSend(u,b[0],b[1],1);u.ret=1;}}}
@@ -1874,7 +1874,7 @@ const ERAS={
      aa:{name:'Jammer',cost:30,hp:150,range:9,dps:4,blurb:'An aerial on a pole that drowns the drones\' signal. Most of those that come near it fall out of the sky.'},
      flame:{name:'Assault Group',hp:250,dps:28,range:8},stug:{name:'Tank Destroyer'},fort:{name:'Gun Bunker'},cav:{name:'Bike Squad'},escort:{name:'Escort Squad'},mine:{name:'Mines'}},
   rep:[],lv:[
-   {id:1,name:'The Birch Line',place:'A shelled tree line, late November, mud',mode:'attack',pal:'mud',lines:[-47,-29,-11,11,29,47],fz:64,hqz:57,time:720,supply:175,tr:1,etr:.85,es0:40,won:45,fell:65,first:46,hold:8,cap:17,ecap:14,grand:0,trench:false,wire:false,terrain:[{t:'hill',x:-40,z:-4,rx:22,rz:26,h:1.1},{t:'hill',x:38,z:6,rx:24,rz:22,h:.9}],woods:[],roads:[],rough:.7,cams:[[-22,37,7,8],[18,37,8,8],[22,-38,7,8],[-20,-37,7,7],[10,35.5,5,5]],
+   {id:1,name:'The Birch Line',place:'A shelled tree line, late November, mud',mode:'attack',pal:'mud',lines:[-47,-29,-11,11,29,47],fz:64,hqz:57,time:720,supply:150,tr:.9,etr:.92,es0:60,won:45,fell:65,first:46,hold:8,cap:17,ecap:14,grand:0,trench:false,wire:false,terrain:[{t:'hill',x:-40,z:-4,rx:22,rz:26,h:1.1},{t:'hill',x:38,z:6,rx:24,rz:22,h:.9}],woods:[],roads:[],rough:.7,cams:[[-22,37,7,8],[18,37,8,8],[22,-38,7,8],[-20,-37,7,7],[10,35.5,5,5]],
     units:['rifle','para','assault','rocket','sniper','mortar','tank','acar','htrack','aa'],callins:['fpv','barrage','smoke'],ecalls:['fpv','barrage','smoke'],
     net:{P:{f:[[-35,35,11]],s:[[-32,32,29]],v:[[-29,29,47]],k:[[0,1,-24,1],[0,1,2],[0,1,25,1],[1,2,-19],[1,2,15,1]],p2:[[13,11,-3,19]],b:[-13,13],bl:7,d:[-14,14,-1010,1012,1030]},
          E:{f:[[-35,35,-11]],s:[[-32,32,-29]],v:[[-29,29,-47]],k:[[0,1,24,1],[0,1,-2],[0,1,-25,1],[1,2,19],[1,2,-15,1]],p2:[[-13,-11,3,-19]],b:[-13,13],bl:7,d:[-14,14,-1012,1010,-1030]},cr:90,cz:[-8,8]},
