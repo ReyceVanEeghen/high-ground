@@ -22,6 +22,11 @@ H.netDig=(h0,w)=>{R=[];for(const q of H.nets){const x0=q.bx0-4,z0=q.bz0-4,nx=Mat
 /** how deep it is dug here; less than nothing where earth is heaped up */
 H.netAt=(x,z)=>{for(let q=0;q<R.length;q++){const r=R[q];if(x<=r.x0||z<=r.z0||x>=r.x1||z>=r.z1)continue;const u=(x-r.x0)/S,v=(z-r.z0)/S,i=u|0,j=v|0,f=u-i,g=v-j,o=i+j*r.nx,D=r.D,a=D[o],b=D[o+1],c=D[o+r.nx],d=D[o+r.nx+1];return a+(b-a)*f+(c-a)*g+(a-b-c+d)*f*g;}return 0;};
 H.netOn=()=>R.length>0;
+/** how much of the way a round gets, 0 to 1, before earth, a wall of boards or a concrete roof stops it. 1: nothing in the way */
+H.shotStop=(x0,y0,z0,x1,y1,z1)=>{const L=HY(x1-x0,y1-y0,z1-z0);if(L<.05)return 1;const n=Math.max(2,Math.ceil(L/.26)),RM=H.hor&&H.hor.rooms||[];let was=null;for(let i=0;i<=n;i++){const k=i/n,x=x0+(x1-x0)*k,y=y0+(y1-y0)*k,z=z0+(z1-z0)*k;if(i&&H.height(x,z)>y+.02)return Math.max(0,(i-1)/n);
+ if(RM.length){let now=null;for(const r of RM){const dx=Math.abs(x-r.x),dz=Math.abs(z-r.z);if(dx<r.L+r.w*.9&&dz<r.w+.30&&y<r.under+.52&&y>r.fl-.3){now=r;break;}}
+  if(i&&now!==was){const r=now||was,xp=x0+(x1-x0)*(k-1/n),zp=z0+(z1-z0)*(k-1/n),X=(x+xp)/2,Z=(z+zp)/2,side=Math.abs(Math.abs(Z-r.z)-(r.w+.28))<Math.abs(Math.abs(X-r.x)-(r.L+r.w*.9));if(y>r.under)return(i-1)/n;if(side){const f=(Z-r.z)*r.nz>0;/* the slits, on the side of the enemy */if(!(f&&y>r.g+.13&&y<r.g+.52))return(i-1)/n;}else if(Math.abs(Z-r.z)>1.05)return(i-1)/n;}
+  if(now&&y>now.under)return Math.max(0,(i-1)/n);was=now;}}return 1;};
 /** mud where men have dug and walked */
 H.netPaint=(a,b,W0,Hh,GX,GZ)=>{for(const r of R){const s=W0/(2*GX),t=Hh/(2*GZ);for(let j=Math.max(0,Math.floor((r.z0+GZ)*t));j<=Math.min(Hh-1,(r.z1+GZ)*t);j++)for(let i=Math.max(0,Math.floor((r.x0+GX)*s));i<=Math.min(W0-1,(r.x1+GX)*s);i++){const x=(i+.5)/s-GX,z=(j+.5)/t-GZ,d=H.netDist(x,z);if(d>7.5)continue;const o=(i+j*W0)*4,k=1-ss(3.4,7,d+Math.sin(x*1.1+z*.7)*.8+Math.sin(x*3.1+z*1.7)*.35+Math.sin(x*7.3-z*5.1)*.2);a[o]=Math.max(a[o],k*245);b[o]*=1-k;b[o+1]*=1-k;if(d<0){b[o+3]=Math.max(b[o+3],150);b[o+2]=Math.max(b[o+2],120);}}}};
 H.netHt=(ht,height,GX,GZ,GS,NX)=>{if(!ht||!R.length)return;const D=ht.image.data;for(const r of R)for(let j=Math.ceil((r.z0+GZ)/GS);j<=(r.z1+GZ)/GS;j++)for(let i=Math.ceil((r.x0+GX)/GS);i<=(r.x1+GX)/GS;i++)if(i>=0&&j>=0&&i<NX&&D[i+j*NX]!==undefined)D[i+j*NX]=height(i*GS-GX,j*GS-GZ);ht.needsUpdate=true;};
