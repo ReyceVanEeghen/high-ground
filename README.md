@@ -4,6 +4,7 @@ A 3D commander strategy game that runs in the browser. You play a general: place
 
 | Campaign | Name in the game | Battles |
 | --- | --- | --- |
+| Greek | `gk` | 15 |
 | Roman | `rome` | 15 |
 | Knights | `med` | 15 |
 | Samurai | `jp` | 15 |
@@ -26,6 +27,19 @@ Leading a squad in person: W A S D and the mouse, Shift runs, C crouches, left b
 - **Guard.** Hold the right button. Men with guns or bows guard when an enemy is close in front. A guard costs breath and breaks when there is none left.
 - **Parry.** Raise the guard just as the ring turns gold. The man who swung is left open, and your next blow does far more. The ring starts red for a heavy blow.
 - **Dodge.** X, or tap A, D or S twice. **F** shoves, or uses the bayonet and butt.
+
+Leading the army as the general (N): you ride behind the line and the whole army answers to you.
+
+- **1 to 6** are orders to everybody: follow, attack, advance, hold, re-form, fall back. The order starts with you and runs down the line, nearest squads first. On an advance the cavalry keeps pace with the foot.
+- **B** is the war cry. It steadies your men within 58 m and shakes enemies within 34 m. It needs 11 seconds before the next one.
+- Ride along the front at a canter and each squad cheers you as you pass, which lifts its nerve.
+- **H** takes the helmet rim off the screen (Greek campaign only).
+
+`front/hg-general.js` holds all of this, for every campaign.
+
+### The Greek campaign in the code
+
+It fights with the Roman rules (`ERAS.gk.as='rome'`), so `ERA` is `rome` and `CAMP` is `gk`. `visuals/hg-greek.js` dresses the Roman bodies as Greeks, Persians and rival Greeks. Levels with `civ:1` are Greek against Greek. A phalanx takes less from the front and more from behind (`phalanx()` in `index.html`). The daily battle still draws from the five older campaigns, so that past days do not change.
 
 ## Deploy
 

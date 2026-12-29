@@ -17,7 +17,8 @@ const TWIST = {
   clock: { n: 'Against the clock', t: 'Less daylight than usual.', ok: L => L.mode === 'attack', f: L => { L.time = five(L.time * .86); } },
   long: { n: 'A long watch', t: 'Relief is late. Hold for longer.', ok: L => L.mode === 'defense', f: L => { L.time = five(L.time * 1.18); L.supply = five(L.supply * 1.06); } }
 };
-const ERAS_ = ['rome', 'med', 'jp', 'nap', 'ww'];
+/* the wars the daily battle is drawn from. Adding to this list would change every past and coming day, so newer campaigns only join ALL_ */
+const ERAS_ = ['rome', 'med', 'jp', 'nap', 'ww'], ALL_ = ['gk', ...ERAS_];
 /** set the era first (LEVELS belongs to it): plan() says which */
 const plan = date => { const r = rng(hash('high ground ' + date)); r(); const era = ERAS_[Math.floor(r() * 5)], lv = 1 + Math.floor(r() * 13); return { date, era, lv, s: Math.floor(r() * 1e9) }; };
 const make = (p, LEVELS) => { const L = JSON.parse(JSON.stringify(LEVELS[p.lv])), r = rng(p.s), pool = Object.keys(TWIST).filter(k => !TWIST[k].ok || TWIST[k].ok(L)), tw = []; while (tw.length < 2 && pool.length) { const k = pool.splice(Math.floor(r() * pool.length), 1)[0]; if ((k === 'purse' && tw.includes('small')) || (k === 'small' && tw.includes('purse')) || (k === 'guns' && tw.includes('horse')) || (k === 'horse' && tw.includes('guns')) || (k === 'small' && tw.includes('vet')) || (k === 'vet' && tw.includes('small'))) continue; tw.push(k); } L.dd = 1; L.supply = five(L.supply * 1.06); /* the twists are the hard part, so the army across the field is a little smaller */ if (L.em > 1) L.em = 1 + (L.em - 1) * .8; if (L.eh > 1) L.eh = 1 + (L.eh - 1) * .8; tw.forEach(k => TWIST[k].f(L)); L.daily = p.date; L.seed = (p.s & 0xffff) + 1; L.tw = tw; delete L.nw; return L; };
@@ -36,7 +37,7 @@ const MED = [
   ['steel', 'Cold Steel', 'Win without a single gun, engine or mortar.', c => { const a = ARMS(c.b); return !a.has('arty') && !a.has('mortar'); }],
   ['vet', 'Old Enemy', 'Beat a veteran commander.', c => c.dif === 2],
   ['clean', 'Untouchable', 'Three stars against a veteran.', c => c.dif === 2 && c.r.stars === 3],
-  ['five', 'Five Wars', 'Win a battle in all five campaigns.', c => ERAS_.every(e => (c.rec.era[e] || 0) > 0)],
+  ['five', 'Five Wars', 'Win a battle in five different campaigns.', c => ALL_.filter(e => (c.rec.era[e] || 0) > 0).length >= 5],
   ['camp', 'Conqueror', 'Take all fifteen objectives of a campaign.', c => !c.L.daily && !c.L.base && c.done >= 15],
   ['stars', 'Marshal', 'Forty-five stars in one campaign.', c => !c.L.daily && !c.L.base && c.stars >= 45],
   ['daily', 'Standing Orders', 'Win five daily battles. Any five days.', c => Object.values(c.rec.daily).filter(d => d.w).length >= 5]
@@ -57,7 +58,7 @@ window.HG_CAREER = K => {
   const good = o => o && typeof o === 'object' && o.v === 1;
   const read = k => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return good(o) ? o : null; } catch (e) { return null; } };
   let rec = Object.assign(blank(), read(KEY) || read(KEY + '-bak') || {}); for (const k of ['era', 'med', 'daily']) if (!rec[k] || typeof rec[k] !== 'object') rec[k] = {}; for (const k of ['battles', 'wins', 'kills', 'time', 'vet']) if (!Number.isFinite(rec[k])) rec[k] = 0;
-  { const n = v => Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0, d = {}, m = {}, e = {}; for (const k in rec.daily) { const q = rec.daily[k]; if (/^\d{4}-\d\d-\d\d$/.test(k) && q && typeof q === 'object') d[k] = { s: n(q.s), w: q.w ? 1 : 0 }; } for (const q of MED) if (/^\d{4}-\d\d-\d\d$/.test(rec.med[q[0]])) m[q[0]] = rec.med[q[0]]; for (const k of ERAS_) if (n(rec.era[k])) e[k] = n(rec.era[k]); rec.daily = d; rec.med = m; rec.era = e; }
+  { const n = v => Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0, d = {}, m = {}, e = {}; for (const k in rec.daily) { const q = rec.daily[k]; if (/^\d{4}-\d\d-\d\d$/.test(k) && q && typeof q === 'object') d[k] = { s: n(q.s), w: q.w ? 1 : 0 }; } for (const q of MED) if (/^\d{4}-\d\d-\d\d$/.test(rec.med[q[0]])) m[q[0]] = rec.med[q[0]]; for (const k of ALL_) if (n(rec.era[k])) e[k] = n(rec.era[k]); rec.daily = d; rec.med = m; rec.era = e; }
   { const a = K.allProg(); if (rec.med.camp && !a.some(p => p.done >= 15)) delete rec.med.camp; }
   const save = () => { try { const o = localStorage.getItem(KEY); if (o && read(KEY)) localStorage.setItem(KEY + '-bak', o); localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) {} };
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -93,7 +94,7 @@ window.HG_CAREER = K => {
   const dayRes = b => { const r = b.result; return b.L.daily ? '<p class="sub">Daily battle: ' + r.score + ' points. ' + (r.wasS ? r.score > r.wasS ? 'Your best was ' + r.wasS + '.' : 'Your best is ' + r.wasS + '.' : 'Your first try.') + '</p>' : ''; };
   /* ---------- screens ---------- */
   const modal = id => { let m = $(id); if (!m) { m = document.createElement('div'); m.id = id; m.className = 'modal'; m.hidden = true; document.body.appendChild(m); } return m; };
-  const NAME = { rome: 'Roman', med: 'Knights', jp: 'Samurai', nap: 'Napoleonic', ww: 'Valdren' };
+  const NAME = { gk: 'Greek', rome: 'Roman', med: 'Knights', jp: 'Samurai', nap: 'Napoleonic', ww: 'Valdren' };
   const records = () => { const m = modal('recM'), n = Object.keys(rec.med).length, days = Object.values(rec.daily).filter(d => d.w).length, h = Math.floor(rec.time / 3600), mi = Math.floor(rec.time % 3600 / 60), t = (v, l) => '<div class="tile"><b>' + v + '</b><span>' + l + '</span></div>', pr = K.allProg();
     m.innerHTML = '<div class="sheet"><h2>Service record</h2><div class="recg">' + t(rec.wins + ' / ' + rec.battles, 'Battles won') + t(rec.kills, 'Enemy squads beaten') + t(rec.vet, 'Veterans beaten') + t((h ? h + ' h ' : '') + mi + ' min', 'In the field') + '</div><div><div class="k">Campaigns</div><ul class="reccamp">' + pr.map(p => '<li><span>' + NAME[p.e] + '</span><i><u style="width:' + (p.stars / 45 * 100).toFixed(1) + '%"></u></i><span>' + p.done + ' of 15, ' + p.stars + ' stars</span></li>').join('') + '</ul></div><div><div class="k">Medals, ' + n + ' of ' + MED.length + '</div><div class="medals">' + MED.map(q => medal(q, rec.med[q[0]])).join('') + '</div></div>' + (days ? '<p class="sub">Daily battles won: ' + days + '.</p>' : '') + '<div class="go"><button class="btn" id="recX">Close</button></div></div>'; m.hidden = false; $('recX').onclick = () => { m.hidden = true; }; $('recX').focus({ preventScroll: true }); };
   const daily = () => { const from = K.era(), p = plan(today()); if (K.era() !== p.era) K.setEra(p.era); const L = make(p, K.LEVELS), m = modal('dayM'), o = rec.daily[p.date];
