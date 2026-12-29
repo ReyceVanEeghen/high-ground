@@ -4,16 +4,22 @@ window.HG_CLOSE=(get)=>{'use strict';
 const R=Math.random;let live=0;
 const ok=()=>{const c=get.actx;return c&&!get.muted&&get.noise&&live<46?c:null;};
 /** a slice of noise through one filter: from hz f0 to f1, up in `a` seconds, gone in `d` */
-function hiss(t,type,f0,f1,q,g,a,d){const c=get.actx,n=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();n.buffer=get.noise;n.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+a+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0002,t+a+d);n.connect(f);f.connect(v);v.connect(get.bus);n.start(t,R()*.9);n.stop(t+a+d+.02);live++;n.onended=()=>{live--;v.disconnect();};}
+let OUT=null;const dst=()=>OUT||get.bus;
+/* his own weapon goes through a channel of its own that is driven hard, the way a gun close by overloads the ear: denser and heavier, not merely louder */
+let GC=null,GB=null;function gun(){const c=get.actx;if(GC===c&&GB)return GB;GC=c;const i=c.createGain(),w=c.createWaveShaper(),lo=c.createBiquadFilter(),pk=c.createBiquadFilter(),o=c.createGain(),n=1024,k=new Float32Array(n);for(let q=0;q<n;q++){const x=q/(n-1)*2-1;k[q]=Math.tanh(x*2.6)/Math.tanh(2.6);}w.curve=k;w.oversample='2x';lo.type='lowshelf';lo.frequency.value=110;lo.gain.value=1.5;pk.type='peaking';pk.frequency.value=2600;pk.Q.value=.7;pk.gain.value=-2;i.gain.value=.85;o.gain.value=.74;i.connect(w);w.connect(lo);lo.connect(pk);pk.connect(o);o.connect(get.bus);return GB=i;}
+function hiss(t,type,f0,f1,q,g,a,d){const c=get.actx,n=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();n.buffer=get.noise;n.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+a+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0002,t+a+d);n.connect(f);f.connect(v);v.connect(dst());n.start(t,R()*.9);n.stop(t+a+d+.02);live++;n.onended=()=>{live--;v.disconnect();};}
 /** a low wave that falls in pitch: the part that is felt */
-function push(t,f0,f1,g,d){const c=get.actx,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0002,t+d);o.connect(v);v.connect(get.bus);o.start(t);o.stop(t+d+.02);live++;o.onended=()=>{live--;v.disconnect();};}
+function push(t,f0,f1,g,d){const c=get.actx,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0002,t+d);o.connect(v);v.connect(dst());o.start(t);o.stop(t+d+.02);live++;o.onended=()=>{live--;v.disconnect();};}
 /** a dull working noise: a bolt, a magazine, a strap. Never a ring */
 const tick=(t,f,g,d)=>hiss(t,'bandpass',f*(.93+R()*.14),f*.7,1.6,g,.002,d||.035);
 const W={rifle:{c:.50,b:.42,p:.55,e:.10,bolt:1},smg:{c:.24,b:.24,p:.26,e:.035},mg:{c:.30,b:.30,p:.40,e:.045},shotgun:{c:.46,b:.74,p:.92,e:.17,bolt:.95},scope:{c:.60,b:.46,p:.66,e:.15,bolt:1.35},musket:{c:.34,b:.62,p:.80,e:.14,lock:1},tube:{c:.20,b:.66,p:.7,e:.12},bolt:{c:.05,b:.16,p:.22,e:0}};
 return{
  shot(k){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=.92+R()*.16;
-  hiss(t,'highpass',2400*v,1500,.7,w.c,.0015,.045);hiss(t,'lowpass',1500*v,260,.8,w.b,.003,k==='musket'||k==='tube'?.20:.11);push(t,150*v,42,w.p,k==='smg'||k==='mg'?.07:.15);
-  if(w.e){hiss(t+.09,'bandpass',900*v,380,.7,w.e,.03,.55);if(w.e>.09)hiss(t+.24,'bandpass',620*v,240,.8,w.e*.55,.08,.85);}
+  const au=k==='smg'||k==='mg',big=k==='shotgun'||k==='musket'||k==='tube'||k==='scope';OUT=gun();try{
+  /* the crack, and the hard slap right behind it */hiss(t,'highpass',2600*v,1500,.7,w.c*1.25,.0008,.038);hiss(t+.004,'bandpass',1250*v,560,.5,w.c*1.7,.001,.060);
+  /* the body of it, and the push in the chest */hiss(t,'lowpass',2300*v,280,.8,w.b*1.6,.002,big?.24:au?.085:.16);push(t,170*v,44,w.p*1.05,au?.085:.17);if(!au&&w.e)push(t+.012,74*v,31,w.p*.40,big?.34:.26);
+  }finally{OUT=null;}
+  /* what comes back: the ground first, then this wall and that bank of trees, then the whole field rolling away */if(w.e){const e=w.e;for(const[d,g,f]of au?[[.055,.6,900]]:[[.048,1.25,1250],[.093,.95,900],[.151,.70,700],[.232,.50,560]])hiss(t+d*(.9+R()*.2),'bandpass',f*v,f*.5,.7,e*g,.004,.075);hiss(t+.09,'bandpass',760*v,300,.6,e*1.7,.05,au?.45:.80);if(e>.09)hiss(t+.26,'lowpass',520*v,130,.6,e*1.5,.16,big?1.9:1.45);}
   if(w.lock)tick(t-.0015,1500,.16);
   if(w.bolt){const s=w.bolt;tick(t+.30*s,1500,.30);tick(t+.38*s,1050,.36,.05);tick(t+.55*s,1250,.33,.045);tick(t+.63*s,1700,.27);}},
  /** the air a blade or a spear moves */
