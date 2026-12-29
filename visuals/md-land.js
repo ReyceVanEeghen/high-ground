@@ -2,7 +2,7 @@
    Looks only, over the same field the rules know. Original work. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const PI=Math.PI,TAU=PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- light and soil ---------- */
-const b0=H.blight;H.blight=(L,b)=>{if(!H.sf)return b0(L,b);return Object.assign({},b,{tree:null,tree2:null,td:0,crops:0,hedge:0,gd:.62,gt:0xa8955a,gg:1,far:0x57503a,grade:[1.0,.995,.965],lay:['withered','drygrass','mud','mud','withered','darkrock','pebbles','soil'],tint:[0x7a7048,0x857648,0x3b3026,0x4a3d30,0x6b6340,0x57534c,0x5c554b,0x3f3327],tl:[1.1,1.0,.75],sun:[0xf0ead8,2.15],dir:[-.62,.40,.44],sky:[0x59636b,0x99a1a4,0xc2c2b8],fogC:0xa2a6a3,fog:[.0046,.05,.0017],cl:.88,amb:1.05,ex:1.14,sat:.84,ro:.68,hill:b.hill*.8});};
+const b0=H.blight;H.blight=(L,b)=>{if(!H.sf)return b0(L,b);return Object.assign({},b,{tree:null,tree2:null,td:0,crops:0,hedge:0,gd:.62,gt:0x8d7f52,gg:1,far:0x4a4534,grade:[1.0,.995,.965],lay:['withered','drygrass','mud','mud','withered','darkrock','pebbles','soil'],tint:[0x5d5638,0x65593a,0x3b3026,0x4a3d30,0x555034,0x57534c,0x5c554b,0x3f3327],tl:[1.1,1.0,.75],sun:[0xf0ead8,2.15],dir:[-.62,.40,.44],sky:[0x59636b,0x99a1a4,0xc2c2b8],fogC:0xa2a6a3,fog:[.0046,.05,.0017],cl:.88,amb:1.05,ex:1.14,sat:.84,ro:.68,hill:b.hill*.8});};
 /* ---------- a birch, or what is left of one ---------- */
 const C={};H.mdBirch=(v,far)=>{const k=v+(far?'f':'');if(C[k])return C[k];const b=H.builder(),R=H.rng(91+v*13),WH=[0xe9e6dc,0xd9d5c8,0xc9c4b4],DK=0x2a2622;
  const bm=(l,c,p,q,a,e,n)=>{const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L=Math.hypot(...d)||.01;b.cyl(l,c,a,e,L+.012,n,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,Math.acos(cl(d[1]/L,-1,1)),Math.atan2(d[0],d[2]),0,.6);};
