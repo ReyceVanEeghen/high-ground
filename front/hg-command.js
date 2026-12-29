@@ -8,7 +8,7 @@ const mobile=u=>T[u.type].speed>0,own=()=>K.battle.units.filter(u=>u.side==='P'&
 const seen=e=>e.alive&&e.side==='E'&&e.type!=='mine'&&!e.inc&&!(e.hid&&!e.spot);
 
 /* ---------- wings ---------- */
-const VEH={tank:1,stug:1,acar:1,htrack:1,mammoth:1,jagd:1},GUN={arty:1,mortar:1,aa:1},ORDER=['left','center','right','foot','horse','heavy','guns','posts'];
+const VEH={tank:1,stug:1,acar:1,htrack:1,mammoth:1,jagd:1},GUN={arty:1,mortar:1,aa:1},ORDER=['left','center','right','foot','horse','heavy','guns'];/* forts take no orders, so they get no button; tap one on the field to see it */
 const NAME={left:'Left',center:'Center',right:'Right',foot:'Foot',horse:'Cavalry',guns:'Guns',posts:'Forts'},LONG={left:'Left wing',center:'Center',right:'Right wing',foot:'Foot',horse:'Cavalry',guns:'Guns',posts:'Forts'};
 const nm=k=>k==='heavy'?(K.ERA==='ww'?'Armor':'Heavy'):NAME[k],full=k=>k==='heavy'?nm(k):LONG[k];
 let runs=[],wing=new Map(),tot={},st={},forB=null,saidT={},sayT=-99;
@@ -25,7 +25,7 @@ const flk=id=>runs.some(m=>m.us.has(id));
 /** one word for how a body of troops is doing, and whether it needs you */
 function state(L){let f=0,mv=0,bk=0,sh=0,adv=0,hold=0,fl=0;for(const u of L){if(u.rout||u.ret)bk++;if(u.wav)sh++;if(u.firing||u.ch)f++;else if(u.dest||u.inc||u.moving)mv++;if(u.order==='advance')adv++;if(u.hf)hold++;if(flk(u.id))fl++;}
  const n=L.length;if(f){let a=0,b=0;for(const u of L)a+=worth(u);for(const u of own())if(!L.includes(u)&&L.some(q=>hy(q.x-u.x,q.z-u.z)<12))a+=worth(u)*.6;for(const e of K.battle.units)if(seen(e)&&L.some(q=>hy(q.x-e.x,q.z-e.z)<(T[q.type].range>18?18:15)))b+=worth(e);
-   const r=b?a/b:0;if(sh*2>=n&&sh)return['Wavering',2];if(!b)return['Firing',0];if(r<.62)return['Losing',2];return r>1.45?['Winning',1]:['Even fight',0];}
+   const r=b?a/b:0;if(sh*2>=n&&sh)return['Wavering',2];if(b&&r<.62)return['Losing',2];if(b)return r>1.45?['Winning',1]:['Even fight',0];if(f*2>=n)return['Firing',0];}
  if(bk*2>=n)return['Falling back',0];if(fl*2>=n&&fl)return['Flanking',0];if(sh*2>=n&&sh)return['Shaken',2];if(mv*2>=n)return[adv*2>=n?'Advancing':'Moving',0];return[hold*2>=n?'Holding':'Ready',0];}
 let sig='',t0=0;
 function bar(force){const el=$('divs');if(!el)return;if(!on()){if(!el.hidden){el.hidden=true;sig='';}return;}const b=K.battle;if(b!==forB){reset();forB=b;split();}
@@ -40,23 +40,47 @@ function bar(force){const el=$('divs');if(!el)return;if(!on()){if(!el.hidden){el
   const n=q.querySelector('b'),sm=q.querySelector('small'),lab=(k?nm(k):'Army')+' '+L.length;if(n.textContent!==lab)n.textContent=lab;if(sm.textContent!==w)sm.textContent=w;const wd=f+'%';if(q._w!==wd){q._w=wd;q.querySelector('u').style.width=wd;}q.setAttribute('aria-pressed',/ sel/.test(c)?'true':'false');
   /* a wing that is in trouble says so once, not every second */
   if(k&&bad===2&&w==='Losing'&&b.t-(saidT[k]||-99)>40&&b.t-sayT>12){saidT[k]=sayT=b.t;K.log(full(k)+(k==='guns'||k==='posts'?' are':' is')+' losing the fight. Send help, or pull back.',1);}}}
-function all(){if(!on())return;const mob=own().filter(mobile),was=selU.size&&mob.every(u=>selU.has(u.id));K.unpick();if(!was)for(const u of mob)selU.add(u.id);K.refresh();}
-function pick(k,add){if(!on())return;const L=men(k),go=k==='posts'?L:L.filter(mobile);if(!go.length)return;const again=!add&&selU.size===go.length&&go.every(u=>selU.has(u.id));if(again){K.look(go);return;}if(!add)K.unpick();for(const u of go)selU.add(u.id);K.refresh();}
+let bySet=null;const byBar=()=>{bySet=new Set(selU);};
+/** true when a button picked these troops, not your own taps: then a drag on one squad moves that squad alone */
+function whole(){if(!bySet||selU.size<2)return false;for(const i of selU)if(!bySet.has(i))return false;for(const i of bySet){const u=K.battle.by.get(i);if(u&&u.alive&&!selU.has(i))return false;}return true;}
+function all(){if(!on())return;const mob=own().filter(mobile),was=selU.size&&mob.every(u=>selU.has(u.id));K.unpick();if(!was)for(const u of mob)selU.add(u.id);byBar();K.refresh();}
+function pick(k,add){if(!on())return;const L=men(k),go=k==='posts'?L:L.filter(mobile);if(!go.length)return;const again=!add&&selU.size===go.length&&go.every(u=>selU.has(u.id));if(again){K.look(go);return;}if(!add)K.unpick();for(const u of go)selU.add(u.id);byBar();K.refresh();}
 /** the squad buttons: only the wing you are commanding, so there are never fifteen of them */
 function shown(us){if(!selU.size)return[];const W=new Set();for(const id of selU)if(wing.has(id))W.add(wing.get(id));return W.size===1?us.filter(u=>W.has(wing.get(u.id))):[];}
 /** the name of what is picked, when it is exactly one wing */
 function title(s){if(!s.length)return'';const k=wing.get(s[0].id);if(!k||s.some(u=>wing.get(u.id)!==k))return'';return men(k).filter(u=>k==='posts'||mobile(u)).length===s.length&&s.length>1?full(k):'';}
 
+/* ---------- drag a wing, or one squad's button, off the bar and on to the field ---------- */
+let noClick=0;
+function pull(el,find){el.addEventListener('pointerdown',e=>{if(e.button||!on())return;const b=e.target.closest('button');if(!b)return;const x0=e.clientX,y0=e.clientY;let go=null;
+  const over=q=>{const r=document.querySelector('.cmdrow').getBoundingClientRect();return q.clientY<r.top-6;},
+   mv=q=>{if(q.pointerId!==e.pointerId)return;if(!go){if(!over(q)||hy(q.clientX-x0,q.clientY-y0)<12)return;const L=find(b).filter(u=>u.alive&&mobile(u));if(!L.length){end(q);K.toast('Those are fixed in place',1);return;}go=L;noClick=performance.now()+500;document.body.classList.add('pulling');}if(over(q))K.drag(go,q.clientX,q.clientY);else K.dragOff();},
+   end=q=>{if(q.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);document.body.classList.remove('pulling');if(!go)return;noClick=performance.now()+120;const L=go.filter(u=>u.alive);
+    if(q.type==='pointerup'&&over(q)&&on()&&L.length){K.unpick();for(const u of L)selU.add(u.id);if(L.length>1)byBar();K.drop(L,q.clientX,q.clientY);K.refresh();}else K.dragOff();};
+  addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);});
+ el.addEventListener('click',e=>{if(performance.now()<noClick){e.stopPropagation();e.preventDefault();}},true);el.addEventListener('dragstart',e=>e.preventDefault());}
+pull($('divs'),b=>b.dataset.g?own():men(b.dataset.d));pull($('roster'),b=>{const u=K.battle.by.get(+b.dataset.u);return u?[u]:[];});
+
+/* ---------- under the mouse: who it is, and what a click would do ---------- */
+let tip=null,hovT=0,hovR=null;const unhov=()=>{if(tip)tip.hidden=true;if(hovR)hovR.visible=false;K.cv.style.cursor='';};
+function hover(x,y){if(!on()||armed||K.busy()){unhov();return;}const n=performance.now();if(n-hovT<45&&n>=hovT)return;hovT=n;const s=K.selList(),o=K.hit(x,y,'P'),e=o?null:K.hit(x,y,'E'),u=o||(e&&seen(e)?e:null);
+ if(!tip){tip=document.createElement('div');tip.id='hvTip';document.body.appendChild(tip);hovR=new X.Mesh(new X.RingGeometry(2.38,2.62,48),new X.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false,side:X.DoubleSide}));hovR.rotation.x=-Math.PI/2;hovR.renderOrder=15;K.scene.add(hovR);}
+ const mv=s.some(mobile);K.cv.style.cursor=o?mobile(o)?'grab':'pointer':u&&mv?'crosshair':mv?'pointer':'';if(!u){tip.hidden=true;hovR.visible=false;return;}
+ const t=o?o.name+': '+K.doing(o):(mv?'Attack ':'')+u.name;if(tip.textContent!==t)tip.textContent=t;tip.className=o?'':mv?'atk':'foe';tip.hidden=false;tip.style.transform='translate('+Math.round(cl(x+16,4,innerWidth-tip.offsetWidth-6))+'px,'+Math.round(cl(y-32,4,innerHeight-34))+'px)';
+ hovR.visible=true;hovR.material.color.setHex(o?0xffffff:0xff6b4f);hovR.scale.setScalar((K.SIM.RAD[u.type]||2.2)/2.1);hovR.position.set(u.x,K.curH(u.x,u.z)+.45,u.z);}
+
 /* ---------- ghosts and the flag ---------- */
 const gm=new X.MeshBasicMaterial({color:0x9fdcff,transparent:true,opacity:.78,depthTest:false,side:X.DoubleSide}),gg=new X.BufferGeometry(),ghosts=[];
 gg.setAttribute('position',new X.Float32BufferAttribute([-2.3,0,-1.1, 2.3,0,-1.1, 2.3,0,1.0, -2.3,0,-1.1, 2.3,0,1.0, -2.3,0,1.0, -.75,0,1.35, .75,0,1.35, 0,0,2.3],3));
-function ghost(list){for(let i=0;i<Math.max(ghosts.length,list.length);i++){let g=ghosts[i];if(i>=list.length){g.visible=false;continue;}if(!g){g=ghosts[i]=new X.Mesh(gg,gm);g.renderOrder=19;g.frustumCulled=false;K.scene.add(g);}const[x,z,f]=list[i];g.position.set(x,K.curH(x,z)+.5,z);g.rotation.y=f;g.visible=true;}}
+let keep=0;function ghost(list){keep=0;for(let i=0;i<Math.max(ghosts.length,list.length);i++){let g=ghosts[i];if(i>=list.length){g.visible=false;continue;}if(!g){g=ghosts[i]=new X.Mesh(gg,gm);g.renderOrder=19;g.frustumCulled=false;K.scene.add(g);}const[x,z,f]=list[i];g.position.set(x,K.curH(x,z)+.5,z);g.rotation.y=f;g.visible=true;}}
 const NR=40,rg=new X.BufferGeometry(),rib=new X.Mesh(rg,new X.MeshBasicMaterial({color:0xf4c64a,transparent:true,opacity:.95,depthTest:false,side:X.DoubleSide}));rg.setAttribute('position',new X.Float32BufferAttribute(new Float32Array((NR+1)*6),3));{const ix=[];for(let i=0;i<NR;i++){const k=i*2;ix.push(k,k+1,k+2,k+2,k+1,k+3);}rg.setIndex(ix);}rib.renderOrder=20;rib.frustumCulled=false;rib.visible=false;K.scene.add(rib);
 /** the line under your finger, lying on the ground */
 function ribbon(a,b){const dx=b.x-a.x,dz=b.z-a.z,L=hy(dx,dz);rib.visible=L>=4;if(L<4)return;const p=rg.attributes.position,w=cl(K.dist/60,.6,1.6)*.24,nx=-dz/L*w,nz=dx/L*w;for(let i=0;i<=NR;i++){const x=a.x+dx*i/NR,z=a.z+dz*i/NR,y=K.curH(x,z)+.55;p.setXYZ(i*2,x+nx,y,z+nz);p.setXYZ(i*2+1,x-nx,y,z-nz);}p.needsUpdate=true;}
-const clear=()=>{rib.visible=false;for(const g of ghosts)g.visible=false;};
+const clear=()=>{rib.visible=false;if(performance.now()<keep)return;for(const g of ghosts)g.visible=false;};
+/** after a tap: the places they are heading for, for a moment */
+function flash(f){if(!on())return;ghost([...f.out.values()].map(q=>[q[0],q[1],f.face]));keep=performance.now()+1100;}
 /** while you drag troops: where every squad will stand */
-function preview(us,p){const m=us.filter(mobile);if(!on()||m.length<2){clear();return;}const f=K.formDests(m,p);ghost([...f.out.values()].map(q=>[q[0],q[1],f.face]));}
+function preview(us,p){const m=us.filter(mobile);if(!on()||!m.length){clear();return;}const f=K.formDests(m,p);ghost([...f.out.values()].map(q=>[q[0],q[1],f.face]));}
 const flags=[],pole=new X.CylinderGeometry(.07,.07,4.6,6),cloth=new X.PlaneGeometry(1.9,1.15,6,1),pm=new X.MeshBasicMaterial({color:0x4a3522}),cms={};pole.translate(0,2.3,0);cloth.translate(.98,3.95,0);
 function plant(us,x,z){if(!on()||K.planning)return;const m=us.filter(mobile);if(!m.length)return;for(const f of flags)for(const u of m)f.us.delete(u.id);let f=flags.find(q=>!q.g.visible);if(!f){if(flags.length>=5)f=flags.reduce((a,b)=>a.t<b.t?a:b);else{const g=new X.Group(),c=new X.Mesh(cloth.clone(),pm);g.add(new X.Mesh(pole,pm),c);K.scene.add(g);f={g,c};flags.push(f);}}
  const col=K.team();f.c.material=cms[col]=cms[col]||new X.MeshBasicMaterial({color:col,side:X.DoubleSide});f.us=new Map(m.map(u=>[u.id,u.hd]));f.t=K.battle.t;f.g.position.set(x,K.curH(x,z),z);f.g.visible=true;}
@@ -103,7 +127,7 @@ function strike(){const b=K.battle;if(!on()){runs=[];return;}runs=runs.filter(m=
   const foe=b.units.filter(e=>seen(e)&&m.foe.has(e.id)),near=foe.length?foe:b.units.filter(e=>seen(e)&&!T[e.type].fly&&hy(e.x-m.x,e.z-m.z)<34),in1=L.filter(u=>!u.dest||hy(u.dest.x-u.x,u.dest.z-u.z)<4).length,met=L.some(u=>near.some(e=>hy(e.x-u.x,e.z-u.z)<7));
   if(in1<L.length*.7&&!met&&b.t-m.t<40)return true;for(const u of L){let e=null,d=1e9;for(const q of near){const k=hy(q.x-u.x,q.z-u.z);if(k<d){d=k;e=q;}}if(e)b.attack(u,e.id);}if(near.length)K.log('In position. Striking them from the side.');return false;});}
 
-function reset(){wing=new Map();tot={};st={};saidT={};sayT=-99;sig='';runs=[];armed=false;a0=null;clear();for(const f of flags)f.g.visible=false;document.body.classList.remove('lining');forB=null;}
-let tk=0;function tick(){if(armed&&!on())stop();wave();const n=performance.now();if(n-tk<150&&n>=tk)return;tk=n;if(runs.length)strike();}
+function reset(){bySet=null;keep=0;unhov();wing=new Map();tot={};st={};saidT={};sayT=-99;sig='';runs=[];armed=false;a0=null;clear();for(const f of flags)f.g.visible=false;document.body.classList.remove('lining');forB=null;}
+let tk=0;function tick(){if(armed&&!on())stop();wave();const n=performance.now();if(keep&&n>keep){keep=0;clear();}if(tip&&!tip.hidden&&!on())unhov();if(n-tk<150&&n>=tk)return;tk=n;if(runs.length)strike();}
 function key(e){if(!on())return false;const m=e.shiftKey&&/^Digit([1-8])$/.exec(e.code||'');if(m){const q=document.querySelectorAll('#divs [data-d]')[+m[1]-1];if(q)pick(q.dataset.d);return true;}const k=e.key.toLowerCase();if(k==='t'){arm();return true;}if(k==='k'){const s=K.selList();if(s.length)flank(s);else K.toast('Pick a wing or a squad first, then Flank',1);return true;}return false;}
-return{on,bar,shown,title,preview,clear,plant,arm,down,move,up,stop,flank,swings,reset,tick,key,split,all,pick,get armed(){return armed;},get wings(){return wing;},get runs(){return runs;},along};};})();
+return{on,bar,shown,title,whole,flash,hover,unhov,preview,clear,plant,arm,down,move,up,stop,flank,swings,reset,tick,key,split,all,pick,get armed(){return armed;},get wings(){return wing;},get runs(){return runs;},along};};})();
