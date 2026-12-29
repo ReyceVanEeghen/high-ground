@@ -36,7 +36,7 @@ three.js r128 (MIT), served from `lib/three.min.js` with its licence beside it. 
 ## Made for this game (original, no outside source)
 WWII vehicles, field gun, flak gun and the Mammoth (`tools/visuals/vehicles.py`), all flags, the Napoleonic battery, war elephant (`tools/visuals/elephant.py`), stone keep, command tents and pavilions, trenches, barbed wire, palisades, gabions, hedge bushes, title stills (rendered from the game itself).
 
-Samurai soldiers, armour, helmets, banners, castle and buildings (`tools/visuals/samurai.py`), on the same Quaternius bodies and Mesh2Motion clips as the other armies. The five campaign maps (`tools/map/`), generated from our own code: no traced or borrowed map.
+Samurai soldiers, armour, helmets, banners, castle and buildings (`tools/visuals/samurai.py`), on the same Quaternius bodies and Mesh2Motion clips as the other armies. The six campaign maps (`tools/map/`), generated from our own code: no traced or borrowed map.
 
 ## Sound
-Battle sounds are layered from the CC0 samples above and our own synthesis (`tools/sound/`). All music, horns and drums are our own synthesis.
+Battle sounds are layered from the CC0 samples above and our own synthesis (`tools/sound/`). All music, horns and drums are our own synthesis. The Greek war cries, hymn and shield beats (`sound/gk_*.mp3`, `tools/sound/greek.py`) are our own synthesis layered with the CC0 shouts already in the bank. Greek and Persian helmets, shields, spears and armour (`visuals/hg-greek.js`) are drawn by our own code.
