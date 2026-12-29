@@ -1,0 +1,36 @@
+/* High Ground, what a frame may cost.
+   Scenery that is placed once and drawn many times (stones, stumps, timber, crates) used to be sent to the card whole, twice, wherever the camera looked: a million faces a frame that nobody saw.
+   Here each set is sorted every time the view changes: what is in the picture, or throws its shadow into it, is drawn; what is far off is drawn from a plain copy; what is smaller than a few pixels is left out.
+   Nothing about the scenery itself is decided here. Where it stands and what it is made of belongs to hg-visuals.js, hg-waste.js and hg-dress.js. */
+(()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;
+const S=[],PL=[0,1,2,3,4,5].map(()=>new T.Vector4()),M=new T.Matrix4();let G0=null,GN=0,wait=0;
+/* a plain copy of a shape, with a sixth to a quarter of its faces. The same shape is only ever thinned once */const LO=new WeakMap();
+const plain=g=>{let o=LO.get(g);if(o!==undefined)return o;const A=g.attributes,P=A.position,ix=g.index?g.index.array:null,n=ix?ix.length:P.count;if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.radius*.30,id=new Int32Array(P.count),mp=new Map(),V=[];
+ for(let i=0;i<P.count;i++){const k=Math.round(P.getX(i)/c)+','+Math.round(P.getY(i)/c)+','+Math.round(P.getZ(i)/c);let e=mp.get(k);if(e===undefined){e=V.length;mp.set(k,e);V.push([0,0,0,0]);}const v=V[e];v[0]+=P.getX(i);v[1]+=P.getY(i);v[2]+=P.getZ(i);v[3]++;id[i]=e;}
+ const keep=[],seen=new Set();for(let t=0;t<n;t+=3){const q=[0,1,2].map(j=>ix?ix[t+j]:t+j),a=id[q[0]],b=id[q[1]],d=id[q[2]];if(a===b||b===d||a===d)continue;const m=Math.min(a,b,d),k=m===a?a+','+b+','+d:m===b?b+','+d+','+a:d+','+a+','+b;if(seen.has(k))continue;seen.add(k);keep.push(...q);}
+ if(keep.length>n*.5){LO.set(g,null);return null;}
+ o=new T.BufferGeometry();for(const k in A){const a=A[k],z=a.itemSize,B=new a.array.constructor(keep.length*z);keep.forEach((i,j)=>{for(let q=0;q<z;q++)B[j*z+q]=k==='position'?V[id[i]][q]/V[id[i]][3]:a.array[i*z+q];});o.setAttribute(k,new T.BufferAttribute(B,z,a.normalized));}
+ /* light falls on the plain shape as it is, not as the fine one was */{const p=o.attributes.position,N=o.attributes.normal;if(N){const f=N.normalized?N.array instanceof Int8Array?127:32767:1,sum=V.map(()=>[0,0,0]);for(let t=0;t<keep.length;t+=3){const x=[0,1,2].map(j=>[p.getX(t+j),p.getY(t+j),p.getZ(t+j)]),e=[0,1,2].map(q=>x[1][q]-x[0][q]),h=[0,1,2].map(q=>x[2][q]-x[0][q]),u=[e[1]*h[2]-e[2]*h[1],e[2]*h[0]-e[0]*h[2],e[0]*h[1]-e[1]*h[0]];for(let j=0;j<3;j++)for(let q=0;q<3;q++)sum[id[keep[t+j]]][q]+=u[q];}
+  keep.forEach((i,j)=>{const u=sum[id[i]],l=Math.hypot(...u)||1;for(let q=0;q<3;q++)N.array[j*N.itemSize+q]=u[q]/l*f;});}}
+ o.boundingSphere=g.boundingSphere;o.boundingBox=g.boundingBox;LO.set(g,o);return o;};
+/** take over the sets that stand in this level. Only ones that are never touched again after they are placed */
+const scan=G=>{S.length=0;G0=G;const C=new Map();for(const m of G.children.slice()){if(!m.isInstancedMesh||m.frustumCulled||m.userData.dress||m.userData.bud||!m.visible||m.count<1||H.isFence&&H.isFence(m.geometry))continue;const im=m.instanceMatrix,g=m.geometry;if(!im.array||im.usage!==T.StaticDrawUsage||m.count!==im.count||!g.attributes.position||!g.attributes.position.array)continue;const f=(g.index?g.index.count:g.attributes.position.count)/3;
+  if(!g.boundingSphere)g.computeBoundingSphere();const n=m.count,b=g.boundingSphere,s=new Float32Array(im.array),p=new Float32Array(n*4),v=new T.Vector3();for(let i=0;i<n;i++){M.fromArray(s,i*16);v.copy(b.center).applyMatrix4(M);p[i*4]=v.x;p[i*4+1]=v.y;p[i*4+2]=v.z;p[i*4+3]=b.radius*M.getMaxScaleOnAxis();}
+  const e={m,n,s,p,c:m.instanceColor?new Float32Array(m.instanceColor.array):null,a:[],b:[],vis:true,lo:null,f};im.setUsage(T.DynamicDrawUsage);
+  /* sets of the same stuff and about the same size share one plain copy, and one call to the card */if(f>140&&f*n>9000){const k=m.material.uuid+(e.c?'c':'')+m.castShadow+Math.round(Math.log2(b.radius)*1.2);let q=C.get(k);if(!q){const g1=plain(g);if(g1)C.set(k,q={g:g1,mat:m,L:[],n:0});}if(q){q.L.push(e);q.n+=n;e.lo=q;}}
+  S.push(e);}
+ for(const q of C.values()){const m=new T.InstancedMesh(q.g,q.mat.material,q.n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);if(q.mat.instanceColor){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(q.n*3),3);m.instanceColor.setUsage(T.DynamicDrawUsage);}m.castShadow=q.mat.castShadow;m.receiveShadow=true;m.frustumCulled=false;m.count=0;m.visible=false;m.userData.bud=1;G.add(m);q.m=m;q.k=0;}
+ S.lo=[...C.values()];GN=G.children.length;};
+const same=(a,b,n)=>{if(a.length!==n)return false;for(let i=0;i<n;i++)if(a[i]!==b[i])return false;return true;},NA=[],NB=[];
+const write=(m,k,e,i)=>{m.instanceMatrix.array.set(e.s.subarray(i*16,i*16+16),k*16);if(e.c&&m.instanceColor)m.instanceColor.array.set(e.c.subarray(i*3,i*3+3),k*3);},send=(m,n)=>{m.count=n;m.visible=n>0;if(!n)return;for(const[a,z]of[[m.instanceMatrix,16],[m.instanceColor,3]])if(a){a.updateRange.offset=0;a.updateRange.count=n*z;a.needsUpdate=true;}};
+/* how long a shadow the sun throws, for each metre of height */const reach=()=>{const d=H.U.hgSunD&&H.U.hgSunD.value;return d&&d.y>.05?Math.min(5,Math.hypot(d.x,d.z)/d.y*2):3;};
+H.budgetTick=()=>{const G=H.D&&H.D.G&&H.D.G(),cam=H.x&&H.x.camera;if(!G||!cam||H.noBudget)return;if(G!==G0||G.children.length!==GN&&!S.length){/* the level is still being furnished for a moment after it appears */if(G!==G0){G0=G;S.length=0;S.lo=[];GN=-1;wait=3;}if(wait-->0)return;scan(G);}
+ if(!S.length)return;M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);const E=M.elements;for(let i=0;i<5;i++){const k=i>>1,s=i&1?-1:1,v=PL[i].set(E[3]+s*E[k],E[7]+s*E[4+k],E[11]+s*E[8+k],E[15]+s*E[12+k]);v.multiplyScalar(1/Math.hypot(v.x,v.y,v.z));}
+ const c=cam.position,sh=reach(),fov=1/Math.tan(cam.fov*Math.PI/360),near=[34,28,23,18][H.q||0]*fov,gone=[520,430,360,300][H.q||0]*fov;let ch=0;H.budgetInfo={sets:S.length,all:0,near:0,far:0,faces:0};
+ /* while the shaders are being made ready every set must be drawn once */if(H.rehearse){for(const e of S)if(!e.m.visible&&!e.vis){write(e.m,0,e,0);send(e.m,1);e.vis=true;e.a=[0];}return;}
+ for(const e of S){/* somebody else has hidden it, a house that fell for one: leave it be */if(e.m.visible!==e.vis){e.off=1;e.b=[];}if(e.off)continue;const p=e.p,cs=e.m.castShadow?1+sh:1;NA.length=NB.length=0;for(let i=0;i<e.n;i++){const j=i*4,x=p[j],y=p[j+1],z=p[j+2],r=p[j+3],R=r*cs+.3;let ok=true;for(let q=0;q<4;q++){const v=PL[q];if(v.x*x+v.y*y+v.z*z+v.w<-R){ok=false;break;}}if(!ok)continue;const d=Math.hypot(x-c.x,y-c.y,z-c.z);if(d>r*gone+4)continue;if(e.lo&&d>r*near+2)NB.push(i);else NA.push(i);}
+  if(!same(e.a,NA,NA.length)){e.a=NA.slice();NA.forEach((i,k)=>write(e.m,k,e,i));send(e.m,NA.length);e.vis=e.m.visible;}if(e.lo&&!same(e.b,NB,NB.length)){e.b=NB.slice();e.lo.k=1;}
+  const I=H.budgetInfo;I.all+=e.n;I.near+=NA.length;I.far+=NB.length;I.faces+=NA.length*e.f;}
+ for(const q of S.lo){/* a stone fifteen paces off throws a shadow of a pixel: from the ground it is left out */q.m.castShadow=q.mat.castShadow&&!H.fine;if(!q.k)continue;q.k=0;let n=0;for(const e of q.L)for(const i of e.b)write(q.m,n++,e,i);send(q.m,n);}
+ /* cut away or whole, the plain copy is made of the same stuff */};
+})();
