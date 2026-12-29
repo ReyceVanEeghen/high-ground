@@ -2,7 +2,7 @@
    A shot is a crack, a body, a push in the chest and the echo coming back off the trees; then the bolt is worked. */
 window.HG_CLOSE=(get)=>{'use strict';
 const R=Math.random;let live=0;
-const ok=()=>{const c=get.actx;return c&&!get.muted&&get.noise&&live<46?c:null;};
+const ok=()=>{const c=get.actx;return c&&!get.muted&&get.noise&&live<120?c:null;};
 /** a slice of noise through one filter: from hz f0 to f1, up in `a` seconds, gone in `d` */
 let OUT=null;const dst=()=>OUT||get.bus;
 /* his own weapon goes through a channel of its own that is driven hard, the way a gun close by overloads the ear: denser and heavier, not merely louder */
@@ -12,22 +12,42 @@ function hiss(t,type,f0,f1,q,g,a,d){const c=get.actx,n=c.createBufferSource(),f=
 function push(t,f0,f1,g,d){const c=get.actx,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0002,t+d);o.connect(v);v.connect(dst());o.start(t);o.stop(t+d+.02);live++;o.onended=()=>{live--;v.disconnect();};}
 /** a dull working noise: a bolt, a magazine, a strap. Never a ring */
 const tick=(t,f,g,d)=>hiss(t,'bandpass',f*(.93+R()*.14),f*.7,1.6,g,.002,d||.035);
-const W={rifle:{c:.50,b:.42,p:.55,e:.10,bolt:1},smg:{c:.24,b:.24,p:.26,e:.035},mg:{c:.30,b:.30,p:.40,e:.045},shotgun:{c:.46,b:.74,p:.92,e:.17,bolt:.95},scope:{c:.60,b:.46,p:.66,e:.15,bolt:1.35},musket:{c:.34,b:.62,p:.80,e:.14,lock:1},tube:{c:.20,b:.66,p:.7,e:.12},bolt:{c:.05,b:.16,p:.22,e:0}};
+/** iron meeting iron: a hard edge, a short hollow body, and a little weight behind it */
+const clack=(t,f,g)=>{hiss(t,'bandpass',f*2.4*(.95+R()*.1),f*2,3,g*.55,.0008,.012);hiss(t+.001,'bandpass',f*(.95+R()*.1),f*.8,2.6,g,.001,.034);push(t,f*.22,f*.12,g*.34,.045);};
+/** a part running in its groove */
+const slide=(t,d,f,g)=>hiss(t,'bandpass',f,f*1.35,1.3,g,d*.45,d*.55);
+/** wood, or a palm on it */
+const knock=(t,f,g)=>{push(t,f,f*.55,g,.07);hiss(t,'lowpass',f*4,f*1.6,.9,g*.6,.001,.04);};
+/** a spent case on the ground: two small dull taps, never a bell */
+const drop=t=>{hiss(t,'bandpass',2700+R()*500,2200,5,.085,.0008,.018);hiss(t+.06+R()*.05,'bandpass',2200+R()*500,1800,5,.045,.0008,.014);};
+/* c the crack, b the body, p the push in the chest, e what comes back off the ground and the trees, lo how deep it sits */
+const W={rifle:{c:.56,b:.42,p:.56,e:.11,lo:1},smg:{c:.24,b:.22,p:.24,e:.030,lo:1.25,au:1},mg:{c:.30,b:.30,p:.40,e:.040,lo:1.05,au:1},shotgun:{c:.42,b:.72,p:.92,e:.16,lo:.78},scope:{c:.62,b:.46,p:.66,e:.15,lo:.92},musket:{c:.26,b:.62,p:.76,e:.17,lo:.62,pow:1},tube:{c:.20,b:.66,p:.7,e:.12,lo:.7},bolt:{c:.05,b:.16,p:.22,e:0,lo:1}};
 return{
- shot(k){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=.92+R()*.16;
-  const au=k==='smg'||k==='mg',big=k==='shotgun'||k==='musket'||k==='tube'||k==='scope';OUT=gun();try{
+ /** gap: how long until the next round can go. The hand on the bolt keeps the same time (visuals/hg-firearms.js), so what you hear is what you see */
+ shot(k,gap){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=(.93+R()*.14)*w.lo;
+  const au=w.au,big=k==='shotgun'||k==='musket'||k==='tube'||k==='scope';OUT=gun();try{
   /* the crack, and the hard slap right behind it */hiss(t,'highpass',2600*v,1500,.7,w.c*1.25,.0008,.038);hiss(t+.004,'bandpass',1250*v,560,.5,w.c*1.7,.001,.060);
   /* the body of it, and the push in the chest */hiss(t,'lowpass',2300*v,280,.8,w.b*1.6,.002,big?.24:au?.085:.16);push(t,170*v,44,w.p*1.05,au?.085:.17);if(!au&&w.e)push(t+.012,74*v,31,w.p*.40,big?.34:.26);
   }finally{OUT=null;}
   /* what comes back: the ground first, then this wall and that bank of trees, then the whole field rolling away */if(w.e){const e=w.e;for(const[d,g,f]of au?[[.055,.6,900]]:[[.048,1.25,1250],[.093,.95,900],[.151,.70,700],[.232,.50,560]])hiss(t+d*(.9+R()*.2),'bandpass',f*v,f*.5,.7,e*g,.004,.075);hiss(t+.09,'bandpass',760*v,300,.6,e*1.7,.05,au?.45:.80);if(e>.09)hiss(t+.26,'lowpass',520*v,130,.6,e*1.5,.16,big?1.9:1.45);}
-  if(w.lock)tick(t-.0015,1500,.16);
-  if(w.bolt){const s=w.bolt;tick(t+.30*s,1500,.30);tick(t+.38*s,1050,.36,.05);tick(t+.55*s,1250,.33,.045);tick(t+.63*s,1700,.27);}},
+  if(w.pow)/* loose powder still burning as it leaves */hiss(t+.03,'bandpass',2600,1200,.8,.10,.02,.24);
+  if(k==='rifle'||k==='scope'){const g=gap||.95;clack(t+.27*g,1500,.20);slide(t+.35*g,.14*g,1900,.085);clack(t+.505*g,1050,.30);slide(t+.58*g,.11*g,2100,.080);clack(t+.70*g,1250,.32);clack(t+.81*g,1750,.17);drop(t+.505*g+.44);}
+  else if(k==='shotgun'){const g=gap||.92;slide(t+.26*g,.14*g,1300,.13);clack(t+.42*g,820,.42);slide(t+.54*g,.18*g,1450,.12);clack(t+.74*g,980,.46);drop(t+.42*g+.46);}
+  else if(k==='smg'){/* the bolt runs back and slams home between rounds */tick(t+.030,2600,.13,.016);tick(t+.078,1900,.17,.022);if(R()<.3)drop(t+.40+R()*.1);}
+  else if(k==='bolt'){/* the string lets go and the bow jumps */knock(t,210,.42);hiss(t+.012,'bandpass',300,210,7,.30,.003,.16);clack(t,1300,.18);}},
+ /** the lock: flint down the steel, or a match dipped in the pan, and the powder catching */
+ pan(k){const c=ok();if(!c)return;const t=c.currentTime+.001;if(k==='flint'){clack(t,1650,.46);hiss(t+.003,'highpass',4200,6000,.7,.22,.001,.022);}else knock(t,320,.22);hiss(t+.010,'highpass',3000,5200,.6,.30,.008,.085);hiss(t+.012,'bandpass',1500,2600,.9,.16,.010,.070);},
  /** the air a blade or a spear moves */
  swing(k){const c=ok();if(!c)return;const t=c.currentTime+.03,h=k==='heavy';hiss(t,'bandpass',h?260:420,h?760:1500,1.3,h?.85:.52,.10,.13);hiss(t+.03,'highpass',2600,4200,.6,h?.05:.09,.07,.09);},
  /** it lands: weight first, then what it goes through. Turned aside is short and dry */
  land(k){const c=ok();if(!c)return;const t=c.currentTime;if(k==='turned'){hiss(t,'bandpass',1500,700,1.1,.30,.001,.06);push(t,190,80,.30,.08);return;}push(t,120,46,.62,.13);hiss(t,'lowpass',900,220,.9,.40,.002,.10);hiss(t+.018,'bandpass',1700,600,.8,.16,.006,.09);},
- /** hands on the weapon, spread over the whole reload */
- load(k,s){const c=ok();if(!c)return;const t=c.currentTime,P=k==='musket'?[[.06,700],[.20,520],[.34,900],[.42,600],[.52,900],[.60,600],[.80,1100],[.94,1600]]:k==='shells'?Array.from({length:Math.max(1,Math.round((s-.35)/.52))},(_,i,n=Math.max(1,Math.round((s-.35)/.52)))=>[(i+.52)/n,i%2?560:640]):k==='bow'?[[.15,600],[.45,420],[.70,380],[.92,1200]]:[[.05,1500],[.13,1000],[.34,520],[.58,760],[.64,1300],[.84,1500],[.91,1100]];for(const[a,f]of P)tick(t+a*s,f,(f<800?.62:.40)+R()*.08,f<800?.075:.045);},
+ /** hands on the weapon. Each sound falls on the moment the hand does it (the same shares of the reload as in visuals/hg-firearms.js) */
+ load(k,s){const c=ok();if(!c)return;const t=c.currentTime,at=u=>t+u*s;
+  if(k==='clip'){clack(at(.10),1500,.20);slide(at(.14),.08*s,1900,.09);clack(at(.215),1050,.30);tick(at(.34),500,.30,.09);clack(at(.51),1350,.22);for(let i=0;i<5;i++)clack(at(.572+i*.015),900+i*70,.17+i*.02);knock(at(.65),190,.30);hiss(at(.708),'bandpass',3300,2900,6,.10,.001,.05);slide(at(.815),.07*s,2100,.09);clack(at(.888),1250,.34);clack(at(.945),1750,.18);}
+  else if(k==='mag'){clack(at(.12),1700,.16);slide(at(.14),.12*s,1000,.13);tick(at(.31),430,.34,.10);slide(at(.42),.11*s,1100,.12);clack(at(.535),900,.30);knock(at(.553),170,.40);slide(at(.78),.07*s,1700,.12);clack(at(.852),1300,.22);clack(at(.895),1000,.42);}
+  else if(k==='shells'){const n=Math.max(1,Math.round((s-.35)/.52));for(let i=0;i<n;i++){tick(at((i+.18)/n),430,.16,.06);slide(at((i+.46)/n),.11,1200,.09);clack(at((i+.68)/n),1050+R()*120,.24);}}
+  else if(k==='musket'){/* paper torn, powder poured, rod out, three strokes, rod home, cock drawn back */tick(at(.13),520,.24,.08);hiss(at(.235),'highpass',3200,4200,.8,.12,.004,.07);for(let i=0;i<7;i++)hiss(at(.362+i*.006),'bandpass',3600+R()*900,3000,2,.035,.002,.022);slide(at(.48),.06*s,2500,.13);slide(at(.60),.035*s,1500,.10);knock(at(.637),240,.26);slide(at(.67),.04*s,1500,.10);knock(at(.712),215,.30);knock(at(.787),185,.42);slide(at(.80),.055*s,2300,.11);slide(at(.885),.04*s,2600,.11);clack(at(.925),1500,.16);clack(at(.958),1200,.20);clack(at(.984),950,.30);}
+  else if(k==='bow'){/* the string comes back under load, catches on the nut, and a bolt is laid in the groove */for(let i=0;i<7;i++)hiss(at(.22+i*.034),'bandpass',300+i*32,340+i*36,6,.16+i*.03,.02,.06);clack(at(.462),1000,.40);tick(at(.60),560,.20,.06);slide(at(.65),.10*s,1700,.07);knock(at(.80),330,.16);}},
  draw(){const c=ok();if(!c)return;const t=c.currentTime;for(let i=0;i<6;i++)hiss(t+i*.11,'bandpass',380+i*45,430+i*50,5,.32+i*.05,.03,.07);},
  /** a round going past his ear */
  near(){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'highpass',3600,1900,.8,.17+R()*.07,.001,.028);hiss(t+.012,'bandpass',2600,900,3,.07,.01,.14);},

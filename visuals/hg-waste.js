@@ -5,7 +5,7 @@
 const PI=Math.PI,HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k,R=Math.random;
 const WA=H.waste={on:0,sites:[]};let LV=null,X0=null,G=null,t=0,k0=0;
 /** which battles are fought over ground like this: every land battle of the modern war, not the base */
-WA.is=L=>H.era0==='ww'&&!L.base;
+WA.is=L=>H.era0==='ww'&&!L.base&&!(L.front&&L.pal==='hell');/* the long night battle has light and mud of its own */
 
 /* ---------- the light and the ground ---------- */
 const hx=(a,b,k)=>{let o=0;for(const s of[16,8,0])o|=Math.round(mix(a>>s&255,b>>s&255,k))<<s;return o;},gry=(c,k)=>{const l=(c>>16)*.3+(c>>8&255)*.59+(c&255)*.11|0;return hx(c,l<<16|l<<8|l,k);};

@@ -163,7 +163,7 @@ const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two mov
  const made={};const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
  const spare=()=>(room||4096)-an.frames-120-SPARE;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
  for(const c in C){if(DROP.has(c)){extra-=C[c][1];continue;}const[,k,fps]=C[c];let F=null,f=fps,m=null;
-  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],c==='aim'||c==='kaim'?40:56,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:7;}
+  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],40,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:5;}
   else if(STEP[c]){F=get(c==='crun'?'run':c);if(c!=='walk'&&c!=='mpt')F=close(F,4);if(c==='crun'){F=stoop(F);f=24;}F=stride(F,STEP[c]);}
   else if(HURT[c]){const G=get(c==='sknock'?'shit':c);F=reel(G[G.length-1],c==='hit'?14:c==='sknock'?22:17,24,HURT[c]);f=24;}
   else if(BLOW[c])F=drive(get(c),BLOW[c]);
@@ -182,12 +182,15 @@ const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two mov
  /* on guard with the bayonet: low behind the point, left foot leading, weight shifting from one leg to the other */
  if(C.stab&&can(32)){const G0=copy(get('stab')[0]),E0=feet(G0);move(G0,[0,-.045,.01]);turn(G0,1,X,.07,1);turn(G0,4,X,-.05,0);plant(G0,E0);const F=alive(G0,32,{k:2.1,seed:4.1,b:1.7});F.forEach((P,i)=>{const a=i/32*TAU,E=feet(P);move(P,[0,-.010*(1-cos(4*a)),.022*sin(2*a+.6)]);turn(P,2,Y,.045*sin(3*a+1),1);plant(P,E);});put('engd',F,9);}
  {const mid=(c,x)=>{const F=get(c);return F[Math.round((F.length-1)*x)];},hold1=(nm,c,x,o)=>{if(C[c]&&!C[nm]&&n+12<(room||4096)-SPARE)put(nm,strain(mid(c,x),12,o),5.25);};hold1('bindg','parry',.45);hold1('binds','sguard',.9);hold1('bindk','kblk',.5,{ld:1});}
+ /* the same blow from the other side, and from behind */for(const[nm,c,o]of[['khit2','khit',{fw:-.8,sd:.45,tw:.42,nod:.12,fold:.18,two:1,dip:.09}],['phit2','phit',{fw:-.7,sd:-.45,tw:-.40,nod:.12,fold:.22,two:1,dip:.09}],['ghitf','ghit',{fw:.95,sd:.2,tw:.22,nod:-.34,two:1,dip:.07}],['shitf','shit',{fw:.95,sd:-.2,tw:-.22,nod:-.34,two:1,dip:.07}],['khitf','khit',{fw:.95,sd:.2,tw:.22,nod:-.34,two:1,dip:.07}],['phitf','phit',{fw:.9,sd:-.2,tw:-.20,nod:-.32,two:1,dip:.07}]])if(C[c]&&!C[nm]&&n+17<(room||4096)-SPARE-60){const G=get(c);put(nm,reel(G[G.length-1],17,24,o),24);}
  if(C.stab&&C.parry&&n+32<(room||4096)-SPARE)put('stabd',pin(above(mend(get('stab')))).filter((_,i)=>i%2===0),C.stab[2]/2);
  if(C.crun&&C.idle&&!C.sidle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
+ /* what a modern rifleman does with his hands, and his feet in a trench */if(C.mpt&&C.kaim&&C.aim&&C.crun&&!C.sidle&&n+250<(room||4096)-SPARE)try{const A=hold(copy(get('aim')[0]),.30),K=hold(copy(get('kaim')[0]),.30);put('bolt',boltF(A,20),24);put('kbolt',boltF(K,20),24);put('load',fillF(A,48,{right:1,low:.13,keys:CLIPK}),16);put('kload',fillF(K,40,{right:1,low:.04,keys:CLIPK}),14);put('feed',fillF(A,52,{low:.13,up:.30,roll:-.35,keys:SHELLK}),18);put('pump',pumpF(A,14),24);put('leap',leapF(A,28),24);put('stalk',stalkF(stride(get('walk'),STEP.walk),A),C.walk[2]);}catch(e){if(typeof console!=='undefined')console.warn('drill',e);}
  /* the slow ones and the riddled ones: only for the men who carry guns, and only while there is room */if(room===4096&&C.dback&&C.kaim&&C.aim){const J=(nm,src,f)=>{const q=made[src];if(!q)return;let[F,fps,m]=q;const G=f(F,fps);if(!G||n+G[0].length>(room||4096)-SPARE)return;put(nm,above(G[0]),fps,[G[1]+(m[0]||.6),m[1]||0,m[2]||0,...m.slice(3)]);};const A=()=>get('aim')[0];
   J('drida','dback',(F,f)=>[riddle(A(),F,f,5,0),5*.105]);J('dridb','dspin',(F,f)=>[riddle(A(),F,f,4,1),4*.105]);J('dridc','dknee',(F,f)=>[riddle(A(),F,f,6,0),6*.105]);J('dslow','dknee',(F,f)=>[kneel(F,f,.42,1.5),1.5]);J('dlna','dback',(F,f)=>[linger(F,f,5,.4,0),0]);J('dlnb','dbell',(F,f)=>[linger(F,f,4.2,2.1,0),0]);J('dlnc','dface',(F,f)=>[linger(F,f,5,1.3,1),0]);}
  /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];rows.push(new Uint16Array(SPARE*RW));n+=SPARE;const base=n;
- /* moves only some armies have, after everything that is shared */if(C.sidle&&C.srun&&C.sguard&&C.jthrow){if(n+171<4096){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);}if(n+185<4096)wards(get,put);}
+ /* moves only some armies have, after everything that is shared */if(C.sidle&&C.srun&&C.sguard&&C.jthrow){if(n+171<4096){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);
+  /* and what a blow does to him, the spear still in his fist */const g=G.hgrd[0][0];if(n+63+185<4096)for(const[nm,k,o]of[['hhit',17,{fw:-1,sd:.30,tw:.40,nod:-.28,two:1,dip:.07}],['hhit2',17,{fw:-.7,sd:-.45,tw:-.38,nod:.10,fold:.22,two:1,dip:.09}],['hhitf',17,{fw:.95,sd:.2,tw:.22,nod:-.30,two:1,dip:.07}],['hblk',12,{fw:-.55,sd:.05,tw:.12,nod:.05,two:1,dip:.07,st:.10}]])put(nm,above(reel(g,k,24,o)),24);}if(n+185<4096)wards(get,put);}
  const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
  return{bones:nb,frames:n,base,clips,free,d:{ready:d.buffer}};};
 /** the right fist, with the spear in it, goes to a place and the spear points along dir; the arm follows. to: from the middle of the chest */
@@ -244,6 +247,39 @@ const hooves=(h,un)=>{const nb=h.bones,RW=nb*12,d=new Uint16Array(un(h.d)).slice
     for(const b of l.U)P[b]=mulAt(R1,P[b],S,S);for(const b of l.M)P[b]=mulAt(R2,P[b],K,K2);for(const b of l.E)P[b]=mulAt(I,P[b],A,to);}}
   for(let i=0;i<n;i++)for(let b=0;b<nb;b++){const o=(s0+i)*RW+b*12;for(let j=0;j<12;j++)d[o+j]=th(out[i][b][j]);}}
  h.d={ready:d.buffer};h.shod=1;};
+/* ---------- the modern soldier's drill ----------
+   Working the bolt, filling the rifle from a clip, feeding a shotgun shell by shell, racking its slide, coming down into a trench, and going along one with the gun up.
+   The gun is moved first and the hands then find it, so no hand ever hangs in the air beside what it is doing. Places on the gun are in its own measure: z runs to the muzzle, -x is the bolt's side */
+const key=(K,x)=>{let i=0;while(i<K.length-2&&x>=K[i+1][0])i++;const a=K[i],b=K[i+1];return[a,b,ss(a[0],b[0],x)];};
+/** the gun, and the hand on its grip, turned by R and shifted by d */
+const swingGun=(P,R,d)=>{const p=jt(P,13),q=add(p,d),K=[];K[13]=mulAt(R,P[13],p,q);for(let b=22;b<P.length;b++)if(!nil(P[b]))P[b]=mulAt(R,P[b],p,q);reach(P,11,12,13,q,K,[-.10,-.34,-.04]);return P;};
+/** a hand goes where the keys say: ['g',v] is a place on the gun away from the grip, ['b',v] a place on his belt, 0 is back on the gun */
+const handAt=(P,g0,k)=>{if(!k)return ap(P[22],g0);return k[0]==='g'?ap(P[22],add(g0,k[1])):add(jt(P,0),k[1]);};
+const fetch=(P,right,g0,keys,x)=>{const[a,b,w]=key(keys,x),A=handAt(P,g0,a[1]),B=handAt(P,g0,b[1]),to=add(A,sub(B,A),w),e=right?13:9,K=[];K[e]=P[e].slice();reach(P,right?11:7,right?12:8,e,to,K,right?[-.18,-.34,-.06]:[.16,-.38,-.04]);return P;};
+const inv=(W,p)=>{const d=[p[0]-W[3],p[1]-W[7],p[2]-W[11]];return[W[0]*d[0]+W[4]*d[1]+W[8]*d[2],W[1]*d[0]+W[5]*d[1]+W[9]*d[2],W[2]*d[0]+W[6]*d[1]+W[10]*d[2]];};
+/** one shot's worth: hand off the grip, bolt up, back, home, down. The rifle stays in the shoulder and only rocks */
+const boltF=(P0,n)=>{const F=[],g=inv(P0[22],jt(P0,13)),O=[-.02,.055,.045],B=[-.02,.060,-.050],D=[-.045,.015,.045];for(let i=0;i<n;i++){const x=i/(n-1),P=copy(P0),E=feet(P),w=ss(0,.18,x)*(1-ss(.80,1,x)),pull=bell(x,.30,.46,.60);
+  turn(P,1,X,-.03*w-.03*pull,1);turn(P,2,Y,-.07*w,1);turn(P,4,X,.10*w,0);turn(P,4,Z,.05*w,0);swingGun(P,mulR(rotM(0,0,1,.16*w),rotM(1,0,0,.10*w+.05*pull)),[0,-.015*w,-.012*pull]);hold(P,.30,{elbow:0});
+  fetch(P,1,g,[[0,0],[.16,['g',D]],[.28,['g',O]],[.46,['g',B]],[.60,['g',O]],[.70,['g',D]],[1,0]],x);plant(P,E);F.push(P);}return F;};
+/** the gun comes down across his chest, he bends over it and fills it, and up it goes again. right: which hand does the feeding */
+const fillF=(P0,n,o)=>{const F=[],g=inv(P0[22],jt(P0,13)),h0=inv(P0[22],jt(hold(copy(P0),.30),9));for(let i=0;i<n;i++){const x=i/(n-1),P=copy(P0),E=feet(P),w=ss(0,.13,x)*(1-ss(.86,1,x)),sh=sin(x*TAU*3)*w;
+  move(P,[0,-(o.low||.10)*w,-.02*w]);turn(P,0,X,.05*w,1);turn(P,1,X,.14*w+.010*sh,1);turn(P,3,X,.08*w,1);turn(P,2,Y,-.10*w,1);turn(P,4,X,.22*w,0);turn(P,4,Y,.10*w+.05*sh,0);
+  swingGun(P,mulR(rotM(1,0,0,-(o.up||.42)*w),rotM(0,0,1,(o.roll||.30)*w)),[.03*w,-.155*w+.006*sh,.015*w]);
+  if(o.right){hold(P,.22,{elbow:0});fetch(P,1,g,o.keys,x);}else{const[a,b]=key(o.keys,x);if(a[1]||b[1])fetch(P,0,h0,o.keys,x);else hold(P,.30,{elbow:0});}
+  plant(P,E);F.push(P);}return F;};
+const mulR=(A,B)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j];return o;};
+const BELTR=[-.17,.05,.15],BELTL=[.17,.05,.16];
+const CLIPK=[[0,0],[.10,0],[.17,['g',[-.02,.055,.045]]],[.24,['g',[-.02,.060,-.050]]],[.36,['b',BELTR]],[.42,['b',BELTR]],[.53,['g',[.012,.135,.055]]],[.58,['g',[.012,.085,.050]]],[.62,['g',[.012,.105,.050]]],[.66,['g',[.012,.070,.050]]],[.72,['g',[-.02,.060,-.050]]],[.79,['g',[-.02,.055,.045]]],[.84,['g',[-.045,.015,.045]]],[.95,0],[1,0]];
+/* four shells, one after another, up through the floor of the gun */const SHELLK=(()=>{const K=[[0,0],[.10,0]];for(let i=0;i<4;i++){const a=.13+i*.185;K.push([a+.03,['b',BELTL]],[a+.10,['g',[.01,-.035,-.13]]],[a+.145,['g',[.01,.012,-.10]]]);}K.push([.93,0],[1,0]);return K;})();
+/** the slide racked back and home, the gun kicking in his shoulder */
+const pumpF=(P0,n)=>{const F=[];for(let i=0;i<n;i++){const x=i/(n-1),P=copy(P0),E=feet(P),k=bell(x,.10,.42,.82);turn(P,2,Y,.05*k,1);swingGun(P,rotM(1,0,0,-.07*bell(x,0,.22,.75)),[0,.010*k,-.012*k]);hold(P,.32-.13*k,{elbow:0});plant(P,E);F.push(P);}return F;};
+/** over the edge and down: he goes off the lip with his knees up, hits the boards, folds right down over the gun, and comes up looking along it. The game drops him; this is only how he takes it */
+const leapF=(P0,n)=>{const F=[],T=1.15;for(let i=0;i<n;i++){const t=i/(n-1)*T,P=copy(P0),E=feet(P),air=ss(0,.12,t)*(1-ss(.36,.46,t)),hit=ss(.40,.54,t)*(1-ss(.66,1.10,t)),up=sin(PI*cl((t-.40)/.75,0,1));
+  move(P,[0,-.10*air-.40*hit,.02*air-.03*hit]);turn(P,0,X,.10*air+.26*hit,1);turn(P,1,X,.10*air+.24*hit,1);turn(P,3,X,.08*hit,1);turn(P,1,Z,.06*air,1);turn(P,4,X,.20*air-.42*hit,0);turn(P,4,Y,.16*up*sin(t*9),0);
+  swingGun(P,rotM(1,0,0,-.40*air-.52*hit),[.02*air,-.02*air-.03*hit,.02*air]);hold(P,.30,{elbow:0});
+  plant(P,E,[[.05*hit,.24*air,.12*air+.10*hit],[-.05*hit,.15*air,-.02*air-.10*hit]]);F.push(P);}return F;};
+/** along the trench with the gun at the shoulder: the legs walk, knees bent, and everything above the hips stays on the target */
+const stalkF=(W,A0,o)=>W.map((P1,i)=>{const n=W.length,a=i/n*TAU,P=copy(P1),d=sub(jt(P1,0),jt(A0,0));for(let b=1;b<P.length;b++)if(b<14||b>21){P[b]=A0[b].slice();if(b<22||!nil(P[b])){P[b][3]+=d[0]*.5;P[b][7]+=d[1];P[b][11]+=d[2]*.6;}}knit(P);const E=feet(P1);move(P,[0,-(o||.085)+.008*sin(2*a),.02]);turn(P,0,X,.08,1);turn(P,1,X,.05,1);swingGun(P,rotM(1,0,0,-.24),[0,.012,0]);turn(P,2,Y,.03*sin(a),1);turn(P,4,X,-.12,0);turn(P,4,Y,.07*sin(a+1),0);hold(P,.30);plant(P,E);return P;});
 const api={WARD,rework,hooves,PAR,PV,at,blend,jt,ap,stride,hf,th};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else if(root.HGV&&root.HGV.on){const H=root.HGV,un0=H.un;H.un=b=>b&&b.ready?b.ready:un0(b);
