@@ -1,5 +1,5 @@
 // lists every shader program and when it was first compiled. node progs.cjs era level seconds
-const {start}=require('./harness.cjs');const era=process.argv[2]||'ww',lv=+(process.argv[3]||14),sec=+(process.argv[4]||60);
+const {start}=require('./harness.cjs');const era=process.argv[2]||'ww',lv=/^tr/.test(process.argv[3])?process.argv[3]:+(process.argv[3]||14),sec=+(process.argv[4]||60);
 (async()=>{const H=await start({dir:require('path').join(__dirname,'..','..'),w:360,h:220}),{page}=H;page.setDefaultTimeout(400000);
 try{await page.evaluate(()=>{window.__noDraw=true;});await page.waitForFunction(()=>HGV.ready,null,{polling:300});
 await page.evaluate(e=>{__step(2);document.getElementById('btnPlay').click();__T.setEra(e);__step(5);HGV.needEras();

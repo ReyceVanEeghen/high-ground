@@ -1,10 +1,15 @@
 {
  "git": {
   "deploymentEnabled": {
+   "claude/tank-sound": false,
    "claude/lane3-perf": false,
    "claude/lane2-anim": false,
    "claude/aaa-visuals": false,
-   "claude/scifi": false
+   "claude/scifi": false,
+   "claude/follow-me": false,
+   "claude/greek": false,
+   "claude/trench-horror": false,
+   "claude/trench-layers": false
   }
  },
  "headers": [
