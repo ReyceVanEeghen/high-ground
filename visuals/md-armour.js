@@ -143,7 +143,7 @@ const V={
  htrack(g,v,s){const E=s==='E',h=G(mesh('mdCh',s,carHull,{top:1.6})),t=G(mesh('mdCt',s,carTur,{mud:.4})),c=G();t.position.set(0,1.66,.55);t.visible=!E;h.add(t);if(!E)for(const d of[-1,1])for(let i=0;i<3;i++)man(c,s,'idle',2+i*6+(d>0?3:0),d*.50,.72,-.35-i*.62,d*.9,.95);h.add(c);const put=tracks(v,h,s,CAR);g.add(h);v.cargo=c;v.turret=t;v.sfT=roll(v,put,1.15);},
  arty(g,v,s){const b=mesh('mdHg',s,howG,{mud:.35,top:2});g.add(mesh('mdHb',s,howB,{top:1.2}),b,mesh('mdHn',s,howN,{mud:0}));v.gun=b;v.gax=[0,-Math.sin(EA)*.45,-Math.cos(EA)*.45];man(g,s,'work',12,1.35,0,-1.9,-.6,.98);man(g,s,'idle',3,-1.25,0,-1.2,.5,.98);},
  aa(g,v,s){const t=mesh('mdJt',s,jamT,{mud:.1});g.add(mesh('mdJb',s,jamB,{mud:.6,top:1.2}));t.position.y=3.2;g.add(t);v.turret=G();g.add(v.turret);man(g,s,'work',20,.95,0,-.75,-1.2,.98);},
- gunner(g,v,s){const t=G(mesh('mdPt',s,postT,{mud:.3}));g.add(mesh('mdPb',s,post,{mud:.5}),t);v.turret=t;man(t,s,'kaim',4,0,.0,-.62,0,.98);},
+ gunner(g,v,s){const t=G(mesh('mdPt',s,postT,{mud:.3}));g.add(mesh('mdPb',s,post,{mud:.5}),t);v.turret=t;v.crew=man(t,s,'kaim',4,0,.0,-.62,0,.98);},
  bunker(g,v,s){g.add(mesh('mdDu',s,dug,{mud:.6}));v.fixed=true;},
  mine(g,v,s){g.add(mesh('mdMi',s,mineG,{mud:.5,top:.3}));if(s==='E')g.visible=false;}};V.stug=V.tank;V.fort=V.bunker;V.jagd=V.mammoth=V.tank;
 /** build the look of one machine or gun. Returns false for anything that marches */

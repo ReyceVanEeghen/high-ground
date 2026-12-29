@@ -4,7 +4,7 @@
 const PI=Math.PI,HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k,c0=new T.Color();
 const MD=H.md={roofs:[],nets:[],lamps:[]};
 /** widths and depth of the trenches of this war; steps on both sides, because a trench changes hands */
-H.mdNet=q=>{const W={f:1.22,s:1.22,t:1.0,c:.98,p:.92,d:1.25,n:1.5,u:1.02,b:2.2};q.md=1;for(const s of q.segs){s.wd=W[s.k]||1;s.dd=2.15;s.st=.96;}};
+H.mdNet=q=>{const W={f:1.22,s:1.22,t:1.0,c:.98,p:.92,d:1.25,n:1.5,u:1.02,b:2.2};q.md=1;for(const s of q.segs){s.wd=W[s.k]||1;s.dd=s.k==='u'||s.k==='d'?2.15:1.86;s.st=.80;}};
 const hsh=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s);},vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),f=x-i,g=z-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v);};
 /** a distance to the nearest roofed way, and how far along it lies */
 const roofD=(x,z)=>{let m=99;for(const s of MD.roofs){const dx=x-s.x1,dz=z-s.z1,u=cl(dx*s.ux+dz*s.uz,0,s.len),d=HY(dx-s.ux*u,dz-s.uz*u)-(s.wx||0);if(d<m)m=d;}return m;};H.roofD=roofD;
