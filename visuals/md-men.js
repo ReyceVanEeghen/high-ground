@@ -3,7 +3,7 @@
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||!H.vmKit)return;const PI=Math.PI,X=[1,0,0],Y=[0,1,0],Z=[0,0,1],mix=(a,b,k)=>a+(b-a)*k,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 /* a layer written with a mark: cer is a painted hard shell, glow shines by itself */
 const CER='cer',GLO='glo',GLZ=.2,GLW=.4;
-const PALS={P:{a:0x5a5c42,a2:0x3d402f,c:[0x62634a,0x4a4c36,0x756b4c],t:0x4fd07a,s:0x23241f,s2:0x4d4a36,g:0x9fe0ff,m:0x2b2c2b,v:0x0e1014,k:0x4c4e39},E:{a:0x4a4a3a,a2:0x35352b,c:[0x4b4d38,0x39402c,0x5a4e36],t:0xe0592c,s:0x1d1d1b,s2:0x3a3528,g:0xffb070,m:0x282828,v:0x0e0e10,k:0x38392d}};
+const PALS={P:{a:0x5a5c42,a2:0x3d402f,c:[0x62634a,0x4a4c36,0x756b4c],t:0x46a566,s:0x23241f,s2:0x4d4a36,g:0x9fe0ff,m:0x2b2c2b,v:0x0e1014,k:0x4c4e39},E:{a:0x4a4a3a,a2:0x35352b,c:[0x4b4d38,0x39402c,0x5a4e36],t:0xe0592c,s:0x1d1d1b,s2:0x3a3528,g:0xffb070,m:0x282828,v:0x0e0e10,k:0x38392d}};
 /* printed cloth: blotches of three colours, the same on every limb */
 const camo=(c,sd=0)=>(i,j)=>{const n=Math.sin(i*11.3+j*7.1+sd)+.8*Math.sin(i*23.7-j*13.9+sd*2.1)+.5*Math.sin(i*5.1+j*31.3+sd*.7);return n>.62?c[1]:n<-.78?c[2]:c[0];};
 /* ---------- a body, gathered piece by piece ---------- */
