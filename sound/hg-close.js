@@ -4,9 +4,12 @@ window.HG_CLOSE=(get)=>{'use strict';
 const R=Math.random;let live=0;
 const ok=()=>{const c=get.actx;return c&&!get.muted&&get.noise&&live<120?c:null;};
 /** a slice of noise through one filter: from hz f0 to f1, up in `a` seconds, gone in `d` */
-function hiss(t,type,f0,f1,q,g,a,d){const c=get.actx,n=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();n.buffer=get.noise;n.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+a+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0002,t+a+d);n.connect(f);f.connect(v);v.connect(get.bus);n.start(t,R()*.9);n.stop(t+a+d+.02);live++;n.onended=()=>{live--;v.disconnect();};}
+let OUT=null;const dst=()=>OUT||get.bus;
+/* his own weapon goes through a channel of its own that is driven hard, the way a gun close by overloads the ear: denser and heavier, not merely louder */
+let GC=null,GB=null;function gun(){const c=get.actx;if(GC===c&&GB)return GB;GC=c;const i=c.createGain(),w=c.createWaveShaper(),lo=c.createBiquadFilter(),pk=c.createBiquadFilter(),o=c.createGain(),n=1024,k=new Float32Array(n);for(let q=0;q<n;q++){const x=q/(n-1)*2-1;k[q]=Math.tanh(x*2.6)/Math.tanh(2.6);}w.curve=k;w.oversample='2x';lo.type='lowshelf';lo.frequency.value=110;lo.gain.value=1.5;pk.type='peaking';pk.frequency.value=2600;pk.Q.value=.7;pk.gain.value=-2;i.gain.value=.85;o.gain.value=.74;i.connect(w);w.connect(lo);lo.connect(pk);pk.connect(o);o.connect(get.bus);return GB=i;}
+function hiss(t,type,f0,f1,q,g,a,d){const c=get.actx,n=c.createBufferSource(),f=c.createBiquadFilter(),v=c.createGain();n.buffer=get.noise;n.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+a+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0002,t+a+d);n.connect(f);f.connect(v);v.connect(dst());n.start(t,R()*.9);n.stop(t+a+d+.02);live++;n.onended=()=>{live--;v.disconnect();};}
 /** a low wave that falls in pitch: the part that is felt */
-function push(t,f0,f1,g,d){const c=get.actx,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0002,t+d);o.connect(v);v.connect(get.bus);o.start(t);o.stop(t+d+.02);live++;o.onended=()=>{live--;v.disconnect();};}
+function push(t,f0,f1,g,d){const c=get.actx,o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0002,t+d);o.connect(v);v.connect(dst());o.start(t);o.stop(t+d+.02);live++;o.onended=()=>{live--;v.disconnect();};}
 /** a dull working noise: a bolt, a magazine, a strap. Never a ring */
 const tick=(t,f,g,d)=>hiss(t,'bandpass',f*(.93+R()*.14),f*.7,1.6,g,.002,d||.035);
 /** iron meeting iron: a hard edge, a short hollow body, and a little weight behind it */
@@ -21,12 +24,13 @@ const drop=t=>{hiss(t,'bandpass',2700+R()*500,2200,5,.085,.0008,.018);hiss(t+.06
 const W={rifle:{c:.56,b:.42,p:.56,e:.11,lo:1},smg:{c:.24,b:.22,p:.24,e:.030,lo:1.25,au:1},mg:{c:.30,b:.30,p:.40,e:.040,lo:1.05,au:1},shotgun:{c:.42,b:.72,p:.92,e:.16,lo:.78},scope:{c:.62,b:.46,p:.66,e:.15,lo:.92},musket:{c:.26,b:.62,p:.76,e:.17,lo:.62,pow:1},tube:{c:.20,b:.66,p:.7,e:.12,lo:.7},bolt:{c:.05,b:.16,p:.22,e:0,lo:1}};
 return{
  /** gap: how long until the next round can go. The hand on the bolt keeps the same time (visuals/hg-firearms.js), so what you hear is what you see */
- shot(k,gap){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=(.93+R()*.14)*w.lo,au=w.au;
-  hiss(t,'highpass',2500*v,1400*v,.7,w.c,.0008,.030);if(!au)hiss(t+.0055,'highpass',3000*v,1700*v,.7,w.c*.42,.0008,.026);
-  hiss(t,'bandpass',820*v,230*v,.6,w.b*.8,.002,w.pow?.15:.085);hiss(t+.001,'lowpass',1500*v,220,.8,w.b,.003,w.pow?.26:k==='tube'?.20:.12);
-  push(t,158*v,40,w.p,au?.07:w.pow?.21:.15);if(!au&&w.p>.3)push(t+.012,74*v,31,w.p*.45,.30);
+ shot(k,gap){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=(.93+R()*.14)*w.lo;
+  const au=w.au,big=k==='shotgun'||k==='musket'||k==='tube'||k==='scope';OUT=gun();try{
+  /* the crack, and the hard slap right behind it */hiss(t,'highpass',2600*v,1500,.7,w.c*1.25,.0008,.038);hiss(t+.004,'bandpass',1250*v,560,.5,w.c*1.7,.001,.060);
+  /* the body of it, and the push in the chest */hiss(t,'lowpass',2300*v,280,.8,w.b*1.6,.002,big?.24:au?.085:.16);push(t,170*v,44,w.p*1.05,au?.085:.17);if(!au&&w.e)push(t+.012,74*v,31,w.p*.40,big?.34:.26);
+  }finally{OUT=null;}
+  /* what comes back: the ground first, then this wall and that bank of trees, then the whole field rolling away */if(w.e){const e=w.e;for(const[d,g,f]of au?[[.055,.6,900]]:[[.048,1.25,1250],[.093,.95,900],[.151,.70,700],[.232,.50,560]])hiss(t+d*(.9+R()*.2),'bandpass',f*v,f*.5,.7,e*g,.004,.075);hiss(t+.09,'bandpass',760*v,300,.6,e*1.7,.05,au?.45:.80);if(e>.09)hiss(t+.26,'lowpass',520*v,130,.6,e*1.5,.16,big?1.9:1.45);}
   if(w.pow)/* loose powder still burning as it leaves */hiss(t+.03,'bandpass',2600,1200,.8,.10,.02,.24);
-  if(w.e){/* never the same twice: the ground first, then a wood or a wall, then the hills */const a=.07+R()*.05,b=.20+R()*.10,d=.44+R()*.18;hiss(t+a,'bandpass',980*v,420,.7,w.e,.022,au?.22:.42);if(!au){hiss(t+b,'bandpass',680*v,260,.8,w.e*.62,.06,.70);hiss(t+d,'lowpass',520*v,150,.7,w.e*.55,.16,1.35);}}
   if(k==='rifle'||k==='scope'){const g=gap||.95;clack(t+.27*g,1500,.20);slide(t+.35*g,.14*g,1900,.085);clack(t+.505*g,1050,.30);slide(t+.58*g,.11*g,2100,.080);clack(t+.70*g,1250,.32);clack(t+.81*g,1750,.17);drop(t+.505*g+.44);}
   else if(k==='shotgun'){const g=gap||.92;slide(t+.26*g,.14*g,1300,.13);clack(t+.42*g,820,.42);slide(t+.54*g,.18*g,1450,.12);clack(t+.74*g,980,.46);drop(t+.42*g+.46);}
   else if(k==='smg'){/* the bolt runs back and slams home between rounds */tick(t+.030,2600,.13,.016);tick(t+.078,1900,.17,.022);if(R()<.3)drop(t+.40+R()*.1);}
