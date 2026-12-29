@@ -90,8 +90,8 @@ test('fresh troops do what the army is doing: forward when it goes forward, stay
 const legion=(archers,n=0)=>{const{SIM,b,put,run}=field('rome','attack'),u=put('P','assault',0,20);u.hf=1;const A=archers.map(x=>{const e=put('E','rifle',x,-1);e.hf=1;e.hp=e.max=1e6;return e;});return{SIM,b,put,run,u,A};};
 test('legionaries lock shields by themselves under volleys, and one stray volley is not enough',()=>{const{b,run,u}=legion([-5,5]);let on=0;run(12,()=>{if(u.form==='testudo')on=1;});assert.ok(on,'formed the turtle');
   const q=legion([]);q.b.spied(q.u,0);q.run(3);assert.equal(q.u.form,'line');});
-test('arrows do about a third of the harm to a turtle; a catapult stone does more than to a line',()=>{const{b,u}=legion([]);const hit=(f,src)=>{u.form=f;u.rf=0;u.hp=u.max=1000;b.explode({x:u.x,z:u.z,dmg:100,r:3,side:'E',src});return 1000-u.hp;};
-  assert.ok(hit('testudo','arrow')<hit('line','arrow')*.35);assert.ok(hit('testudo','mort')>hit('line','mort')*1.2);});
+test('arrows do less harm to a turtle, but real harm; a catapult stone does more than to a line',()=>{const{b,u}=legion([]);const hit=(f,src)=>{u.form=f;u.rf=0;u.hp=u.max=1000;b.explode({x:u.x,z:u.z,dmg:100,r:3,side:'E',src});return 1000-u.hp;};
+  assert.ok(Math.abs(hit('testudo','arrow')/hit('line','arrow')-.6)<.02);assert.ok(hit('testudo','mort')>hit('line','mort')*1.2);});
 test('the turtle opens up to fight when the enemy is close, even when it was ordered, and closes again after',()=>{const{b,put,run,u}=legion([]);u.tst=1;run(2);assert.equal(u.form,'testudo');const e=put('E','assault',0,15);run(1);assert.equal(u.form,'line');e.alive=false;run(3);assert.equal(u.form,'testudo');});
 test('only Roman swordsmen of yours can do it',()=>{const{b,put,u}=legion([]);assert.equal(b.setForm(put('E','assault',8,-20),'testudo'),false);assert.equal(b.setForm(put('P','rifle',8,20),'testudo'),false);assert.equal(b.setForm(u,'testudo'),true);
   for(const era of['med','nap','jp','ww']){const f=field(era,'attack');assert.equal(f.b.setForm(f.put('P','assault',0,20),'testudo'),false,era);}});
