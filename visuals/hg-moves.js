@@ -145,7 +145,7 @@ const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two mov
  const keep=c=>{const[s,k,...r]=C[c];clips[c]=[n,k,...r];rows.push(u.subarray(s*RW,(s+k)*RW));n+=k;};
  const spare=()=>(room||4096)-an.frames-120-SPARE;let extra=0;const can=k=>{if(extra+k>spare())return false;extra+=k;return true;};
  for(const c in C){if(DROP.has(c)){extra-=C[c][1];continue;}const[,k,fps]=C[c];let F=null,f=fps,m=null;
-  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],c==='aim'||c==='kaim'?40:56,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:7;}
+  if(IDLE[c]){const[q,s]=IDLE[c];F=alive(get(c)[0],40,{k:q,seed:s,b:c==='aim'||c==='kaim'?.55:1});if(c==='aim'||c==='kaim')F.forEach(P=>hold(P,.30));f=c==='aim'||c==='kaim'?8:5;}
   else if(STEP[c]){F=get(c==='crun'?'run':c);if(c!=='walk'&&c!=='mpt')F=close(F,4);if(c==='crun'){F=stoop(F);f=24;}F=stride(F,STEP[c]);}
   else if(HURT[c]){const G=get(c==='sknock'?'shit':c);F=reel(G[G.length-1],c==='hit'?14:c==='sknock'?22:17,24,HURT[c]);f=24;}
   else if(BLOW[c])F=drive(get(c),BLOW[c]);
@@ -163,11 +163,13 @@ const rework=(an,un,room,ns)=>{/* ns: rows kept for poses caught between two mov
  /* on guard with the bayonet: low behind the point, left foot leading, weight shifting from one leg to the other */
  if(C.stab&&can(32)){const G0=copy(get('stab')[0]),E0=feet(G0);move(G0,[0,-.045,.01]);turn(G0,1,X,.07,1);turn(G0,4,X,-.05,0);plant(G0,E0);const F=alive(G0,32,{k:2.1,seed:4.1,b:1.7});F.forEach((P,i)=>{const a=i/32*TAU,E=feet(P);move(P,[0,-.010*(1-cos(4*a)),.022*sin(2*a+.6)]);turn(P,2,Y,.045*sin(3*a+1),1);plant(P,E);});put('engd',F,9);}
  {const mid=(c,x)=>{const F=get(c);return F[Math.round((F.length-1)*x)];},hold1=(nm,c,x,o)=>{if(C[c]&&!C[nm]&&n+12<(room||4096)-SPARE)put(nm,strain(mid(c,x),12,o),5.25);};hold1('bindg','parry',.45);hold1('binds','sguard',.9);hold1('bindk','kblk',.5,{ld:1});}
+ /* the same blow from the other side, and from behind */for(const[nm,c,o]of[['khit2','khit',{fw:-.8,sd:.45,tw:.42,nod:.12,fold:.18,two:1,dip:.09}],['phit2','phit',{fw:-.7,sd:-.45,tw:-.40,nod:.12,fold:.22,two:1,dip:.09}],['ghitf','ghit',{fw:.95,sd:.2,tw:.22,nod:-.34,two:1,dip:.07}],['shitf','shit',{fw:.95,sd:-.2,tw:-.22,nod:-.34,two:1,dip:.07}],['khitf','khit',{fw:.95,sd:.2,tw:.22,nod:-.34,two:1,dip:.07}],['phitf','phit',{fw:.9,sd:-.2,tw:-.20,nod:-.32,two:1,dip:.07}]])if(C[c]&&!C[nm]&&n+17<(room||4096)-SPARE-60){const G=get(c);put(nm,reel(G[G.length-1],17,24,o),24);}
  if(C.stab&&C.parry&&n+32<(room||4096)-SPARE)put('stabd',pin(above(mend(get('stab')))).filter((_,i)=>i%2===0),C.stab[2]/2);
  if(C.crun&&C.idle&&!C.sidle&&can(26))put('climb',scale(get('idle')[0],26,1.42/1.14*26/26),26);
  /* what a modern rifleman does with his hands, and his feet in a trench */if(C.mpt&&C.kaim&&C.aim&&C.crun&&!C.sidle&&n+250<(room||4096)-SPARE)try{const A=hold(copy(get('aim')[0]),.30),K=hold(copy(get('kaim')[0]),.30);put('bolt',boltF(A,20),24);put('kbolt',boltF(K,20),24);put('load',fillF(A,48,{right:1,low:.13,keys:CLIPK}),16);put('kload',fillF(K,40,{right:1,low:.04,keys:CLIPK}),14);put('feed',fillF(A,52,{low:.13,up:.30,roll:-.35,keys:SHELLK}),18);put('pump',pumpF(A,14),24);put('leap',leapF(A,28),24);put('stalk',stalkF(stride(get('walk'),STEP.walk),A),C.walk[2]);}catch(e){if(typeof console!=='undefined')console.warn('drill',e);}
  /* empty rows at the end, where a man caught between two moves has his exact pose written down */const free=[n,SPARE];rows.push(new Uint16Array(SPARE*RW));n+=SPARE;const base=n;
- /* moves only some armies have, after everything that is shared */if(C.sidle&&C.srun&&C.sguard&&C.jthrow){if(n+171<4096){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);}if(n+185<4096)wards(get,put);}
+ /* moves only some armies have, after everything that is shared */if(C.sidle&&C.srun&&C.sguard&&C.jthrow){if(n+171<4096){const G=hoplite(get,c=>stride(close(get(c),4),STEP[c]));for(const c in G)put(c,above(G[c][0]),G[c][1]);
+  /* and what a blow does to him, the spear still in his fist */const g=G.hgrd[0][0];if(n+63+185<4096)for(const[nm,k,o]of[['hhit',17,{fw:-1,sd:.30,tw:.40,nod:-.28,two:1,dip:.07}],['hhit2',17,{fw:-.7,sd:-.45,tw:-.38,nod:.10,fold:.22,two:1,dip:.09}],['hhitf',17,{fw:.95,sd:.2,tw:.22,nod:-.30,two:1,dip:.07}],['hblk',12,{fw:-.55,sd:.05,tw:.12,nod:.05,two:1,dip:.07,st:.10}]])put(nm,above(reel(g,k,24,o)),24);}if(n+185<4096)wards(get,put);}
  const d=new Uint16Array(n*RW);let q=0;for(const r of rows){d.set(r,q);q+=r.length;}
  return{bones:nb,frames:n,base,clips,free,d:{ready:d.buffer}};};
 /** the right fist, with the spear in it, goes to a place and the spear points along dir; the arm follows. to: from the middle of the chest */
