@@ -110,6 +110,7 @@ const moLay=(d,C,old,oc)=>{const X=H.moIdx;if(!moArr())return;
 H.gripSolve=(d,C,alt)=>{const old=[],oc={},map=new Map();moLay(d,C,old,oc);let n1=alt;for(const c in TUBE)if(C[c]&&alt>=0){const[s,n]=C[c];for(let i=0;i<n;i++){const P=read(d,s+i);TUBE[c](P,i,n);write(d,n1,P);map.set(s+i,n1++);}}
  if(alt>=0)for(const c in LIKE){const a=C[c],b=C[LIKE[c]];if(a&&b)for(let i=0;i<a[1];i++)map.set(a[0]+i,map.get(b[0]+(LIKE[c]==='idle'?i%b[1]:Math.min(b[1]-1,Math.round(i*b[1]/a[1])))));}
  for(const c in C){const[s,n]=C[c],f=CLIP[c],fl=FALL.test(c);if(!f&&!fl||H.moOwn&&H.moOwn.has(c)/* these come with the gun already in their hands */)continue;old.push([s,d.slice(s*RW,(s+n)*RW)]);let on=1;for(let i=0;i<n;i++){const P=read(d,s+i);if(fl){const W=P[22];if(Math.abs(W[0])+Math.abs(W[4])+Math.abs(W[8])<.2)on=0;const e=len(sub(ap(W,[0,0,0]),jt(P,13)));if(e>.17)on=0;if(!on)break;keep(P,0,1);}else f(P,i,n);write(d,s+i,P);}}return{old,oc,map,end:n1};};
+/* the same tools for the muskets of an older war (nap-men.js) */H.gripKit={G,RH,gu,SIGHT,AFORE,hf,th,ap,rv,tv,sub,add,nrm,dot,crs,mix,len,rot,arc,mulAt,frame,jt,turn,gun,lay,onGrip,onFore,aimF,keep,roll,sway,FL,FR};
 H.gripRows=C=>Object.keys(TUBE).reduce((s,c)=>s+(C[c]?C[c][1]:0),0);
 H.gripUndo=(d,o,C)=>{/* the last thing written is the first to go */for(let i=o.old.length-1;i>=0;i--)d.set(o.old[i][1],o.old[i][0]*RW);for(const c in o.oc)if(c[0]==='@')H.woundSet[c.slice(1)]=o.oc[c];else if(C){if(o.oc[c])C[c]=o.oc[c];else delete C[c];}};
 })();
