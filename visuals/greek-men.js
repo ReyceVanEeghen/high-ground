@@ -2,7 +2,7 @@
    Made with the tools of md-men.js and with those rome-men.js laid out for bare-limbed armies (H.antik). Who stands where is decided in hg-greek.js. No real emblems. Original work.
    H.greekOff=1 before the campaign is opened brings the older men back. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||!H.tailor||!H.antik||!H.greek)return;
-const{PI,X,Y,Z,mix,cl,ss,hs,ns,kit,cloth,band,hitC,strapW,armW,chest,rw,srgb,art,sole,hz,over,skP,FN,BN}=H.tailor,TAU=PI*2,KL=new Proxy({},{get:(_,k)=>H.kitL[k]}),Q=H.antik,{nz,stud,wire,limb,cutC,skW,skirt,cuffOpen,scarf,beard,longHair,crown,sandal,blade,marks,roundShield,rigid,bow,quiver,cloak,crest,cheeks,onLeg,mailUV,cingulum,scabbard,hoopW,chest0}=Q;
+const{PI,X,Y,Z,mix,cl,ss,hs,ns,kit,cloth,band,hitC,strapW,armW,chest,rw,art,sole,hz,over,skP,FN,BN}=H.tailor,TAU=PI*2,KL=new Proxy({},{get:(_,k)=>H.kitL[k]}),Q=H.antik,{srgb,nz,stud,wire,limb,cutC,skW,skirt,cuffOpen,scarf,beard,longHair,crown,sandal,blade,marks,roundShield,rigid,bow,quiver,cloak,crest,cheeks,onLeg,mailUV,cingulum,scabbard,hoopW,chest0}=Q;
 const BZ=srgb(0x9a7440),BZ2=srgb(0x7d5c32),BZD=srgb(0x54381f),IR=srgb(0x7c7e7f),LIN=srgb(0xb4aa92),LIN2=srgb(0x9a8f76),LEA=srgb(0x4a2a1a),LEA2=srgb(0x5d3820),DK=srgb(0x1a120c);
 /* army colours: a the cloth, t the trim, s the face of the shield, m its mark. Blue and white, red and black, purple and saffron */
 const C=[{a:srgb(0x34485a),a2:srgb(0x67675a),t:srgb(0xa79c82),s:srgb(0xa99d80),m:0x39546a},{a:srgb(0x592a23),a2:srgb(0x66554a),t:srgb(0x7d6a48),s:srgb(0x62261f),m:0xa39878},{a:srgb(0x4d3a4b),a2:srgb(0x655a44),t:srgb(0x7d6a48),s:srgb(0x7a6b4c),m:0x7d6a48}];
