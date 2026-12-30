@@ -50,4 +50,4 @@ let bT=0;function tick(dt,live1){const b=K.battle,on=!!(H.sf&&b&&K.screen==='gam
  const E=ear();if((cT-=dt)<=0){cT=5+R()*9;if(heat<.45&&F&&(F.low||F.cov)){const a=R()*6.28;creak(E[0]+Math.sin(a)*3,E[2]+Math.cos(a)*3);}}
  if((b.L.look==='forest'||b.L.pal==='wood')&&(wT-=dt*(1.2-heat))<=0){wT=4+R()*8;const a=R()*6.28,d=7+R()*16,x=E[0]+Math.sin(a)*d,z=E[2]+Math.cos(a)*d;R()<.45?steps(x,z):branch(x,z,R()<.35);}
  /* his own chest, when he has been hit: he cannot get enough air. The front looks after his heart, and his breath after a run */if(F&&F.hp<48&&F.st>45){if((bT-=dt)<=0){bT=1.55+F.hp*.012;breath(0,0,cl(1.15-F.hp/70,.4,1),F.hp<20,1);}}}
-return{tick,snap,thud,cry,breath,roll,whistle,creak,branch,steps,assault:s=>K.battle&&assault(K.battle,s),stat,get live(){return live;},get voices(){return say.length;},get lim(){return LIM;}};};
+return{tick,later,snap,thud,cry,breath,roll,whistle,creak,branch,steps,assault:s=>K.battle&&assault(K.battle,s),stat,get live(){return live;},get voices(){return say.length;},get lim(){return LIM;}};};
