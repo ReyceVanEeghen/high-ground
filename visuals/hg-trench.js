@@ -1,7 +1,7 @@
 /* High Ground: trenches a man can walk through. The ground is really cut away: a floor chest-deep and more, a step to fire from, a bank of earth in front.
    Boards and corrugated iron hold the walls, duckboards keep boots out of the mud, ladders go over the top, dugouts are roofed with logs and earth.
    The layout comes from the rules (netGen in index.html); this file digs it, dresses it and answers questions about it. */
-(()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+(()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const HY=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 const W={b:1.9,f:1.0,s:1.0,t:.84,c:.80,p:.76,d:1.05,n:1.6},WW={b:2.3,f:1.50,s:1.50,t:1.22,c:1.18,p:1.1,d:1.4,n:1.7},DEEP=1.95,DEEPW=2.45,ROOM=1.74,STEP=.72,STEPW=1.26,S=.10;let R=[];
 /* every net is dug on the same lattice, so that where two of them meet they agree */const G6=v=>Math.floor(v/.6)*.6;const segDist=(x,z,s)=>{const dx=x-s.x1,dz=z-s.z1,u=cl(dx*s.ux+dz*s.uz,0,s.len);{const a=dx-s.ux*u,b=dz-s.uz*u;return Math.sqrt(a*a+b*b);}};
 H.nets=[];
