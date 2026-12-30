@@ -1,5 +1,5 @@
 /* High Ground: the general's side of the battle. The army is split into wings (left, center, right, cavalry, guns), each one button that says how it is doing.
-   Press a wing and every order goes to it. Two orders live here: Draw line (slide a line on the field and the troops form up along it) and Flank (swing round the
+   Press a wing and every order goes to it. One order lives here: Flank (swing round the
    enemy's side, then strike together). Ghosts show where each squad will stand before you let go, and one flag marks where an order sends them until they arrive.
    Nothing here changes the rules of the fight: every order goes through battle.command and battle.attack, like a tap on the field. */
 (()=>{'use strict';window.HG_COMMAND=K=>{const{THREE:X,T,$,selU}=K,hy=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,FX=()=>K.SIM.FX,FZ=()=>K.FZ;
@@ -63,7 +63,7 @@ pull($('divs'),b=>b.dataset.g?own():men(b.dataset.d));pull($('roster'),b=>{const
 
 /* ---------- under the mouse: who it is, and what a click would do ---------- */
 let tip=null,hovT=0,hovR=null;const unhov=()=>{if(tip)tip.hidden=true;if(hovR)hovR.visible=false;K.cv.style.cursor='';};
-function hover(x,y){if(!on()||armed||K.busy()){unhov();return;}const n=performance.now();if(n-hovT<45&&n>=hovT)return;hovT=n;const s=K.selList(),o=K.hit(x,y,'P'),e=o?null:K.hit(x,y,'E'),u=o||(e&&seen(e)?e:null);
+function hover(x,y){if(!on()||K.busy()){unhov();return;}const n=performance.now();if(n-hovT<45&&n>=hovT)return;hovT=n;const s=K.selList(),o=K.hit(x,y,'P'),e=o?null:K.hit(x,y,'E'),u=o||(e&&seen(e)?e:null);
  if(!tip){tip=document.createElement('div');tip.id='hvTip';document.body.appendChild(tip);hovR=new X.Mesh(new X.RingGeometry(2.38,2.62,48),new X.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false,side:X.DoubleSide}));hovR.rotation.x=-Math.PI/2;hovR.renderOrder=15;K.scene.add(hovR);}
  const mv=s.some(mobile);K.cv.style.cursor=o?mobile(o)?'grab':'pointer':u&&mv?'crosshair':mv?'pointer':'';if(!u){tip.hidden=true;hovR.visible=false;return;}
  const t=o?o.name+': '+K.doing(o):(mv?'Attack ':'')+u.name;if(tip.textContent!==t)tip.textContent=t;tip.className=o?'':mv?'atk':'foe';tip.hidden=false;tip.style.transform='translate('+Math.round(cl(x+16,4,innerWidth-tip.offsetWidth-6))+'px,'+Math.round(cl(y-32,4,innerHeight-34))+'px)';
@@ -73,12 +73,12 @@ function hover(x,y){if(!on()||armed||K.busy()){unhov();return;}const n=performan
 const gm=new X.MeshBasicMaterial({color:0x9fdcff,transparent:true,opacity:.78,depthTest:false,side:X.DoubleSide}),gg=new X.BufferGeometry(),ghosts=[];
 gg.setAttribute('position',new X.Float32BufferAttribute([-2.3,0,-1.1, 2.3,0,-1.1, 2.3,0,1.0, -2.3,0,-1.1, 2.3,0,1.0, -2.3,0,1.0, -.75,0,1.35, .75,0,1.35, 0,0,2.3],3));
 let keep=0;function ghost(list){keep=0;for(let i=0;i<Math.max(ghosts.length,list.length);i++){let g=ghosts[i];if(i>=list.length){g.visible=false;continue;}if(!g){g=ghosts[i]=new X.Mesh(gg,gm);g.renderOrder=19;g.frustumCulled=false;K.scene.add(g);}const[x,z,f]=list[i];g.position.set(x,K.curH(x,z)+.5,z);g.rotation.y=f;g.visible=true;}}
-const NR=40,rg=new X.BufferGeometry(),rib=new X.Mesh(rg,new X.MeshBasicMaterial({color:0xf4c64a,transparent:true,opacity:.95,depthTest:false,side:X.DoubleSide}));rg.setAttribute('position',new X.Float32BufferAttribute(new Float32Array((NR+1)*6),3));{const ix=[];for(let i=0;i<NR;i++){const k=i*2;ix.push(k,k+1,k+2,k+2,k+1,k+3);}rg.setIndex(ix);}rib.renderOrder=20;rib.frustumCulled=false;rib.visible=false;K.scene.add(rib);
 /** the line under your finger, lying on the ground */
-function ribbon(a,b){const dx=b.x-a.x,dz=b.z-a.z,L=hy(dx,dz);rib.visible=L>=4;if(L<4)return;const p=rg.attributes.position,w=cl(K.dist/60,.6,1.6)*.24,nx=-dz/L*w,nz=dx/L*w;for(let i=0;i<=NR;i++){const x=a.x+dx*i/NR,z=a.z+dz*i/NR,y=K.curH(x,z)+.55;p.setXYZ(i*2,x+nx,y,z+nz);p.setXYZ(i*2+1,x-nx,y,z-nz);}p.needsUpdate=true;}
-const clear=()=>{rib.visible=false;if(performance.now()<keep)return;for(const g of ghosts)g.visible=false;};
+const clear=()=>{if(performance.now()<keep)return;for(const g of ghosts)g.visible=false;};
 /** after a tap: the places they are heading for, for a moment */
 function flash(f){if(!on())return;ghost([...f.out.values()].map(q=>[q[0],q[1],f.face]));keep=performance.now()+1100;}
+/** any set of places, for as long as you like */
+function show(L,ms){if(!on())return;ghost(L);keep=ms?performance.now()+ms:0;}
 /** while you drag troops: where every squad will stand */
 function preview(us,p){const m=us.filter(mobile);if(!on()||!m.length){clear();return;}const f=K.formDests(m,p);ghost([...f.out.values()].map(q=>[q[0],q[1],f.face]));}
 const flags=[],pole=new X.CylinderGeometry(.07,.07,4.6,6),cloth=new X.PlaneGeometry(1.9,1.15,6,1),pm=new X.MeshBasicMaterial({color:0x4a3522}),cms={};pole.translate(0,2.3,0);cloth.translate(.98,3.95,0);
@@ -87,26 +87,9 @@ function plant(us,x,z){if(!on()||K.planning)return;const m=us.filter(mobile);if(
 function wave(){const b=K.battle,s=performance.now()*.004;for(const f of flags){if(!f.g.visible)continue;for(const[id,hd]of f.us){const u=b&&b.by.get(id);if(!u||!u.alive||u.hd!==hd||!u.dest&&!u.inc||u.ret||u.focus&&!u.au)f.us.delete(id);}if(!on()||!f.us.size){f.g.visible=false;continue;}
   const k=cl(K.dist/60,.8,1.9);f.g.scale.setScalar(k);f.g.rotation.y=K.yaw;if(!K.reduced){const p=f.c.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(s+p.getX(i)*2.6)*.16*p.getX(i));p.needsUpdate=true;}}}
 
-/* ---------- Draw line ---------- */
-let armed=false,a0=null;
-const force=()=>{const s=K.selList().filter(mobile);return s.length?s:own().filter(mobile);};
-function facing(us,x,z,dx,dz){let ex=0,ez=0,n=0;for(const e of K.battle.units)if(seen(e)){const w=1/((e.x-x)**2+(e.z-z)**2+60);ex+=e.x*w;ez+=e.z*w;n+=w;}const tx=n?ex/n-x:0,tz=n?ez/n-z:-1;let nx=-dz,nz=dx;if(nx*tx+nz*tz<0){nx=-nx;nz=-nz;}return Math.atan2(nx,nz);}
+/* who stands in front: horse apart, fighters first, shooters behind them, guns last */
 const rank=u=>{const t=u.type,old=K.ERA!=='ww'&&K.ERA!=='nap';return t==='cav'?-1:GUN[t]?2:T[t].melee||VEH[t]||(!old&&(t==='rifle'||t==='assault'||t==='para'||t==='escort'))?0:1;};
-/** squads along a line from a to b: a long line is one wide rank, a short one goes deep with fighters in front and shooters behind. Guns stay at the back, horse on the ends */
-function along(us,a,b){let dx=b.x-a.x,dz=b.z-a.z,L=hy(dx,dz);const cx=(a.x+b.x)/2,cz=(a.z+b.z)/2,R=K.SIM.RAD,sp=u=>2*(R[u.type]||2.3)*.94+.9;if(L<4){dx=1;dz=0;L=0;}else{dx/=L;dz/=L;}
- const fa=facing(us,cx,cz,dx,dz),fs=Math.sin(fa),fc=Math.cos(fa),ac=u=>(u.x-cx)*dx+(u.z-cz)*dz,out=[],hs=us.filter(u=>rank(u)===-1);let ft=[0,1,2].map(r=>us.filter(u=>rank(u)===r)).filter(g=>g.length);
- const h2=ft.length?Math.ceil(hs.length/2):0,hw=h2?sp(hs[0]):0,wide=L||Math.min(FX()*1.5,6*Math.max(1,...ft.map(g=>g.length))+hw*2*h2),room=Math.max(6,wide-(h2&&wide>30?hw*2:0));let row=0,ext=0;
- /* long enough for every foot squad abreast: one wide rank, guns still behind */{const f=us.filter(u=>rank(u)===0||rank(u)===1);if(L&&f.length>1&&Math.max(...f.map(sp))*(f.length-1)<=room){ft=[f,us.filter(u=>rank(u)===2)].filter(g=>g.length);}}
- const lay=(g,w)=>{const s=Math.max(...g.map(sp)),cap=Math.max(1,Math.floor(w/s)+1),rows=Math.ceil(g.length/cap),per=Math.ceil(g.length/rows);for(let i=0;i<g.length;i+=per){const o=g.slice(i,i+per).sort((p,q)=>ac(p)-ac(q)),gap=o.length>1?Math.max(s,Math.min(L?w/(o.length-1):s,s*2.6)):0;o.forEach((u,j)=>out.push([u,(j-(o.length-1)/2)*gap,row*5.6]));if(!row)ext=(o.length-1)/2*gap+s/2;row++;}};
- if(ft.length)for(const g of ft)lay(g,room);else lay(hs,wide);
- if(h2){const o=hs.sort((p,q)=>ac(p)-ac(q));o.forEach((u,i)=>{const lf=i<h2,j=lf?h2-1-i:i-h2;out.push([u,(lf?-1:1)*(ext+1.4+hw*(j%2+.5)),(j>>1)*5.6]);});}
- return{face:fa,at:out.map(([u,l,d])=>[u,cl(cx+dx*l-fs*d,-FX()+2,FX()-2),cl(cz+dz*l-fc*d,-FZ()+2,FZ()-2)]),as:out.map(([u,l,d])=>[u,dx<0?-l:l,d])};}
-function arm(v){v=v===undefined?!armed:!!v;if(v&&(!on()||!force().length))v=false;armed=v;a0=null;clear();document.body.classList.toggle('lining',v);K.refresh(1);if(v)K.hint(K.coarse?'Slide your finger across the field. Your troops form a line where you draw it.':'Drag across the field. Your troops form a line where you draw it. Escape cancels.');else if(on())K.rehint();}
-function down(p){if(!armed||!on()||!p)return false;a0=p;move(p);return true;}
-function move(p){if(!a0||!p)return;ribbon(a0,p);const f=along(force(),a0,p);ghost(f.at.map(q=>[q[1],q[2],f.face]));}
-function up(p){const a=a0;a0=null;clear();if(!a)return;const us=force();arm(false);if(!on()||!us.length)return;const f=along(us,a,p||a),b=K.battle,gid=K.gid();b.stay=1;
- for(const[u,x,z]of f.at){b.command(u,x,z,f.face,true,false,K.ERA!=='ww');u.gid=gid;u.grd=1;u.lnf=f.face;}if(b.drawn&&!b.L.base&&K.ERA!=='sea')b.drawn(f.as);const p1=p||a;plant(us,(a.x+p1.x)/2,(a.z+p1.z)/2);K.armyOrder('');K.voice('go');K.log((K.selList().length?title(K.selList())||us.length+(us.length===1?' squad':' squads'):'The army')+': forming your line.');}
-const stop=()=>{if(armed)arm(false);a0=null;clear();};
+const stop=()=>clear();
 
 /* ---------- Flank ---------- */
 /* measured with tools/front/flank.cjs: swords and bows on foot lose more on the way round than they gain, so they are not offered it */
@@ -127,7 +110,7 @@ function strike(){const b=K.battle;if(!on()){runs=[];return;}runs=runs.filter(m=
   const foe=b.units.filter(e=>seen(e)&&m.foe.has(e.id)),near=foe.length?foe:b.units.filter(e=>seen(e)&&!T[e.type].fly&&hy(e.x-m.x,e.z-m.z)<34),in1=L.filter(u=>!u.dest||hy(u.dest.x-u.x,u.dest.z-u.z)<4).length,met=L.some(u=>near.some(e=>hy(e.x-u.x,e.z-u.z)<7));
   if(in1<L.length*.7&&!met&&b.t-m.t<40)return true;for(const u of L){let e=null,d=1e9;for(const q of near){const k=hy(q.x-u.x,q.z-u.z);if(k<d){d=k;e=q;}}if(e)b.attack(u,e.id);}if(near.length)K.log('In position. Striking them from the side.');return false;});}
 
-function reset(){bySet=null;keep=0;unhov();wing=new Map();tot={};st={};saidT={};sayT=-99;sig='';runs=[];armed=false;a0=null;clear();for(const f of flags)f.g.visible=false;document.body.classList.remove('lining');forB=null;}
-let tk=0;function tick(){if(armed&&!on())stop();wave();const n=performance.now();if(keep&&n>keep){keep=0;clear();}if(tip&&!tip.hidden&&!on())unhov();if(n-tk<150&&n>=tk)return;tk=n;if(runs.length)strike();}
-function key(e){if(!on())return false;const m=e.shiftKey&&/^Digit([1-8])$/.exec(e.code||'');if(m){const q=document.querySelectorAll('#divs [data-d]')[+m[1]-1];if(q)pick(q.dataset.d);return true;}const k=e.key.toLowerCase();if(k==='t'){arm();return true;}if(k==='k'){const s=K.selList();if(s.length)flank(s);else K.toast('Pick a wing or a squad first, then Flank',1);return true;}return false;}
-return{on,bar,shown,title,whole,flash,hover,unhov,preview,clear,plant,arm,down,move,up,stop,flank,swings,reset,tick,key,split,all,pick,get armed(){return armed;},get wings(){return wing;},get runs(){return runs;},along};};})();
+function reset(){bySet=null;keep=0;unhov();wing=new Map();tot={};st={};saidT={};sayT=-99;sig='';runs=[];clear();for(const f of flags)f.g.visible=false;forB=null;}
+let tk=0;function tick(){wave();const n=performance.now();if(keep&&n>keep){keep=0;clear();}if(tip&&!tip.hidden&&!on())unhov();if(n-tk<150&&n>=tk)return;tk=n;if(runs.length)strike();}
+function key(e){if(!on())return false;const m=e.shiftKey&&/^Digit([1-8])$/.exec(e.code||'');if(m){const q=document.querySelectorAll('#divs [data-d]')[+m[1]-1];if(q)pick(q.dataset.d);return true;}const k=e.key.toLowerCase();if(k==='k'){const s=K.selList();if(s.length)flank(s);else K.toast('Pick a wing or a squad first, then Flank',1);return true;}return false;}
+return{on,bar,shown,title,whole,flash,show,hover,unhov,preview,clear,plant,stop,flank,swings,reset,tick,key,split,all,pick,get wings(){return wing;},get runs(){return runs;}};};})();
