@@ -204,7 +204,7 @@ h1,h2,.btn,.ib,.num,#hudName,.card .ct,.card .cdn,.node .nm,.node .badge,.ord b{
 #loading::after{content:'';width:min(260px,60vw);height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--brass),transparent) 0 0/45% 100% no-repeat,rgba(255,255,255,.09);animation:hgLoad 1.15s linear infinite}@keyframes hgLoad{from{background-position:-90% 0,0 0}to{background-position:190% 0,0 0}}
 #rot{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:var(--ink);z-index:70}
 #rot{background:linear-gradient(rgba(8,18,25,.55),rgba(8,18,25,.92)),url(visuals/hero/jp-s.webp) center/cover}#rot .ph{transform-origin:48px 48px;animation:rotPh 3s ease-in-out infinite}@keyframes rotPh{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}@media (prefers-reduced-motion:reduce){#rot .ph{animation:none;transform:rotate(-90deg)}}#rot h2{font-size:28px;color:var(--brass);text-transform:uppercase}#rot p{color:var(--muted);margin:8px 0 16px}
-@media (orientation:portrait) and (max-width:600px){#rot:not(.off){display:grid}}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){#rot:not(.off){display:grid}}
 @media (pointer:coarse){.strip{min-height:48px}.strip .ib{height:44px;min-width:44px}.strip #btnRestart{margin-left:14px}.ord{min-height:44px}.ord.lab{min-height:44px}.card{min-height:50px}.btn.sm{min-height:44px}#hint.min{width:44px;height:44px}#trayMore{min-width:44px;height:50px}}
 @media (max-width:900px){.wd{display:none}.strip #btnRestart{margin-left:2px}.strip .chipbox{padding:0 5px;gap:5px}.strip.sp .ib{margin-left:1px}}
 /* Title screen */
