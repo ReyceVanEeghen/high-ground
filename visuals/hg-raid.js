@@ -4,7 +4,7 @@
    each finds himself a place on the fire step, tops up his rifle and watches his own bit of front, one here and there looking back the way they came, until you tell them to do something else.
    Looks only: who wins is still settled by the squads (twGo and twStep in index.html). The men are moved through m.own, the same way as the ones who follow you in person. */
 (()=>{'use strict';window.HG_RAID=K=>{const H=K.HGV;if(!H||!H.on||!H.squad)return null;
-const R=Math.random,HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,GUN={rifle:1,assault:1,para:1,flame:1,sapper:1,rocket:1,sniper:1},KN={rifle:'rifle',para:'assault',assault:'assault',sniper:'sniper'};
+const R=Math.random,HY=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,GUN={rifle:1,assault:1,para:1,flame:1,sapper:1,rocket:1,sniper:1},KN={rifle:'rifle',para:'assault',assault:'assault',sniper:'sniper'};
 let B=null,GEO=null,hotT=0,bombT=0,thT=0,late=[];const stat={leaps:0,clears:0,posts:0,bombs:0,downs:0};
 /* ---------- the way a trench runs ----------
    a line is two stretches with the road between them; along a stretch a place is one number, the paces from its western end */
