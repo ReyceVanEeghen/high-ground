@@ -1,7 +1,7 @@
 /* High Ground, the guns he carries, modelled to be looked at from thirty centimetres: turned barrels, inletted walnut, working bolts, magazines, pumps and rockets.
    Local axes: +z along the barrel, +y towards the sights, the right hand at the origin, and -x is his right. Metres. Original designs, no maker's marks. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||!H.vmKit)return;const{B,MAKE}=H.vmKit,FIT=H.vmFit,PI=Math.PI,X=[1,0,0],cl=(v,a,b)=>v<a?a:v>b?b:v,ss=x=>{x=cl(x,0,1);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k;
-const WAL=0x7a4726,WAL2=0x63381d,BLU=0x26292d,BLU2=0x34383d,BRT=0x8d9299,BLK=0x0e0f11,PARK=0x3a3e3d,BRASS=0xc99b46,COP=0xb0673a,LEA=0x6a4527,OLV=0x50543a,OLV2=0x444831;
+const WAL=0x5e3f25,WAL2=0x4a321e,BLU=0x3b4043,BLU2=0x484d51,BRT=0x8d9299,BLK=0x0e0f11,PARK=0x3a3e3d,BRASS=0xc99b46,COP=0xb0673a,LEA=0x6a4527,OLV=0x50543a,OLV2=0x444831;
 const tb=(b,l,c,p,o)=>b.tube(l,c,p,{w:X,n:26,...o}),rod=(b,c,r0,r1,z0,z1,x,y,l='blued',n=26,cap=.12)=>b.tube(l,c,[[x,y,z0,r0,r0],[x,y,z1,r1,r1]],{w:X,n,cap,su:6}),bx=(b,l,c,x,y,z,a,h,d,e=.20)=>b.tube(l,c,[[x,y,z-d/2,a/2,h/2],[x,y,z+d/2,a/2,h/2]],{w:X,e,n:28,cap:.25,su:6}),
  screw=(b,x,y,z,r=.0042)=>{const s=Math.sign(x)||1;b.at(x,y,z,0,s*PI/2,0);b.disc('blued',BRT,0,0,0,r,.0024,{n:16,cap:.4});b.slab('blued',BLK,0,0,.0014,r*1.7,.0009,.0006);b.at();},
  ring=(b,c,y,z,r,th,wd)=>{const p=[];for(let i=0;i<=20;i++){const a=i/20*2*PI;p.push([Math.sin(a)*r,y+Math.cos(a)*r,z,wd,th]);}b.tube('blued',c,p,{w:[0,0,1],n:12,sub:1,cap:0});},
