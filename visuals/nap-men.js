@@ -6,13 +6,13 @@ if(H.napOn===undefined)H.napOn=true;
 /* ---------- colours, picked from photographs of the real cloth ---------- */
 /* the sun of the game is softer than a photographer's: measured on a battle picture, a colour from a photograph needs this much more light than H.tailor.srgb gives */const _=h=>[16,8,0].reduce((o,b)=>o|Math.round(Math.pow((h>>b&255)/255,1.35)*255)<<b,0),INK=_(0x17171a),BLK=_(0x1d1b1a),BRASS=_(0xb08a30),IRON=_(0x8c9196),WHT=_(0xaea795),LINEN=_(0x9c9178),WOOD=_(0x5f3a22),TAN=_(0x7a5a3a);
 const LOOK={
- line_P:{who:'ac',coat:0x263a6a,col:0x76281f,cuff:0x76281f,turn:0x76281f,lapel:0xada593,pipe:0x76281f,trou:0xa8a190,gait:1,belt:0xaea795,plate:0,hat:'shakoP',plume:0x86221c,strap:0x263a6a,tail:.665,pack:'hide',roll:0x77736a},
+ line_P:{who:'ac',coat:0x25365c,col:0x76281f,cuff:0x76281f,turn:0x76281f,lapel:0xada593,pipe:0x76281f,trou:0xa8a190,gait:1,belt:0xaea795,plate:0,hat:'shakoP',plume:0x86221c,strap:0x25365c,tail:.665,pack:'hide',roll:0x5f6880},
  line_E:{who:'bf',coat:0x7c251e,col:0xa89258,cuff:0xa89258,turn:0xb3aa96,lace:0xada593,trou:0x605f5a,belt:0xaea795,plate:1,hat:'shakoE',plume:0xada593,plume2:0x86221c,strap:0xa89258,tail:.735,pack:'canvas',roll:0x6a6a66,flask:1},
- gren_P:{who:'fc',coat:0x263a6a,col:0x263a6a,cuff:0x76281f,turn:0x76281f,lapel:0xada593,pipe:0x76281f,trou:0xa8a190,gait:1,belt:0xaea795,plate:0,hat:'bearP',plume:0x86221c,epau:0x86241e,tail:.640,pack:'hide',roll:0x77736a,sabre:1},
+ gren_P:{who:'fc',coat:0x25365c,col:0x25365c,cuff:0x76281f,turn:0x76281f,lapel:0xada593,pipe:0x76281f,trou:0xa8a190,gait:1,belt:0xaea795,plate:0,hat:'bearP',plume:0x86221c,epau:0x86241e,tail:.640,pack:'hide',roll:0x5f6880,sabre:1},
  gren_E:{who:'if',coat:0x7c251e,col:0x21315c,cuff:0x21315c,turn:0xb3aa96,lace:0xb08c45,trou:0xaaa494,gait:1,belt:0xaea795,plate:1,hat:'bearE',plume:0xada593,epau:0xada593,tail:.700,pack:'canvas',roll:0x6a6a66,sabre:1,flask:1},
  skirm_P:{who:'ea',coat:0x1c2947,col:0x76281f,cuff:0x1c2947,turn:0x1c2947,lapel:0x1c2947,pipe:0xada592,trou:0x222f4c,gait:2,belt:0xa89a74,plate:0,one:1,hat:'shakoP',plume:0x3d6329,epau:0x35592a,tail:.720,sabre:1,bag:1},
  skirm_E:{who:'be',coat:0x2b3d22,col:0x76281f,cuff:0x76281f,turn:0x2b3d22,dark:1,trou:0x2b3a22,gait:0,belt:0x1c1a18,plate:0,one:1,hat:'shakoE',plume:0x2c4f22,plume2:0x2c4f22,strap:0x2b3d22,tail:.760,bag:1,flask:1,horn:1},
- hussar_P:{who:'ec',coat:0x263a6a,col:0x76281f,cuff:0x76281f,cord:0xb08c45,pel:0x7a211c,fur:0x1d1917,trou:0x6f6e6a,stripe:0x76281f,bagc:0x76281f,plume:0x86221c,ride:1},
+ hussar_P:{who:'ec',coat:0x25365c,col:0x76281f,cuff:0x76281f,cord:0xb08c45,pel:0x7a211c,fur:0x1d1917,trou:0x6f6e6a,stripe:0x76281f,bagc:0x76281f,plume:0x86221c,ride:1},
  hussar_E:{who:'bi',coat:0x7c251e,col:0x21315c,cuff:0x21315c,cord:0xada593,pel:0x1f2a44,fur:0x42372b,trou:0x3f3f41,stripe:0xada593,bagc:0x21315c,plume:0xada593,ride:1},
  ncrew_P:{who:'cb',coat:0x1f2e54,col:0x1f2e54,cuff:0x76281f,turn:0x76281f,trou:0x25324f,gait:2,belt:0xaea795,one:1,hat:'shakoP',plume:0x86221c,strap:0x76281f,tail:.700,crew:1},
  ncrew_E:{who:'fb',coat:0x70221c,col:0x21315c,cuff:0x21315c,turn:0x21315c,trou:0x5d5c57,belt:0xaea795,one:1,hat:'shakoE',plume:0xada593,plume2:0xada593,strap:0x21315c,tail:.740,crew:1}};
