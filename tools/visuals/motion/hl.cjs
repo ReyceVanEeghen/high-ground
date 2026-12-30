@@ -11,6 +11,6 @@ exports.H=H;exports.T=T;exports.ctx=ctx;exports.C=C;exports.P=packs.units;export
 exports.units=()=>run('hg-units',s=>{const i=s.indexOf('H.squad=(u,v,dt,A)=>{');s=s.slice(0,i)+s.slice(i).replace('P=pool(key(k,u.side))','P=H._put');return s.replace('H.squad=(u,v,dt,A)=>{','H._x={corral,muster,man,frame:()=>{NEAR.turn();muster();corral();},setClips:(c,p,d)=>{clips=c;U=p;hclips=p.hanim.clips;bT={image:{data:d}};GR={};}};H.squad=(u,v,dt,A)=>{');});
 
 /* a field with one straight trench along x at z=0 (1.30 deep, a step of .24 along the wall on the -z side), two squads, and the clock */
-const HW=1.25,DP=1.30;exports.gy=(x,z)=>{const d=Math.abs(z);if(d<HW)return z<-(HW-.55)?-DP+.24:-DP;return d<HW+.10?-DP+(d-HW)/.10*(DP+.12):.12*Math.exp(-(d-HW)*1.5);};
+const HW=1.25,DP=1.30;exports.gy=(x,z)=>{const d=Math.abs(z);if(d<HW)return z<-(HW-.55)?-DP+.24:-DP;return d<HW+.10?-DP+(d-HW)/.10*(DP+.18):.18*Math.exp(-(d-HW)*1.5);};
 exports.field=o=>{H.netOn=()=>!!o.net;H.netAt=(x,z)=>{const d=Math.abs(z);return o.net?Math.max(0,Math.min(1.2,(HW+.35-d)*2)):0;};H.gyA=o.net?exports.gy:()=>0;H.height=H.gyA;return{gy:H.gyA,slot:(u,v,i,n)=>[u.x+(i-(n-1)/2)*1.2,u.z],by:new Map(),get now(){return now/1000;},get clock(){return now/1000;},trn:true,bay:()=>null,alert:true,who:()=>null,muz:null,burst:null};};
 exports.squad=(id,side,x,z,n)=>({u:{id,side,x,z,hp:100,max:100,type:'rifle',alive:true,firing:false,moving:false,face:side==='P'?Math.PI:0,dest:null,brc:0,still:0,pin:0},v:{slots:Array.from({length:n},()=>[0,0]),cols:Math.ceil(n/2),rot:side==='P'?Math.PI:0,shown:n}});
