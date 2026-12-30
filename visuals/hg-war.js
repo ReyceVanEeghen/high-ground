@@ -19,7 +19,7 @@ const flick=(f,dt)=>{if(f.d0){f.d-=dt;const k=f.d/f.d0;f.k=k>.8?1.25:k>.25?1:Mat
 function burn(x,y,z,r,dur){fires.push({x,y,z,r,a:0,b:0,l:0,d:dur,d0:dur});}
 function clear(){fires=[];gun.clear();heat=0;mood=0;tS=7;lvl=null;if(emb)emb.visible=false;}
 /** a new battlefield: light what this one has burning */
-function open(L){clear();lvl=L;if(K.ERA!=='ww'||L.base)return;for(const f of(H.waste?H.waste.lit(L):L.fires)||[]){if(f[4])K.hulk(f[4],f[0],f[1],f[5]||0);fires.push({x:f[0],z:f[1],r:f[2]||1,y:K.curH(f[0],f[1])+(f[3]||.2),a:R(),b:R(),l:R()});}}
+function open(L){clear();lvl=L;if(K.ERA!=='ww'||L.base)return;for(const f of(H.waste?H.waste.lit(L):L.fires)||[]){if(f[4])K.hulk(f[4],f[0],f[1],f[5]||0);fires.push({w:!f[4],/* no machine in it: timber and straw, pale smoke */x:f[0],z:f[1],r:f[2]||1,y:K.curH(f[0],f[1])+(f[3]||.2),a:R(),b:R(),l:R()});}}
 /* ---------- one gun's burst ---------- */
 function burst(u,e,q){const v=vis.get(u.id),dx=e.x-u.x,dz=e.z-u.z,L=hy(dx,dz)||1,ux=dx/L,uz=dz/L,hi=u.type==='bunker'?1.9:u.type==='tank'||u.type==='mammoth'?2.0:1.25,X=u.x+ux*1.5,Z=u.z+uz*1.5,Y=K.gy(X,Z)+hi,n=q.n,ye=K.curH(e.x,e.z),far=eye(),P=K.front&&K.front.state,pl=P&&e.id===(K.front.unit||{}).id;
  /* it walks across them: from one side of the target to the other */const w0=(R()-.5)*6,w1=w0+(R()<.5?-1:1)*(2+R()*3.5);if(v)v.kick=1;
