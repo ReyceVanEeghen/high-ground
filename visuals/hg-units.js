@@ -469,7 +469,7 @@ const WS=1.50*SC0,RS=1.80*SC0,CS=1.80*SC0,cam=new T.Vector3();
 /* what the eye cannot see is not worth eighty thousand faces: a man wholly outside the picture is drawn as his plainest copy, only so that his shadow still falls into it */
 const EYE={on:0,x:0,y:0,z:1,c:0,s:0};const eyeSet=()=>{const C=H.x.camera,e=C.matrixWorld.elements,P=C.projectionMatrix.elements;EYE.on=H.noEye?0:1;EYE.x=-e[8];EYE.y=-e[9];EYE.z=-e[10];const a=Math.min(1.45,Math.atan(Math.hypot(1/P[0],1/P[5]))+.14);EYE.c=Math.cos(a);EYE.s=Math.sin(a);};
 const unseen=(X,Y,Z)=>{if(!EYE.on)return false;const d=X*EYE.x+Y*EYE.y+Z*EYE.z,p=Math.sqrt(Math.max(0,X*X+Y*Y+Z*Z-d*d));return p*EYE.c-d*EYE.s>2.1;};
-/* through a glass he sees a far man as if he stood near */let ZM=1;const lod=(x,y,z)=>{const d=HY(x-cam.x,y-cam.y,z-cam.z)*ZM;const q=H.q||0;return d<(H.coarse?10:H.front&&H.front.on?/* out there among them he sees men, not a crowd */(H.sf?[21,18,15,12]:[30,27,24,21])[q]:[18,15,12,10][q])?0:d<(H.coarse?50:[84,76,66,58][q])?1:2;};
+/* through a glass he sees a far man as if he stood near */let ZM=1;const lod=(x,y,z)=>{const d=HY(x-cam.x,y-cam.y,z-cam.z)*ZM;const q=H.q||0;return d<(H.coarse?10:H.front&&H.front.on?/* out there among them he sees men, not a crowd */(H.sf?[14,13,12,10]:[30,27,24,21])[q]:[18,15,12,10][q])?0:d<(H.coarse?50:[84,76,66,58][q])?1:2;};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- walking round things ----------
    tents, houses, carts and tree trunks are solid to a man: he is eased out to the nearest side instead of standing in the canvas. Looks only, the squads themselves go where they always went */
