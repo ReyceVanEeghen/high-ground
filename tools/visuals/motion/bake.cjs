@@ -92,14 +92,14 @@ const midS=P=>{const a=jt(P,7),b=jt(P,11);return[0,1,2].map(i=>(a[i]+b[i])/2);},
 /** the recorded arms at first, the gripped ones later. k: how much */const armsTo=(P,fn,k)=>{const Q=copy(P);fn(Q);const R=K.blend(P,Q,k);for(let b=0;b<6;b++)R[b]=P[b].slice();for(let b=14;b<22;b++)R[b]=P[b].slice();return[R,Q];};
 const feetDown=F=>above(F);
 /* on guard, the barrel level at the other man's belly */const GD=[[-.17,-.24,-.04],[.10,.04,1]],TH=[[-.09,-.10,.26],[.02,.03,1]],PA=[[-.24,-.40,.20],[.66,.70,.18]],PUSH=[[-.27,-.12,.36],[.96,.24,.05]],PRY=[[-.16,-.24,.30],[.34,.92,.14]],BK=[[-.16,-.12,-.10],[.22,.40,.90]],BT=[[-.10,.06,.52],[.34,.62,-.70]],BM=[[-.24,-.22,.30],[.30,.95,.05]];
-const kk=(...a)=>a.map(([t,g])=>[t,g[0],g[1]]),fight=(c,src,keys,o={})=>{let F=sg(src);if(o.body)F=F.map((P,i)=>o.body(copy(P),i/(F.length-1)));/* it begins and ends on guard */const n=F.length,E=o.free?null:EG;F=F.map((P,i)=>{const x=i/(n-1),w=Math.max(1-ss(0,.16,x),ss(.80,1,x));return E&&w>0?mixH(P,E,w,3):P;});F.forEach((P,i)=>gunAt(P,keys,i/(n-1),o.up));out[c]=feetDown(F);own.add(c);meta[c]=[C[c][2]];};
+const kk=(...a)=>a.map(([t,g])=>[t,g[0],g[1]]),fight=(c,src,keys,o={})=>{let F=sg(src);if(o.body)F=F.map((P,i)=>o.body(copy(P),i/(F.length-1)));/* it begins and ends on guard */const n=F.length,E=o.free?null:EG;F=F.map((P,i)=>{const x=i/(n-1),w=Math.max(1-ss(0,o.in||.22,x),ss(o.out||.72,1,x));return E&&w>0?mixH(P,E,w,3):P;});F.forEach((P,i)=>gunAt(P,keys,i/(n-1),o.up));out[c]=feetDown(F);own.add(c);meta[c]=[C[c][2]];};
 {const D=sg('rdA'),B=about(D,[.15,.22,.18],[-.17,-.24,-.62],{k:.9,z:.02,hy:-.28,hk:.1,ln:.12,hd:.02,hk2:.2,st:.965});out.engd=res(B,32,1).map((P,i)=>{const a=i/32*TAU;return gunAt(P,kk([0,GD],[1,GD]).map(k=>[k[0],[k[1][0],k[1][1]+.010*sin(2*a),k[1][2]+.014*sin(a+1)],k[2]]),0);});own.add('engd');meta.engd=[9];}
 const EG=out.engd[0];
 fight('stab','lungeL',kk([0,GD],[.17,BK],[.30,TH],[.40,TH],[.62,GD],[1,GD]));
-fight('butt','lungeR',kk([0,GD],[.17,BM],[.36,BT],[.46,BT],[.74,BM],[1,GD]),{});
+fight('butt','lungeR',kk([0,GD],[.17,BM],[.36,BT],[.46,BT],[.74,BM],[1,GD]),{in:.36,out:.62});
 fight('shove','shove',kk([0,GD],[.18,PA],[.36,PUSH],[.54,PUSH],[.80,PA],[1,GD]));
 fight('parry','block',kk([0,GD],[.24,PRY],[.52,PRY],[1,GD]));
-fight('bkick','kick',kk([0,GD],[.20,PA],[.80,PA],[1,GD]));
+fight('bkick','kick',kk([0,GD],[.20,PA],[.80,PA],[1,GD]),{in:.28});
 {/* chest to chest, both guns between them: all his weight against it, an inch won and an inch lost */const P0=sg('shove')[8];{const h=jt(P0,0);move(P0,[-h[0],0,-h[2]-.06]);}out.bindg=Array.from({length:12},(_,i)=>{const a=i/12*TAU,P=copy(P0),E=feet(P);move(P,[.012*sin(3*a+.7),-.03-.012*sin(a),.03*sin(a)]);turn(P,1,X,.10+.05*sin(a),1);turn(P,2,Y,.06*sin(3*a+.7),1);turn(P,4,Y,.12*sin(a+1.2),0);turn(P,4,X,.08,0);plant(P,E);const q=PUSH;return gunAt(P,[[0,[q[0][0],q[0][1]+.02*sin(2*a),q[0][2]-.05+.03*sin(a)],[.93,.36,.05+.08*sin(3*a)]],[1,q[0],q[1]]],0);});own.add('bindg');meta.bindg=[5.25];}
 {const F=res(sg('lungeL'),16).map((P,i)=>{const x=i/15,k=ss(.06,.34,x)*(1-ss(.66,1,x)),E=feet(P);P=copy(P);move(P,[0,-.13*k,.02*k]);turn(P,0,X,.25*k,1);turn(P,1,X,.30*k,1);turn(P,3,X,.14*k,1);turn(P,4,X,-.12*k,0);plant(P,E);return P;}),DW=[[-.12,-.20,.06],[.05,-.72,.70]],DH=[[-.10,-.30,.17],[.05,-.80,.60]];
  out.stabd=above(F.map((P,i)=>{const x=i/15,w=Math.max(1-ss(0,.2,x),ss(.78,1,x));if(w>0)P=mixH(P,EG,w,3);return gunAt(P,kk([0,GD],[.18,DW],[.34,DH],[.60,DH],[.76,DW],[1,GD]),x);}));own.add('stabd');meta.stabd=[12];}
