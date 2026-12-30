@@ -16,7 +16,7 @@ const walkish=(src,n,L,o)=>{let G=res(F(src),n,1);G.forEach((P,i)=>{const a=i/n*
   /* a loaded man leans into it from the hips, and carries his head level */turn(P,1,X,o.lean*.5,1);turn(P,2,X,o.lean*.3,1);turn(P,3,X,o.lean*.2,1);turn(P,2,Z,-w*(o.roll||0)*1.2,1);turn(P,4,X,-(o.lean*.75+(o.up||0)),0);if(o.yaw){turn(P,2,Y,o.yaw*.5*sin(a-(o.ph||0)),1);turn(P,3,Y,o.yaw*.5*sin(a-(o.ph||0)),1);turn(P,4,Y,-o.yaw*sin(a-(o.ph||0)),0);}});return above(stride(G,L,{tol:o.tol||.035}));};
 /* 0 = the left heel strikes; while the left foot carries, his weight is on the left */
 out.walk=walkish('walk',31,1.5,{sway:.022,roll:.030,lean:.13,ph:TAU*.22,low:-.022,yaw:.05,up:.02});
-out.stalk=walkish('caut',31,1.5,{sway:.020,roll:.015,lean:.09,ph:TAU*.22,low:-.055,yaw:0,up:.06});
+out.stalk=walkish('caut',31,1.5,{sway:.020,roll:.015,lean:.09,ph:TAU*.22,low:-.055,yaw:0,up:.14});
 out.crun=walkish('crun',19,2.2,{sway:.012,roll:.02,lean:-.10,ph:TAU*.22,low:.02,yaw:0,up:.22,tol:.03});
 /* ---------- on one knee ---------- */
 const kneel=()=>{const P=samp(F('kneel'),88);const N=copy(P);/* he sits back on his heel, the front shin upright, the back knee out to the side: three points on the ground, and leans into the gun */
@@ -25,7 +25,7 @@ const kneel=()=>{const P=samp(F('kneel'),88);const N=copy(P);/* he sits back on 
   const E=P.map(m=>m.slice()),B=[x,y,z];/* put the ball of the foot down, then the ankle above and behind it */E[h]=M(Rt,PV[h],B);const d=sub(PV[e],PV[h]),a=[B[0]+Rf[0]*d[0]+Rf[1]*d[1]+Rf[2]*d[2],B[1]+Rf[3]*d[0]+Rf[4]*d[1]+Rf[5]*d[2],B[2]+Rf[6]*d[0]+Rf[7]*d[1]+Rf[8]*d[2]];E[e]=M(Rf,PV[e],a);return[a,E];};
  const[al,El]=toe(L,0,.150,.018,.515,0,.12,0);reach(L,14,15,16,al,El,[.10,0,2]);
  const[ar,Er]=toe(L,1,-.19,.020,-.285,1.05,-.25,1.05);reach(L,18,19,20,ar,Er,[-1.0,-6,5]);console.log('hip',jt(L,18),'knee',jt(L,19),'ankle',jt(L,20),'Lknee',jt(L,15));
- turn(L,1,X,.10,1);turn(L,2,X,.10,1);turn(L,3,X,.06,1);turn(L,4,X,-.10,0);return L;};
+ turn(L,1,X,.10,1);turn(L,2,X,.10,1);turn(L,3,X,.06,1);turn(L,4,X,-.30,0);return L;};
 {const P0=kneel();out.kaim=Array.from({length:40},(_,i)=>{const a=i/40*TAU,P=copy(P0),E=feet(P);const br=sin(2*a+.4);move(P,[.004*sin(a),.002*br,.004*sin(a+1.3)]);turn(P,2,X,-br*.008,1);turn(P,1,Z,.006*sin(a+.8),1);plant(P,E);return P;});}
 /* ---------- over the top ----------
    hang, pull, chest over the lip, a knee up, stand. Root: how far the ground under him has risen and gone forward; the frames hold him relative to it. The lip is at 2.22 */
