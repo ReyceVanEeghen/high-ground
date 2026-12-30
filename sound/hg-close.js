@@ -24,7 +24,7 @@ const drop=t=>{hiss(t,'bandpass',2700+R()*500,2200,5,.085,.0008,.018);hiss(t+.06
 const W={rifle:{c:.56,b:.42,p:.56,e:.11,lo:1},smg:{c:.24,b:.22,p:.24,e:.030,lo:1.25,au:1},mg:{c:.30,b:.30,p:.40,e:.040,lo:1.05,au:1},shotgun:{c:.42,b:.72,p:.92,e:.16,lo:.78},scope:{c:.62,b:.46,p:.66,e:.15,lo:.92},musket:{c:.26,b:.62,p:.76,e:.17,lo:.62,pow:1},tube:{c:.20,b:.66,p:.7,e:.12,lo:.7},bolt:{c:.05,b:.16,p:.22,e:0,lo:1},/* the modern ones: a hard flat crack, the carrier clattering back and forth, and the field throwing it back */ak:{lo:1.1,au:1,c:.40,b:.40,p:.50,e:.050,ac:1},pk:{lo:.95,au:1,c:.44,b:.48,p:.62,e:.060,ac:1.2},sga:{lo:.78,c:.50,b:.80,p:.95,e:.15,ac:.9},dmr:{lo:.88,c:.70,b:.50,p:.72,e:.17,bolt:1.5}};
 return{
  /** gap: how long until the next round can go. The hand on the bolt keeps the same time (visuals/hg-firearms.js), so what you hear is what you see */
- shot(k,gap){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=(.93+R()*.14)*w.lo;
+ shot(k,gap){const c=ok();if(!c)return;/* the weapons of the modern war are whole waves of their own: sound/md-field.js */{const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&fd.own(k==='tube'?k:k==='mg'?'pk':k==='shotgun'?'sga':k==='rifle'||k==='smg'?'ak':k==='scope'?'dmr':k,gap||.2))return;}const w=W[k]||W.rifle,t=c.currentTime+.002,v=(.93+R()*.14)*w.lo;
   const au=w.au,big=k==='shotgun'||k==='sga'||k==='musket'||k==='tube'||k==='scope'||k==='dmr';OUT=gun();try{
   /* the crack, and the hard slap right behind it */hiss(t,'highpass',2600*v,1500,.7,w.c*1.25,.0008,.038);hiss(t+.004,'bandpass',1250*v,560,.5,w.c*1.7,.001,.060);
   /* the body of it, and the push in the chest */hiss(t,'lowpass',2300*v,280,.8,w.b*1.6,.002,big?.24:au?.085:.16);push(t,170*v,44,w.p*1.05,au?.085:.17);if(!au&&w.e)push(t+.012,74*v,31,w.p*.40,big?.34:.26);
@@ -69,6 +69,8 @@ return{
  snort(){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'bandpass',900,420,1.3,.30,.03,.26);for(let i=0;i<7;i++)hiss(t+.05+i*.028,'bandpass',520,380,3,.20-i*.02,.006,.02);},
  breath(k){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'bandpass',700,1050,1.4,.16*k,.28,.22);hiss(t+.68,'bandpass',900,480,1.2,.21*k,.14,.42);},
  heart(k){const c=ok();if(!c)return;const t=c.currentTime;push(t,62,40,.55*k,.12);push(t+.19,54,36,.38*k,.13);},
+ /** it hit him. 1: and killed him, 2: through the head. A dead knock in his own ears, no bell */
+ mark(k){const c=ok();if(!c)return;const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&fd.mark(k))return;const t=c.currentTime;hiss(t,'bandpass',k?1150:1500,700,1.2,k?.30:.20,.0006,k?.050:.030);push(t,k?200:330,k?95:210,k?.34:.14,k?.09:.035);if(k)push(t+.055,165,70,.32,.10);},
  /** one boot: the ground, then the kit he carries */
- boot(k,g){const c=ok();if(!c)return;const t=c.currentTime,f=k==='wood'?[210,.42,1100,.06]:k==='wet'?[300,.30,1500,.16]:k==='stone'?[190,.30,2300,.09]:[120,.34,760,.12];push(t,f[0],f[0]*.45,f[1]*g,.07);hiss(t,k==='wet'?'bandpass':'lowpass',f[2]*(.85+R()*.3),f[2]*.5,.8,(k==='wet'?.30:.20)*g,.004,f[3]);if(R()<.55)hiss(t+.05,'bandpass',2100+R()*600,1500,1.2,.035*g,.012,.05);}
+ boot(k,g){const c=ok();if(!c)return;{const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&k!=='wet'&&fd.boot(g,g>1))return;}const t=c.currentTime,f=k==='wood'?[210,.42,1100,.06]:k==='wet'?[300,.30,1500,.16]:k==='stone'?[190,.30,2300,.09]:[120,.34,760,.12];push(t,f[0],f[0]*.45,f[1]*g,.07);hiss(t,k==='wet'?'bandpass':'lowpass',f[2]*(.85+R()*.3),f[2]*.5,.8,(k==='wet'?.30:.20)*g,.004,f[3]);if(R()<.55)hiss(t+.05,'bandpass',2100+R()*600,1500,1.2,.035*g,.012,.05);}
 };};
