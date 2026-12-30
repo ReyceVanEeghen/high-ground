@@ -11,7 +11,7 @@ const push=(o,t,f0,f1,g,d)=>{const c=K.actx,w=c.createOscillator(),v=c.createGai
 const far=(x,z)=>{const p=K.camera.position;return Math.hypot(x-p.x,p.y-K.curH(x,z),z-p.z);};
 let lastB=-9;
 /** a blast of reach r at x,z */
-function boom(x,z,r,arm){const c=ok();if(!c)return;{const F=K.field&&K.field();if(F&&F.boom(x,z,r,arm))return;}const d=far(x,z),t=c.currentTime+min(.5,max(0,d-12)/340)+.004;if(t-lastB<.05)return;lastB=t;const s=cl(r/3.6,.6,1.7),n=cl(1-d/46,0,1),m=cl(1-Math.abs(d-55)/90,0,1),f=cl((d-45)/110,0,1),o=K.bus(.10+.12*m,x,z);
+function boom(x,z,r,arm){const c=ok();if(!c)return;{const F=K.field&&K.field();if(F&&F.boom(x,z,r,arm))return;if(arm==='g')arm=0;}const d=far(x,z),t=c.currentTime+min(.5,max(0,d-12)/340)+.004;if(t-lastB<.05)return;lastB=t;const s=cl(r/3.6,.6,1.7),n=cl(1-d/46,0,1),m=cl(1-Math.abs(d-55)/90,0,1),f=cl((d-45)/110,0,1),o=K.bus(.10+.12*m,x,z);
  if(n>0){/* beside you */hiss(o,t,'highpass',2600,900,.6,.85*n*n,.001,.05);hiss(o,t,'lowpass',1700,110,.7,1.05*n*s,.004,.34*s);push(o,t,92,26,1.15*n*s,.62*s);hiss(o,t+.05,'lowpass',420,60,.6,.52*n*s,.03,2.6*s);
   /* and what went up comes down */if(d<26){const k=K.coarse?7:15;for(let i=0;i<k;i++){const q=t+.55+R()*R()*2.3;hiss(o,q,'lowpass',arm?1500:700+R()*500,260,.8,(.10+R()*.20)*n,.001,.03+R()*.06);}hiss(o,t+.5,'bandpass',2600,1500,.6,.05*n,.35,1.4);}
   if(arm)hiss(o,t+.01,'bandpass',1500,620,1.2,.4*n,.002,.16);}
