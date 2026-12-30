@@ -1,0 +1,3 @@
+// processor time per frame of a fight in an older war: K=blocks of 20 frames, TY=types
+const b=globalThis.__T.battle,ty=(process.env.TY||'assault,assault').split(',');for(const u of b.units.slice()){u.alive=false;u.hp=0;}const mk=[];for(const x of [-3.4,3.4])mk.push(b.add('P',ty[0],x,6.5),b.add('E',ty[1]||ty[0],x,-6.5));for(const u of mk){u.order='advance';u.dest={x:u.x,z:0};u.hp=u.max=u.max*4;}if(b.phase==='deploy')b.start();b.finish=()=>{};
+for(let k=0;k<+(process.env.K||12);k++){const c0=process.cpuUsage().user;step(20,33.3);_say(((k+1)*.667).toFixed(1),'cpu ms per frame',((process.cpuUsage().user-c0)/20000).toFixed(1));}
