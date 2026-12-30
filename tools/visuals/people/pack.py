@@ -24,7 +24,14 @@ sp=np.maximum(l['gl'],l['hr']); T=[hq(h0),s['hair'],s['stub'],hq(h1),hq(h2),sp];
 def webp(a,q,gray=False): f=io.BytesIO(); Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8)).save(f,'WEBP',quality=q,method=6); return base64.b64encode(f.getvalue()).decode()
 g8=lambda c:np.clip(c,0,1)**(1/2.2)
 pics=[webp(g8(s[k]),93) for k in('fair','ruddy','asian','dark')]+[webp(g8(l['col']),88)]; rl=webp(np.repeat(G[...,None],3,2),86); print('skins kB',[len(p)//1000 for p in pics],'relief',len(rl)//1000)
-O=dict(s=16000,sc=SC,oy=1.5,n=len(Pa),p=b((Pa-[0,1.5,0])*16000,np.int16),nn=b(np.clip(z['a_N']*127,-127,127).round(),np.int8),a=b(z['a_A']*255,np.uint8),x=b(x('a'),np.int8),k=b(kind,np.uint8),b=b((z['B']*255).round(),np.uint8),of=b(o[len(Pa):],np.uint16),uv=b(uvq(K.uv),np.uint16),th=b(thin*255,np.uint8),i=[b(q,np.uint16) for q in hx],heads=heads,
+import os
+CL={}; CT=[]
+for n_ in('jacket','trousers'):
+    f_=f'/tmp/ppl/b_{n_}.npz'
+    if not os.path.exists(f_): continue
+    c=np.load(f_); W=c['W']; o3=np.argsort(-W,1)[:,:3]; w3=np.take_along_axis(W,o3,1); w3/=w3.sum(1,keepdims=True); CL[n_]=dict(n=len(c['P']),p=b((c['P']-[0,1,0])*16000,np.int16),nn=b(np.clip(c['N']*127,-127,127).round(),np.int8),a=b(np.clip(c['A'],0,1)*255,np.uint8),uv=b(np.clip(c['uv']/1024*65000,0,65000).round(),np.uint16),b=b(o3,np.uint8),w=b((w3*255).round(),np.uint8),i=[b(c[f'i{j}'],np.uint16) for j in range(4)]); h=c['h']; CT+=[c['g'][...,0]/3.2+.5,c['g'][...,1]/3.2+.5,c['ao'],np.clip(h/4+.5,0,1)]
+ct=webp(np.repeat(np.vstack([np.hstack(CT[i:i+2]) for i in range(0,len(CT),2)])[...,None],3,2),84) if CT else ''; print('cloth kB',len(ct)//1000,{k:len(json.dumps(v))//1000 for k,v in CL.items()})
+O=dict(cl=CL,cloth=ct,s=16000,sc=SC,oy=1.5,n=len(Pa),p=b((Pa-[0,1.5,0])*16000,np.int16),nn=b(np.clip(z['a_N']*127,-127,127).round(),np.int8),a=b(z['a_A']*255,np.uint8),x=b(x('a'),np.int8),k=b(kind,np.uint8),b=b((z['B']*255).round(),np.uint8),of=b(o[len(Pa):],np.uint16),uv=b(uvq(K.uv),np.uint16),th=b(thin*255,np.uint8),i=[b(q,np.uint16) for q in hx],heads=heads,
  hand=dict(of=b(np.array(Hd.of)[len(LB.Hp):],np.uint16),uv=b(uvq(Hd.uv),np.uint16),i=[b(q,np.uint16) for q in hn],w=[b(q,np.uint16) for q in wr]),limb=dict(hw=LB.HW,hb=LB.HB),rng=RNG,skin=pics,relief=rl,med=[[round(float(v),4) for v in np.median(s[k][s['cov']],0)] for k in('fair','ruddy','asian','dark')]+[[round(float(v),4) for v in l['med']]])
 t='/* Ten heads, their skins, and the skin of hands and limbs. Shapes: MakeHuman base mesh and targets (makehumancommunity, CC0). All colour and relief painted by tools/visuals/people/*.py, our own */\nif(window.HGV)HGV.artPpl='+json.dumps(O,separators=(',',':'))+';\n'
 open(RT+'art-people.js','w').write(t); print('art-people.js kB',len(t)//1000,{k:len(json.dumps(v))//1000 for k,v in O.items() if len(json.dumps(v))>8000})
