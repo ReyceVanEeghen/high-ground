@@ -4,10 +4,11 @@
 window.HG_BODY=K=>{'use strict';const H=K.HGV,cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,PI=Math.PI;
 const o={x:0,y:0,z:0,p:0,w:0,r:0,g:0,ph:0,n:0,vs:0};/* right, up, ahead, then pitch, yaw and roll. g: how much of it the weapon does not follow. ph, n: the stride he is in and the steps he has taken: the eye, the weapon and the sound of his boots all keep this one time. vs: how fast he goes sideways */
 /* one knock: the first is felt in full, the tenth in as many seconds hardly at all */let ha=0;const knock=(k,to)=>{const m=1/(1+ha*1.6);ha=Math.min(3,ha+k);tr=Math.min(to,Math.max(tr,k*m)+k*m*.10);return m;};
+/* nerve: how badly he has been frightened, and for how long it stays in his hands. The modern war only. See front/hg-horror.js for what his eyes do */const FR=H.fright={tun:0,mud:0,n:0,shk:0};
 let ph=0,step=0,t=0,yaw0=null,vf0=0,vs0=0,gy0=null,tr=0,dirt=.10,ev=1,evT=1,deaf=0,see=0,bt=0,hb=0,on=0,last=0;
 const sp=()=>({x:0,v:0}),S={p:sp(),w:sp(),r:sp(),x:sp(),y:sp(),z:sp()},go=(s,to,k,c,dt)=>{s.v+=((to-s.x)*k-s.v*c)*dt;s.x+=s.v*dt;return s.x;};
-const wob=(a,s)=>Math.sin(t*a+s)*.55+Math.sin(t*a*2.17+s*1.7)*.30+Math.sin(t*a*3.91+s*2.3)*.15;
-const reset=()=>{for(const k in S){S[k].x=S[k].v=0;}yaw0=null;gy0=null;tr=ha=0;deaf=see=0;ev=evT=1;dirt=.10;};
+let cov=0;const wob=(a,s)=>Math.sin(t*a+s)*.55+Math.sin(t*a*2.17+s*1.7)*.30+Math.sin(t*a*3.91+s*2.3)*.15;
+const reset=()=>{for(const k in S){S[k].x=S[k].v=0;}yaw0=null;gy0=null;tr=ha=0;deaf=see=0;ev=evT=1;dirt=.10;FR.tun=FR.n=0;};
 /** dt, the leader F, his part: 'foot' or 'horse'. feel: 1 all of it, 0 almost still */
 const tick=(dt,F,role,feel)=>{if(dt<=0)return o;if(dt>.05)dt=.05;t+=dt;if(performance.now()-last>600)reset();last=performance.now();on=1;
  const foot=role==='foot',v=Math.min(6,Math.abs(F.v)),tired=1-cl(F.st,0,100)/100,aim=1-.72*F.ads,k=feel*aim;
@@ -23,9 +24,10 @@ const tick=(dt,F,role,feel)=>{if(dt<=0)return o;if(dt>.05)dt=.05;t+=dt;if(perfor
  /* what a blast leaves behind: a shudder that is over in half a second. Under steady fire he gets used to it, or he would see nothing at all */tr=Math.max(0,tr-dt*(1.1+1.6*tr));ha=Math.max(0,ha-dt*.45);const q=tr*tr*(.35+.65*tr),f=t*34;
  o.x=(bx+X)*k+q*.012*Math.sin(f*1.31)*feel;o.y=(by+Y)*k+q*.014*Math.sin(f*1.07+2)*feel;o.z=Z*k;
  o.p=(bp+P)*k+q*.011*(Math.sin(f*.93+1)+.35*Math.sin(f*1.7))*feel;o.w=(hw+W)*k+q*.009*(Math.sin(f*.81+5)+.35*Math.sin(f*1.6))*feel;o.r=(br+hr+Rl)*k+q*.014*Math.sin(f*.71+3)*feel;o.g=(1-F.ads)*.62;
- eyes(dt,feel,1);
+ eyes(dt,feel,1);if(H.sf)nerve(dt,F,feel);
  if((hb-=dt)<=0&&tired>.35&&feel>0){hb=1.9-1.0*tired;if(K.breathe)K.breathe(cl(tired*1.1,0,1));}return o;};
-/* eyes, ears and glass */const eyes=(dt,feel,gl)=>{dirt+=(.10-dirt)*(1-Math.exp(-dt*(dirt>.5?.07:.045)));evT+=(1-evT)*(1-Math.exp(-dt*1.1));ev+=(evT-ev)*(1-Math.exp(-dt*9));see=Math.max(0,see-dt*.42);if(deaf>0)deaf=Math.max(0,deaf-dt*.22);if(K.deafen)K.deafen(deaf);
+/* fear sits in the hands: small quick knocks on whatever he is holding, never on where he is looking. The hands themselves already know what to do with a knock */let nT=0;const nerve=(dt,F,feel)=>{FR.n=Math.max(0,FR.n-dt*(.045+.05*FR.n));const hurt=F.hp<50?(50-F.hp)/50*.6:0,a=Math.min(1,FR.n*.85+hurt)*(1-.35*F.ads);if(a<.06||feel<.3||!H.vmKnock||K.cfg&&K.cfg.shake===false)return;if((nT-=dt)<=0){nT=.045+R()*.035;const k=a*.30*feel;H.vmKnock((R()-.5)*k*.55,(R()-.5)*k*.55,0,(R()-.5)*k*1.5,(R()-.5)*k*1.2,(R()-.5)*k*1.9);}};
+/* eyes, ears and glass */const eyes=(dt,feel,gl)=>{dirt+=(.10-dirt)*(1-Math.exp(-dt*(dirt>.5?.07:.045)));evT+=(1-evT)*(1-Math.exp(-dt*1.1));ev+=(evT-ev)*(1-Math.exp(-dt*9));see=Math.max(0,see-dt*.42);if(deaf>0)deaf=Math.max(0,deaf-dt*.22);{/* under the earth the whole war is on the other side of a wall */const s=H.sf&&H.front&&H.front.state,cv=s&&s.cov||H.sf&&H.hor&&H.hor.room?.26:0;cov+=(cv-cov)*Math.min(1,dt*3);if(cov<.01)cov=0;}if(K.deafen)K.deafen(Math.max(deaf,cov));FR.tun=see;
  const l=H.lens||(H.lens={});l.k=gl*(.35+.65*feel);l.dirt=dirt;l.ev=ev;l.see=see;};
 /* a blow is struck with the whole body: the shoulders wind up the other way, come round with the edge and settle. Yaw, pitch, roll, forward, for the four ways to cut; a thrust goes in behind the point */
 const TH=[0,-.014,.010,.085],CUTS={point:[TH,TH,TH,[0,-.050,0,.05]],cut:[[.046,-.012,.040,.02],[-.046,-.006,-.040,.02],[.006,-.060,.010,.03],[0,-.014,.012,.085]],ride:[[-.030,-.052,-.055,.02],[.040,-.034,.045,.02],[0,-.012,0,.07],[-.044,.012,-.040,.01]],gun:[[0,-.012,.010,.080],[.034,-.010,.050,.05],[0,-.016,0,.090],[0,-.050,0,.04]]},SG=[0,0,0,0];
@@ -44,12 +46,12 @@ const hull=(dt,F,role,feel)=>{if(dt<=0)return o;if(dt>.05)dt=.05;t+=dt;if(perfor
 /** a shell, a charge or a grenade goes off at x,z */
 const blast=(x,z,r,F)=>{if(!F)return;const dx=x-F.x,dz=z-F.z,d=Math.hypot(dx,dz),p=cl(r*1.55/(d+1.6)-.10,0,1.25);if(p<=.02)return;const s=Math.sin(F.yaw),c=Math.cos(F.yaw),fw=(dx*s+dz*c)/(d||1),sd=(-dx*c+dz*s)/(d||1);
  /* in a trench the earth takes most of it */const m=knock(p*(F.low?.55:.9),1.1)*(F.low?.45:.8),k=p*m;if(F.seat&&F.hull!==undefined&&F.tur!==undefined&&F.steel){const d=Math.atan2(dx,dz)-F.hull;HU.a.v+=.30*k*Math.cos(d);HU.b.v+=.30*k*Math.sin(d);HU.y.v+=.25*k;}else if(H.vmKnock)H.vmKnock(-.7*k*sd,-.4*k,.5*k*Math.max(0,fw),1.3*k*fw,-1.2*k*sd,-1.8*k*sd);S.p.v+=k*(.8*fw+.25);S.r.v+=-k*1.1*sd;S.w.v+=-k*.5*sd;S.x.v+=-k*.9*sd;S.z.v+=-k*fw;S.y.v-=k*.4;
- if(d<r*4.2)dirt=Math.min(1,dirt+p*.62);ev=Math.max(ev,1+p*1.1);evT=Math.min(evT,1-.38*p);if(p>.42){deaf=Math.min(1,Math.max(deaf,(p-.25)*1.15));see=Math.min(1,Math.max(see,(p-.3)*1.1));if(K.ring)K.ring(p);}};
+ if(d<r*4.2)dirt=Math.min(1,dirt+p*.62);ev=Math.max(ev,1+p*1.1);evT=Math.min(evT,1-.38*p);FR.n=Math.min(1,FR.n+p*.55);if(d<r*3.2+2)FR.mud=Math.max(FR.mud,Math.min(1,p*1.05)*(F.low?.75:1));if(p>.42){deaf=Math.min(1,Math.max(deaf,(p-.25)*1.15));see=Math.min(1,Math.max(see,(p-.3)*1.1));if(K.ring)K.ring(p);}};
 /** his own weapon goes off */
 const shot=k=>{tr=Math.min(1,Math.max(tr,.14+.16*k));S.z.v-=.22*k;S.p.v+=.16*k;S.r.v+=(R()-.5)*.30*k;ev=Math.max(ev,1+.10*k);};
-/* rounds cracking past his head: he flinches, and the world narrows for a moment */const supp=k=>{const m=knock(k*.45,.6);see=Math.min(.7,see+k*.30*m);S.y.v-=k*.4*m;S.p.v-=k*.18*m;S.r.v+=(R()-.5)*k*.4*m;};
+/* rounds cracking past his head: he flinches, and the world narrows for a moment */const supp=k=>{FR.n=Math.min(1,FR.n+k*.16);const m=knock(k*.45,.6);see=Math.min(.7,see+k*.30*m);S.y.v-=k*.4*m;S.p.v-=k*.18*m;S.r.v+=(R()-.5)*k*.4*m;};
 /* nx, nz: which way the man is who struck him. He is thrown back from there, and what he holds with him */
-const hurt=(f,F,nx,nz)=>{f=Math.min(.5,f);/* what the squad loses drop by drop is felt drop by drop: twenty full knocks a second had numbed him to the one that mattered. A blow meant for him he always feels */const own=nx!==undefined,sc=own?1:cl(f/.05,0,1);if(sc<.03)return;const m=(own?Math.max(.72,knock(.40+f,.9)):knock((.40+f)*sc,.9))*sc;if(F&&F.steel){const d=nx===undefined?R()*6.28:Math.atan2(nx,nz)-F.hull;HU.a.v+=(.16+f)*sc*Math.cos(d);HU.b.v+=(.16+f)*sc*Math.sin(d);HU.y.v-=.2*sc;see=Math.min(.5,see+f);return;}
+const hurt=(f,F,nx,nz)=>{f=Math.min(.5,f);/* what the squad loses drop by drop is felt drop by drop: twenty full knocks a second had numbed him to the one that mattered. A blow meant for him he always feels */const own=nx!==undefined,sc=own?1:cl(f/.05,0,1);if(sc<.03)return;FR.n=Math.min(1,FR.n+(own?.35:.5*f*sc));const m=(own?Math.max(.72,knock(.40+f,.9)):knock((.40+f)*sc,.9))*sc;if(F&&F.steel){const d=nx===undefined?R()*6.28:Math.atan2(nx,nz)-F.hull;HU.a.v+=(.16+f)*sc*Math.cos(d);HU.b.v+=(.16+f)*sc*Math.sin(d);HU.y.v-=.2*sc;see=Math.min(.5,see+f);return;}
  if(F&&nx!==undefined){const s=Math.sin(F.yaw),c=Math.cos(F.yaw),fw=nx*s+nz*c,sd=-nx*c+nz*s,q=(.55+f*3.6)*m;S.p.v+=q*1.15*fw;S.z.v-=q*.55*fw;S.x.v-=q*.55*sd;S.w.v+=q*.95*sd;S.r.v+=q*1.35*(Math.abs(sd)>.25?sd:(R()<.5?-.4:.4));S.y.v-=q*.30;if(H.vmKnock)H.vmKnock(-q*1.1*sd,-q*.9,q*1.2*fw,q*1.6*fw,q*1.9*sd,q*2.6*sd+(R()-.5)*q*1.6);see=Math.min(1,see+f*1.5);return;}
  if(H.vmKnock){const q=(.45+f*2.4)*m;H.vmKnock((R()-.5)*q*1.4,-q*.9,q*.7,q*1.1,(R()-.5)*q*2,(R()-.5)*q*3);}
  S.r.v+=(R()<.5?-1:1)*(.35+f*2)*m;S.p.v+=(R()-.3)*(.25+f*1.4)*m;see=Math.min(1,see+f*1.5);};
