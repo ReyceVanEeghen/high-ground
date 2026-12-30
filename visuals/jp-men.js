@@ -3,7 +3,7 @@
    window.HGV.jpOn=false (before the campaign is opened) brings the older men back. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||!H.tailor||!H.people||!H.tailor.hz)return;const{PI,X,Y,Z,mix,cl,ss,hs,ns,kit,cloth,srgb:srgb0,hitC,over,lies,armW,chest,strapW,KR,art,hz,yh}=H.tailor;
 /* the light of these campaigns is hard and warm: what is as dark as in a photograph comes out black, and blue comes out grey (measured in the game, Maple Pass, 30 December). So dark colours are lifted, a little paler, the blues most */
-const srgb=h=>{const g=srgb0(h),c=[g>>16&255,g>>8&255,g&255].map(v=>v/255),L=Math.max(.0008,c[0]*.3+c[1]*.59+c[2]*.11),N=Math.max(L,.80*Math.pow(L,.55)),k=N/L,bl=c[2]>c[0];return c.reduce((o,v,i)=>o|Math.round(cl((v*k*(bl?.76:.86)+N*(bl?.24:.14))*(i===2?1.06:i===1&&bl?1.16:1),0,1)*255)<<(16-8*i),0);};
+const srgb=h=>{const g=srgb0(h),c=[g>>16&255,g>>8&255,g&255].map(v=>v/255),L=Math.max(.0008,c[0]*.3+c[1]*.59+c[2]*.11),N=Math.max(L,.80*Math.pow(L,.55)),k=N/L,bl=c[2]>c[0]*1.25+.004,gy=!bl&&Math.max(...c)-Math.min(...c)<.12*Math.max(...c)+.004;/* steel stays grey */return c.reduce((o,v,i)=>o|Math.round(cl((v*k*(bl?.76:.86)+N*(bl?.24:.14))*(gy?1:i===2?1.06:i===1&&bl?1.16:1),0,1)*255)<<(16-8*i),0);};
 /* ---------- what armour is made of, point by point. A plate brings its own measure: across it in metres from its middle, down it 0 to 1, what it is (k), how wide it is ---------- */
 const GL=`float AC=step(.41,fr)*step(fr,.47);if(AC>.5&&!skin&&so<.5){float aw=floor(vK.y/16.)*.002,ak=floor(mod(vK.y,16.)),av=fract(vK.y),ax=vK.x,ad=aw-abs(ax),nr=1.-smoothstep(.0011,.0042,fw),nq=1.-smoothstep(.004,.012,fw);
  vec3 ck=vT.rgb*mix(vec3(1.),vTi,vT.a)*.9,lac=vec3(.042,.036,.034);float lq=0.,top=smoothstep(0.,.26,av);
