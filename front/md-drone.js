@@ -2,7 +2,7 @@
    Here is how they look, how they sound (you hear one long before you see it), how men shoot at them, and how you fly one yourself through its own little camera until the picture goes.
    It stands in for the air module while the modern war is on and hands everything else through to it. Own models, own sounds made here, nothing sampled. */
 window.HG_DRONE=(K,A0)=>{'use strict';
-const{THREE:T,HGV:H,SIM,camera,cv,cam,cs,vis}=K,FX=SIM.FX,UT=SIM.T,PI=Math.PI,R=Math.random,hy=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),ease=(dt,k)=>1-Math.exp(-dt*k),V=(x,y,z)=>new T.Vector3(x,y,z),gnd=(x,z)=>K.curH(x,z);
+const{THREE:T,HGV:H,SIM,camera,cv,cam,cs,vis}=K,FX=SIM.FX,UT=SIM.T,PI=Math.PI,R=Math.random,hy=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),ease=(dt,k)=>1-Math.exp(-dt*k),V=(x,y,z)=>new T.Vector3(x,y,z),gnd=(x,z)=>K.curH(x,z);
 const PACE=.62,COST=20,WAIT=9,MAX=20,HARD=new Set(['tank','acar','htrack','bunker','gunner','arty','mortar','aa','fort','pillbox']);
 const on=()=>!!H.sf&&K.ERA==='ww';let bodyM=null,propM=null,ropeM=null,D=null,F=null,end=null,blend=null,cool=0,lookX=0,lookY=0,lastB=null;const S=new Map(),keys={},but={go:false},o3=new T.Object3D(),e3=new T.Euler(),col=new T.Color();
 /* ---------- the machine ---------- */
