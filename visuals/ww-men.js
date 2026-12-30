@@ -1,7 +1,7 @@
 /* High Ground, the soldiers of the great war of Valdren: the people of hg-people.js in wool and canvas. Two armies that never were: one in olive with a round helmet under a net, one in grey with a deep one.
    No flags and no real badges. Made with the tailor's tools of md-men.js on the same bones. Original work. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||!H.tailor||!H.people)return;const{PI,X,Y,Z,mix,cl,ss,hs,ns,kit,cloth,band,hitC,over,strapW,armW,chest,RG,ring,rw,belt,onRing,sole,art,cutS,rd,bx,Fj,Bj,FN,BN,held}=H.tailor;
-const C={P:{brace:0x57503b,coat:0x312f1e,trou:0x2d2518,web:0x4e4735,web2:0x3d3a27,hel:0x28291b,boot:0x291b12,lea:0x352216,shirt:0x3d3626,steel:0x202120,wood:0x331b10,buck:0x3e3d35,patch:[0x5b1f19,0x8c7b4c]},E:{brace:0,coat:0x2d3028,trou:0x262824,web:0x100f0d,web2:0x343227,hel:0x232520,boot:0x11100e,lea:0x151310,shirt:0x3e3d38,steel:0x191a1b,wood:0x2c1810,buck:0x4e4f4b,patch:[0x1b2329,0x727777]}};
+const C={P:{brace:0x6c634a,coat:0x3d3a25,trou:0x3a2f1e,web:0x615842,web2:0x4b4730,hel:0x2e2f1f,boot:0x322016,lea:0x41291b,shirt:0x4c4430,steel:0x202120,wood:0x3b1f13,buck:0x3e3d35,patch:[0x5b1f19,0x8c7b4c]},E:{brace:0,coat:0x383b32,trou:0x31332e,web:0x141211,web2:0x403e30,hel:0x292b25,boot:0x151411,lea:0x191714,shirt:0x4e4c46,steel:0x191a1b,wood:0x321b13,buck:0x4e4f4b,patch:[0x1b2329,0x727777]}};
 /* two faces for each kind of man; every one of them stands somewhere between */
 const WHO={P:{rifle:'ab',assault:'ea',flame:'cg',rocket:'eb',sapper:'jc',sniper:'be',crew:'gc',cav:'fa'},E:{rifle:'bi',assault:'fc',flame:'ic',rocket:'eb',sapper:'jb',sniper:'ia',crew:'ce',cav:'bf'}};
 /* ---------- weapons: the right hand at the origin, the barrel along +z ---------- */
