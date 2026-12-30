@@ -15,7 +15,7 @@ H.swingArc=(clip,x,y,z,yaw,reach)=>{const a=ARC[clip];if(a===undefined)return;co
 H.combatWarm=()=>{if(!me)build();me.visible=true;return me;};
 H.combatTick=(clock,cam)=>{clk.value=clock;H.camP=cam;if(!me)return;const on=clock<hot;me.visible=on;if(on&&me.parent!==H.G&&H.G)H.G.add(me);me.material.uniforms.nt.value=H.night?1:0;};
 /* two lines meet: for a moment after a squad that was running first crosses blades, its front men drive the others back, and some go over */
-H.shock=(v,men,show,fx,fz,sp)=>{const n=Math.min(show,8);let hit=0,cx=0,cz=0;for(let i=0;i<show&&hit<n;i++){const m=men[i],e=m.foe;if(!e||m.kd>0||e.kd>0||isNaN(e.x)||(e.x-m.x)**2+(e.z-m.z)**2>7)continue;hit++;cx+=e.x;cz+=e.z;const f=Math.min(3.4,1.1+sp*.42)*(.7+R()*.6);e.vx=(e.vx||0)+fx*f;e.vz=(e.vz||0)+fz*f;e.hit=1;e.hs=performance.now();if(R()<.20&&e.an&&e.an.set&&e.an.set.kdb&&e.fm!=='horse')H.floor(e,fx,fz,f);}if(hit&&H.onClash)H.onClash(cx/hit,cz/hit,hit,sp);return hit;};
+H.shock=(v,men,show,fx,fz,sp)=>{const n=Math.min(show,8);let hit=0,cx=0,cz=0;for(let i=0;i<show&&hit<n;i++){const m=men[i],e=m.foe;if(!e||m.kd>0||e.kd>0||isNaN(e.x)||(e.x-m.x)**2+(e.z-m.z)**2>7)continue;hit++;cx+=e.x;cz+=e.z;const f=Math.min(3.4,1.1+sp*.42)*(.7+R()*.6);e.vx=(e.vx||0)+fx*f;e.vz=(e.vz||0)+fz*f;e.hit=1;e.hs=performance.now();if(R()<.20&&e.an&&e.an.set&&e.an.set.kdb&&e.fm!=='horse')H.floor(e,fx,fz,f);}if(hit&&H.onClash)H.onClash(cx/hit,cz/hit,hit,sp,fx,fz);return hit;};
 /** knocked off his feet by a blow; he is up again in a moment unless he was killed */
 H.floor=(e,dx,dz,f)=>{e.vx=dx*(1.4+f*.5);e.vz=dz*(1.4+f*.5);e.kv=1.5+R()*1.3;e.ky=.02;e.kl=0;H.over(e,dx,dz,2.1+R()*.7);};
 })();

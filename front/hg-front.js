@@ -55,19 +55,20 @@ function rally(){if(!B||!B.gen||!F)return;if(F.rally>F.t){K.toast('Rally again i
 /* ---------- the small group that goes with him ---------- */
 /* T calls the nearest few squads, the ones he is looking at first. They keep with him and attack whoever he attacks; everyone else stays under their own orders. T again sends them back.
    u.gd: the leader whose group it is in. u.gw: what it was doing before */
-const BAND=3;let band=[],bandV=0,bandN=0;
+const BAND=3;let bandAuto=0,band=[],bandV=0,bandN=0;
 const bandAll=()=>{const b=K.battle;return band=b?band.filter(u=>u.alive&&u.gd&&(u.follow===u.gd||!u.follow&&!(b.by.get(u.gd)||{}).alive)&&b.by.get(u.id)===u):[];};
 const bandNow=()=>B&&K.battle?K.battle.units.filter(u=>u.alive&&u.gd===B.id&&u.follow===B.id):[];
 const canFollow=u=>u.alive&&u.side==='P'&&u!==B&&!u.gen&&!u.inc&&!u.rout&&!u.pc&&(SIM.DIGS[u.type]||u.type==='cav');
-function callBand(){if(!F||!B||F.gr)return;const now=bandNow(),b=K.battle;if(now.length){freeBand(now);K.log('Your group is back under its old orders.');K.voice('hold',F.x,F.z);setHud();return;}
- const ho=U.role==='horse',L=[];for(const u of b.units){if(!canFollow(u))continue;const d=hy(u.x-F.x,u.z-F.z);if(d>60)continue;const a=Math.abs(wrap(Math.atan2(u.x-F.x,u.z-F.z)-F.yaw));L.push([d*(.6+.4*a/PI*2)+(u.tr?12:0)+(u.type==='sniper'||u.type==='rocket'?16:0)+((u.type==='cav')!==ho?8:0),u]);}
+function callBand(){if(!F||!B||F.gr)return;const now=bandNow(),b=K.battle;/* they came along by themselves when he took over: his first call is not a dismissal, it keeps them and brings up whoever else is near */const kept=now.length&&bandAuto===B.id;bandAuto=0;if(now.length&&!kept){freeBand(now);K.log('Your group is back under its old orders.');K.voice('hold',F.x,F.z);setHud();return;}
+ const ho=U.role==='horse',L=[];for(const u of b.units){if(!canFollow(u))continue;const d=hy(u.x-F.x,u.z-F.z);if(d>60)continue;const a=Math.abs(wrap(Math.atan2(u.x-F.x,u.z-F.z)-F.yaw));if(u.follow===B.id)continue;L.push([d*(.6+.4*a/PI*2)+(u.tr?12:0)+(u.type==='sniper'||u.type==='rocket'?16:0)+((u.type==='cav')!==ho?8:0),u]);}
+ if(kept){L.sort((p,q)=>p[0]-q[0]);const S=L.slice(0,Math.max(0,BAND-now.length)).map(q=>q[1]);if(S.length)bandUp(S);const n=now.length+S.length;K.log(n+(n===1?' squad is':' squads are')+' with you. T again sends them back to their orders.');for(const u of now)K.tag(u,'WITH YOU');K.voice('go',F.x,F.z);setHud();return;}
  if(!L.length){K.toast('No squad is close enough to hear you',1);return;}L.sort((p,q)=>p[0]-q[0]);const S=L.slice(0,BAND).map(q=>q[1]);/* whoever stands on his right takes the right, so nobody crosses over */{const c=Math.cos(F.yaw),n=Math.sin(F.yaw),r=u=>-(u.x-F.x)*c+(u.z-F.z)*n;S.sort((p,q)=>r(q)-r(p));if(S.length>2)S.push(S.splice(1,1)[0]);}
  bandUp(S);
  const n=S.map(u=>u.name);K.log((n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]+' are':n[0]+' is')+' with you. They attack who you attack.');K.voice('go',S[0].x,S[0].z);setHud();}
 /** these squads drop what they were doing and follow him */
 function bandUp(S){const b=K.battle,k0=bandNow().length;S.forEach((u,i)=>{i+=k0;u.gw={order:u.order,hf:u.hf,dest:u.dest&&{...u.dest},x:u.post.x,z:u.post.z};b.stance(u,'hold');u.hf=0;u.dug=false;u.fl=0;b.followCmd(u,B.id);u.fs=i;u.gd=B.id;setTimeout(()=>{if(u.alive&&u.gd&&K.battle===b){K.tag(u,'WITH YOU');if(H.cheerFor&&i===0)H.cheerFor(u);}},120+i*140);});band=[...bandNow().filter(u=>!S.includes(u)),...S];}
 /** he steps into one squad and takes others along: they are at his side from that moment, whatever they had been told before */
-function lead(u,L){L=(L||[]).filter(q=>q!==u);if(!take(u))return false;const S=L.filter(q=>canFollow(q)&&q.follow!==B.id).sort((p,q)=>hy(p.x-u.x,p.z-u.z)-hy(q.x-u.x,q.z-u.z)).slice(0,8);if(S.length){bandUp(S);K.log(S.length+(S.length===1?' squad is':' squads are')+' following you. T sends them back to their orders.');setHud();}return true;}
+function lead(u,L){L=(L||[]).filter(q=>q!==u);if(!take(u))return false;const S=L.filter(q=>canFollow(q)&&q.follow!==B.id).sort((p,q)=>hy(p.x-u.x,p.z-u.z)-hy(q.x-u.x,q.z-u.z)).slice(0,8);if(S.length){bandUp(S);bandAuto=u.id;K.log(S.length+(S.length===1?' squad is':' squads are')+' following you. T sends them back to their orders.');setHud();}return true;}
 /** back to what they were doing. Men taken off a line they were defending walk back to it */
 function freeBand(L){const b=K.battle;for(const u of L){const w=u.gw||{};u.gd=0;u.gw=u.fo=null;if(u.focus===u.fl)u.focus=0;u.fl=0;b.stance(u,w.order||'hold');if(b.role==='defense'&&w.x!==undefined&&hy(w.x-u.x,w.z-u.z)>1.5)b.command(u,w.x,w.z,undefined,true);else if(w.dest)b.command(u,w.dest.x,w.dest.z,undefined,w.order!=='advance');else u.hf=w.hf||0;}band=band.filter(u=>!L.includes(u));}
 /** he leads somebody else now: the group comes over to him if it is near enough, or goes back to its orders */
