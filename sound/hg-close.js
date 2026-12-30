@@ -1,7 +1,7 @@
 /* High Ground: what a man hears of his own weapon. Every sound here is made from filtered noise and low waves as it is needed, so there are no files and no licences.
    A shot is a crack, a body, a push in the chest and the echo coming back off the trees; then the bolt is worked. */
 window.HG_CLOSE=(get)=>{'use strict';
-const R=Math.random;let live=0;
+const R=Math.random,cl1=v=>v<.6?.6:v>1.5?1.5:v;let live=0;
 const ok=()=>{const c=get.actx;return c&&!get.muted&&get.noise&&live<120?c:null;};
 /** a slice of noise through one filter: from hz f0 to f1, up in `a` seconds, gone in `d` */
 let OUT=null;const dst=()=>OUT||get.bus;
@@ -45,9 +45,9 @@ return{
  /** hands on the weapon. Each sound falls on the moment the hand does it (the same shares of the reload as in visuals/hg-firearms.js) */
  load(k,s,n0){const c=ok();if(!c)return;const t=c.currentTime,at=u=>t+u*s;
   /* the modern drills: every noise falls on the moment the hands do it (md-arms.js). cloth, catch, metal on metal, never a ring */
-  const cl_=(a,g=.10,d=.16)=>hiss(t+a*s,'bandpass',900+R()*500,600,.7,g,.05,d),ck=(a,f=1500,g=.34,d=.030)=>tick(t+a*s,f,g,d),clk=(a,g=.55)=>{tick(t+a*s,1250,g,.040);tick(t+a*s+.004,620,g*.9,.060);push(t+a*s,210,90,g*.28,.05);};
+  const H=get.HGV,fd=H&&H.sf&&H.field,cl_=(a,g=.10,d=.16)=>fd&&fd.part?fd.part('gear',g*3.2,a*s,1.05-d*.9):hiss(t+a*s,'bandpass',900+R()*500,600,.7,g,.05,d),ck=(a,f=1500,g=.34,d=.030)=>fd&&fd.part?fd.part('click',g*1.7,a*s,cl1(f/1450)):tick(t+a*s,f,g,d),clk=(a,g=.55)=>{if(fd&&fd.part){fd.part('clunk',g*.95,a*s,1.06-g*.12);return;}tick(t+a*s,1250,g,.040);tick(t+a*s+.004,620,g*.9,.060);push(t+a*s,210,90,g*.28,.05);};
   if(k==='arx'){cl_(.02);ck(.13,1900,.26);cl_(.19,.14,.20);cl_(.40,.12,.18);ck(.585,1100,.30);clk(.645);ck(.74,900,.24);cl_(.80);return;}
-  if(k==='arxE'){cl_(.03);cl_(.15,.12);ck(.30,1000,.40);ck(.318,1900,.30);push(t+.56*s,130,60,.20,.09);ck(.56,700,.20,.06);ck(.44,1100,.28);clk(.492);cl_(.62,.10);ck(.735,1350,.34,.05);clk(.808,.72);cl_(.88);return;}
+  if(k==='arxE'){cl_(.03);cl_(.15,.12);if(!(fd&&fd.part&&fd.part('rack',.55,.30*s))){ck(.30,1000,.40);ck(.318,1900,.30);}push(t+.56*s,130,60,.20,.09);ck(.56,700,.20,.06);ck(.44,1100,.28);clk(.492);cl_(.62,.10);ck(.735,1350,.34,.05);clk(.808,.72);cl_(.88);return;}
   if(k==='pkx'||k==='pkxE'){cl_(.02);ck(.085,1500,.36);ck(.145,900,.36,.05);cl_(.22,.16,.25);cl_(.34,.12,.2);clk(.470,.42);for(let i=0;i<6;i++)ck(.54+i*.014,1700+R()*500,.13,.018);clk(.722,.80);ck(.80,1000,.22);ck(.875,1250,.42,.06);clk(.908,.62);return;}
   if(k==='sgx'||k==='sgxE'){const n=Math.max(1,n0||5);for(let i=0;i<n;i++){const q=a=>(i+a)/n;if(i===0&&k==='sgxE'){ck(q(.56),900,.34,.05);clk(q(.74),.62);continue;}cl_(q(.12),.05,.10);ck(q(.52),1500,.22);ck(q(.62),760,.34,.055);ck(q(.72),1900,.20,.02);}return;}
   if(k==='dmx'||k==='dmxE'){ck(.09,1200,.32);ck(.155,900,.34,.05);ck(.285,1700,.24);cl_(.36,.12,.2);clk(.645,.46);ck(.835,1000,.36,.05);ck(.905,1450,.34);return;}
