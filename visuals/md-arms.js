@@ -228,20 +228,20 @@ H.vmMoves.arx=o=>{const P=[];let l=null,r=null,dp=null,bo=0;const t=clock(o),emp
   dp=[-.030*k-.110*rk,.092*k+.012*q.home-.005*q.tg-.020*rk,-.085*k,.05*k-.06*q.home+.03*q.tg+.06*rk,.10*k+.16*rk,.50*k-1.02*rk-.05*q.op+.05*q.home];
   if(emp){const w=seg(u,.68,.755)*(1-seg(u,.825,.915)),pl=seg(u,.755,.80),go=u>.807?1-Math.pow(1-cl((u-.807)/.014,0,1),2):0;bo=-.078*pl*(1-go);if(w>0)r=rack([-.0425,.0400,.0900],w,.078*pl);const kk=hump(u,.807,.818,.822,.86);dp[3]+=.030*kk;dp[2]+=.010*pl*(1-go)-.008*kk;}}
  else P.push(['mag_arx',TR(0,0,0)]);P.push(['bolt_arx',TR(0,0,bo)]);return{P,l,r,dp};};
+/* a direction as the eye sees it, in the axes of the gun; c: turned back about the hinge of an open lid */const eq=new T.Matrix4(),eye=(x,y,z,c)=>{const v=new T.Vector3(x,y,z);if(H.vmW)v.transformDirection(eq.copy(H.vmW).invert());if(c){const q=Math.cos(c),k=Math.sin(c),a=v.y,b=v.z;v.y=a*q+b*k;v.z=b*q-a*k;}return[v.x,v.y,v.z];};
 /** the belt gun: cover up, old pouch off, new one on, the belt laid in the tray, cover slapped down, and the handle hauled back */
 H.vmMoves.pkx=o=>{const P=[];let l=null,r=null,dp=null,cv=0,ch=0,bl=1,bm=null,bn=NB;const t=clock(o),HZ=[0,.0640,.114],box=k=>P.push(['box_pkx',TR(.05*k,-.40*k,-.10*k,.25*k,0,-.45*k)]);
  if(o.rel>0){const u=1-o.rel/o.relMax;/* .02 catch, .08 to .16 lid up, .20 to .32 old box away, .36 to .48 new box on, .50 to .64 belt into the tray, .68 to .74 lid down, .78 to .92 handle */
   cv=1.02*seg(u,.075,.165)*(1-Math.pow(seg(u,.675,.735),2.4));const off=seg(u,.225,.33),on=seg(u,.37,.475),ly=seg(u,.525,.625);if(u<.335)box(off);else if(u>.365)box(1-on);
-  /* the belt that is left goes with the box; the new one comes up in his fingers */if(u>.215&&u<.50)bl=0;if(u>=.50&&u<.63){const k=1-ly;bm=TR(.030*k,-.030*k+.030*Math.sin(ly*PI),.004*k,0,0,-.35*k);}
+  /* the belt that is left goes with the box; the new one comes up in his fingers */{const bx=k=>TR(.05*k,-.40*k,-.10*k,.25*k,0,-.45*k);/* what is left of the old belt is lifted out of the tray and goes down with its box; the new one hangs over the edge of the new box until his fingers find it */if(u<.335){if(o.emp)bl=0;else if(u>.19){const k=seg(u,.19,.235);bm=bx(off).multiply(TR(.030*k,-.030*k+.026*Math.sin(k*PI),.004*k,0,0,-.35*k));}}else if(u<.365)bl=0;else if(u<.50)bm=bx(1-on).multiply(TR(.030,-.030,.004,0,0,-.35));}if(u>=.50&&u<.63){const k=1-ly;bm=TR(.030*k,-.030*k+.030*Math.sin(ly*PI),.004*k,0,0,-.35*k);}
   const lid=(z,y,x)=>TR(0,HZ[1],HZ[2],cv,0,0).multiply(TR(x,y,z));
-  if(u<.185)/* thumb on the catch, fingers over the top, and up */l=[lid(-.180,.030,.012).multiply(TR(0,0,0,.15,0,1.38)),seg(u,.005,.055),'open'];
-  else if(u<.35){const k=off;l=[TR(.092+.05*k,-.070-.40*k,.050-.10*k,1.45,.10,.12-.45*k),1,'loose'];}
-  else if(u<.50){const k=1-on;l=[TR(.092+.05*k,-.070-.40*k,.050-.10*k,1.45,.10,.12-.45*k),1,'loose'];}
-  else if(u<.645)l=[H.vmPinch(mix(.058,.012,ly),mix(.030,.070,ly)+.034*Math.sin(ly*PI),.062,[-.90,-.10,-.10],[-.10,-.97,.12],0,1),1,'pinch'];
-  else if(u<.765)/* the heel of his hand on the lid, and down hard */l=[lid(-.110,.040,.010).multiply(TR(0,0,0,.10,0,1.45)),1,'open'];
-  else l=[lid(-.110,.040,.010).multiply(TR(0,0,0,.10,0,1.45)),1-seg(u,.765,.84),'open'];
-  const w=seg(u,.79,.845)*(1-seg(u,.935,.99)),pl=seg(u,.85,.895),go=u>.905?1-Math.pow(1-cl((u-.905)/.012,0,1),2):0;ch=-.100*pl*(1-go);if(w>0)r=rack([-.0440,.0290,.0640],w,.100*pl*(1-go));
-  const k=seg(u,.0,.09)*(1-seg(u,.90,1)),rk=seg(u,.77,.84)*(1-seg(u,.92,.99)),slam=hump(u,.722,.738,.742,.80),clk=hump(u,.465,.478,.482,.53),kk=hump(u,.905,.917,.921,.96);
+  /* the right hand leaves the grip for the lid, up and later down, and goes on to the handle; the left one does box and belt. Each comes from its own side, so no arm ever lies across the work. Directions are the eye's */
+  const OP=()=>lid(0,0,0).multiply(H.vmPinch(-.006,.020,-.212,eye(-.62,.42,-.66,cv),eye(-.45,-.86,-.20,cv),0,0)),SL=()=>lid(0,0,0).multiply(H.vmHandAt(-.004,.046,-.150,eye(-.80,.16,-.58,cv),eye(.16,.95,.22,cv)));
+  if(u<.20)r=[OP(),seg(u,.0,.062)*(1-seg(u,.160,.20)),'pinch'];else if(u>.60&&u<.80)r=[SL(),seg(u,.615,.672)*(1-seg(u,.752,.80)),'let'];
+  if(u>.165&&u<.50){const k=u<.35?off:1-on;l=[TR(.092+.05*k,-.070-.40*k,.050-.10*k,1.45,.10,.12-.45*k),u<.35?seg(u,.165,.215):1,'loose'];}
+  else if(u>=.50&&u<.72)l=[H.vmPinch(mix(.064,.022,ly),mix(.008,.048,ly)+.034*Math.sin(ly*PI),.050,eye(.80,.40,-.44,0),eye(.36,-.80,-.46,0),0,1),1-seg(u,.635,.715),'pinch'];
+  /* this handle does not spring home: he hauls it back and pushes it forward again */const w=seg(u,.785,.84)*(1-seg(u,.945,.995)),pl=seg(u,.845,.89),go=seg(u,.902,.938);ch=-.100*pl*(1-go);if(w>0)r=rack([-.0440,.0290,.0640],w,.100*pl*(1-go));
+  const k=seg(u,.0,.09)*(1-seg(u,.90,1)),rk=seg(u,.77,.84)*(1-seg(u,.92,.99)),slam=hump(u,.722,.738,.742,.80),clk=hump(u,.465,.478,.482,.53),kk=hump(u,.925,.938,.942,.97);
   dp=[-.020*k-.070*rk,.060*k-.016*slam+.012*clk-.010*rk,-.070*k+.012*pl*(1-go)-.008*kk,.10*k+.05*slam-.03*clk+.03*kk,.16*k+.08*rk,.30*k*(1-rk)-.55*rk+.05*clk];}
  else{box(0);/* the belt jumps along with every shot */}
  P.push(['cover_pkx',TR(0,HZ[1],HZ[2],cv,0,0)]);if(!(o.rel>0)){/* the bolt comes back, the pawls take the next round, the whole belt runs up by one */ch=0;if(o.mag!==undefined)bn=o.mag;}if(bl&&bn>0){const fr=!(o.rel>0);beltSet(fr?1-ss((t-.012)/.050):0,fr?Math.exp(-t*7):o.rel>0&&bm?.5:0,BT+=(H.vmS&&H.vmS.dt||0),bn);P.push(['belt_pkx',bm||TR(0,0,0)]);}P.push(['ch_pkx',TR(0,0,ch)]);return{P,l,r,dp};};
@@ -250,7 +250,7 @@ H.vmMoves.sgx=o=>{const P=[];let l=null,r=null,dp=null,bo=0;const t=clock(o);if(
  if(o.rel>0){const u=1-o.rel/o.relMax,n=Math.max(1,o.shells||5),q=(u*n)%1,i=Math.floor(u*n),first=o.emp&&i===0,last=i===n-1;const k=seg(u,0,.35/n)*(1-seg(u,1-.30/n,1));
   if(first){/* dry: a round straight in through the port, and the bolt let go on it */const up=seg(q,.04,.36),ov=seg(q,.32,.50),go=seg(q,.50,.62),sl=q>.76?1-Math.pow(1-cl((q-.76)/.05,0,1),2):0;bo=-.062*(1-sl);/* under the gun and up its far side */const x=mix(.12,-.048,up)+.026*go,y=mix(-.36,-.075,up)+.117*ov,z=mix(.02,.108,up)+.010*go,bk=seg(q,.64,1);if(q<.76)P.push(['shell_sgx',TR(x,y,z,-.3*(1-ov),.25*(1-go),0)]);l=[H.vmPinch(x-.012*seg(q,.62,.70)+.14*bk,y-.006-.34*bk,z-.004,[-.16,.96,.22],[.92,.20,-.34],0,1),1,q<.63?'pinch':'open'];dp=[0,.008*hump(q,.77,.79,.80,.90),0,-.03*hump(q,.77,.79,.80,.90),0,-.35*(1-seg(q,.82,1))];}
   else{/* up from the pouch, nose into the gate, and the thumb sends it home */const up=seg(q,.02,.46),tu=seg(q,.44,.56),go=seg(q,.55,.76),x=.13*(1-up),y=mix(-.36,-.034,up)+.020*tu+.018*go,z=mix(-.01,.066,up)+.012*tu+.072*go,tl=mix(-.75,-.20,up)*(1-tu);if(q<.78)P.push(['shell_sgx',TR(x,y,z,tl,.3*(1-up),0)]);const bk=seg(q,.76,1);l=[H.vmPinch(x*(1-bk)+.15*bk,y-.004-.34*bk,z-.022-.05*bk,[-.36,.42,.83],[-.16,.88,-.44],0,1),1,q>.80?'open':'pinch'];dp=[0,.009*hump(q,.55,.70,.74,.90),.004*hump(q,.55,.70,.74,.90),-.035*hump(q,.55,.70,.74,.90),0,.04*hump(q,.50,.66,.74,.92)];}
-  if(i===0)l[1]=Math.min(1,seg(q,0,.14));if(last&&q>.80)l[1]=1-seg(q,.80,1);
+  if(i===0)l[1]=Math.min(1,seg(q,0,.32));if(last&&q>.64)l[1]=1-seg(q,.64,1);
   dp[0]-=.030*k;dp[1]+=.100*k;dp[2]-=.060*k;dp[3]+=.16*k;dp[4]+=.10*k;dp[5]+=.86*k;}
  P.push(['bolt_sgx',TR(0,0,bo)]);return{P,l,r,dp};};
 /** the long rifle: after each shot the bolt goes up, back, forward, down. To load, bolt back, the box out and a full one in, bolt home */
