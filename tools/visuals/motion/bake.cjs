@@ -112,12 +112,12 @@ const mag=(c,n,src,low)=>{const B=res(out[src],n,1),P0=B[0];out[c]=B.map((P,i)=>
 mag('reload',44,'aim');mag('load',48,'aim',.12);mag('kload',40,'kaim',.02);
 /* ---------- in a trench ----------
    the edge comes to his breastbone (LIP above his boots) and is DST in front of him. He leans his chest and his left arm against it and the rifle looks over; he ducks to fill it */
-const LIP=.93,DST=.44;
+const LIP=1.06,DST=.46;/* measured on the real trenches: 1.15 to 1.28 m over the fire step, for men drawn 1.14 as large */
 const wallBody=(F,o)=>F.map((P,i)=>{const a=i/F.length*TAU,E=feet(P);P=copy(P);move(P,[(o.sw||.012)*sin(a),-o.dn-.003*sin(2*a),o.z]);turn(P,0,X,o.ln*.45,1);turn(P,1,X,o.ln*.35,1);turn(P,2,X,o.ln*.2+.008*sin(2*a),1);turn(P,1,Z,-(o.sw||.012)*1.2*sin(a),1);sole(E,0,.13,o.fl,.12);sole(E,1,-.16,o.fr,-.42,.22);setFeet(P,E);gaze(P,o.hd,.15);if(o.lk)turn(P,4,Y,o.lk*(sin(a)*.75+.35*sin(2*a+.8)),0);return P;});
 {const D=n8(about(bl(sg('stA'),sg('rdA'),.4),[.13,.10,.15],[-.15,-.18,-.4],{k:.8,hy:-.18,hk:.2}),24);
- /* behind the sights */out.taim=wallBody(D,{dn:.15,z:.10,ln:.34,fl:.20,fr:-.34,hd:-.02}).map((P,i,L)=>{A.aimF(P,i,L.length);return P;});own.add('taim');meta.taim=[5];
+ /* behind the sights */out.taim=wallBody(D,{dn:.055,z:.09,ln:.27,fl:.20,fr:-.34,hd:-.02}).map((P,i,L)=>{A.aimF(P,i,L.length);return P;});own.add('taim');meta.taim=[5];
  /* keeping watch: the rifle lies on the edge, his eyes go along his piece of ground and back */const D2=n8(about(bl(sg('stB'),sg('stC'),.5),[.13,.10,.15],[-.15,-.18,-.4],{k:1.1,hy:-.10,hk:.2}),32);
- out.tidle=wallBody(D2,{dn:.10,z:.12,ln:.27,fl:.17,fr:-.30,hd:.03,lk:.42,sw:.02}).map((P,i)=>gunAt(P,[[0,[-.19,-.20,.08],[.10,.10,1]],[1,[-.19,-.20,.08],[.10,.10,1]]],0));own.add('tidle');meta.tidle=[3.4];
+ out.tidle=wallBody(D2,{dn:.03,z:.11,ln:.24,fl:.17,fr:-.30,hd:.03,lk:.42,sw:.02}).map((P,i)=>gunAt(P,[[0,[-.18,-.115,.07],[.10,.05,1]],[1,[-.18,-.115,.07],[.10,.05,1]]],0));own.add('tidle');meta.tidle=[3.4];
  /* down below it, his shoulder to the earth, the rifle hugged upright */const YD=-1.15,CW=sg('cower'),spinP=(P,y)=>{const h=jt(P,0),R=rotM(0,1,0,y);return P.map(m=>mulAt(R,m,h,h));};
  const duck=(P,i)=>{P=copy(P);const E=feet(P);move(P,[0,-.075,-.02]);turn(P,0,X,.04,1);turn(P,1,X,.02,1);turn(P,4,X,.02,0);plant(P,E);return P;};
  out.tduck=n8(CW,24).map((P,i)=>{P=duck(P,i);const a=i/24*TAU;turn(P,4,Y,.35*sin(a)+.12*sin(3*a),0);gunAt(P,[[0,[-.13,-.40,.20],[.16,.95,.24]],[1,[-.13,-.40,.20],[.16,.95,.24]]],0,[-.3,0,.95]);return spinP(P,YD);});own.add('tduck');meta.tduck=[6];
