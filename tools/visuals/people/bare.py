@@ -51,7 +51,7 @@ def leguv(P,N,z):
     a=np.arctan2(P[:,2]+.04,P[:,0]-.092); r=np.c_[(8+(P[:,1]-.05)/.95*1008)/1024,(HB+8+(a/np.pi*.5+.5)*(1024-HB-16))/1024]
     if z: r=np.c_[(690+(P[:,2]+.13)*930)/1024,(HB+60+(P[:,0]-.03+(.085-P[:,1])*.8)*900)/1024]   # the foot lies flat on a plain piece of skin
     return r
-P,W,F=sub(A,Fa,WB); x=P[:,0]; W=np.zeros_like(W); a=ss(.13,.21,x); e=ss(.41,.49,x); h=ss(.655,.700,x); W[:,3]=1-a; W[:,7]=a*(1-e); W[:,8]=e*(1-h); W[:,9]=h; T=tri(F); pack('arm',P,W,T,armuv,{0:0},(780,180,66,32),None,1.5)
-P,W,F=sub(PB,Fl,WB); y=P[:,1]; z=P[:,2]; W=np.zeros_like(W); k=ss(.475,.615,y); f=ss(.125,.070,y); t=ss(.028,.062,z)*ss(.10,.07,y); W[:,14]=k; W[:,15]=(1-k)*(1-f); W[:,16]=f*(1-t); W[:,17]=f*t; T=tri(F); print('leg',P.min(0).round(3),P.max(0).round(3))
-wt=np.where(y<.10,.75,np.where(y<.62,.45,.2)); pack('leg',P,W,T,leguv,{0:1,1:None},(2000,420,128,58),wt,.5,lambda c:int(c[1]<.078 or c[1]<.105 and c[2]>.02))
+P,W,F=sub(A,Fa,WB); x=P[:,0]; W=np.zeros_like(W); a=ss(.13,.21,x); e=ss(.400,.497,x); h=ss(.655,.700,x); W[:,3]=1-a; W[:,7]=a*(1-e); W[:,8]=e*(1-h); W[:,9]=h; T=tri(F); pack('arm',P,W,T,armuv,{0:0},(820,180,66,32),.25+.6*np.exp(-((x-.45)/.06)**2),1.5)
+P,W,F=sub(PB,Fl,WB); y=P[:,1]; z=P[:,2]; W=np.zeros_like(W); k=ss(.465,.622,y); f=ss(.125,.070,y); t=ss(.028,.062,z)*ss(.10,.07,y); W[:,14]=k; W[:,15]=(1-k)*(1-f); W[:,16]=f*(1-t); W[:,17]=f*t; T=tri(F); print('leg',P.min(0).round(3),P.max(0).round(3))
+wt=np.maximum(np.where(y<.10,.75,np.where(y<.62,.40,.2)),.72*np.exp(-((y-.545)/.07)**2)); pack('leg',P,W,T,leguv,{0:1,1:None},(2150,440,128,58),wt,.5,lambda c:int(c[1]<.078 or c[1]<.105 and c[2]>.02))
 open(RT+'art-bare.js','w').write('/* Bare arms, legs and feet. Shape: MakeHuman base mesh and targets (makehumancommunity, CC0), set on our bones and shaded by tools/visuals/people/bare.py */\nif(window.HGV)HGV.artBare='+json.dumps(O,separators=(',',':'))+';\n'); print('art-bare.js kB',os.path.getsize(RT+'art-bare.js')//1000)
