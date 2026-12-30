@@ -76,4 +76,5 @@ const STRAP=s=>[[.099,1.722,.010],[.0805,1.676,.013],[.0695,1.645,.019],[.0600,1
 /** what the engine asks for, as H.sfMan does for the modern war. w: one weight only */
 H.wwMan=(f,k,L,w)=>{const s=f==='P'||f==='Q'?'P':'E',short=f==='Q'||f==='F'||f==='N',gas=f==='M'||f==='N',one=q=>{const B=new H.sfBody(q);try{man(s,B,k,gas,short);B.gun=1;if(k!=='crew')B.put(22,b=>(short&&k==='rifle'?GUN[s==='E'?'assaultE':'cavP']:GUN[k+s]||GUN['rifle'+s])(kit(b,q),C[s]));}catch(e){(window.__dressErr=window.__dressErr||[]).push('ww '+f+k+q+': '+e.message+(e.stack||'').split('\n')[1]);if(!B.A.length)return L&&L[Math.min(q,2)];}return B.geo();};if(w!==undefined)return one(w);const R=[one(1),one(2),one(3)];R.near=()=>one(0);R.wd=1;return R;};
 H.wwKinds=new Set(['rifle','assault','sniper','rocket','flame','sapper','crew','cav']);
+/* measured on the jacket and the head, of use to every other tailor */Object.assign(H.tailor,{JI,hz,lay3,ovr,skP,skW,yh,fallOf,STRAP,laces,stock,post,guard,GUN});
 })();
