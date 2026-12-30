@@ -24,6 +24,6 @@ const still=()=>{const b=K.battle,L=mine().filter(u=>!GUNS[u.type]&&!u.pc&&!u.fo
 let tk=0;const tick=dt=>{const b=K.battle;if(b!==bat){bat=b;idle=0;go=0;q=[];up.clear();if(el)el.hidden=true;}
  if(K.halt)return;for(const[k,t]of up){if(t-dt<=0)up.delete(k);else up.set(k,t-dt);}for(let i=q.length-1;i>=0;i--){if((q[i][0]-=dt)<=0){const f=q[i][1];q.splice(i,1);f();}}
  if(go>0&&(go-=dt)<=0&&b&&b.phase==='battle')K.advanceAll();
- if((tk-=dt)>0)return;tk=.25;const ok=b&&K.screen==='game'&&b.phase==='battle'&&b.role==='attack'&&!b.L.base&&!b.tw&&K.ERA!=='sea'&&!(K.front&&K.front.on)&&go<=0;if(!ok){if(el&&!el.hidden)el.hidden=true;if(!b||b.phase!=='battle')idle=0;return;}
+ if((tk-=dt)>0)return;tk=.25;const ok=b&&K.screen==='game'&&b.phase==='battle'&&b.role==='attack'&&!b.L.base&&!b.tw&&!b.ln/* the modern war advances trench by trench */&&K.ERA!=='sea'&&!(K.front&&K.front.on)&&go<=0;if(!ok){if(el&&!el.hidden)el.hidden=true;if(!b||b.phase!=='battle')idle=0;return;}
  const s=still();idle=s>=.6?idle+.25:s<.45?Math.min(0,idle):idle;const on=idle>=2;if(on){build();const c=document.querySelector('.cmdrow'),y=c&&c.getBoundingClientRect().top;el.style.bottom=(y>80?innerHeight-y+16:150)+'px';if(el.hidden){el.querySelector('small').textContent='Your army has stopped. Send it forward.';el.hidden=false;}}else if(el&&!el.hidden)el.hidden=true;};
 return{tick,cry:()=>cry(mine()),get idle(){return idle;},still};};

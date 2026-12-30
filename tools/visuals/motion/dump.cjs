@@ -1,0 +1,8 @@
+// node dump.cjs out.json [grip 0/1] : every clip as joint positions + gun line, offline
+process.env.HG=process.env.HG||'/home/claude/mod';const {H,U,ctx,w}=require('/tmp/soldiers/off/clips.cjs');const fs=require('fs'),vm=require('vm');
+const an=U.anim,d=new Uint16Array(H.un(an.d)),nb=an.bones,RW=nb*12,C=an.clips;const hf=h=>{const s=h>>15?-1:1,e=h>>10&31,f=h&1023;return s*(e?Math.pow(2,e-15)*(1+f/1024):f/16777216);};
+if(process.argv[3]!=='0'){if(H.motion)H.motion(d,C);vm.runInContext(fs.readFileSync(process.env.HG+'/visuals/art-motion.js','utf8'),ctx);vm.runInContext(fs.readFileSync(process.env.HG+'/visuals/md-grip.js','utf8'),ctx);H.gripSolve(d,C,-1);}
+const PV=[[0,1.02,0],[0,1.0742,-.012],[0,1.1778,.0038],[0,1.3109,.0069],[0,1.5204,-.0415],[0,1.5999,-.0175],[.0314,1.4953,.0334],[.1919,1.4555,-.0654],[.4429,1.4554,-.073],[.6845,1.4555,-.0657],[-.0314,1.4953,.0334],[-.1919,1.4555,-.0654],[-.4429,1.4555,-.0729],[-.6845,1.4555,-.0657],[.0906,.9712,-.036],[.1077,.5425,-.0361],[.0906,.0865,-.0875],[.0905,.0152,.0547],[-.0906,.9712,-.036],[-.0932,.5425,-.0361],[-.0905,.0865,-.0875],[-.0905,.0151,.0547]];
+const PT=[...PV.map((p,b)=>[b,p]),[5,[0,1.80,.01]],[17,[.0905,.0,.13]],[21,[-.0905,.0,.13]],[16,[.0906,0,-.125]],[20,[-.0906,0,-.125]],[9,[.80,1.45,-.06]],[13,[-.80,1.45,-.06]],[22,[0,.012,-.285]],[22,[0,.026,.60]],[22,[0,-.036,-.01]]];
+const o={};for(const c in C){const[s,n,f]=C[c];o[c]={fps:f,x:C[c].slice(3),F:[]};for(let i=0;i<n;i++)o[c].F.push(PT.map(([b,p])=>{const m=[];for(let j=0;j<12;j++)m.push(hf(d[(s+i)*RW+b*12+j]));return[0,1,2].map(r=>+(m[r*4]*p[0]+m[r*4+1]*p[1]+m[r*4+2]*p[2]+m[r*4+3]).toFixed(4));}));}
+fs.writeFileSync(process.argv[2],JSON.stringify(o));console.log(Object.keys(C).map(c=>c+':'+C[c][1]+'@'+C[c][2]).join(' '),an.frames);
