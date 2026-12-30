@@ -17,11 +17,11 @@ const at=(b,q,o)=>{const i=b*12;o[0]=M[i]*q[0]+M[i+1]*q[1]+M[i+2]*q[2]+M[i+3];o[
 /* turn a set of bones about a point: across (nodding), upright (looking round) or along (rolling) */
 const turn=(L,p,ax,a)=>{if(Math.abs(a)<1e-4)return;const c=Math.cos(a),s=Math.sin(a),u=ax===0?4:ax===1?8:0,v=ax===0?8:ax===1?0:4,pu=p[ax===0?1:ax===1?2:0],pv=p[ax===0?2:ax===1?0:1];for(const b of L){const i=b*12;for(let k=0;k<4;k++){const x=M[i+u+k]-(k===3?pu:0),y=M[i+v+k]-(k===3?pv:0);M[i+u+k]=x*c-y*s+(k===3?pu:0);M[i+v+k]=x*s+y*c+(k===3?pv:0);}}};
 const bend=(j,ax,a)=>{const q=J[j];p0[0]=q[1];p0[1]=q[2];p0[2]=q[3];turn(q[0],at(q[0][0]===0?1:q[0][0],p0,p1),ax,a);};
-/** one leg: put the fetlock at y,z without turning the hoof */
-const reach=(l,y,z)=>{const a=at(l.a,l.A,p0),b=at(l.b,l.B,p1),c=at(l.c,l.C,p2),L1=Math.hypot(b[1]-a[1],b[2]-a[2]),L2=Math.hypot(c[1]-b[1],c[2]-b[2]);let dy=y-a[1],dz=z-a[2],d=Math.hypot(dy,dz);const m=cl(d,Math.abs(L1-L2)+.02,L1+L2-.004);if(d<1e-4)return;const f0=Math.atan2(dz,dy),al=Math.acos(cl((L1*L1+m*m-L2*L2)/(2*L1*m),-1,1));
- /* the way it is bent now, or the way such a joint bends when it is straight */const cr=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]);
- const B0=Math.atan2(b[2]-a[2],b[1]-a[1]);/* two ways to bend: take the one nearer to how it stands */let g1=f0+al,g2=f0-al,q=Math.abs(wrap(g1-B0))<Math.abs(wrap(g2-B0))?g1:g2;if(Math.abs(cr)<.004)q=l.k>0?(Math.sin(g1)>Math.sin(g2)?g1:g2):(Math.sin(g1)<Math.sin(g2)?g1:g2);
- const r1=wrap(q-B0),C0=Math.atan2(c[2]-b[2],c[1]-b[1]);turn(l.sA,a,0,r1);const b2=at(l.b,l.B,p1),ty=a[1]+Math.cos(f0)*m,tz=a[2]+Math.sin(f0)*m,r2=wrap(Math.atan2(tz-b2[2],ty-b2[1])-C0);turn(l.sB,b2,0,r2-r1);turn(l.sC,at(l.c,l.C,p2),0,-r2);};
+/** one leg: move the fetlock by dy,dz without turning the hoof. Only the difference is worked out, from the leg as it was recorded to the leg as it must be, so no change asked for is no change made,
+   and a knee can only fold forwards and a hock only backwards. A leg close to straight gives way softly: there the smallest step would otherwise throw the joint about */
+const soft=(d,L)=>{const m=L*.955,w=L-m;return d<=m?d:m+w*.86*(1-Math.exp(-(d-m)/(w*.86)));};
+const reach=(l,dy,dz)=>{if(Math.abs(dy)+Math.abs(dz)<1e-6)return;const a=at(l.a,l.A,p0),b=at(l.b,l.B,p1),c=at(l.c,l.C,p2),L1=Math.hypot(b[1]-a[1],b[2]-a[2]),L2=Math.hypot(c[1]-b[1],c[2]-b[2]),L=L1+L2,lo=Math.abs(L1-L2)+.03,y0=c[1]-a[1],z0=c[2]-a[2],y1=y0+dy,z1=z0+dz,ang=d=>{const m=Math.max(lo,soft(d,L));return Math.acos(cl((L1*L1+m*m-L2*L2)/(2*L1*m),-1,1));};
+ const r1=wrap(Math.atan2(z1,y1)-Math.atan2(z0,y0))-l.k*(ang(Math.hypot(y1,z1))-ang(Math.hypot(y0,z0))),C0=Math.atan2(c[2]-b[2],c[1]-b[1]),ty=a[1]+y1,tz=a[2]+z1;turn(l.sA,a,0,r1);const b2=at(l.b,l.B,p1),r2=wrap(Math.atan2(tz-b2[2],ty-b2[1])-C0);turn(l.sB,b2,0,r2-r1);turn(l.sC,at(l.c,l.C,p2),0,-r2);};
 const spring=(s,to,k,c,dt)=>{s[1]+=((to-s[0])*k-s[1]*c)*dt;s[0]+=s[1]*dt;return s[0];};
 /* ---------- a jump, from the first crouch to the last give of the knees ---------- */
 /* folding of the legs over the obstacle. u runs 0 at take-off to 1 at landing. [time, elbow, knee, fetlock] and [time, hip, stifle, hock, fetlock] */
@@ -31,7 +31,7 @@ let used=0,frame=-1;const LIVE=12;
 H.mountRow=lead=>{if(frame!==H.frameN){frame=H.frameN;used=1;}return lead?0:used<LIVE?used++:-1;};
 H.mountPose=(m,P,B,dt,S,hs,gy,y)=>{const an=B.an,row=an.live[0]+S.row,d=B.tx.image.data,T0=B.half,q=m.mt||(m.mt={lk:[0,0,0,0].map(()=>({on:0,x:0,z:0,o:0,y:0,h:9,up:1})),ty:[0,0],tz:[0,0],ny:[0,0],nx:[0,0],dr:[0,0],sg:0,t:R()*9,w:0,sit:0,lay:0,mx:m.x,mz:m.z}),W4=W;
  {const a=P[0]*W4,b=P[1]*W4,f=P[2],c=P[3]*W4,e=P[4]*W4,g=P[5],w=P[6];for(let k=0;k<W4;k++){let v=T0[d[a+k]]*(1-f)+T0[d[b+k]]*f;if(w>0)v+=((T0[d[c+k]]*(1-g)+T0[d[e+k]]*g)-v)*w;M[k]=v;}}
- q.t+=dt;if((m.x-q.mx)**2+(m.z-q.mz)**2>9)for(const l of q.lk){l.on=0;l.o=0;l.h=9;}q.mx=m.x;q.mz=m.z;const v=S.v,hop=S.hop,u=hop?hop.u:-1,air=hop&&u>=0&&u<=1?Math.min(1,u*7,(1-u)*6+.12):0,ga=hop?hop.g:0,la=S.land||0;
+ q.t+=dt;if((m.x-q.mx)**2+(m.z-q.mz)**2>9)for(const l of q.lk){l.on=0;l.o=l.to=l.ov=0;l.h=9;}q.mx=m.x;q.mz=m.z;const v=S.v,hop=S.hop,u=hop?hop.u:-1,air=hop&&u>=0&&u<=1?Math.min(1,u*7,(1-u)*6+.12):0,ga=hop?hop.g:0,la=S.land||0;
  /* in the air the gallop stops: the horse is a square, standing frame, and the legs are folded from there */
  if(air>0){const o=B.set.idle[0]*W4;for(let k=0;k<W4;k++)M[k]+=(T0[d[o+k]]-M[k])*air;for(let i=0;i<2;i++){const l=LEG[i],z=(i?.05:-.05);turn(l.sA,at(l.a,l.A,p0),0,(kf(FORE,u,1)+z)*air);turn(l.sB,at(l.b,l.B,p0),0,(kf(FORE,u,2)+z*2)*air);turn(l.sC,at(l.c,l.C,p0),0,kf(FORE,u,3)*air);}
   for(let i=2;i<4;i++){const l=LEG[i],z=(i>2?.05:-.05);turn(l.sU,at(l.up,l.U,p0),0,(kf(HIND,u,1)+z)*air);turn(l.sA,at(l.a,l.A,p0),0,kf(HIND,u,2)*air);turn(l.sB,at(l.b,l.B,p0),0,(kf(HIND,u,3)+z)*air);turn(l.sC,at(l.c,l.C,p0),0,kf(HIND,u,4)*air);}
@@ -42,16 +42,16 @@ H.mountPose=(m,P,B,dt,S,hs,gy,y)=>{const an=B.an,row=an.live[0]+S.row,d=B.tx.ima
  if(v>7.6&&!air)bend('neck',0,.12*ss(7.6,11,v));
  /* the tail: carried up and out at speed, thrown about by every change of mind */const sw=spring(q.ty,-tn*.34+Math.sin(q.t*(v>4?9:1.3))*(v>4?.10:.07+.10*Math.max(0,Math.sin(q.t*.37))),46,5.2,dt),lf=spring(q.tz,.16*ss(3,10,v)+(hop&&u>=0?.55*Math.cos(u*PI):0)-.12*q.sit,52,5.5,dt);bend('ta',0,lf*.9);bend('ta',1,sw*.6);bend('tb',1,sw*.55);bend('tb',0,lf*.35);bend('tc',1,sw*.6-q.ty[1]*.03);bend('tc',0,lf*.12);bend('td',1,-q.ty[1]*.05);
  /* ---- the feet. World: roll is left out, it is small ---- */
- const cp=Math.cos(m.pit||0),sp=Math.sin(m.pit||0),cy=Math.cos(m.yaw),sy=Math.sin(m.yaw),still=S.rear||hop&&u>=-.02?0:1;let low=0;const G=q.g||(q.g=[0,0,0,0]);
- for(let i=0;i<4;i++){const l=LEG[i],s=at(l.h,l.S,p3),k=q.lk[i],hy=s[1]*cp-s[2]*sp,hz=s[1]*sp+s[2]*cp,X=m.x+(s[0]*cy+hz*sy)*hs,Z=m.z+(-s[0]*sy+hz*cy)*hs,flat=y+(-s[2]*sp)*hs,want=cl((gy(X,Z)-flat)/hs,-.34,.42);G[i]+=(want-G[i])*Math.min(1,dt*(v>5?26:14));
-  const down=s[1]<(v>5?.085:.050);k.hy=s[1];k.X=X;k.Z=Z;k.hz=hz;
-  if(!still){k.on=0;k.o*=Math.exp(-dt*9);k.up=1;k.dn=0;continue;}
-  if(down&&!k.on){k.on=1;/* set down where it is drawn, what was left of the last step included, so nothing jumps */k.x=X+k.o*sy*hs;k.z=Z+k.o*cy*hs;k.age=0;/* it has come down: a print, a clod, a sound's worth of dust */if(k.up&&v>.5&&H.hoofDown)H.hoofDown(m,i,X,Z,v,S,hs);k.up=0;}else if(!down){if(k.on)k.on=0;if(s[1]>(v>5?.13:.075))k.up=1;}
-  if(k.on){k.age+=dt;/* how far the recorded foot has slid from where it was set, along the horse */const dz=((k.x-X)*sy+(k.z-Z)*cy)/hs;if(Math.abs(dz)>.50)k.on=0;else k.o=dz;if(G[i]<low)low=G[i];if(k.age>.05){q.slip0=Math.max(q.slip0||0,Math.abs(dz));q.slip1=Math.max(q.slip1||0,Math.abs(dz-k.o));}}else k.o*=Math.exp(-dt*11);}
+ const cp=Math.cos(m.pit||0),sp=Math.sin(m.pit||0),cy=Math.cos(m.yaw),sy=Math.sin(m.yaw),still=S.rear||hop&&u>=-.02?0:1;let low=0;const wp=1+((m.wrp||1)-1)*(hop?0:1),G=q.g||(q.g=[0,0,0,0]);
+ for(let i=0;i<4;i++){const l=LEG[i],s=at(l.h,l.S,p3),k=q.lk[i];/* the longer stride: each foot reaches further from under its own shoulder or hip, both ways */k.w=(wp-1)*(s[2]-l.S[2]);s[2]+=k.w;const hy=s[1]*cp-s[2]*sp,hz=s[1]*sp+s[2]*cp,X=m.x+(s[0]*cy+hz*sy)*hs,Z=m.z+(-s[0]*sy+hz*cy)*hs,flat=y+(-s[2]*sp)*hs,want=cl((gy(X,Z)-flat)/hs,-.34,.42);G[i]+=(want-G[i])*Math.min(1,dt*(v>5?26:14));
+  /* on the ground: low, and no longer travelling with the horse */const fw=dt>0&&k.X!==undefined?((X-k.X)*sy+(Z-k.Z)*cy)/dt:0;k.fw=(k.fw||0)+(fw-(k.fw||0))*.5;const down=s[1]<(v>5?.085:.050)&&(k.on?k.fw<v*.75+.5:k.fw<v*.42+.25);k.hy=s[1];k.X=X;k.Z=Z;
+  if(!still){k.on=0;k.to=0;k.ov=0;k.o*=Math.exp(-dt*9);k.up=1;continue;}
+  if(down&&!k.on){k.on=1;/* set down where it is drawn, what was left of the last step included, so nothing jumps */{const o=.20*Math.atanh(cl(k.o/.20,-.95,.95));k.x=X+o*sy*hs;k.z=Z+o*cy*hs;}k.age=0;/* it has come down: a print, a clod, a sound's worth of dust */if(k.up&&v>.5&&H.hoofDown)H.hoofDown(m,i,X,Z,v,S,hs);k.up=0;}else if(!down){if(k.on)k.on=0;if(s[1]>(v>5?.13:.075))k.up=1;}
+  if(k.on){k.age+=dt;/* how far the recorded foot has slid from where it was set, along the horse */const dz=((k.x-X)*sy+(k.z-Z)*cy)/hs;/* he may be held back only so far: past that the hoof is let slide, little by little, never let go at once */k.to=.20*Math.tanh(dz/.20);if(G[i]<low)low=G[i];if(k.age>.05){q.slip0=Math.max(q.slip0||0,Math.abs(dz));q.slip1=Math.max(q.slip1||0,Math.abs(dz-k.o));}}else k.to=0;{/* taken up and let go like a spring, so the foot never starts or stops at once */const n=dt>.02?2:1,h=Math.min(.04,dt)/n;for(let z=0;z<n;z++){k.ov=(k.ov||0)+((k.to-k.o)*(k.on?1000:380)-(k.ov||0)*(k.on?58:36))*h;k.o+=k.ov*h;}}}
  /* where the ground falls away under a foot the whole horse comes down a little, for a leg can fold but not stretch */
- q.w+=(cl(low,-.16,0)*still*.85-q.w)*Math.min(1,dt*9);const dn=q.w-drop;if(Math.abs(dn)>1e-4)for(let b=0;b<NB;b++)M[b*12+7]+=dn;
- if(still)for(let i=0;i<4;i++){const l=LEG[i],k=q.lk[i],c=at(l.c,l.C,p2),Y=c[1]-dn+G[i],Zt=c[2]+cl(k.o,-.50,.50)*cp+(q.sit>.05&&i>1?q.sit*.30:0)+(q.sit>.05&&i<2?q.sit*.10:0);if(Math.abs(Y-c[1])>.002||Math.abs(Zt-c[2])>.002)reach(l,Y,Zt);}
- else if(drop>.001&&!air)for(let i=0;i<4;i++){const l=LEG[i],c=at(l.c,l.C,p2);if(q.lk[i].hy<.2)reach(l,c[1]-dn,c[2]);}
+ q.w+=(cl(low,-.16,0)*still*.85-q.w)*Math.min(1,dt*9);const dn=q.w-drop-cl((wp-1)*.16,0,.06);if(Math.abs(dn)>1e-4)for(let b=0;b<NB;b++)M[b*12+7]+=dn;
+ /* and each leg makes up the difference. Leaving the ground, or coming back to it, this is eased in and out */
+ q.ik=(q.ik===undefined?still:q.ik)+(still-(q.ik===undefined?still:q.ik))*Math.min(1,dt*(still?9:16));for(let i=0;i<4;i++){const k=q.lk[i];reach(LEG[i],(G[i]-dn)*q.ik,(cl(k.o,-.24,.24)*cp+k.w+q.sit*(i>1?.26:.10))*q.ik);}
  const o=row*W4,toH=B.toH;for(let k=0;k<W4;k++)d[o+k]=toH(M[k]);for(let k=0;k<12;k++)B.saddle[row*12+k]=M[15*12+k];B.dirty.push([[B.tx],row,W4]);q.nose=at(37,[0,1.47,1.56],q.nose||[0,0,0]);return row;};
 H.mountKick=(m,a)=>{if(m&&m.mt)m.mt.dr[1]+=a;};
 /* ---------- what the hooves leave behind: a print with a rim, turf in the air ---------- */
