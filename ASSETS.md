@@ -29,8 +29,10 @@ Files were fetched from GitHub copies, because the build machine cannot reach th
 - Horse model with idle, walk, trot, run, rear and death
 
 ## Carnegie Mellon University motion capture database (not CC0; its own free terms)
-- How the soldiers of the modern war walk, run, run bent double and move while aiming (`visuals/art-motion.js`): takes 35_01, 35_18, 136_13, reached through the BVH conversion by B. Hahne (github.com/una-dinosauria/cmu-mocap). Terms: free for all uses, may be included in products that are sold, the data itself may not be resold, even converted. Used with Reyce's yes of 29 December 2026.
+- How the soldiers of the modern war walk, run, run bent double and move while aiming (`visuals/art-motion.js`): takes 35_01, 35_18, 136_13, and limp with a wounded leg: 139_22, reached through the BVH conversion by B. Hahne (github.com/una-dinosauria/cmu-mocap). Terms: free for all uses, may be included in products that are sold, the data itself may not be resold, even converted. Used with Reyce's yes of 29 December 2026.
+- The same file, the same terms, for everything else he does (cut out by `tools/visuals/motion/seg.py`): 77_02, 82_08, 77_03 and 140_07 (standing about, aiming, on guard), 144_12, 144_17 and 144_07 (thrust, butt stroke, shove, parry), 140_09 and 77_16 (getting up), 77_09 (squatting under fire).
 - "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- The falls and the blows that do not put a man down are ours: worked out by `tools/visuals/motion/sim.py` and `falls.py` with the MuJoCo physics engine (github.com/google-deepmind/mujoco, Apache 2.0), which is only a tool on our side; nothing of it is in the game. The grenade throw and the kick start from CC0 moves (Mesh2Motion).
 
 ## Made for this game
 Helmets, armour, shields, bows, crossbows, muskets, swords, lances, uniforms and packs, horse trappers, flags, tents, houses, fences, sandbags, vehicles, guns, sky, water, smoke and fire.
@@ -45,5 +47,7 @@ Samurai soldiers, armour, helmets, banners, castle and buildings (`tools/visuals
 
 ## Sound
 Battle sounds are layered from the CC0 samples above and our own synthesis (`tools/sound/`). All music, horns and drums are our own synthesis. The Greek war cries, hymn and shield beats (`sound/gk_*.mp3`, `tools/sound/greek.py`) are our own synthesis layered with the CC0 shouts already in the bank. Greek and Persian helmets, shields, spears and armour (`visuals/hg-greek.js`) are drawn by our own code.
+
+The modern war's reports, bursts, strikes, steps and drill are computed when they are needed (`sound/md-field.js`): our own synthesis, no recordings and no files. `tools/sound/front.cjs` plays them through the whole mix without a browser and measures them.
 
 The inside of a tank (`tk_*`, `bed_tk*`, built by `tools/sound/tank.py`): steel plate, metal and pot hits and creaks by Kenney, latches, slides and thuds by Wyzowl. The ring of the spent case, the engine and the turret gear are our own synthesis; the case is worked out from the size of a real 75 mm one.

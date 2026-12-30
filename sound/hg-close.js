@@ -1,7 +1,7 @@
 /* High Ground: what a man hears of his own weapon. Every sound here is made from filtered noise and low waves as it is needed, so there are no files and no licences.
    A shot is a crack, a body, a push in the chest and the echo coming back off the trees; then the bolt is worked. */
 window.HG_CLOSE=(get)=>{'use strict';
-const R=Math.random;let live=0;
+const R=Math.random,cl1=v=>v<.6?.6:v>1.5?1.5:v;let live=0;
 const ok=()=>{const c=get.actx;return c&&!get.muted&&get.noise&&live<120?c:null;};
 /** a slice of noise through one filter: from hz f0 to f1, up in `a` seconds, gone in `d` */
 let OUT=null;const dst=()=>OUT||get.bus;
@@ -24,7 +24,7 @@ const drop=t=>{hiss(t,'bandpass',2700+R()*500,2200,5,.085,.0008,.018);hiss(t+.06
 const W={rifle:{c:.56,b:.42,p:.56,e:.11,lo:1},smg:{c:.24,b:.22,p:.24,e:.030,lo:1.25,au:1},mg:{c:.30,b:.30,p:.40,e:.040,lo:1.05,au:1},shotgun:{c:.42,b:.72,p:.92,e:.16,lo:.78},scope:{c:.62,b:.46,p:.66,e:.15,lo:.92},musket:{c:.26,b:.62,p:.76,e:.17,lo:.62,pow:1},tube:{c:.20,b:.66,p:.7,e:.12,lo:.7},bolt:{c:.05,b:.16,p:.22,e:0,lo:1},/* the modern ones: a hard flat crack, the carrier clattering back and forth, and the field throwing it back */ak:{lo:1.1,au:1,c:.40,b:.40,p:.50,e:.050,ac:1},pk:{lo:.95,au:1,c:.44,b:.48,p:.62,e:.060,ac:1.2},sga:{lo:.78,c:.50,b:.80,p:.95,e:.15,ac:.9},dmr:{lo:.88,c:.70,b:.50,p:.72,e:.17,bolt:1.5}};
 return{
  /** gap: how long until the next round can go. The hand on the bolt keeps the same time (visuals/hg-firearms.js), so what you hear is what you see */
- shot(k,gap){const c=ok();if(!c)return;const w=W[k]||W.rifle,t=c.currentTime+.002,v=(.93+R()*.14)*w.lo;
+ shot(k,gap){const c=ok();if(!c)return;/* the weapons of the modern war are whole waves of their own: sound/md-field.js */{const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&fd.own(k==='tube'?k:k==='mg'?'pk':k==='shotgun'?'sga':k==='rifle'||k==='smg'?'ak':k==='scope'?'dmr':k,gap||.2))return;}const w=W[k]||W.rifle,t=c.currentTime+.002,v=(.93+R()*.14)*w.lo;
   const au=w.au,big=k==='shotgun'||k==='sga'||k==='musket'||k==='tube'||k==='scope'||k==='dmr';OUT=gun();try{
   /* the crack, and the hard slap right behind it */hiss(t,'highpass',2600*v,1500,.7,w.c*1.25,.0008,.038);hiss(t+.004,'bandpass',1250*v,560,.5,w.c*1.7,.001,.060);
   /* the body of it, and the push in the chest */hiss(t,'lowpass',2300*v,280,.8,w.b*1.6,.002,big?.24:au?.085:.16);push(t,170*v,44,w.p*1.05,au?.085:.17);if(!au&&w.e)push(t+.012,74*v,31,w.p*.40,big?.34:.26);
@@ -45,9 +45,9 @@ return{
  /** hands on the weapon. Each sound falls on the moment the hand does it (the same shares of the reload as in visuals/hg-firearms.js) */
  load(k,s,n0){const c=ok();if(!c)return;const t=c.currentTime,at=u=>t+u*s;
   /* the modern drills: every noise falls on the moment the hands do it (md-arms.js). cloth, catch, metal on metal, never a ring */
-  const cl_=(a,g=.10,d=.16)=>hiss(t+a*s,'bandpass',900+R()*500,600,.7,g,.05,d),ck=(a,f=1500,g=.34,d=.030)=>tick(t+a*s,f,g,d),clk=(a,g=.55)=>{tick(t+a*s,1250,g,.040);tick(t+a*s+.004,620,g*.9,.060);push(t+a*s,210,90,g*.28,.05);};
+  const H=get.HGV,fd=H&&H.sf&&H.field,cl_=(a,g=.10,d=.16)=>fd&&fd.part?fd.part('gear',g*3.2,a*s,1.05-d*.9):hiss(t+a*s,'bandpass',900+R()*500,600,.7,g,.05,d),ck=(a,f=1500,g=.34,d=.030)=>fd&&fd.part?fd.part('click',g*1.7,a*s,cl1(f/1450)):tick(t+a*s,f,g,d),clk=(a,g=.55)=>{if(fd&&fd.part){fd.part('clunk',g*.95,a*s,1.06-g*.12);return;}tick(t+a*s,1250,g,.040);tick(t+a*s+.004,620,g*.9,.060);push(t+a*s,210,90,g*.28,.05);};
   if(k==='arx'){cl_(.02);ck(.13,1900,.26);cl_(.19,.14,.20);cl_(.40,.12,.18);ck(.585,1100,.30);clk(.645);ck(.74,900,.24);cl_(.80);return;}
-  if(k==='arxE'){cl_(.03);cl_(.15,.12);ck(.30,1000,.40);ck(.318,1900,.30);push(t+.56*s,130,60,.20,.09);ck(.56,700,.20,.06);ck(.44,1100,.28);clk(.492);cl_(.62,.10);ck(.735,1350,.34,.05);clk(.808,.72);cl_(.88);return;}
+  if(k==='arxE'){cl_(.03);cl_(.15,.12);if(!(fd&&fd.part&&fd.part('rack',.55,.30*s))){ck(.30,1000,.40);ck(.318,1900,.30);}push(t+.56*s,130,60,.20,.09);ck(.56,700,.20,.06);ck(.44,1100,.28);clk(.492);cl_(.62,.10);ck(.735,1350,.34,.05);clk(.808,.72);cl_(.88);return;}
   if(k==='pkx'||k==='pkxE'){cl_(.02);ck(.085,1500,.36);ck(.145,900,.36,.05);cl_(.22,.16,.25);cl_(.34,.12,.2);clk(.470,.42);for(let i=0;i<6;i++)ck(.54+i*.014,1700+R()*500,.13,.018);clk(.722,.80);ck(.80,1000,.22);ck(.875,1250,.42,.06);clk(.908,.62);return;}
   if(k==='sgx'||k==='sgxE'){const n=Math.max(1,n0||5);for(let i=0;i<n;i++){const q=a=>(i+a)/n;if(i===0&&k==='sgxE'){ck(q(.56),900,.34,.05);clk(q(.74),.62);continue;}cl_(q(.12),.05,.10);ck(q(.52),1500,.22);ck(q(.62),760,.34,.055);ck(q(.72),1900,.20,.02);}return;}
   if(k==='dmx'||k==='dmxE'){ck(.09,1200,.32);ck(.155,900,.34,.05);ck(.285,1700,.24);cl_(.36,.12,.2);clk(.645,.46);ck(.835,1000,.36,.05);ck(.905,1450,.34);return;}
@@ -69,6 +69,8 @@ return{
  snort(){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'bandpass',900,420,1.3,.30,.03,.26);for(let i=0;i<7;i++)hiss(t+.05+i*.028,'bandpass',520,380,3,.20-i*.02,.006,.02);},
  breath(k){const c=ok();if(!c)return;const t=c.currentTime;hiss(t,'bandpass',700,1050,1.4,.16*k,.28,.22);hiss(t+.68,'bandpass',900,480,1.2,.21*k,.14,.42);},
  heart(k){const c=ok();if(!c)return;const t=c.currentTime;push(t,62,40,.55*k,.12);push(t+.19,54,36,.38*k,.13);},
+ /** it hit him. 1: and killed him, 2: through the head. A dead knock in his own ears, no bell */
+ mark(k){const c=ok();if(!c)return;const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&fd.mark(k))return;const t=c.currentTime;hiss(t,'bandpass',k?1150:1500,700,1.2,k?.30:.20,.0006,k?.050:.030);push(t,k?200:330,k?95:210,k?.34:.14,k?.09:.035);if(k)push(t+.055,165,70,.32,.10);},
  /** one boot: the ground, then the kit he carries */
- boot(k,g){const c=ok();if(!c)return;const t=c.currentTime,f=k==='wood'?[210,.42,1100,.06]:k==='wet'?[300,.30,1500,.16]:k==='stone'?[190,.30,2300,.09]:[120,.34,760,.12];push(t,f[0],f[0]*.45,f[1]*g,.07);hiss(t,k==='wet'?'bandpass':'lowpass',f[2]*(.85+R()*.3),f[2]*.5,.8,(k==='wet'?.30:.20)*g,.004,f[3]);if(R()<.55)hiss(t+.05,'bandpass',2100+R()*600,1500,1.2,.035*g,.012,.05);}
+ boot(k,g){const c=ok();if(!c)return;{const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&k!=='wet'&&fd.boot(g,g>1))return;}const t=c.currentTime,f=k==='wood'?[210,.42,1100,.06]:k==='wet'?[300,.30,1500,.16]:k==='stone'?[190,.30,2300,.09]:[120,.34,760,.12];push(t,f[0],f[0]*.45,f[1]*g,.07);hiss(t,k==='wet'?'bandpass':'lowpass',f[2]*(.85+R()*.3),f[2]*.5,.8,(k==='wet'?.30:.20)*g,.004,f[3]);if(R()<.55)hiss(t+.05,'bandpass',2100+R()*600,1500,1.2,.035*g,.012,.05);}
 };};
