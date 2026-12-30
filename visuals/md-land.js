@@ -37,7 +37,7 @@ hgWN=normalize(mix(hgWN,gn,cq*.56));/* and no sheet of white glare under a low s
 float t1=smoothstep(.16,.44,e),t2=smoothstep(.40,.70,e),t3=smoothstep(.64,1.02,e);float dn=dent*(1.-.7*t3)*smoothstep(.02,.22,e)*near1*up1;
 vec3 sn=mix(c,vec3(.66,.70,.755)*(.90+.16*a2),.62),ds=vec3(.40,.405,.415)*(.72+.42*a3+.18*a4),sl=vec3(.215,.200,.182)*(.62+.50*a4+.30*a3),er=mix(c,vec3(.088,.068,.051)*(.6+.8*a4),.62);er=mix(er,vec3(dot(er,vec3(.33)))*vec3(1.20,1.,.80),.5);
 /* clean snow left in the lee of every lump, down to the last handful */float rs=smoothstep(.60,.70,a4*.55+a3*.45)*(1.-t3*.75);ds=mix(ds,vec3(.47,.50,.54),rs*.65);sl=mix(sl,vec3(.36,.37,.385),rs*.55);er=mix(er,vec3(.30,.31,.33),smoothstep(.70,.78,a4*.5+a2*.5)*.45*up1);
-vec3 k=mix(mix(mix(sn,ds,t1),sl,t2),er,t3);k=mix(k,mix(vec3(.24,.235,.23),vec3(.072,.062,.052),t2),dn*.50*(.35+.65*t1));k*=1.+.22*rim*near1*up1*t1*(1.-t3);float w=mix(.94,.60,smoothstep(60.,130.,gd));c=mix(c,k,max(w*(1.-.5*st),rf*.94));
+vec3 k=mix(mix(mix(sn,ds,t1),sl,t2),er,t3);k=mix(k,vec3(.120,.092,.068)*(.62+.42*a4+.34*a3),rf);k=mix(k,mix(vec3(.24,.235,.23),vec3(.072,.062,.052),t2),dn*.50*(.35+.65*t1));k*=1.+.22*rim*near1*up1*t1*(1.-t3);float w=mix(.94,.60,smoothstep(60.,130.,gd));c=mix(c,k,max(w*(1.-.5*st),rf*.94));
 float wet=t2*(1.-t3*.6);hgRo=mix(hgRo,mix(.78,.46,dn),wet*.8*up1);hgRo=mix(hgRo,.80,(1.-t2)*.8);hh2=(-dn*.026+rim*near1*.005*t1+a4*.004*t1+a5*.0012)*up1;}
 #else
 {float m=clamp(g0.r+g0.g*.4,0.,1.)*up1;float sh=smoothstep(.40,.66,a1*.5+a2*.5)*m;/* a skin of water on trodden mud, broken by every lump */float dn=dent*near1*up1*m*smoothstep(.35,.62,a2*.6+a1*.4);c*=1.-.30*dn;c*=1.-.24*sh*smoothstep(.62,.40,a3);hgRo=mix(hgRo,min(hgRo,.52+.25*a4),sh*.50*smoothstep(.62,.42,a3*.6+a4*.4));hgRo=mix(hgRo,.42,dn*.5);
