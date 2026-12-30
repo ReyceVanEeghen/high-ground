@@ -6,7 +6,7 @@ const shade=(c,k)=>{const q=new T.Color(c);return q.multiplyScalar(k).getHex();}
 const LEATHER=0x4a2a18,DARKL=0x2f1a10,STEEL=0xb4bac2,BRASS=0xc79a4c;
 /* the crest of the neck, from the withers to the poll: y,z */
 const crest=t=>[-.90+.12*t+.44*Math.pow(t,1.55),-.34-.93*t];
-const nw=t=>.172-.070*t-.02*Math.sin(t*PI),nh=t=>.300-.135*t;
+const nw=t=>.196-.080*t-.008*Math.sin(t*PI),nh=t=>.300-.135*t;
 const neck=(b,c,era)=>{const p=[];for(let i=0;i<=8;i++){const t=i/8,[y,z]=crest(t),h=nh(t);p.push([0,y-h*1.02,z+.05*(1-t),nw(t),h]);}b.tube('hide',c,p,{w:[1,0,0],n:34,sub:3,su:3,cap:.5,e:1.12,shade:(t,j)=>{const a=j*2*PI;return .84+.16*Math.sin(a*1)*-1+.05*Math.sin(t*19+Math.sin(a*2)*2);}});
  if(era==='med'){/* steel plates down the crest of a knight's horse */for(let i=0;i<8;i++){const t=.10+i*.108,[y,z]=crest(t),w=nw(t)+.022;const g=[];for(let a=0;a<=12;a++){const q=(a/12*2-1)*1.18,r=[];for(const s of[-.062,-.03,.03,.062]){r.push([Math.sin(q)*w,y+.040-(1-Math.cos(q))*.20,z+s+(1-Math.cos(q))*.05]);}g.push(r);}b.grid(g,'none',i%2?0xa3aab3:STEEL,5);b.tube('none',BRASS,g.map(r=>[...r[3].slice(0,3),.0045,.0045]),{w:[0,0,1],n:8,sub:1,su:8});}}};
 /* the mane, in six lengths that swing one after the other: a dark fall of hair combed over to the right, then hundreds of fine locks lying on it, a few strays on the left */
