@@ -1,5 +1,5 @@
 // squads as the game moves them, drawn without a browser: node film.cjs out.jpg <open|trench|meet|leap> t0,t1,... [camera x,y,z look x,y,z fov] (HG)
-const L=require('./hl.cjs');L.units();const{H,C,D,T}=L;H._x.setClips(C,L.P,L.D);H.auto=true;const[,,out,sc,ts,cam]=process.argv,times=ts.split(',').map(Number);const R=require('/home/claude/t/clipview/ras.cjs'),{H:HM}=R.load();
+const L=require('./hl.cjs');L.units();const{H,C,D,T}=L;H._x.setClips(C,L.P,L.D);H.auto=true;const[,,out,sc,ts,cam]=process.argv,times=ts.split(',').map(Number);const R=require('/home/claude/t/clipview/ras.cjs'),{H:HM}=R.load();HM.sfHold=H.sfHold;
 const hf=h=>{const s=h>>15?-1:1,e=h>>10&31,f=h&1023;return s*(e?Math.pow(2,e-15)*(1+f/1024):f/16777216);},row=r=>Array.from({length:23},(_,b)=>Array.from({length:12},(_,i)=>hf(D[(r*23+b)*12+i])));
 const mat=(p,s)=>{const A=row(p[0]),B=row(p[1]),k=p[2],o=A.map((m,b)=>m.map((v,i)=>v+(B[b][i]-v)*k));if(p[6]>.01){const E=row(p[3]),F=row(p[4]);for(let b=0;b<23;b++)for(let i=0;i<12;i++){const w=E[b][i]+(F[b][i]-E[b][i])*p[5];o[b][i]+=(w-o[b][i])*p[6];}}return o.map(m=>m.map(v=>v*s));};
 const kinds=['rifle','rifle','flame','rifle','assault','rifle','sniper','rifle'],geo={};const G=(sd,k)=>geo[sd+k]||(geo[sd+k]=HM.sfMan(sd,k,null,+(process.env.Q||1)));
