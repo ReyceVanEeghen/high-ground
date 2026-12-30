@@ -2,7 +2,6 @@
 # out: colour of four skins (rgb, a = how thin the flesh is there: light shines through ears and nose wings), and one relief map (rg slope, b shade in the hollows, a hair)
 import sys; sys.path.insert(0,'/tmp/man'); import numpy as np, cv2; from scipy.spatial import cKDTree; from scipy.ndimage import gaussian_filter as gf, map_coordinates
 from prep import VT,FU,MH; import base64
-SK='/home/claude/dl/mh/md/package/public/data/skins/'
 S=1024; HH=780; rng=np.random.default_rng(5); ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 z=np.load('/tmp/ppl/heads.npz'); P=z['a_P']; N=z['a_N']; uv=z['uv']; F=z['F']; sv={int(v):q for v,q in zip(z['sv'],z['su'])}
 import skin_uv as SU
@@ -13,23 +12,8 @@ def tris(F):
         if f[2]!=f[3]: T.append([f[0],f[2],f[3]])
     return np.array(T)
 K=SU.Skin(z); TT=K.index(F); of=np.array(K.of); m=(K.uv[TT][:,:,0]>-100).all(1); TT=TT[m]; X=K.uv[TT]; T=of[TT]; bad=(X.max(1)-X.min(1)).max(1); print('longest triangles',np.sort(bad)[-5:].round(),'corners',len(of)); T=T[bad<190]; TT=TT[bad<190]; X=X[bad<190]; HD=S; HH=S
-def raster(X,att,W,Hh):
-    out=np.full((Hh,W,att.shape[-1]),np.nan,np.float32)
-    for t in range(len(X)):
-        a,b,c=X[t]; x0,y0=np.floor(X[t].min(0)-1).astype(int); x1,y1=np.ceil(X[t].max(0)+1).astype(int); x0=max(x0,0);y0=max(y0,0);x1=min(x1,W-1);y1=min(y1,Hh-1)
-        if x1<x0 or y1<y0: continue
-        xx,yy=np.meshgrid(np.arange(x0,x1+1)+.5,np.arange(y0,y1+1)+.5); d=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
-        if abs(d)<1e-9: continue
-        u=((xx-a[0])*(c[1]-a[1])-(c[0]-a[0])*(yy-a[1]))/d; v=((b[0]-a[0])*(yy-a[1])-(xx-a[0])*(b[1]-a[1]))/d; m=(u>=-.02)&(v>=-.02)&(u+v<=1.02); q=att[t]; out[y0:y1+1,x0:x1+1][m]=(q[0]+(q[1]-q[0])*u[...,None]+(q[2]-q[0])*v[...,None])[m]
-    return out
-def fill(I,it=40):
-    m=~np.isnan(I[...,0]); O=np.nan_to_num(I); k=np.ones((3,3))
-    for _ in range(it):
-        w=cv2.filter2D(m.astype(np.float32),-1,k); q=cv2.filter2D(O*m[...,None].astype(np.float32),-1,k); 
-        if q.ndim==2: q=q[...,None]
-        n=(~m)&(w>0); O[n]=q[n]/w[n][:,None]; m=m|n
-    O[~m]=O[m].mean(0); return O
-O=raster(X,np.concatenate([P[T],N[T]],-1),S,HH); cov=~np.isnan(O[...,0]); O=fill(O,24); o=O[...,:3]; nn=O[...,3:]; nn/=np.linalg.norm(nn,axis=-1,keepdims=True)+1e-9
+from ras import raster,fill
+O=raster(X,np.concatenate([P[T],N[T],z['a_A'][T][...,None]],-1),S,HH); cov=~np.isnan(O[...,0]); O=fill(O,24); o=O[...,:3]; nn=O[...,3:6]; amb=np.clip(gf(O[...,6],4),0,1); nn/=np.linalg.norm(nn,axis=-1,keepdims=True)+1e-9
 x=np.abs(o[...,0]); y=o[...,1]; zz=o[...,2]; mo=z['a_mo']; ec=z['a_ec']; er=float(z['a_er']); print('covered',cov.mean().round(2))
 def nse(sz,seed=0): 
     r=np.random.default_rng(seed); q=r.random((int(HH/sz)+3,int(S/sz)+3)).astype(np.float32); return cv2.resize(q,(S,HH),interpolation=cv2.INTER_CUBIC)
@@ -38,47 +22,31 @@ mm=np.linalg.norm(o[:,1:]-o[:,:-1],axis=-1).mean()*1000; 0 and print('mm a texel
 # where a point of the head lies on the skin
 tr=cKDTree(o[cov]); iy,ix=np.where(cov)
 def tex(p): d,i=tr.query(p); return np.c_[ix[i],iy[i]].astype(float),d
-# ---- colour, enlarged from the CC0 maps, the painted-on brows and the small print of the enlargement taken out
-def load(p): a=cv2.imread(SK+p)[...,::-1].astype(np.float32)/255; return a**2.2
-_uvs={}
-for f_ in FU['body']:
-    for a_,b_ in f_: _uvs.setdefault(a_,set()).add(b_)
-ids=z['ids']
-def src(v,neck):
-    L=[VT[q] for q in _uvs.get(int(ids[v]),[])]; L=[q for q in L if (q[0]<.64 and q[1]>.75)==neck and (neck or q[0]>.635)]; return L
-def smap():
-    c=np.zeros((len(T),3,2))
-    for t in range(len(T)):
-        nkc=X[t][:,1].min()>=SU.HH
-        for j in range(3):
-            L=src(T[t][j],nkc)
-            if not L and nkc: d=np.linalg.norm(P[NV]-P[T[t][j]],axis=1); L=src(NV[d.argmin()],True)
-            if len(L)>1: cx=P[T[t]][:,0].mean()*K.SG if not nkc else P[T[t]][:,0].mean()*SGN; L=sorted(L,key=lambda q:q[1] if not nkc else q[0]); L=[L[-1] if cx>0 else L[0]]
-            c[t,j]=L[0] if L else (.8,.5)
-    return c
-NV=np.where(z['nk'])[0]; _v=[v for v in NV if abs(P[v][0])>.03]; SGN=np.sign(np.corrcoef([P[v][0] for v in _v],[src(v,True)[0][0] for v in _v])[0,1]); C=smap()
-def lift(a):
-    h=a.shape[0]; U=raster(X,C,S,HH); U=fill(U,24); mx=U[...,0]*h; my=(1-U[...,1])*h; b=np.stack([map_coordinates(a[...,k],[my-.5,mx-.5],order=3,mode='nearest') for k in range(3)],-1); return np.clip(gf(b,(1.2,1.2,0)),.002,1)
+# ---- colour. All of it is ours: a base tone per man, warm and cool zones laid over it, then the small unevenness of real skin
 t=np.clip((x-.0105)/.0475,0,1); yb=ec[1]+.0170+.0066*np.sin(np.pi*np.clip(t*.80,0,1))-.0030*t
-browz=np.exp(-((y-yb)/.0085)**4)*(x>.004)*(x<.064)*(zz>.0); hairline=np.interp(zz,[-.12,-.075,-.055,-.030,-.012,.012,.030,.050,.075,.10],[1.612,1.622,1.650,1.728,1.700,1.716,1.756,1.768,1.774,1.774]); ear=(x>.0725)&(y<1.735)&(y>1.640)&(zz>-.050)&(zz<.022)
-scalp=ss(-.010,.016,y-hairline+(nse(7,3)-.5)*.010)*(y>1.60)*(~ear)
-def clean(b,k):
-    w=1-np.clip(np.maximum(browz,scalp*1.0),0,1); sm=lambda s:gf(b*w[...,None],(s,s,0))/(gf(w,s)[...,None]+1e-3); f_=np.clip(np.maximum(browz,ss(-.022,.004,y-hairline)*(y>1.60)*(~ear)),0,1)[...,None]; q=sm(26); return b*(1-f_)+q*f_
+browz=np.exp(-((y-yb)/.0085)**4)*(x>.004)*(x<.064)*(zz>.0); hairline=np.interp(zz,[-.12,-.075,-.055,-.030,-.012,.012,.030,.050,.075,.10],[1.612,1.622,1.650,1.728,1.700,1.716,1.756,1.768,1.774,1.774]); rim_=np.interp(zz,[-.050,-.030,-.005,.015,.022],[1.660,1.712,1.728,1.715,1.690]); ear=(x>.0735)&(y<rim_)&(y>1.640)&(zz>-.050)&(zz<.022)
+scalp=ss(-.010,.018,y-hairline+(nse(7,3)-.5)*.012)*(y>1.60)*(1-gf(ear.astype(float),2.5))
 lip=np.exp(-((x/.0245)**4))*np.exp(-((y-mo[1]+.0008)/.0092)**4)*(zz>mo[2]-.020)
 def G(cx,cy,sx,sy): return np.exp(-((x-cx)/sx)**2-((y-cy)/sy)**2)*(zz>.0)
 tip=P[P[:,2].argmax()]
 thin=np.clip(ss(.074,.082,x)*(y>1.640)*(y<1.735)*(zz<.024)*(zz>-.055)+.55*G(.0125,tip[1]-.004,.0055,.007),0,1)
 flush=.75*G(0,tip[1],.013,.011)+.55*G(.040,1.655,.020,.016)+.35*G(0,1.592,.016,.010)+.85*ss(.074,.082,x)*ear
-def skin(src,red,tone,mot,seed):
-    b=clean(lift(load(src)),0); m=np.median(b[(cov)&(y>1.63)&(y<1.68)&(zz>.03)],0); b=m+(b-m)*mot
-    fr=flush[...,None]; b=b*(1-fr*np.array(red)); 
-    # uneven, as skin is: large soft patches, small vessels, freckles
-    n1=gf(nse(40,seed),3)-.5; n2=nse(9,seed+1)-.5; n3=nse(2.6,seed+2)-.5; b=b*(1+n1[...,None]*[.10,.16,.18]+n2[...,None]*[.05,.09,.10]+n3[...,None]*[.030,.045,.05]); b=b*np.array(tone); return np.clip(b,.002,1)
+m=mo[1]; beardz=np.clip(ss(m+.028,m+.008,y)*ss(1.505,1.550,y)*ss(-.030,-.002,zz),0,1)
+socket=G(.0285,ec[1]-.004,.0175,.0095)+.6*G(.0155,ec[1]+.004,.008,.012); under=G(.029,ec[1]-.0125,.0135,.0048); fore=ss(1.715,1.745,y)*(zz>.0); neckz=ss(1.585,1.555,y); creas=np.clip((.62-amb)/.5,0,1)
+vess=np.exp(-((np.abs(((nse(26,70)*2.4+nse(9,71)*.7)%1)-.5))/.055)**2)*np.clip(G(0,tip[1],.020,.012)+.7*G(.040,1.655,.022,.016),0,1)
+def freckle(d,seed,thr):
+    r_=np.random.default_rng(seed); n_=int(S*S/d**2); p_=np.c_[r_.random(n_)*S,r_.random(n_)*HH]; sz=r_.random(n_)**2.2; g_=np.stack(np.meshgrid(np.arange(S)+.5,np.arange(HH)+.5),-1).reshape(-1,2); q_,i_=cKDTree(p_).query(g_); return (np.clip(1.25-q_/(1.0+3.0*sz[i_]),0,1)*(sz[i_]>thr)).reshape(HH,S)
+def skin(tone,red,sun,cool,mot,frk,seed):
+    b=np.tile(np.array(tone),(HH,S,1)).astype(np.float64); mul=lambda k,c:b.__imul__(1-np.clip(k,0,1)[...,None]*np.array(c))
+    mul(flush,red); mul(.8*fore+.4*neckz,sun); mul(beardz,cool); mul(socket,(.16,.24,.20)); mul(under,(.14,.22,.10)); mul(vess*.55,(.05,.30,.28)); mul(creas,(.22,.36,.40)); mul(.45*neckz,(.05,.09,.11))
+    n1=gf(nse(46,seed),4)-.5; n2=nse(12,seed+1)-.5; n3=nse(4.5,seed+2)-.5; n4=nse(1.7,seed+3)-.5
+    b*=1+mot*(n1[...,None]*[.10,.20,.22]+n2[...,None]*[.05,.11,.12]+n3[...,None]*[.030,.055,.06]+n4[...,None]*[.022,.030,.032]); 
+    fz=np.clip(G(0,1.660,.05,.022)+.5*fore+.35*neckz,0,1); mul(freckle(9,seed+5,.35)*fz*frk,(.30,.46,.50)); mul(freckle(95,seed+6,.55)*.8,(.55,.68,.70)); return np.clip(b,.002,1)
 SKN={
- 'fair':skin('young_caucasian_male/textures/young_lightskinned_male_diffuse.png',(.02,.26,.24),(1.0,.97,.95),.9,11),
- 'ruddy':skin('middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png',(.0,.34,.34),(.96,.86,.80),1.1,21),
- 'asian':skin('young_asian_male/textures/young_lightskinned_male_diffuse3.png',(.03,.20,.18),(.94,.90,.80),.9,31),
- 'dark':skin('middleage_african_male/textures/middleage_darkskinned_male_diffuse.png',(.02,.14,.14),(1.10,1.04,1.0),.9,41)}
+ 'fair':skin((.735,.455,.325),(.02,.25,.24),(.03,.08,.12),(.10,.09,.03),.9,.35,11),
+ 'ruddy':skin((.600,.345,.222),(.01,.31,.32),(.05,.11,.15),(.14,.12,.05),1.15,.6,21),
+ 'asian':skin((.660,.420,.262),(.03,.19,.18),(.04,.08,.10),(.10,.09,.03),.9,.12,31),
+ 'dark':skin((.190,.098,.058),(.00,.12,.13),(-.10,-.08,-.06),(.06,.05,.02),1.0,.0,41)}
 # ---- lines drawn hair by hair, at three times the size
 Q=3; hm=np.zeros((HH*Q,S*Q),np.uint8)
 def strokes(p0,dv,ln,w,val,bend=None):

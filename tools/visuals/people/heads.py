@@ -18,7 +18,7 @@ FACES={
  # b: long face, high nose, hollow cheeks
  'b':f(mac(C1,.18,.25,.60),head__head_rectangular=.45,cheek__SIDE_cheek_volume_decr=.35,nose__nose_hump_incr=.35,nose__nose_scale_vert_incr=.25,chin__chin_height_incr=.20,eyebrows__eyebrows_trans_down=.15),
  # c: past forty, square, broad nose
- 'c':f(mac(C1,.55,.45,.10),head__head_square=.45,nose__nose_width2_incr=.30,nose__nose_hump_incr=.20,eyes__SIDE_eye_bag_incr=.35,chin__chin_width_incr=.25,eyebrows__eyebrows_trans_down=.25),
+ 'c':f(mac(C1,.55,.45,.10),head__head_square=.45,nose__nose_width2_incr=.30,nose__nose_hump_incr=.20,eyes__SIDE_eye_bag_incr=.35,chin__chin_width_incr=.25,eyebrows__eyebrows_trans_down=.25,ears__SIDE_ear_wing_decr=.55,ears__SIDE_ear_scale_decr=.25),
  # d: Japanese, slim
  'd':f(mac(A1,.05,.30,.45),head__head_oval=.25,cheek__SIDE_cheek_bones_incr=.25),
  # e: round and boyish, short nose
@@ -28,11 +28,11 @@ FACES={
  # g: Black, twenty-five
  'g':f(mac(N1,.10,.40,.30),head__head_oval=.20,cheek__SIDE_cheek_bones_incr=.15,mouth__mouth_scale_horiz_incr=.05),
  # h: Japanese, forty, broad cheekbones, heavy lids
- 'h':f(mac(A1,.45,.40,.15),head__head_square=.35,cheek__SIDE_cheek_bones_incr=.40,eyes__SIDE_eye_bag_incr=.30,nose__nose_width2_incr=.15),
+ 'h':f(mac(A1,.45,.40,.15),head__head_square=.35,cheek__SIDE_cheek_bones_incr=.40,eyes__SIDE_eye_bag_incr=.30,nose__nose_width2_incr=.15,ears__SIDE_ear_wing_decr=.45,ears__SIDE_ear_scale_decr=.20),
  # i: steppe and north mixed, wide jaw, deep eyes
  'i':f(mac({(CA,CO):.62,(AS,AO_):.38},.25,.45,.15),head__head_square=.30,chin__chin_jaw_drop_incr=.12,eyebrows__eyebrows_trans_forward=.30,cheek__SIDE_cheek_bones_incr=.30),
  # j: near fifty, thin, lined
- 'j':f(mac(C1,.75,.15,.60),head__head_oval=.20,head__head_age_incr=.20,cheek__SIDE_cheek_volume_decr=.30,nose__nose_scale_vert_incr=.20,ears__SIDE_ear_scale_incr=.15),
+ 'j':f(mac(C1,.75,.15,.60),head__head_oval=.20,head__head_age_incr=.20,cheek__SIDE_cheek_volume_decr=.30,nose__nose_scale_vert_incr=.20,ears__SIDE_ear_wing_decr=.75,ears__SIDE_ear_scale_decr=.30),
 }
 def ok(d):
     o={}
