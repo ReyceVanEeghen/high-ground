@@ -18,7 +18,7 @@ const proj=(h,x,z)=>{let bs=0,bd=1e9;for(let i=0;i<h.pts.length-1;i++){const a=h
 /* the bay straight ahead of a man who is still up on the grass */const bayX=(g,x)=>{let b=x,bd=1e9;for(const h of g.H)for(const[,,x0,x1]of h.bay){const c=cl(x,x0+.6,x1-.6),d=Math.abs(c-x);if(d<bd){bd=d;b=c;}}return b;};
 const half=(g,x)=>{let k=0,bd=1e9;g.H.forEach((h,i)=>{const a=h.pts[0][0],b=h.pts[h.pts.length-1][0],d=x<Math.min(a,b)?Math.min(a,b)-x:x>Math.max(a,b)?x-Math.max(a,b):0;if(d<bd){bd=d;k=i;}});return k;};
 const p0=[0,0,0,0,0],p1=[0,0,0,0,0];
-const own=(m,x,z,face,v,still)=>{const o=m.ow||(m.ow={n:0,x:0,z:0,face:null,still:0,v:3});o.n=H.frameN;o.x=x;o.z=z;o.face=face;o.v=v;o.still=still;m.own=o;};
+const own=(m,x,z,face,v,still)=>{/* m.ow is a wound's number, so this has a name of its own */const o=m.rw||(m.rw={n:0,x:0,z:0,face:null,still:0,v:3});o.n=H.frameN;o.x=x;o.z=z;o.face=face;o.v=v;o.still=still;m.own=o;};
 const men0=m=>m.rd||(m.rd={st:0,t:R()*1.2,dn:0,ox:0,oz:0,dp:-1,up:0,p:null,L:-1,x:0,z:0,g:R(),lk:0,fr:0});
 const sound=(k,x,z,g)=>{if(thT>0)return;thT=.09;K.cue(k,x,z,g);};
 /** over the edge: this is the moment he leaves the ground */
