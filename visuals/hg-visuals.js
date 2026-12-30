@@ -62,6 +62,7 @@ let shF=null,farOld=false;let shT=null,shT2=null,shBox=null,shOld=false,shJob=nu
 const shDrop=()=>{if(sun.shadow.map)shFree(sun.shadow.map);sun.shadow.map=null;if(shT)shFree(shT);if(shT2)shFree(shT2);shT=shT2=null;shJob=null;shOld=true;};
 /* In the modern war the trenches, ruins and heaps are thousands of times more than the men, and they do not walk either: they go into the still map too. Whatever is moved, hidden or shown there is noticed and the map is made anew; what keeps on moving is drawn with the men */
 const shSX=new T.Vector3(),shSY=new T.Vector3(),shStat=o=>{const u=o.userData;return o.isMesh&&o.castShadow&&!u.tl&&!u.nearI&&!u.shMv;};let shCnt=0;const shLook=()=>{let n=0;const old=()=>{if(H.fine>0&&shBox)shSoon=true;else shOld=true;};for(const o of G.children){if(!shStat(o))continue;n++;const u=o.userData,p=o.position,q=o.quaternion,k=(o.visible?1:0)+p.x*3.1+p.y*7.7+p.z*1.3+q.x*5+q.y*11+q.z*17+(o.isInstancedMesh?o.count*.37+o.instanceMatrix.version*.013:0);if(u.shK!==undefined&&u.shK!==k){u.shN=(u.shN||0)+1;if(u.shN>3)u.shMv=1;old();}u.shK=k;}if(n!==shCnt){shCnt=n;old();}};
+/** for the tools: how far the next square is */H.shState=()=>({job:shJob?shJob.done?99:shJob.i:-1,n:shJob&&shJob.L?shJob.L.length:0,u:shBox&&shBox.u});
 const inj=H.inj=s=>{for(const k in U)if(!s.uniforms[k])s.uniforms[k]=U[k];};
 T.Material.prototype.onBeforeCompile=function(s){inj(s);};let key0=0;
 /* a level's seed: campaign battles are numbered, Base Battle maps are named */
