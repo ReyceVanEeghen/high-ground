@@ -50,6 +50,6 @@ J.tick=dt=>{if(!P||!(dt>0))return;dt=Math.min(dt,.05);t+=dt;for(const[id,s]of ST
   else if(p.m.kind===0||p.g){const g=gy(p.x,p.z)+.02;if(p.y<g&&p.vy<0){p.y=g;p.vy*=-.2;p.vx*=.4;p.vz*=.4;}}
   const m=p.m,s=p.a+(p.b-p.a)*Math.pow(u,p.pw);p.o.position.set(p.x,p.y,p.z);p.o.scale.setScalar(s);m.rotation+=p.sp*dt;if(p.gn)m.gain=p.gn;
   m.opacity=p.op*(m.kind===0?Math.min(1,p.t/(p.fi||.05))*(1-u)*(1-u*.35):m.kind===3?(u<.62?1:1-(u-.62)/.38):m.kind===5?1-u*.8:m.kind===4?1-u*u:1-u*u);
-  if(p.dir){m.dir=p.dir;m.len=s*p.len;}else if(p.st){const V=Math.hypot(p.vx,p.vy,p.vz);if(V>.4){m.dir=[p.vx/V,p.vy/V,p.vz/V];m.len=m.kind===3?s+V*p.st*(1-u*.8):V*p.st;}else{m.dir=null;m.len=0;}}
+  if(p.dir){m.dir=p.dir;m.len=s*p.len;}else if(p.st){const V=Math.hypot(p.vx,p.vy,p.vz);if(V>.4){const D=m.dirV||(m.dirV=[0,0,0]);D[0]=p.vx/V;D[1]=p.vy/V;D[2]=p.vz/V;m.dir=D;m.len=m.kind===3?s+V*p.st*(1-u*.8):V*p.st;}else{m.dir=null;m.len=0;}}
   p.o.visible=true;}J.live=live;};
 })();
