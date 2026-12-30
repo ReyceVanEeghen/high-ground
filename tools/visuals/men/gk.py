@@ -136,7 +136,6 @@ def aspis(m,face,mark_,dev,R=.455,d=.105,rim=BZ,c=(.535,1.505,-.110)):
         st=.055 if m.q==0 else .14; 
         def fig(poly,col=mark_,o=.0135): P,F=flat(np.array(poly),lambda x,z:to(x,z,o),step=st); m.add((P,fix(P,F)),'paint',col,T,0,ang=85,uv=np.c_[P[:,0],P[:,2]],grime=.4,ao=.6)
         dev(fig,R,m)
-        b=np.arange(m.n(48,14))/m.n(48,14)*TAU; ro,ri=.800*R,.765*R; G=np.array([to(np.sin(b)*r,np.cos(b)*r,.0138) for r in(ri,ro)]); P,F=grid(G,cu=True); m.add((P,fix(P,F)),'paint',mark_,T,0,ang=85,grime=.4,ao=.6)
 def _rim_ok(P,F,c,R):
     nn,_=fnorm(P,F); q=P[F].mean(1)-c; q[:,1]=0; s=np.linalg.norm(q,axis=1); k=s>.985*R; return (nn[k]*q[k]).sum()>0
 def lam(fig,R,m): w=.040; h=.265; b=.225; fig([(0,h+.03),(w*.95,h+.03),(b+w,-.225),(b+w*1.25,-.250),(b-w*1.25,-.250),(b-w*.9,-.225),(.0,h-.085),(-b+w*.9,-.225),(-b+w*1.25,-.250),(-b-w*1.25,-.250),(-b-w,-.225),(-w*.95,h+.03)])
@@ -166,7 +165,7 @@ def hoplite(q=0,v=0,cap=False):
     elif cap: cuirass(m); pteryges(m,c,LIN,c['a']); cloak(m,c['a'],0,y1=.50,trim=0xc79a4c,off=.034)
     else: linothorax(m,c); pteryges(m,c,LIN,c['a'])
     greaves(m,0xc79a55 if not v else BZ); loop_strap(m,(.030,1.245,-.045),(-.115,.27,0),.022,.036,col=LEATH); xiphos(m); hilt(m)
-    corinth(m,crest=dict(col=c['cr2'] if cap else c['cr'],col2=c['cr'] if cap else c['cr2'],across=cap)); aspis(m,0xb03a28 if v else c['t'],0xe8dcbc if v else 0x23557f,lam if v else owl if cap else sun); spear(m); return m
+    corinth(m,crest=dict(col=c['cr2'] if cap else c['cr'],col2=c['cr'] if cap else c['cr2'],across=cap)); aspis(m,0xb03a28 if v else c['t'],0xe8dcbc if v else 0x23557f,(lambda *k:0) if q<3 else (lam if v else sun))   # each man's own device is painted on by the card (ASPIS in visuals/hg-units.js); spear(m); return m
 def spartan(q=0): return hoplite(q,1)
 def rope_belt(m,col,y=1.015,w=.034,lay='leather',off=.019,buckle=BRASS,tail=0):
     n=m.n(36,10); a=np.linspace(0,TAU,n,endpoint=False); L=torso(a,y,off); N=np.stack([np.sin(a),a*0,np.cos(a)],1); wt={'pelvis':.55,'spine_01':.45}; m.add(strap(L,N,w,.0032,closed=True),lay,col,wt,0,ang=50,wear=.2)
