@@ -3,12 +3,12 @@
    The layout comes from the rules (netGen in index.html); this file digs it, dresses it and answers questions about it. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 const W={b:1.9,f:1.0,s:1.0,t:.84,c:.80,p:.76,d:1.05,n:1.6},WW={b:2.3,f:1.50,s:1.50,t:1.22,c:1.18,p:1.1,d:1.4,n:1.7},DEEP=1.95,DEEPW=2.45,ROOM=1.74,STEP=.72,STEPW=1.26,S=.10;let R=[];
-/* every net is dug on the same lattice, so that where two of them meet they agree */const G6=v=>Math.floor(v/.6)*.6;const segDist=(x,z,s)=>{const dx=x-s.x1,dz=z-s.z1,u=cl(dx*s.ux+dz*s.uz,0,s.len);return HY(dx-s.ux*u,dz-s.uz*u);};
+/* every net is dug on the same lattice, so that where two of them meet they agree */const G6=v=>Math.floor(v/.6)*.6;const segDist=(x,z,s)=>{const dx=x-s.x1,dz=z-s.z1,u=cl(dx*s.ux+dz*s.uz,0,s.len);{const a=dx-s.ux*u,b=dz-s.uz*u;return Math.sqrt(a*a+b*b);}};
 H.nets=[];
 /** before the ground is shaped: which trenches this field has */
 H.netSet=(nets)=>{H.nets=nets||[];R=[];if(H.md&&H.md.fresh)H.md.fresh();/* the horror maps are dug wider and deeper than the rest: room for two men to pass, and the sky a long way up */for(const q of H.nets)for(const s of q.segs){s.wd=(q.wide?WW:W)[s.k]||(q.wide?1.15:.8);s.dd=q.wide?DEEPW:DEEP;s.st=q.wide?STEPW:STEP;}if(H.sf&&H.mdNet)H.nets.forEach(H.mdNet);H.netBox();};
 /** how far from the nearest trench */
-H.netDist=(x,z)=>{let m=99;for(const q of H.nets){if(z<q.bz0-9||z>q.bz1+9||x<q.bx0-9||x>q.bx1+9)continue;for(const s of q.segs){if(x<Math.min(s.x1,s.x2)-9||x>Math.max(s.x1,s.x2)+9)continue;const d=segDist(x,z,s)-(s.wd||.8);if(d<m)m=d;}}return m;};
+H.netDist=(x,z)=>{let m=99;for(const q of H.nets){if(z<q.bz0-9||z>q.bz1+9||x<q.bx0-9||x>q.bx1+9)continue;const L=q.segs;for(let i=0;i<L.length;i++){const s=L[i],a=s.x1<s.x2?s.x1-x:s.x2-x,b=s.x1<s.x2?x-s.x2:x-s.x1;if(a>9||b>9)continue;/* its box is already further off than the nearest one so far: a million of these are asked while a battle loads */const w=m+(s.wd||.8);if(a>w||b>w||(s.z1<s.z2?s.z1-z:s.z2-z)>w||(s.z1<s.z2?z-s.z2:z-s.z1)>w)continue;const d=segDist(x,z,s)-(s.wd||.8);if(d<m)m=d;}}return m;};
 const box=q=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const s of q.segs){a=Math.min(a,s.x1,s.x2);b=Math.max(b,s.x1,s.x2);c=Math.min(c,s.z1,s.z2);d=Math.max(d,s.z1,s.z2);}q.bx0=a;q.bx1=b;q.bz0=c;q.bz1=d;};
 H.netBox=()=>H.nets.forEach(box);
 /** dig: every tenth of a metre gets a depth. h0 is the ground as it was, w the level of any water */
