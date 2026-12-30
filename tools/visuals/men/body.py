@@ -3,7 +3,7 @@
 import os,sys,json,re,base64,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(HERE+'/../../..'); sys.path.insert(0,HERE)
 MH=os.environ.get('MH','/tmp/dl/mh/makehuman/data/')
-BONES=['pelvis','spine_01','spine_02','spine_03','neck_01','head','clavicle_l','upperarm_l','lowerarm_l','hand_l','clavicle_r','upperarm_r','lowerarm_r','hand_r','thigh_l','calf_l','foot_l','ball_l','thigh_r','calf_r','foot_r','ball_r','weapon']; BI={b:i for i,b in enumerate(BONES)}; NB=len(BONES)
+BONES=['pelvis','spine_01','spine_02','spine_03','neck_01','head','clavicle_l','upperarm_l','lowerarm_l','hand_l','clavicle_r','upperarm_r','lowerarm_r','hand_r','thigh_l','calf_l','foot_l','ball_l','thigh_r','calf_r','foot_r','ball_r','weapon','string','arrow']; BI={b:i for i,b in enumerate(BONES)}; NB=len(BONES)
 _m=re.search(r'PV=(\[\[.*?\]\])',open(ROOT+'/visuals/hg-moves.js').read(),re.S).group(1)
 JP=np.array(eval(_m),float)   # where each joint is, arms out
 def JG(n): return JP[BI[n]]
@@ -15,8 +15,8 @@ def b64(s,t): return np.frombuffer(base64.b64decode(s),t)
 def packed(name,var):
     """a part of the clothes the game already carries, as points, normals, faces and weights"""
     s=open(ROOT+'/visuals/'+name).read(); d=json.loads(s[s.index('{'):s.rindex('}')+1]); return d
-def tunic(kind='short',tier=0):
-    d=packed('art-tunic.js','t')[kind][tier]; n=d['n']; P=b64(d['p'],np.int16).reshape(n,3)/16000.+[0,1,0]; o=b64(d['b'],np.uint8).reshape(n,3); w=b64(d['w'],np.uint8).reshape(n,3)/255.; W=np.zeros((n,NB)); 
+def tunic(kind='short',tier=0,src='art-tunic.js',grp=None):
+    d=packed(src,'t'); d=(d[grp] if grp else d)[kind][tier]; n=d['n']; P=b64(d['p'],np.int16).reshape(n,3)/16000.+[0,1,0]; o=b64(d['b'],np.uint8).reshape(n,3); w=b64(d['w'],np.uint8).reshape(n,3)/255.; W=np.zeros((n,NB)); 
     for j in range(3): W[np.arange(n),o[:,j]]+=w[:,j]
     W/=W.sum(1,keepdims=True); return P,b64(d['i'],np.uint16).reshape(-1,3).astype(int),W,b64(d['a'],np.uint8)/255.
 
@@ -72,4 +72,4 @@ def _fit():
     np.savez(_C,P=P,W=B,H=H,F=np.array([f if len(f)==4 else f+[f[2]] for f in G['body']])); 
 os.makedirs('/tmp/men',exist_ok=True)
 if not os.path.exists(_C): _fit()
-_d=np.load(_C); BODY=_d['P']; BW=_d['W']; HEAD=_d['H']; BF=_d['F']
+_d=np.load(_C); BODY=_d['P']; BW=np.pad(_d['W'],((0,0),(0,NB-_d['W'].shape[1]))); HEAD=_d['H']; BF=_d['F']

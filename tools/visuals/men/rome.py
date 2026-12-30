@@ -1,9 +1,17 @@
 from lib import *
 STEEL=0xa9afb4; BRASS=0xb98d3e; LEATH=0x5a3420; DARK=0x2e1c12; RED=0x8e2a22
 def ring(n): return np.linspace(0,TAU,n,endpoint=False)
+def part(m,kind,lay,col,team=0,n0=2600,src='art-coat.js',grp='g',cut=None,fn=None,grime=.2,uvk=1.):
+    """another piece of the clothes the game has: trousers, boots, a coat"""
+    P,F,W,A=tunic(kind,0,src,grp)
+    if fn is not None: P=fn(P)
+    if cut is not None: F=F[~cut(P[F].mean(1))]
+    P,F,W=thin(P,np.c_[F,F[:,2]],W,[n0,n0*2//5,n0//6,n0//18][m.q]); s=np.sign(P[:,0]); x=np.abs(P[:,0]); ar=(x>.21)&(P[:,1]>1.2); lg=P[:,1]<.95; th=np.where(ar,np.arctan2(P[:,2]+.068,P[:,1]-1.455)*.055,np.where(lg,np.arctan2(P[:,0]-s*.095,P[:,2]+.045)*.075,np.arctan2(P[:,0],P[:,2]+.045)*.17)); m.add((P,F),lay,col,W,team,ang=75,uv=np.c_[th,np.where(ar,x,P[:,1])]*uvk,grime=grime)
+def boots(m,col=0x3a2618,sole=0x1c1410): part(m,'boot','leather',col,0,1700); part(m,'sole','leather',sole,0,300)
 def under(m,kind='short',cut=None,flat=None,col=(.50,.50,.50),team=1.,lay='cloth',n0=4200):
     """the tunic the game's cloth was hung for. flat(P): 0 to 1, how closely armour presses it to him; cut(c): hidden faces that are left out"""
     P,F,W,A=tunic(kind,0 if m.q==0 else 1)
+    if flat is None: flat=lambda P:np.exp(-((P[:,1]-1.012)/.030)**4)*.9   # drawn in under the belt
     if flat is not None:
         x=np.abs(P[:,0]); k=np.clip(flat(P),0,1); tr=k*(1-ss(.165,.205,x)*(P[:,1]>1.30)); a=np.arctan2(P[:,0],P[:,2]-zc(P[:,1])); r=np.hypot(P[:,0],P[:,2]-zc(P[:,1])); g=np.minimum(r,TORSO(a,P[:,1])+.0045); q=np.where(r>1e-6,1-tr*(1-g/np.maximum(r,1e-6)),1); P=P.copy(); P[:,0]*=q; z=zc(P[:,1]); P[:,2]=z+(P[:,2]-z)*q
         sh=k*ss(.12,.17,x)*(P[:,1]>1.30)*ss(.30,.25,x); y0,z0=_axx(x); b=np.arctan2(P[:,2]-z0,P[:,1]-y0); r=np.hypot(P[:,2]-z0,P[:,1]-y0); g=np.minimum(r,ARM(b,x)+.005); q=1-sh*(1-g/np.maximum(r,1e-6)); P[:,1]=y0+(P[:,1]-y0)*q; P[:,2]=z0+(P[:,2]-z0)*q
@@ -25,7 +33,7 @@ def bare_legs(m,skin=(.42,.245,.165),lo=.10):
 def foot(m,s=1):
     """the bare foot itself, toes and all"""
     f=BF[(BODY[BF][:,:,1].max(1)<.135)&(BODY[BF][:,:,0].min(1)>0)]; u=np.unique(f); mp=np.full(len(BODY),-1); mp[u]=np.arange(len(u)); P=BODY[u].copy(); P[:,1]+=(.0165-P[:,1].min())*(1-ss(.02,.13,P[:,1])); return P,mp[f],BW[u]
-def caligae(m,col=0x5a3520):
+def caligae(m,col=0x5a3520,shin=True):
     """an open boot: thick nailed sole, a net of straps over the foot, thongs up the shin"""
     P,F,W=foot(m)
     if m.q<2: P2,F2,W2=thin(P,F,W,[640,150][m.q]); m.add((P2,F2),'skin',(.42,.245,.165),W2,0,ang=80,mirror=True,grime=.4)
@@ -58,6 +66,7 @@ def caligae(m,col=0x5a3520):
         if h[0] is not None: mid.append(np.array(h[0])+[0,.006,0]); mn.append([0,1,.35])
     if len(mid)>3: m.add(strap(np.array(mid),np.array([nz(v) for v in mn]),.014,.0026),'leather',col,calf_f,0,mirror=True,ang=50,wear=.25)
     a=np.linspace(0,TAU,m.n(20,9),endpoint=False)
+    if not shin: return
     for y,t in((.105,.010),(.135,-.012),(.165,.012),(.195,-.012),(.225,.012)):
         L=leg(1,a,y+t*np.cos(a),.0035); N=nz3(L-np.array([_c(y)[0],0,_c(y)[1]]),y); m.add(strap(L,N,.0105,.0026,closed=True),'leather',col,calf,0,mirror=True,ang=50,wear=.25)
     for q in(-.55,.55,1.9,-1.9,PI):

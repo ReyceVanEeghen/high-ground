@@ -148,6 +148,36 @@ def flat(poly,to,h=0.,step=.03):
         T=o
         if not big: break
     V=np.array(V); P=to(V[:,0],V[:,1]); return P,np.array([[a,b,c,c] for a,b,c in T])
+def weld(L,eps=2e-4):
+    """patches that share an edge become one skin"""
+    P=np.concatenate([p for p,_ in L]); o=np.cumsum([0]+[len(p) for p,_ in L[:-1]]); F=np.concatenate([f+k for (_,f),k in zip(L,o)]); from scipy.spatial import cKDTree; t=cKDTree(P); mp=np.arange(len(P))
+    for i,j in t.query_pairs(eps):
+        a,b=mp[i],mp[j]
+        while mp[a]!=a: a=mp[a]
+        while mp[b]!=b: b=mp[b]
+        mp[max(a,b)]=min(a,b)
+    for i in range(len(mp)):
+        while mp[mp[i]]!=mp[i]: mp[i]=mp[mp[i]]
+    F=mp[F]; u=np.unique(F); k=np.full(len(P),-1); k[u]=np.arange(len(u)); F=k[F]; q=[]
+    for f in F:
+        d=[]
+        for v in f:
+            if v not in d: d.append(v)
+        if len(d)==4: q.append(d)
+        elif len(d)==3: q.append(d+[d[2]])
+    return P[u],np.array(q)
+def rims(F):
+    """the open edges, as closed walks"""
+    E={}
+    for f in F:
+        q=[v for i,v in enumerate(f) if v!=f[i-1]]
+        for i in range(len(q)): E[(q[i],q[(i+1)%len(q)])]=1
+    nx={a:b for a,b in E if (b,a) not in E}; out=[]
+    while nx:
+        a=next(iter(nx)); w=[a]; b=nx.pop(a)
+        while b in nx and b!=w[0]: w.append(b); b=nx.pop(b)
+        out.append(w)
+    return out
 def thin(P,F,W,n):
     """the same shape in about n triangles"""
     T=np.array([t for f in F for t in ([[f[0],f[1],f[2]]] if len(set(f))==3 or len(f)==3 else [[f[0],f[1],f[2]],[f[0],f[2],f[3]]])],int); T=T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,0]!=T[:,2])]
@@ -234,7 +264,7 @@ class Man:
                 for k2,l in ed.items():
                     if len(l)==2 and (fn[l[0]]@fn[l[1]])<.82: e[list(k2)]=1
                 C=C*(1+p['wear']*(e[src]*(.55+.45*noise(P,38,3)))[:,None])
-            g=p['grime']*np.clip(.5+noise(P,9,5)*.7+noise(P,31,6)*.35,0,1)*np.interp(P[:,1],[0,.35,1.,1.8],[2.6,1.6,1.,.75]); g=np.clip(g,0,.75)[:,None]; C=C*(1-g)+np.array([.105,.080,.055])*g*(1 if lay not in('paint','plate') else .8)
+            g=p['grime']*np.clip(.5+noise(P,9,5)*.7+noise(P,31,6)*.35,0,1)*np.interp(P[:,1],[0,.35,1.,1.8],[2.6,1.6,1.,.75]); g=np.clip(g,0,.75)[:,None]; C=C*(1-g*.75) if lay in('paint','plate','mail') else C*(1-g)+np.array([.105,.080,.055])*g
             C=C*sh[:,None]; out['P'].append(P); out['N'].append(N); out['C'].append(np.clip(C,0,2)); out['L'].append(np.full(n,p['L'])); out['T'].append(np.full(n,p['t'])); out['W'].append(p['W'][src]); out['U'].append((p['uv'][src] if p['uv'] is not None else unwrap(P,N))*UVS[lay]); q=[]
             for f in F: q+= [[f[0],f[1],f[2]]] if len(set(f))==3 and f[2]==f[3] else [[f[0],f[1],f[2]],[f[0],f[2],f[3]]]
             q=np.array(q); q=q[(q[:,0]!=q[:,1])&(q[:,1]!=q[:,2])&(q[:,0]!=q[:,2])]; out['I'].append(q+base); base+=n
