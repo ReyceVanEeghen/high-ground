@@ -1,6 +1,6 @@
 # Art sources and licences
 
-The art and sounds below are CC0 (public domain dedication); the fonts and three.js are under free licences that ask for their licence text to be kept with them. Nothing was bought; it is recorded here so it can be checked.
+The art and sounds below are CC0 (public domain dedication), except the recorded human movement noted under Carnegie Mellon; the fonts and three.js are under free licences that ask for their licence text to be kept with them. Nothing was bought; it is recorded here so it can be checked.
 
 | Source | Licence | Where it is stated |
 |---|---|---|
@@ -27,6 +27,10 @@ Files were fetched from GitHub copies, because the build machine cannot reach th
 ## Mesh2Motion
 - Human clips: rifle idle, walk, run, fire and reload; bow pull and release; shield idle; one-hand slash; spear thrust and throw; grenade throw; kneel; walk; jog; idle; mounted idle; fixing while kneeling; cheer; hit; four deaths
 - Horse model with idle, walk, trot, run, rear and death
+
+## Carnegie Mellon University motion capture database (not CC0; its own free terms)
+- How the soldiers of the modern war walk, run, run bent double and move while aiming (`visuals/art-motion.js`): takes 35_01, 35_18, 136_13, reached through the BVH conversion by B. Hahne (github.com/una-dinosauria/cmu-mocap). Terms: free for all uses, may be included in products that are sold, the data itself may not be resold, even converted. Used with Reyce's yes of 29 December 2026.
+- "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 
 ## Made for this game
 Helmets, armour, shields, bows, crossbows, muskets, swords, lances, uniforms and packs, horse trappers, flags, tents, houses, fences, sandbags, vehicles, guns, sky, water, smoke and fire.

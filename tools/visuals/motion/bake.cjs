@@ -7,7 +7,7 @@ const{reach,plant,feet,jt,ap,turn,move,copy,add,sub,ss,stride,PV,rotM,mulAt,LEG,
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],TAU=Math.PI*2,sin=Math.sin,cos=Math.cos,cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
 const C=U.anim.clips,W0=K.get('walk')[0][22];
 const pose=f=>{const P=[];for(let b=0;b<22;b++)P.push(Float64Array.from(f.slice(b*12,b*12+12)));P.push(W0.slice());return P;};
-const F=k=>J[k].map(pose);
+const RC=JSON.parse(fs.readFileSync(__dirname+'/rec.json')),F=k=>(RC[k]&&k!=='kneel'?RC[k].F:J[k]).map(pose),Ls={};
 /* any moment of a move */const samp=(F,x,loop)=>{const n=F.length,i=Math.floor(x),f=x-i,g=j=>loop?F[((j%n)+n)%n]:F[cl(j,0,n-1)];return f<1e-4?copy(g(i)):K.blend(g(i),g(i+1),f);};
 const res=(F,n,loop)=>Array.from({length:n},(_,i)=>samp(F,loop?i*F.length/n:i*(F.length-1)/(n-1),loop));
 const hipTo=(P,y)=>{const E=feet(P);move(P,[0,y,0]);plant(P,E);};
@@ -15,9 +15,11 @@ const out={};
 const walkish=(src,n,L,o)=>{let G=res(F(src),n,1);G.forEach((P,i)=>{const a=i/n*TAU;/* where his weight is: over the foot that carries him; the hip of the free leg sinks a little */const E=feet(P),w=cos(a*1-(o.ph||0));move(P,[w*o.sway,o.low||0,0]);turn(P,0,Z,w*(o.roll||0),1);plant(P,E);
   /* a loaded man leans into it from the hips, and carries his head level */turn(P,1,X,o.lean*.5,1);turn(P,2,X,o.lean*.3,1);turn(P,3,X,o.lean*.2,1);turn(P,2,Z,-w*(o.roll||0)*1.2,1);turn(P,4,X,-(o.lean*.75+(o.up||0)),0);if(o.yaw){turn(P,2,Y,o.yaw*.5*sin(a-(o.ph||0)),1);turn(P,3,Y,o.yaw*.5*sin(a-(o.ph||0)),1);turn(P,4,Y,-o.yaw*sin(a-(o.ph||0)),0);}});return above(stride(G,L,{tol:o.tol||.035}));};
 /* 0 = the left heel strikes; while the left foot carries, his weight is on the left */
-out.walk=walkish('walk',31,1.5,{sway:.022,roll:.030,lean:.13,ph:TAU*.22,low:-.022,yaw:.05,up:.02});
-out.stalk=walkish('caut',31,1.5,{sway:.020,roll:.015,lean:.09,ph:TAU*.22,low:-.055,yaw:0,up:.14});
-out.crun=walkish('crun',19,2.2,{sway:.012,roll:.02,lean:-.10,ph:TAU*.22,low:.02,yaw:0,up:.22,tol:.03});
+const rec=(src,n,o)=>{let G=res(F(src),n,1);const L=Ls[o.as]=+(RC[src].L*(o.k||1)).toFixed(3);G.forEach((P,i)=>{const E=feet(P);if(o.k)for(const b of[16,17,20,21])E[b][11]+=0;move(P,[0,o.low||0,o.back||0]);plant(P,E);const l=o.lean||0;turn(P,0,X,l*.25,1);turn(P,1,X,l*.30,1);turn(P,2,X,l*.25,1);turn(P,3,X,l*.20,1);turn(P,4,X,-(l*.8+(o.up||0)),0);if(l)plant(P,E);});return above(stride(G,L,{tol:o.tol||.035}));};
+/* a man with twenty kilos on him leans into his walk */out.walk=rec('walk',31,{as:'walk',lean:.12,low:-.012,up:.0});out.mpt=out.walk;
+out.run=rec('run',19,{as:'run',lean:.10,low:-.015,up:.04,tol:.045});
+/* bent double, legs under him, head up */out.crun=rec('run',19,{as:'crun',lean:.42,low:-.150,back:-.05,up:.02,tol:.045});
+out.stalk=rec('stalk',31,{as:'stalk',lean:-.34,low:.0,up:.22});
 /* ---------- on one knee ---------- */
 const kneel=()=>{const P=samp(F('kneel'),88);const N=copy(P);/* he sits back on his heel, the front shin upright, the back knee out to the side: three points on the ground, and leans into the gun */
  {const h=jt(N,18);move(N,[-.030,.475-h[1],-.02-h[2]]);}const L=copy(N);
@@ -41,5 +43,5 @@ const kneel=()=>{const P=samp(F('kneel'),88);const N=copy(P);/* he sits back on 
 /* ---------- write ---------- */
 const q=[];const idx={};let o=0;for(const k in out){if(k[0]==='_')continue;const G=out[k];idx[k]=[o,G.length];for(const P of G){for(let b=0;b<22;b++)for(let j=0;j<12;j++)q.push(j%4===3?P[b][j]/4:P[b][j]);o++;}}
 const I=new Int16Array(q.map(v=>Math.round(cl(v,-1,1)*32767)));const b64=Buffer.from(I.buffer).toString('base64');
-fs.writeFileSync(process.env.HG+'/visuals/art-motion.js','/* High Ground: how the soldiers of the modern war walk, kneel, run bent double and climb out of a trench. Worked over from CC0 moves (Quaternius Universal Animation Library, Mesh2Motion) by tools/visuals/motion/bake.cjs */\n(()=>{const H=window.HGV;if(!H||!H.on)return;H.moIdx='+JSON.stringify(idx)+';H.moClimb='+JSON.stringify(out._c)+';H.moD="'+b64+'";})();\n');
+fs.writeFileSync(process.env.HG+'/visuals/art-motion.js','/* High Ground: how the soldiers of the modern war walk, kneel, run bent double and climb out of a trench. Worked over from recordings of real people (Carnegie Mellon University motion capture database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217) and CC0 moves (Mesh2Motion) by tools/visuals/motion/bake.cjs */\n(()=>{const H=window.HGV;if(!H||!H.on)return;H.moIdx='+JSON.stringify(idx)+';H.moL='+JSON.stringify(Ls)+';H.moClimb='+JSON.stringify(out._c)+';H.moD="'+b64+'";})();\n');
 console.log(idx,b64.length);
