@@ -23,7 +23,10 @@ U.hgBx=U.hgBox;
 const COM=`
 #ifndef HG_COM
 #define HG_COM
-uniform float hgHi;uniform mat4 hgCam;uniform vec3 hgSunD,hgSunC,hgFogC;uniform vec4 hgFogP,hgCloud;uniform sampler2D hgNoise;uniform float hgT;uniform vec4 hgAir;uniform vec3 hgFogB;precision highp sampler2DShadow;uniform sampler2DShadow hgFS;uniform mat4 hgFarM;
+uniform float hgHi;uniform mat4 hgCam;
+/* this version of three.js tells only some materials where the eye is; the plain and the matte ones were told nothing and reckoned haze and light from the middle of the map. That was the flat beige smoke */
+#define cameraPosition hgCam[3].xyz
+uniform vec3 hgSunD,hgSunC,hgFogC;uniform vec4 hgFogP,hgCloud;uniform sampler2D hgNoise;uniform float hgT;uniform vec4 hgAir;uniform vec3 hgFogB;precision highp sampler2DShadow;uniform sampler2DShadow hgFS;uniform mat4 hgFarM;
 /* beyond the reach of the sharp shadows: one picture of the whole field as the sun sees it, made once a battle, so mounds, craters, ruins and trees throw theirs all the way to the horizon */
 float hgFarSh(vec3 w){float k=smoothstep(9.,16.,distance(w,cameraPosition))*hgAir.w;if(k<.01)return 1.;vec3 s=(hgFarM*vec4(w+hgSunD*.30,1.)).xyz;if(min(s.x,s.y)<.003||max(s.x,s.y)>.997)return 1.;return mix(1.,texture(hgFS,s),k);}
 float hgCloudSh(vec3 w){vec2 p=(w.xz-hgSunD.xz/max(hgSunD.y,.2)*w.y)*hgCloud.x+hgCloud.zw;float n=texture2D(hgNoise,p).r*.65+texture2D(hgNoise,p*2.7+.3).r*.35;return(1.-hgCloud.y*smoothstep(.47,.66,n))*(hgAir.w>.01?hgFarSh(w):1.);}
