@@ -2,7 +2,7 @@
    Made with the tailor's tools of md-men.js; what every bare-limbed army needs is gathered in H.antik, greek-men.js uses it too. No real units and no real badges. Original work.
    H.romeOff=1 before the campaign is opened brings the older men back. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||!H.tailor||!H.people||!H.artBare)return;
-const{PI,X,Y,Z,mix,cl,ss,hs,ns,kit,cloth,band,hitC,lies,mixW,strapW,armW,chest,RG,rw,belt,onRing,srgb,art,sole,hz,over,skP,rd,FN,BN,cutS}=H.tailor,TAU=PI*2,KL=H.kitL;
+const{PI,X,Y,Z,mix,cl,ss,hs,ns,kit,cloth,band,hitC,lies,mixW,strapW,armW,chest,RG,rw,belt,onRing,srgb,art,sole,hz,over,skP,rd,FN,BN,cutS}=H.tailor,TAU=PI*2,KL=new Proxy({},{get:(_,k)=>H.kitL[k]});/* the layers are only known once the kit is unpacked */
 const nz=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l);};
 /* ================= tools for bare-limbed armies ================= */
 let BR=null;const un=(s,K)=>{const a=atob(s),n=a.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=a.charCodeAt(i);return new K(u.buffer);};
