@@ -1,7 +1,7 @@
 /* High Ground, the ground the modern war is fought over: trenches cut in raw earth and shored with whatever was to hand, ways between them roofed with logs and earth, nets hung against drones, a power line nobody will mend,
    and the glass threads that drones pay out behind them lying over everything. No flags. Looks only; the rules are in index.html (the war of lines). Original work. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;
-const PI=Math.PI,HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k,c0=new T.Color();
+const PI=Math.PI,HY=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k,c0=new T.Color();
 const MD=H.md={roofs:[],nets:[],lamps:[]};
 /** widths and depth of the trenches of this war; steps on both sides, because a trench changes hands */
 H.mdNet=q=>{const W={f:1.22,s:1.22,t:1.0,c:.98,p:.92,d:1.25,n:1.5,u:1.02,b:2.2};q.md=1;for(const s of q.segs){s.wd=W[s.k]||1;/* an open trench is as deep as a man's chest: standing in it he sees over the edge, from the step he fires over the bags. A roofed way is dug deeper, so that he walks under the logs upright */s.dd=s.k==='u'||s.k==='d'?2.40:s.k==='b'?1.86:1.30;s.st=s.k==='b'?.80:.24;}/* where a roofed way begins, the trench in front of it goes down to meet it */q.mth=[];for(const s of q.segs)if(s.k==='u'){q.mth.push([s.x1,s.z1],[s.x2,s.z2]);}else if(s.k==='d')q.mth.push([s.x1+s.ux*.6,s.z1+s.uz*.6]);};

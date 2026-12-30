@@ -1,7 +1,7 @@
 /* High Ground, being shot at. While you lead a man in person the enemy's fire comes at YOU: rounds from men who are really there crack past your head and strike the earth beside you,
    a machine gun walks its burst across your front, shells come down in the ground ahead, and now and then a whole barrage goes over the field in front of your eyes. Bowmen drop arrows round you, muskets send balls, cannon send iron.
    The rounds that miss are for the eye and the ear. The few that find you are fired by an enemy who has you in range, and a trench, a crouch or a room keeps most of them out. */
-(()=>{'use strict';window.HG_INCOMING=K=>{const{HGV:H,SIM}=K,R=Math.random,hy=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),FX=SIM.FX;
+(()=>{'use strict';window.HG_INCOMING=K=>{const{HGV:H,SIM}=K,R=Math.random,hy=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),FX=SIM.FX;
 let Q=[],tR=1,tS=3,tB=16,B0=null,stat={rounds:0,shells:0,barrages:0,hits:0};const later=(t,f)=>Q.push([t,f]);
 const GUN={ww:{rifle:1,assault:.4,para:.9,sniper:.5,gunner:3,bunker:3,tank:1.2,acar:1.6,htrack:1.4,escort:1,flame:0},nap:{rifle:1,assault:1,sniper:.8,bunker:1.5},rome:{rifle:1,sapper:.6,bunker:1.2},med:{rifle:1,sniper:.9,bunker:1.2},jp:{rifle:1,sniper:1,bunker:1.2}},REACH={ww:88,nap:52,rome:46,med:52,jp:50};
 /** who could be firing at him, and how much of it there is */
