@@ -41,7 +41,7 @@ vec3 k=mix(mix(mix(sn,ds,t1),sl,t2),er,t3);k=mix(k,mix(vec3(.24,.235,.23),vec3(.
 float wet=t2*(1.-t3*.6);hgRo=mix(hgRo,mix(.78,.46,dn),wet*.8*up1);hgRo=mix(hgRo,.80,(1.-t2)*.8);hh2=(-dn*.026+rim*near1*.005*t1+a4*.004*t1+a5*.0012)*up1;}
 #else
 {float m=clamp(g0.r+g0.g*.4,0.,1.)*up1;float sh=smoothstep(.40,.66,a1*.5+a2*.5)*m;/* a skin of water on trodden mud, broken by every lump */float dn=dent*near1*up1*m*smoothstep(.35,.62,a2*.6+a1*.4);c*=1.-.30*dn;c*=1.-.24*sh*smoothstep(.62,.40,a3);hgRo=mix(hgRo,min(hgRo,.52+.25*a4),sh*.50*smoothstep(.62,.42,a3*.6+a4*.4));hgRo=mix(hgRo,.42,dn*.5);
-c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.22,1.02,.80)*1.08,smoothstep(.58,.74,a3*.7+a4*.3)*(1.-sh)*m*.40);hh2=(-dn*.024+rim*near1*m*.005+a4*.004*m)*up1;}
+c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.22,1.02,.80)*1.08,smoothstep(.58,.74,a3*.7+a4*.3)*(1.-sh)*m*.40);hh2=(-dn*.024+rim*near1*m*.005+a4*.004*m)*up1;/* wet mud gleams softly, it does not throw white sparks under a low sun */hgRo=max(hgRo,mix(.58,.78,smoothstep(1.,6.,gd)));}
 #endif
 #ifdef HG_PINE
 {/* needles lie every way, thick where nobody walks; moss on the humps */float bare=clamp(g0.r*1.15+(a3-.5)*.4,0.,1.);float nd=0.;if(gd<8.){for(int i=0;i<4;i++){float an=float(i)*.83+.2,cs=cos(an),sn=sin(an);vec2 z=mat2(cs,-sn,sn,cs)*gq;vec2 v=vec2(z.x*9.+float(i)*3.7,z.y*150.);v.y+=sin(z.x*7.+float(i))*3.;vec2 id=floor(v),fv=fract(v);float h=fract(sin(dot(id,vec2(41.3,289.1))+float(i)*17.)*43758.5);float px=max(fwidth(v.y),.001);nd=max(nd,step(.42,h)*smoothstep(.40+px*.5,.12,abs(fv.y-.5))*smoothstep(0.,.1,fv.x)*smoothstep(1.,.8,fv.x)*(.45+.55*fract(h*7.))*(1.-smoothstep(.5,1.5,px)));}}
