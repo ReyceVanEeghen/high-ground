@@ -79,6 +79,7 @@ const STRAP=s=>[[.099,1.722,.010],[.0835,1.676,.013],[.0730,1.645,.019],[.0632,1
  for(const s of[1,-1])put(p=>H.tailor.lies('boot',p)||(s>0?15:19),b=>{const pt=(x,y,o)=>[s*x,y+o*ss(.15,.08,y),fz(x,y)+o],R=[];for(let i=0;i<7;i++){const y=.092+i*.0170;R.push([y,.112-.010*ss(.08,.24,y),.0150+.004*i/6]);}for(let i=0;i<6;i++){const r=R[i],n=R[i+1];for(const e of[-1,1])b.rib('cloth',0x4c402c,[pt(r[1]-e*r[2],r[0],.0020),pt((r[1]+n[1])/2,(r[0]+n[0])/2,.0040+e*.0006),pt(n[1]+e*n[2],n[0],.0020)],.0034,.0015,{n:p=>[0,ss(.16,.08,p[1])*1.2,1]});}});};
 /** what the engine asks for, as H.sfMan does for the modern war. w: one weight only */
 H.wwMan=(f,k,L,w)=>{const s=f==='P'||f==='Q'?'P':'E',short=f==='Q'||f==='F'||f==='N',gas=f==='M'||f==='N',one=q=>{const B=new H.sfBody(q);try{man(s,B,k,gas,short);B.gun=1;if(k!=='crew')B.put(22,b=>(short&&k==='rifle'?GUN[s==='E'?'assaultE':'cavP']:GUN[k+s]||GUN['rifle'+s])(kit(b,q),C[s]));}catch(e){(window.__dressErr=window.__dressErr||[]).push('ww '+f+k+q+': '+e.message+(e.stack||'').split('\n')[1]);if(!B.A.length)return L&&L[Math.min(q,2)];}return B.geo();};if(w!==undefined)return one(w);const R=[one(1),one(2),one(3)];R.near=()=>one(0);R.wd=1;return R;};
+/* 0 brings the older figures back */H.wwOn=1;
 H.wwKinds=new Set(['rifle','assault','sniper','rocket','flame','sapper','crew','cav']);
 /* measured on the jacket and the head, of use to every other tailor */Object.assign(H.tailor,{onCoat,collar,nk,JI,hz,lay3,ovr,skP,skW,yh,fallOf,STRAP,laces,stock,post,guard,GUN});
 })();
