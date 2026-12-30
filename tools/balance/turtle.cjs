@@ -1,0 +1,9 @@
+// What the turtle is worth: the same Roman swordsmen against the same enemies, in line and in the turtle. node tools/balance/turtle.cjs   SET='code(SIM)' tries a change.
+const{load}=require('./camp.cjs');const{SIM}=load();
+function duel(tst,foes,n,seed,march){SIM.setEra('rome');const L=JSON.parse(JSON.stringify(SIM.LEVELS.find(l=>l.mode==='attack')));Object.assign(L,{enemy:[],terrain:[],woods:[],ereinf:0,ecalls:[],waves:[[]],water:undefined,etrench:[],reserves:[]});const b=new SIM.Battle(L,seed);b.start();b.units.forEach(u=>u.alive=false);
+ const A=[],B=[],far=march?24:9;for(let i=0;i<n;i++)A.push(b.add('P','assault',(i-(n-1)/2)*5.4,far));foes.forEach((t,i)=>B.push(b.add('E',t,(i-(foes.length-1)/2)*5.4,t==='rifle'?-9:-4)));
+ for(const u of A){if(tst){u.tst=1;}else u.tuT=1e9;b.stance(u,march?'advance':'hold');u.lx=u.x;}for(const u of B){u.order=foes[0]==='rifle'?'hold':'advance';u.gone1=1;}
+ const hp=a=>a.reduce((s,u)=>s+(u.alive&&!u.rout?u.hp/u.max:0),0)/a.length;let k=0,half=0;while(k++<15*60&&b.phase==='battle'&&A.some(u=>u.alive&&!u.rout)&&B.some(u=>u.alive&&!u.rout)){b.step(1/15);b.ev.length=0;if(k===15*20)half=hp(A);}
+ return{me:hp(A),foe:hp(B),half,t:k/15};}
+const M={'2 archers shooting, he stands':[['rifle','rifle'],2,0],'3 archers shooting, he marches at them':[['rifle','rifle','rifle'],2,1],'2 swords attack':[['assault','assault'],2,0],'3 swords attack 2':[['assault','assault','assault'],2,0],'2 cavalry attack':[['cav','cav'],2,0],'2 javelins':[['sapper','sapper'],2,0],'elephant':[['tank'],2,0]};
+for(const n in M){const[f,c,mr]=M[n];const o=[];for(const t of[0,1]){let me=0,fo=0,h=0,s1=0;const S=10;for(let s=0;s<S;s++){const r=duel(t,f,c,s*17+5,mr);me+=r.me/S;fo+=r.foe/S;h+=r.half/S;s1+=r.t/S;}o.push((t?'turtle':'line  ')+' we keep '+(me*100).toFixed(0).padStart(3)+'%, they keep '+(fo*100).toFixed(0).padStart(3)+'%, '+s1.toFixed(0)+' s');}console.log(n.padEnd(40),o.join('  |  '));}
