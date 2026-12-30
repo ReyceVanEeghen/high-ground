@@ -32,7 +32,7 @@ const AIMT=.42,aimF=(P,i,n,o)=>{const S0=jt(P,3),f=rv(P[3],[0,0,1]),yaw=Math.ata
 const READY=[[-.150,1.405,.100],[.60,-.50,.60]],LOW=[[-.150,1.372,.112],[.52,-.74,.44]],HIGH=[[-.150,1.420,.092],[.50,-.30,.80]];
 const carry=(P,A,o={})=>{const w=o.w||[0,0,0];gun(P,[A[0][0]+w[0],A[0][1]+w[1],A[0][2]+w[2]],[A[1][0]+(o.d?o.d[0]:0),A[1][1]+(o.d?o.d[1]:0),A[1][2]+(o.d?o.d[2]:0)],{up:o.up});onGrip(P);onFore(P);};
 /* muzzle up across the chest, magazine out in front of the pouches */const PORT=(P,o={})=>{const w=o.w||[0,0,0];gun(P,[-.235+w[0],1.060+w[1],.190+w[2]],[.62,.75,.24],{up:rv(P[3],[-.30,-.05,.95])});onGrip(P,[-1,-.55,-.35]);onFore(P,[.8,-1,-.2]);};
-/* on its sling in front of him, muzzle down, while his hands are busy */const SLUNG=(P,o={})=>{gun(P,[-.105,1.330,.232],[.30,-.94,.03],{up:rv(P[3],[.25,.10,.95])});};
+/* on its sling in front of him, muzzle down, while his hands are busy */const SLUNG=(P,o={})=>{gun(P,[-.235,1.300,-.075],[.06,-.96,.20],{up:rv(P[3],[-.95,.05,.2])});};
 /* where he was with it, but out of his own ribs: the recorded place of the grip and the way it points */
 const keep=(P,left,still)=>{const W=P[22],z=nrm([W[2],W[6],W[10]]),y=nrm([W[1],W[5],W[9]]),x=crs(y,z),g=ap(W,G.grip),C=P[3],b=add(g,z,-.275),q=sub(b,[C[3],C[7],C[11]]),l=tv(C,q);/* the butt may not be inside the chest */let ps=0;if(!still&&Math.abs(l[0])<.17&&l[1]>1.02&&l[1]<1.5&&l[2]<.115&&l[2]>-.2)ps=.115-l[2];const at=add(g,rv(C,[0,0,1]),Math.min(.16,ps));P[22]=frame(x,y,z,G.grip,at);onGrip(P,left?rv(C,[-1,-.10,-.15]):0);if(left){const S=jt(P,7),f=ap(P[22],G.fore);if(len(sub(f,S))<.66)onFore(P);}};
 /* a fresh magazine: the left hand leaves the fore-end, pulls the empty one, goes to the pouches on his belly, and comes back up with a full one */
@@ -55,7 +55,10 @@ TUBE.climb=P=>{/* across his back, over the pack */gun(P,[.150,1.030,-.500],[-.3
 const read=(d,f)=>{const P=[];for(let b=0;b<NB;b++){const m=new Float64Array(12),o=f*RW+b*12;for(let j=0;j<12;j++)m[j]=hf(d[o+j]);P.push(m);}return P;},write=(d,f,P)=>{let o=f*RW;for(let b=0;b<NB;b++)for(let j=0;j<12;j++)d[o++]=th(P[b][j]);};
 /* dying men keep hold of it as long as the recording says they do */const FALL=/^(d[a-z]+|die\d|rg\d)$/;
 /** d: the table of all poses, C: its clips, alt: where the first spare row for the launcher men is. Gives back what has to be written down to undo it, and which row the launcher men read instead */
-H.gripSolve=(d,C,alt)=>{const old=[],map=new Map();let n1=alt;for(const c in TUBE)if(C[c]&&alt>=0){const[s,n]=C[c];for(let i=0;i<n;i++){const P=read(d,s+i);TUBE[c](P,i,n);write(d,n1,P);map.set(s+i,n1++);}}
+H.sfK={arm,frame,ap,jt,turn,PV};
+/** moves of this war's own (art-motion.js): the same number of rows as the old ones, written over them before the hands are solved */
+const moLay=(d,C,old)=>{if(!H.moD)return;if(!H.moA){const s=atob(H.moD),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);H.moA=new Int16Array(a.buffer);}for(const c in H.moIdx){const q=C[c],m=H.moIdx[c];if(!q||q[1]!==m[1])continue;old.push([q[0],d.slice(q[0]*RW,(q[0]+q[1])*RW)]);for(let i=0;i<m[1];i++)for(let b=0;b<22;b++)for(let j=0;j<12;j++)d[(q[0]+i)*RW+b*12+j]=th(H.moA[((m[0]+i)*22+b)*12+j]/32767*(j%4===3?4:1));}};
+H.gripSolve=(d,C,alt)=>{const old=[],map=new Map();moLay(d,C,old);let n1=alt;for(const c in TUBE)if(C[c]&&alt>=0){const[s,n]=C[c];for(let i=0;i<n;i++){const P=read(d,s+i);TUBE[c](P,i,n);write(d,n1,P);map.set(s+i,n1++);}}
  for(const c in C){const[s,n]=C[c],f=CLIP[c],fl=FALL.test(c);if(!f&&!fl)continue;old.push([s,d.slice(s*RW,(s+n)*RW)]);let on=1;for(let i=0;i<n;i++){const P=read(d,s+i);if(fl){const W=P[22];if(Math.abs(W[0])+Math.abs(W[4])+Math.abs(W[8])<.2)on=0;const e=len(sub(ap(W,[0,0,0]),jt(P,13)));if(e>.17)on=0;if(!on)break;keep(P,0,1);}else f(P,i,n);write(d,s+i,P);}}return{old,map,end:n1};};
 H.gripRows=C=>Object.keys(TUBE).reduce((s,c)=>s+(C[c]?C[c][1]:0),0);
 H.gripUndo=(d,o)=>{for(const[s,a]of o.old)d.set(a,s*RW);};
