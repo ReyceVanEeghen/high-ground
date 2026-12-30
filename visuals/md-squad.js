@@ -51,7 +51,9 @@ const carry=(dt,A)=>{if(rest>0)rest-=dt;for(let i=BX.length-1;i>=0;i--){const c=
   if(run&&c.run&&fist(m,A,c)){const g=A.gy(c.x,c.z);c.yaw=m.yaw+(m.lg||0);c.y=Math.max(g,c.y-.192*S0);c.tl=.10*Math.sin(m.an.t*6.28)*Math.min(1,m.sp);if(a.s===1){/* down it goes with his hand */c.y+=(g-c.y)*cl(1.4-a.n,0,1);c.tl=0;}}}
  send(A);drawCans();};
 /* ---------- every frame ---------- */
-const sq0=H.squad;H.squad=(u,v,dt,A)=>{if(H.sf&&H.moIdx&&dt>0){if(fr!==H.frameN){fr=H.frameN;cam=H.x.camera&&H.x.camera.position;if(sign>0)sign-=dt;if((scan-=dt)<=0){scan=.7+R()*.6;seek(A);}for(let i=AID.length-1;i>=0;i--)care(AID[i],dt,A);carry(dt,A);}
+const sq0=H.squad;H.squad=(u,v,dt,A)=>{if(H.sf&&H.moIdx&&dt>0){if(fr!==H.frameN){fr=H.frameN;cam=H.x.camera&&H.x.camera.position;
+   /* the clock of the picture, not of this squad: far squads come by less often (H.squadR) */const d0=H.dtF||dt;
+   if(sign>0)sign-=d0;if((scan-=d0)<=0){scan=.7+R()*.6;seek(A);}for(let i=AID.length-1;i>=0;i--)care(AID[i],d0,A);carry(d0,A);}
   u.sqV=v;const s=v.sq||(v.sq={});if(u.type!=='crew'&&v.men){signs(u,v,A,s,dt);looks(u,v,s,dt);for(let i=0;i<v.shown;i++){const m=v.men[i];if(m&&m.sqH>0){m.sqH-=dt;if(!m.fr)m.sqH=0;else place(m,m.sqX,m.sqZ,m.sqF,1,1);}}}}
  return sq0(u,v,dt,A);};
 const c0=H.clearUnits;H.clearUnits=()=>{AID.length=0;BX.length=0;run=null;rest=12;if(bmsh){bmsh.visible=false;if(bmsh.parent)bmsh.parent.remove(bmsh);}sign=0;if(c0)c0();};
