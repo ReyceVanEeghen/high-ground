@@ -48,4 +48,6 @@ Samurai soldiers, armour, helmets, banners, castle and buildings (`tools/visuals
 ## Sound
 Battle sounds are layered from the CC0 samples above and our own synthesis (`tools/sound/`). All music, horns and drums are our own synthesis. The Greek war cries, hymn and shield beats (`sound/gk_*.mp3`, `tools/sound/greek.py`) are our own synthesis layered with the CC0 shouts already in the bank. Greek and Persian helmets, shields, spears and armour (`visuals/hg-greek.js`) are drawn by our own code.
 
+The modern war's reports, bursts, strikes, steps and drill are computed when they are needed (`sound/md-field.js`): our own synthesis, no recordings and no files. `tools/sound/front.cjs` plays them through the whole mix without a browser and measures them.
+
 The inside of a tank (`tk_*`, `bed_tk*`, built by `tools/sound/tank.py`): steel plate, metal and pot hits and creaks by Kenney, latches, slides and thuds by Wyzowl. The ring of the spent case, the engine and the turret gear are our own synthesis; the case is worked out from the size of a real 75 mm one.
