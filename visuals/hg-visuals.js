@@ -100,7 +100,7 @@ H.BIO=BIO;
 /* the four fields of the modern war, each with one light that everybody would remember, and air, shade and film to go with it. sun and sky as above. bnc: what the lit ground throws back up into the shade. mist: how thick, how fast it thins. fogB: the air on the side away from the sun. th: from what brightness a thing glows. key, eye: how far the eye opens in the dark and shuts in the glare. toe: how early the blacks fall away. sh, hi: the colour of shade and of light on the film */
 const MOOD=H.MOOD={
  /* the last hour of a wet November day: low orange sun, blue in every shadow */
- '':{sun:[0xffab66,4.3],dir:[-.74,.30,.40],sky:[0x51667a,0x9ba5aa,0xe6b687],fogC:0xbd9870,fogB:0x84898c,fog:[.0056,.05,.0026],cl:.52,amb:.95,ex:1.0,sat:.84,grade:[1.015,1.0,.98],bnc:[.28,.21,.14],mist:[.032,.55],th:2.2,eye:.22,key:-2.5,toe:1.28,ct:.34,sh:[.96,.995,1.05],hi:[1.03,1.0,.95]},
+ '':{sun:[0xffab66,4.3],dir:[-.74,.30,.40],sky:[0x5a6a78,0x9fa5a6,0xe6b687],fogC:0xbd9870,fogB:0x8f8c86,fog:[.0056,.05,.0026],cl:.52,amb:.95,ex:1.0,sat:.84,grade:[1.015,1.0,.98],bnc:[.28,.21,.14],mist:[.032,.55],th:2.2,eye:.22,key:-2.5,toe:1.28,ct:.34,sh:[.985,.995,1.03],hi:[1.03,1.0,.95]},
  night:{fogB:0x18222b,bnc:[.05,.06,.07],mist:[.030,.5],th:1.0,eye:.16,key:-4.5,toe:1.15,ct:.16,sh:[.93,1.0,1.08],hi:[1.02,1.0,.96]},
  /* an hour after it stopped snowing: the sun has come under the cloud, gold on every crest and blue in every hollow */
  snow:{sun:[0xffcf9e,3.3],dir:[-.76,.31,.42],sky:[0x62798f,0xa3b2bf,0xe6d3bc],fogC:0xd9c8b6,fogB:0x92a2b1,fog:[.0072,.05,.0034],cl:.62,amb:.84,ex:.66,sat:.82,grade:[1.0,1.0,1.01],bnc:[.30,.29,.29],mist:[.024,.5],th:3.0,eye:.20,key:-1.6,toe:1.34,ct:.40,sh:[.93,.99,1.07],hi:[1.03,1.0,.95]},
