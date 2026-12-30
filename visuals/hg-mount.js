@@ -84,6 +84,6 @@ H.mountTick=dt=>{if(!clod.length&&!(cd&&cd.count))return;if(!cd)clods();let n=0;
  for(const p of clod){if(n>=CN)break;const f=p.b2?cl((p.b2+1.6-p.t)*3,0,1):1;cd.setMatrixAt(n,m4.compose(v3.set(p.x,p.y,p.z),qt.setFromEuler(eu.set(p.a,p.b,p.a*.7)),sc.set(p.r*f,p.r*f,p.r*f)));cd.setColorAt(n,kc.setHex(CC[p.k||0]));n++;}cd.count=n;cd.visible=n>0;cd.instanceMatrix.needsUpdate=true;if(cd.instanceColor)cd.instanceColor.needsUpdate=true;};
 /** a new field: no old tracks on it */H.mountClear=()=>{clod.length=0;prN=0;if(pr)pr.geometry.instanceCount=0;if(cd)cd.count=0;};
 H.mountOff=()=>{for(const o of[pr,cd])if(o){H.x.scene.remove(o);o.geometry.dispose();o.material.dispose();}pr=cd=null;prN=0;clod.length=0;};
-/* the general's own horse: a grey, a hand taller than the rest */
-H.GREY=0x9b968d;H.coatOf=(u,i)=>u.gen&&i===0?H.GREY:H.COAT[(u.id+i)%5];
+/* the general's own horse: a medium brown bay with black points, always, and a hand taller than the rest */
+H.BAY=0x6c4529;H.coatOf=(u,i)=>u.gen&&i===0?H.BAY:u.gen?0x33261e:H.COAT[(u.id+i)%5];
 })();

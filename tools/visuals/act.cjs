@@ -1,5 +1,5 @@
 // film real units doing real things. node act.cjs out era scene frames stepMs dist w h ; scene is a js body run in the page: gets b, must return {at:()=>[x,z,yaw]}
-const D=process.env.DIR||'/home/claude/high-ground';const{start}=require('/home/claude/high-ground/tools/visuals/harness.cjs');const fs=require('fs');
+const D=process.env.DIR||require('path').join(__dirname,'../..');const{start}=require('./harness.cjs');const fs=require('fs');
 (async()=>{const[,,out,era,scf,nf,ms,dist='6',w='900',h='520']=process.argv;fs.mkdirSync(out,{recursive:true});const H=await start({dir:D,w:+w,h:+h});const{page,errors}=H;page.setDefaultTimeout(500000);
 await page.evaluate(()=>{window.__noDraw=true;});await page.waitForFunction(()=>HGV.ready,null,{polling:300});
 await page.evaluate(e=>{document.getElementById('btnPlay').click();document.getElementById('title').hidden=true;HGV.lockQ=1;if(e!=='ww'){__T.setEra(e);HGV.needEras();}},era);if(era!=='ww')await page.waitForFunction(()=>HGV.eras,null,{polling:300});
