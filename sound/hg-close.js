@@ -72,5 +72,5 @@ return{
  /** it hit him. 1: and killed him, 2: through the head. A dead knock in his own ears, no bell */
  mark(k){const c=ok();if(!c)return;const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&fd.mark(k))return;const t=c.currentTime;hiss(t,'bandpass',k?1150:1500,700,1.2,k?.30:.20,.0006,k?.050:.030);push(t,k?200:330,k?95:210,k?.34:.14,k?.09:.035);if(k)push(t+.055,165,70,.32,.10);},
  /** one boot: the ground, then the kit he carries */
- boot(k,g){const c=ok();if(!c)return;{const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&k!=='wet'&&fd.boot(g,g>1))return;}const t=c.currentTime,f=k==='wood'?[210,.42,1100,.06]:k==='wet'?[300,.30,1500,.16]:k==='stone'?[190,.30,2300,.09]:[120,.34,760,.12];push(t,f[0],f[0]*.45,f[1]*g,.07);hiss(t,k==='wet'?'bandpass':'lowpass',f[2]*(.85+R()*.3),f[2]*.5,.8,(k==='wet'?.30:.20)*g,.004,f[3]);if(R()<.55)hiss(t+.05,'bandpass',2100+R()*600,1500,1.2,.035*g,.012,.05);}
+ boot(k,g){const c=ok();if(!c)return;{const H=get.HGV,fd=H&&H.sf&&H.field;if(fd&&fd.boot(g,g>1,k==='wet'))return;}const t=c.currentTime,f=k==='wood'?[210,.42,1100,.06]:k==='wet'?[300,.30,1500,.16]:k==='stone'?[190,.30,2300,.09]:[120,.34,760,.12];push(t,f[0],f[0]*.45,f[1]*g,.07);hiss(t,k==='wet'?'bandpass':'lowpass',f[2]*(.85+R()*.3),f[2]*.5,.8,(k==='wet'?.30:.20)*g,.004,f[3]);if(R()<.55)hiss(t+.05,'bandpass',2100+R()*600,1500,1.2,.035*g,.012,.05);}
 };};
