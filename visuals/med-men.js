@@ -1,7 +1,7 @@
 /* High Ground, the people of hg-people.js in the armour of the knights' campaign: ringed mail, quilted coats, plate, kettle hats and hoods. Both armies wear the same cut; the cloth over the steel is dyed in the colour of the side.
    No arms of any real house. Needs the armourer's tools of jp-men.js. Original work. window.HGV.medOn=false brings the older men back. */
-(()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||!H.tailor||!H.tailor.ARM||!H.people)return;const{PI,X,Y,Z,mix,cl,ss,hs,kit,cloth,band,srgb,hitC,lies,armW,chest,KR,art,hz,sole,RG,held}=H.tailor,{plate,two,lam,mark,markB,trunk,tz,without,shin,legW,thigh,thW,foot,footW,kyahan,ra,arm,nz,AR,skull,onHead,hair,blade,shaftA,waraji,HR,CH,tekko}=H.tailor.ARM;
-const STEEL=srgb(0x6b6f72),IRON=srgb(0x5c5f61),MAIL=srgb(0x7d8082),BRASS=srgb(0xa88748),LEA=srgb(0x4a2f1d),DLEA=srgb(0x2b1c12),LINEN=srgb(0x968a6e),TM=0x323232,TD=0x1c1c1c;
+(()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on||!H.tailor||!H.tailor.ARM||!H.people)return;const{PI,X,Y,Z,mix,cl,ss,hs,kit,cloth,band,hitC,lies,armW,chest,KR,art,hz,sole,RG,held}=H.tailor,{srgb,plate,two,lam,mark,markB,trunk,tz,without,shin,legW,thigh,thW,foot,footW,kyahan,ra,arm,nz,AR,skull,onHead,hair,blade,shaftA,waraji,HR,CH,tekko}=H.tailor.ARM;
+const STEEL=srgb(0x6b6f72),IRON=srgb(0x5c5f61),MAIL=srgb(0x7d8082),BRASS=srgb(0xa88f5c),LEA=srgb(0x4a2f1d),DLEA=srgb(0x2b1c12),LINEN=srgb(0x968a6e),TM=0x606060,TD=0x3a3a3a;
 const row=(R,y)=>{let i=1;while(i<R.length-1&&y>R[i][0])i++;const t=cl((y-R[i-1][0])/(R[i][0]-R[i-1][0]),0,1);return R[i-1].map((v,k)=>mix(v,R[i][k],t));};
 const ST=8,nk=v=>{const u=ss(1.490,1.580,v[1]),w=ss(1.470,1.500,v[1]);return{5:u,4:(1-u)*w,3:(1-u)*(1-w)};};
 /* ---------- cloth and mail ---------- */
