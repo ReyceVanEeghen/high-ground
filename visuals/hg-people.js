@@ -58,5 +58,5 @@ irrD*=PI;
 #endif
 irrD+=ppT*directLight.color*vec3(1.5,.24,.10)*(max(0.,-nl0)*.55+pow(max(0.,dot(geometry.viewDir,-normalize(directLight.direction+geometry.normal*.35))),3.)*.8);}
 reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irrD * BRDF_Diffuse_Lambert( material.diffuseColor );`);
- s.fragmentShader='vec3 ppW=vec3(0.);float ppT=0.,ppO=1.,ppI=1.,ppB=9.,ppC=1.,ppR0=.034,ppK=1.;\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>',()=>c).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{reflectedLight.indirectDiffuse*=ppO*ppI;if(ppK<1.)reflectedLight.indirectDiffuse*=vec3(1.03,.91,.85);/* what comes out of skin in the shade is redder than what goes in */reflectedLight.indirectSpecular*=ppO*(ppK<1.?.5:1.);}');return s;};
+ s.fragmentShader='vec3 ppW=vec3(0.);float ppT=0.,ppO=1.,ppI=1.,ppB=9.,ppC=1.,ppR0=.034,ppK=1.;\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>',()=>c).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{reflectedLight.indirectDiffuse*=ppO*ppI;if(ppK<1.)reflectedLight.indirectDiffuse*=vec3(1.03,.91,.85);/* what comes out of skin in the shade is redder than what goes in */reflectedLight.indirectSpecular*=ppO*(ppK<1.?.5:1.);/* the chalk on his cheeks was sheen, not colour */if(ppK<1.)reflectedLight.directSpecular*=.45;}');return s;};
 })();
