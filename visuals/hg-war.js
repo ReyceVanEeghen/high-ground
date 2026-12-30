@@ -1,7 +1,7 @@
 /* High Ground: what a modern battlefield does around the men you command. Guns that never quite stop, bursts walked along a parapet, rounds going long and whining off,
    the odd shell that lands on nobody, gun flashes behind the hills and the thump that follows, wrecks that go on burning, embers on the wind, men shouting.
    It swells when the lines meet and it falls away again, so there are lulls to dread. Looks and sound only: nothing in here changes who wins. */
-(()=>{'use strict';window.HG_WAR=K=>{const{THREE:T,HGV:H,cs,vis}=K,R=Math.random,hy=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ON=()=>K.battle&&K.screen==='game'&&K.ERA==='ww'&&K.battle.phase==='battle'&&!K.battle.L.base;
+(()=>{'use strict';window.HG_WAR=K=>{const{THREE:T,HGV:H,cs,vis}=K,R=Math.random,hy=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,ON=()=>K.battle&&K.screen==='game'&&K.ERA==='ww'&&K.battle.phase==='battle'&&!K.battle.L.base;
 let heat=0,mood=0,tS=6,tC=3,tF=2,tW=0,gun=new Map(),fires=[],emb=null,lvl=null,glow=[],t=0,near=0;const v3=new T.Vector3();
 const FOOT={rifle:1,assault:1,para:1,sniper:1,gunner:1,flame:1,rocket:1};
 const eye=()=>K.camera.position;

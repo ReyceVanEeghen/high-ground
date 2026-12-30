@@ -1,6 +1,6 @@
 /* High Ground, the modern war: leading from the ground. Four orders that everybody hears and keeps to until the next one, the mortars and the guns on call, and marks over your own men and the enemy,
    so you always know who is who and where your army is. Presentation and keys only; the rules are Battle's (lnLead, fireCall). */
-window.HG_MDLEAD=(K,A)=>{'use strict';const H=K.HGV,cl=(v,a,b)=>v<a?a:v>b?b:v,hy=Math.hypot,T3=window.THREE,q=new T3.Vector3(),on=()=>!!(H.sf&&K.battle&&K.battle.ln&&A.F);
+window.HG_MDLEAD=(K,A)=>{'use strict';const H=K.HGV,cl=(v,a,b)=>v<a?a:v>b?b:v,hy=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,T3=window.THREE,q=new T3.Vector3(),on=()=>!!(H.sf&&K.battle&&K.battle.ln&&A.F);
 const G='#8ce8a4',R='#ff5a3c',Y='#f4c64a',ORD=[['follow','Follow me','1'],['attack','Advance','2'],['hold','Hold','3'],['back','Fall back','4']],GUN=[['mortar','Mortars','5'],['barrage','Artillery','6'],['smoke','Smoke','7']];
 /* The picture belongs to the fight. Nothing sits in a box: thin type with a soft shadow, at the edges, and only as much of it as he needs now. The rest comes with Q (orders), with Tab held down, or under the mouse */
 const css=document.createElement('style');css.textContent=`body.mdlead{--hs:0 0 2px rgba(0,0,0,.75),0 1px 4px rgba(0,0,0,.55);--hm:max(26px,env(safe-area-inset-left));--hb:max(22px,env(safe-area-inset-bottom))}

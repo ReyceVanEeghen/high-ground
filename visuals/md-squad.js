@@ -2,7 +2,7 @@
    The one who leads waves them on, holds up a fist when they are to halt, points out where the fire comes from. Men who wait look at one another.
    When one of them lies there and lives, and it is quiet enough, somebody goes to him, kneels down and binds him up, and may drag him a few yards to the rear.
    Looks only: the battle knows nothing of it, and whoever helps still counts and still shoots when he is needed. The moves are in art-motion.js (sgo, shalt, spt, kgo, kpt, med, drag, xdr, box). */
-(()=>{'use strict';const H=window.HGV;if(!H||!H.on||!H.squad)return;const R=Math.random,PI=Math.PI,HY=Math.hypot,S0=1.14,cl=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+(()=>{'use strict';const H=window.HGV;if(!H||!H.on||!H.squad)return;const R=Math.random,PI=Math.PI,HY=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,S0=1.14,cl=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const ST=H.squadLife={go:0,halt:0,point:0,look:0,aid:0,drag:0,done:0,off:0},AID=[];let sign=0,scan=0,fr=-1,cam=null;
 const near=(x,z,d)=>cam&&(x-cam.x)**2+(z-cam.z)**2<d*d,net=(x,z)=>H.netAt?H.netAt(x,z):0,okMan=m=>m&&!isNaN(m.x)&&!m.ld&&!(m.kd>0)&&!m.gr&&!m.gp&&!m.cl&&!m.jp&&!(m.fin>0)&&!m.foe&&!m.fr&&!(m.thr>0)&&!m.aid;
 /* the same way hg-raid.js gives a man a place of his own */const place=(m,x,z,face,v,still)=>{const o=m.sqo||(m.sqo={n:0,x:0,z:0,face:null,still:0,v:3});o.n=H.frameN;o.x=x;o.z=z;o.face=face;o.v=v;o.still=still;m.own=o;};
