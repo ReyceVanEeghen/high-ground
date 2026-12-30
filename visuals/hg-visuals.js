@@ -466,18 +466,23 @@ const kitArm=s=>{kitN(s);const R=(a,b)=>{if(s.fragmentShader.indexOf(a)<0)consol
  R('diffuseColor.rgb=mix(k,m*me',`float aH=0.;if(me>.5&&dd<12.){vec3 gn=abs(normalize(cross(dFdx(o),dFdy(o))));float up=smoothstep(.70,.95,gn.y),nr=1.-smoothstep(3.,11.,dd),px=length(fwidth(o)),f2=1.-smoothstep(.0035,.010,px),f3=1.-smoothstep(.0012,.0036,px);
  /* the skin of a casting: pocked and lumpy, sand still in it, the paint lying thick over the top */
  float c0=kn3(o*17.+2.),c1=kn3(o*46.),c2=kn3(o*118.+3.),c3=kn3(o*310.+7.),skin=c0*.28+c1*.34+c2*.24*f2+c3*.20*f3,pk=smoothstep(.70,.80,c2*.6+c1*.4)*f2;
- m*=1.+(skin-.46)*.34*nr;m*=1.-.30*pk*nr;aH+=(c0*.0011+c1*.0011+c2*.0007*f2+c3*.00035*f3-pk*.0009)*nr;
+ m*=1.+(skin-.46)*.34*nr;m*=1.-.10*pk*nr;aH+=(c0*.0011+c1*.0011+c2*.0007*f2+c3*.00035*f3-pk*.00022)*nr;
  /* gritty walkway paint in worn patches */float tl=up*smoothstep(.50,.60,kn3(vec3(o.x*1.7,2.,o.z*1.7)+3.));m*=1.+(c3-.5)*.42*tl*f3*nr;m*=1.-.10*tl*nr;aH+=c3*.0009*tl*f3*nr;
  /* paint faded by the sun on top, dark and greasy where hands and boots have been */float gr2=smoothstep(.52,.80,kn3(o*2.7+13.)*.65+kn3(o*8.3+1.)*.35);m=mix(m,vec3(dot(m,vec3(.33)))*vec3(1.08,1.02,.90)*1.10,up*.30*(1.-gr2));m*=1.-.34*gr2;
  /* chips: only where it has been knocked, small, brown primer and brown steel. Nothing in the open stays bright */
- float n1=kn3(o*37.+3.)*.50+kn3(o*96.+1.)*.32+kn3(o*230.)*.18,big=smoothstep(.62,.90,kn3(o*4.3+9.)),q=n1-(.93-.24*big),aa=max(fwidth(n1),.006),cp=smoothstep(-aa,aa,q),lip=smoothstep(-.030-aa,-.010,q);
+ float n1=kn3(o*37.+3.)*.50+kn3(o*96.+1.)*.32+kn3(o*230.)*.18,big=smoothstep(.62,.90,kn3(o*4.3+9.)),q=n1-(.965-.24*big),aa=max(fwidth(n1),.006),cp=smoothstep(-aa,aa,q),lip=smoothstep(-.030-aa,-.010,q);
  m=mix(m,vec3(.066,.040,.027)*(.7+.6*c2),lip*.80);m=mix(m,vec3(.080,.074,.068)*(.7+.7*c2),smoothstep(.012,.034+aa,q)*.75);aH-=cp*.0009;
  /* rain has carried dust and rust down the sides; on top the dust lies, thickest in the low places */
  float st=smoothstep(.52,.80,kn3(vec3(o.x*23.,o.y*1.1,o.z*23.)+4.))*(1.-up);m=mix(m,vec3(.120,.096,.066),st*.34);
  float du=up*smoothstep(.36,.78,kn3(o*2.1+31.)*.55+kn3(o*9.+2.)*.30+(1.-c1)*.18);m=mix(m,vec3(.175,.140,.098)*(.8+.4*c2),du*.46*(1.-cp));}
 diffuseColor.rgb=mix(k,m*me`);
  R('if(wo>.5){vec3 sx=dFdx(-vViewPosition)','if(aH!=0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float de=dot(sx,R1);normal=normalize(abs(de)*normal-sign(de)*(dFdx(aH)*R1+dFdy(aH)*R2)*fk);}if(wo>.5){vec3 sx=dFdx(-vViewPosition)');};
-H.kitArmour=o=>hook(new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,...o}),kitArm,'kitarm');
+/* burnt out: paint gone, plates blued and scaled with fresh rust, white ash where it was hottest, soot out of every opening. burn runs from 0 to 1 while it burns, in the same program, so nothing has to be compiled when a tank dies */
+const kitArmB=(s,b)=>{kitArm(s);s.uniforms.hgBurn=b;s.fragmentShader=s.fragmentShader.replace('uniform float hgFine,hgEd;','uniform float hgFine,hgEd,hgBurn;').replace('#include <lights_physical_fragment>',`if(hgBurn>.001&&lay>=0.){vec3 o=vKO;float bh=kn3(o*1.15+5.)*.62+kn3(o*3.3)*.38,bf=kn3(o*9.)*.55+kn3(o*33.)*.45,b3=kn3(o*vec3(15.,1.6,15.)+4.),bu=clamp(dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz),0.,1.),go=smoothstep(1.15-hgBurn*1.4,1.45-hgBurn*1.4,bh+.25*bf+.12);
+vec3 c=mix(vec3(.105,.052,.028),vec3(.060,.050,.045),smoothstep(.34,.66,bf));c=mix(c,vec3(.165,.080,.038),smoothstep(.58,.80,kn3(o*5.1+9.))*.50);c=mix(c,vec3(.230,.215,.195)*(.8+.4*bf),smoothstep(.50,.74,bh+.18*bf-.09)*(.22+.62*bu));c=mix(c,vec3(.016,.014,.013),smoothstep(.56,.34,bh)*.94);c=mix(c,vec3(.120,.058,.030),smoothstep(.62,.85,b3)*(1.-bu)*.35);
+float mt=step(abs(lay-PAINT.),.5)+step(abs(lay-PLATE.),.5)+step(abs(lay-RUST.),.5);c=mix(vec3(.020,.018,.017)*(.7+.8*bf),c,min(1.,mt));diffuseColor.rgb=mix(diffuseColor.rgb,c*(.80+.40*kn3(o*71.)),go);roughnessFactor=mix(roughnessFactor,.93,go);}
+#include <lights_physical_fragment>`.replace(/PAINT/g,H.kitL.paint).replace(/PLATE/g,H.kitL.plate).replace(/RUST/g,H.kitL.rust));};
+H.kitArmour=o=>{const b={value:0},m=hook(new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,...o}),s=>kitArmB(s,b),'kitarm');m.userData.burn=b;return m;};
 H.kitMat=(o,still)=>hook(new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,...o}),still?scn(kitN):kitN,'kit');
 /* for things that stand where they are put, out in the weather */H.still=()=>kit=kit||H.kitMat({},1);
 /* the same finish, but it dissolves close to a low camera. Kept apart because a discard stops the graphics card skipping hidden pixels */
