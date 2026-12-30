@@ -9,6 +9,7 @@ const done=a=>{const w=wait[a]||[];delete wait[a];w.forEach(f=>f());};
 H.menOK=()=>{const a=army();return !FILES[a]||st[a]>1;};
 H.needMen=cb=>{const a=army();if(!FILES[a]||st[a]>1)return cb&&cb();if(cb)(wait[a]=wait[a]||[]).push(cb);if(st[a]===1)return;st[a]=1;const s=document.createElement('script');s.src=H.base+'art-men-'+a+'.js';s.async=true;s.onload=()=>{if(st[a]<2)st[a]=3;done(a);};s.onerror=()=>{st[a]=3;done(a);};document.head.appendChild(s);};
 const find=k=>{for(const a in D){const m=D[a].men[k.replace(/^e_/,'')];if(m)return[D[a],m];}return null;};
+const OFF={e_leg_P:'e_cent_P',e_ghop_P:'e_ghcap_P',e_gchop_P:'e_gccap_P',e_maa:'e_mcap'};H.officerOf=k=>{const o=OFF[k];return o&&find(o)?o:null;};
 H.isMan=k=>!!(k&&k.startsWith('e_')&&find(k));
 /* from the figure he had: only what is skin */
 const skin=g0=>{const A=g0.attributes,I=A.sI,W=A.sW,L=A.aL,z=I.itemSize,n=A.position.count,K=H.kitL,F=new Uint8Array(n),C=A.color,c=C.array instanceof Float32Array?1:1/255;for(let i=0;i<n;i++){let b=0,w=-1;for(let k=0;k<z;k++)if(W.array[i*z+k]>w){w=W.array[i*z+k];b=I.array[i*z+k];}const l=Math.round(L.getX(i));if(l===K.skin&&(b>1&&b<7||b===10))F[i]=1;else if(l===-1&&b===5)F[i]=1;else if(l===-1&&b>6&&b<14&&b!==10){const r=C.getX(i)*c,q=C.getY(i)*c,u=C.getZ(i)*c;if(r>q*1.1&&q>u)F[i]=1;}}

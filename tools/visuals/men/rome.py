@@ -216,7 +216,7 @@ def pugio(m):
     if m.q==0:
         g=-d; m.add(tube(a+g*np.linspace(0,.105,9)[:,None],np.array([.006,.006,.0065,.006,.009,.006,.006,.009,.007]),np.array([.022,.012,.010,.010,.016,.010,.010,.021,.019]),8,up=(1,0,0),shape=2.8),'paint',0x7b7f82,wt,ang=45)
 def cuff_cloth(m): pass
-def scutum(m,team=1.,face=(.50,.50,.50),art=0xc8a24a):
+def scutum(m,team=1.,face=(.50,.50,.50),art=0xdcc898):
     """boards glued crosswise and bent, bound in brass, painted by hand"""
     c=np.array([.56,1.565,-.015]); W,H,R=.34,.515,.42; T=SHIELD; nx,nz_=m.n(13,6),m.n(9,4)
     def to(x,z,o=0.): # x along the arc
@@ -253,7 +253,7 @@ def scutum(m,team=1.,face=(.50,.50,.50),art=0xc8a24a):
             for r,w in q: a=a0+(r-r0)*1.1; x,z=r*np.cos(a),r*np.sin(a)*1.18; n=np.array([-np.sin(a),np.cos(a)]); up.append((min(x+n[0]*w*b_,W-.03),z+n[1]*w*b_)); dn.append((min(x-n[0]*w*b_,W-.03),z-n[1]*w*b_))
             fig(up+dn[::-1][1:])
         bolt=[(0,.150),(.020,.225),(.006,.228),(.026,.305),(.010,.308),(.018,.372),(.030,.372),(0,.455),(-.030,.372),(-.002,.372),(-.012,.300),(.006,.298),(-.016,.222),(0,.220)]
-        for sz in(1,-1): P,F=flat(np.array(bolt)*[sz,sz],lift,step=st); F=F if fnorm(P,F)[0][:,1].sum()>0 else F[:,::-1]; m.add((P,F),'paint',0xe0c878,T,0,ang=80,uv=np.c_[P[:,0],P[:,2]],grime=.35,ao=.6)
+        for sz in(1,-1): P,F=flat(np.array(bolt)*[sz,sz],lift,step=st); F=F if fnorm(P,F)[0][:,1].sum()>0 else F[:,::-1]; m.add((P,F),'paint',0xe6dcc0,T,0,ang=80,uv=np.c_[P[:,0],P[:,2]],grime=.35,ao=.6)
     if m.q==0:   # behind: battens, the grip, a strap for the forearm
         for z in(-.30,.30): p=np.array([to(x,z,-.014) for x in np.linspace(-W+.05,W-.05,9)]); m.add(tube(p,.0085,.0055,6,up=(0,1,0),shape=4),'planks',0x8a6844,T,ang=40)
         p=np.array([[c[0]+x,c[1]-.030,c[2]] for x in np.linspace(-.17,.17,5)]); 
@@ -265,4 +265,13 @@ def gladius(m,L=.52):
     k=m.n(17,5); zz=np.linspace(-.046,.044,k); m.add(tube(np.stack([zz*0,zz*0,zz],1),.0132+(.0016*np.cos(np.linspace(0,8*PI,k)) if m.q==0 else 0),.0118+(.0016*np.cos(np.linspace(0,8*PI,k)) if m.q==0 else 0),m.n(12,5),up=(0,1,0)),'none',0xcdbb94,T,ang=60)
     m.add(lathe([(.010,-.088),(.021,-.082),(.0275,-.068),(.0255,-.054),(.013,-.046)],(0,0,0),(0,0,1),m.n(16,6)),'planks',0x6a4426,T,ang=50); m.add(dome((0,0,-.087),(0,0,-1),.006,.006,8,2),'paint',BRASS,T,min_q=0)
 def legionary(q=0,centurion=False):
-    m=Man(q); under(m,'short',lambda c:(c[:,1]>1.10)&(np.abs(c[:,0])<.125)&(c[:,1]<1.44)|(c[:,1]>1.485)&(np.abs(c[:,0])<.12),flat=lambda P:ss(.985,1.03,P[:,1])); bare_legs(m); caligae(m); segmentata(m); focale(m); cingulum(m); baldric(m,.030); scabbard(m); pugio(m); galea(m,dict(across=1,col=0x9c2a22) if centurion else None); scutum(m); gladius(m); return m
+    m=Man(q)
+    if centurion:
+        # discs won in other wars, on a harness of straps
+        if q<2:
+            for s in(1,-1):
+                for i,y in enumerate((1.300,1.215,1.130)): c=torso(s*.42,y,.036); d=nz(c-[0,y,-.035]); m.add(lathe([(.0005,.0075),(.012,.0070),(.014,.0030),(.024,.0035),(.030,.0060),(.033,.0)],c,d,18),'paint',(0xc79a42,0xa9afb4)[i%2],w_spine,0,ang=45,wear=.3)
+                L=torso(np.full(8,s*.42),np.linspace(1.08,1.36,8),.0335); m.add(strap(L,np.tile(nz([np.sin(s*.42),0,np.cos(s*.42)]),(8,1)),.020,.0026),'leather',LEATH,w_spine,0,ang=50)
+            for y in(1.300,1.215,1.130): b=np.linspace(-.42,.42,9); L=torso(b,y,.0338); m.add(strap(L,np.c_[np.sin(b),b*0,np.cos(b)],.016,.0024),'leather',LEATH,w_spine,0,ang=50)
+        import cloth; cloth.cloak(m,0x7d2420,0,y1=.70,off=.040)
+    under(m,'short',lambda c:(c[:,1]>1.10)&(np.abs(c[:,0])<.125)&(c[:,1]<1.44)|(c[:,1]>1.485)&(np.abs(c[:,0])<.12),flat=lambda P:ss(.985,1.03,P[:,1])); bare_legs(m); caligae(m); segmentata(m); focale(m); cingulum(m); baldric(m,.030); scabbard(m); pugio(m); galea(m,dict(across=1,col=0x9c2a22) if centurion else None); scutum(m); gladius(m); return m

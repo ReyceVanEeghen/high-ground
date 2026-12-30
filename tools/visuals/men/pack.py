@@ -5,7 +5,8 @@ MEN.update({'leg_P':('rome','rome','legionary',{}),'cent_P':('rome','rome','legi
 MEN.update({k:('gk','gk',f,{}) for k,f in dict(ghop_P='hoplite',gchop_P='spartan',gimm_E='immortal',garch_P='gk_archer',gcarch_P='civ_archer',gparch_E='persian_archer',gpel_P='peltast',gcpel_P='civ_peltast',graid_E='raider',geq_P='gk_rider',gceq_P='civ_rider',gpeq_E='persian_rider').items()})
 MEN.update({k:('med','med',f,{}) for k,f in dict(maa='man_at_arms',knight='knight',longbow='longbowman',xbow='crossbowman',mcrew='crewman').items()})
 MEN.update({k:('nap','nap',k,{}) for k in('line_P','line_E','gren_P','gren_E','skirm_P','skirm_E','hussar')}); MEN['ncrew']=('nap','nap','gunner',{})
-BEARD={'leg_E':1,'archer_E':1,'eques_E':1,'gimm_E':1,'gparch_E':1,'gpeq_E':1,'graid_E':1,'garch_P':1,'gpel_P':1}   # who wears a beard: visuals/hg-man.js grows it
+MEN.update({'ghcap_P':('gk','gk','captain',{}),'gccap_P':('gk','gk','civ_captain',{}),'mcap':('med','med','captain',{})})
+BEARD={'ghcap_P':1,'cent_P':1,'leg_E':1,'archer_E':1,'eques_E':1,'gimm_E':1,'gparch_E':1,'gpeq_E':1,'graid_E':1,'garch_P':1,'gpel_P':1}   # who wears a beard: visuals/hg-man.js grows it
 BUD=[26000,8200,2700,640]; RAYS=[40,28,20,14]
 def zip_(a,t):
     """differences from point to point, one byte plane after another (see unz in visuals/hg-visuals.js)"""

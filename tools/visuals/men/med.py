@@ -124,8 +124,10 @@ def swordbelt(m,y=.975,L=.66,s=-1):
     if m.q==0: c=torso(.0,y,.046); b=np.linspace(0,TAU,12,endpoint=False); m.add(tube(c+np.stack([np.sin(b)*.020,np.cos(b)*.019,b*0],1),.0028,n=6,closed=True,up=(0,0,1)),'paint',BRASS,{'pelvis':1}); L=np.array([c+[.024,0,0],c+[.030,-.05,.004],c+[.028,-.13,.014]]); m.add(strap(smooth_line(L,3),np.tile([0,0,1.],(7,1)),.028,.0028),'leather',0x4a2c1a,w_skirt,0)
 def gauntlet_cuffs(m):
     if m.q<3: limb(m,.612,.690,AR,{'lowerarm_l':1},[(0,.026),(.5,.019),(1,.0125)],14)
-def man_at_arms(q=0):
-    m=Man(q); mail(m,'long',lambda c:(c[:,1]>1.06)&(np.abs(c[:,0])<.115)&(c[:,1]<1.38),flat=lambda P:ss(.90,1.0,P[:,1])*ss(1.47,1.43,P[:,1]),n0=3400); part(m,'trou','mail',MAILC,0,900,cut=lambda c:(c[:,1]>.66)|(c[:,1]<.40),fn=tight); cops(m,foot_=True); i=len(m.parts); surcoat(m,y1=.62); _t(m,i); spaulders(m); swordbelt(m); aventail(m); bascinet(m); heater(m); longsword(m); return m
+def man_at_arms(q=0,cap=False):
+    m=Man(q); mail(m,'long',lambda c:(c[:,1]>1.06)&(np.abs(c[:,0])<.115)&(c[:,1]<1.38),flat=lambda P:ss(.90,1.0,P[:,1])*ss(1.47,1.43,P[:,1]),n0=3400); part(m,'trou','mail',MAILC,0,900,cut=lambda c:(c[:,1]>.66)|(c[:,1]<.40),fn=tight); cops(m,foot_=True); i=len(m.parts); surcoat(m,y1=.62); _t(m,i); spaulders(m); swordbelt(m); aventail(m); greathelm(m) if cap else bascinet(m); heater(m); longsword(m)
+    if cap: cloak(m,0xd9d0b8,0,y1=.60,off=.044)
+    return m
 def _t(m,i):
     for p in m.parts[i:]:
         if LAY[p['L']]=='cloth' and p['C'].ndim==1 and np.allclose(p['C'],.5): p['t']=1.
@@ -168,3 +170,4 @@ def xbow(m):
         for z in(.355,.39): 
             for s in(1,-1): m.add(tube(np.array([[-.026,.020*s,z-.012*s],[.026,.020*s,z+.012*s]]),.0045,n=5),'cloth',(.36,.31,.22),T,0,min_q=0)
 def crewman(q=0): m=Man(q); gambeson(m,0xb8a47c); part(m,'trou','cloth',0x6a5d4a,0,1300,cut=lambda c:c[:,1]>.68); boots(m,0x4a3a2a); rope_belt(m,LEATH,off=.022); hood(m); return m
+def captain(q=0): return man_at_arms(q,True)

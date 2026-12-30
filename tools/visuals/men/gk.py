@@ -160,12 +160,13 @@ def xiphos(m,col=0x4a2c1a): scabbard(m,x=.205,L=.50,col=col,y=1.02,z=-.02,w=.027
 def hilt(m,x=.205,y=1.02,z=-.02,tilt=(.06,-1,-.22),grip=0xcdbb94,g=.042,pom=.017,wt={'pelvis':.8,'spine_01':.2},l=.105,metal=BRASS):
     if m.q>1: return
     d=-nz(tilt); a=np.array([x,y,z]); m.add(tube(np.array([a+d*.004,a+d*.014]),.0075,g,8,up=(1,0,0),shape=3),'paint',metal,wt); m.add(tube(a+d*np.linspace(.014,l,7)[:,None],[.0085,.0095,.0105,.0105,.0100,.009,.0095],n=7),'none' if grip==0xcdbb94 else 'leather',grip,wt); m.add(dome(a+d*(l-.004),d,pom,.016,9,3),'paint',metal,wt,ang=60); m.add(dome(a+d*(l-.002),-d,pom,.006,9,2),'paint',metal,wt,ang=60)
-def hoplite(q=0,v=0):
+def hoplite(q=0,v=0,cap=False):
     c=COL[v]; m=Man(q); under(m,'short',lambda c:(c[:,1]>1.10)&(np.abs(c[:,0])<.115)&(c[:,1]<1.36),flat=lambda P:ss(.80,.93,P[:,1])); bare_legs(m); sandals(m)
     if v: cuirass(m); pteryges(m,c,0x7a4226,0xd9a63c,'leather'); cloak(m,c['a'],0,y1=.50,trim=None,off=.034)
+    elif cap: cuirass(m); pteryges(m,c,LIN,c['a']); cloak(m,c['a'],0,y1=.50,trim=0xc79a4c,off=.034)
     else: linothorax(m,c); pteryges(m,c,LIN,c['a'])
     greaves(m,0xc79a55 if not v else BZ); loop_strap(m,(.030,1.245,-.045),(-.115,.27,0),.022,.036,col=LEATH); xiphos(m); hilt(m)
-    corinth(m,crest=dict(col=c['cr'],col2=c['cr2'])); aspis(m,0xb03a28 if v else c['t'],0xe8dcbc if v else 0x23557f,lam if v else sun); spear(m); return m
+    corinth(m,crest=dict(col=c['cr2'] if cap else c['cr'],col2=c['cr'] if cap else c['cr2'],across=cap)); aspis(m,0xb03a28 if v else c['t'],0xe8dcbc if v else 0x23557f,lam if v else owl if cap else sun); spear(m); return m
 def spartan(q=0): return hoplite(q,1)
 def rope_belt(m,col,y=1.015,w=.034,lay='leather',off=.019,buckle=BRASS,tail=0):
     n=m.n(36,10); a=np.linspace(0,TAU,n,endpoint=False); L=torso(a,y,off); N=np.stack([np.sin(a),a*0,np.cos(a)],1); wt={'pelvis':.55,'spine_01':.45}; m.add(strap(L,N,w,.0032,closed=True),lay,col,wt,0,ang=50,wear=.2)
@@ -276,3 +277,5 @@ def gk_rider(q=0,v=0):
     pteryges(m,c,LIN,c['a']); xiphos(m); hilt(m); corinth(m,crest=dict(col=c['cr2'],col2=c['cr'])); cloak(m,c['a'],0,y1=.72,off=.034); spear(m,1.50,.80); return m
 def civ_rider(q=0): return gk_rider(q,1)
 def persian_rider(q=0): c=COL[2]; m=Man(q); under(m,'long',lambda c:(c[:,1]>1.10)&(np.abs(c[:,0])<.110)&(c[:,1]<1.36),flat=lambda P:ss(.97,1.02,P[:,1])*ss(1.46,1.42,P[:,1]),n0=4600); part(m,'trou','cloth',0xc79a3e,0,1500,cut=lambda c:c[:,1]>.68); boots(m,0x6a4a2a); scales(m,1.045,1.425,.016); rope_belt(m,c['t'],w=.050,lay='cloth',off=.020,buckle=None); tiara(m,0xa88a4e,c['a']); cloak(m,c['a'],0,y1=.75,off=.034); spear(m,1.50,.80); return m
+def captain(q=0): return hoplite(q,0,True)
+def civ_captain(q=0): return hoplite(q,1,True)
