@@ -458,7 +458,7 @@ const kitArm=s=>{kitN(s);const R=(a,b)=>{if(s.fragmentShader.indexOf(a)<0)consol
  m*=1.+(grit-.35)*(.16+.55*tile)*nr;aH+=grit*(.0006+.0016*tile)*nr;
  float n1=kn3(o*31.+3.)*.52+kn3(o*83.+1.)*.30+kn3(o*190.)*.18,big=kn3(o*3.7+9.),q=n1-(.80-.16*smoothstep(.55,.85,big)),aa=max(fwidth(n1),.004),cp=smoothstep(-aa,aa,q),lip=smoothstep(-.030-aa,-.012,q);
  m=mix(m,vec3(.115,.047,.022)*(.8+.5*g2),lip);m=mix(m,vec3(.21,.205,.195)*(.8+.45*g2),smoothstep(.012,.030,q));aH-=cp*.0011;
- vec2 p=gn.y>gn.x&&gn.y>gn.z?o.xz:gn.x>gn.z?o.zy:o.xy;for(int i=0;i<3;i++){float an=.5+float(i)*1.25,cs=cos(an),sn=sin(an);vec2 z2=mat2(cs,-sn,sn,cs)*p*vec2(1.,1.);vec2 ce=vec2(z2.x*1.6+float(i)*7.,z2.y*9.);vec2 id=floor(ce),f=fract(ce);float h=kh3(vec3(id,float(i)));if(h>.80){float w=.0011/ (1./9.),y=abs(f.y-.5-(f.x-.5)*(h-.9)*2.4),L=smoothstep(.0,.12,f.x)*smoothstep(1.,.6,f.x);float ln=(1.-smoothstep(w,w+fwidth(ce.y)*1.2,y))*L*(.4+.6*kn3(o*90.));m=mix(m,vec3(.27,.265,.25),ln*.7*nr);aH-=ln*.0005;}}
+ vec2 p=gn.y>gn.x&&gn.y>gn.z?o.xz:gn.x>gn.z?o.zy:o.xy;for(int i=0;i<3;i++){float an=.5+float(i)*1.25,cs=cos(an),sn=sin(an);vec2 z2=mat2(cs,-sn,sn,cs)*p*vec2(1.,1.);vec2 ce=vec2(z2.x*5.+float(i)*7.,z2.y*34.);vec2 id=floor(ce),f=fract(ce);float h=kh3(vec3(id,float(i)));if(h>.90){float w=.030,y=abs(f.y-.5-(f.x-.5)*(h-.95)*9.),L=smoothstep(.0,.12,f.x)*smoothstep(1.,.6,f.x);float ln=(1.-smoothstep(w,w+fwidth(ce.y)*1.2,y))*L*(.4+.6*kn3(o*90.));m=mix(m,vec3(.27,.265,.25),ln*.42*nr);aH-=ln*.0005;}}
  float st=smoothstep(.55,.80,kn3(vec3(o.x*26.,o.y*1.1,o.z*26.)+4.))*(1.-up);m=mix(m,vec3(.17,.13,.085),st*.34);
  float du=up*smoothstep(.42,.80,kn3(o*2.1+31.)*.6+kn3(o*9.+2.)*.4);m=mix(m,vec3(.235,.185,.125)*(.85+.3*g2),du*.50*(1.-cp));}
 diffuseColor.rgb=mix(k,m*me`);
