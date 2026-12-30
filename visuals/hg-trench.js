@@ -38,7 +38,7 @@ H.netWaste=(a,b,W0,Hh,GX,GZ,z0,z1,vn)=>{const s=W0/(2*GX),t=Hh/(2*GZ);for(let j=
 /** the coarse ground is taken out of the way under the fine patch */
 H.netSink=(P,h0)=>{if(!R.length)return;for(let o=0;o<P.length;o+=3){const x=P[o],z=P[o+2];if(Math.abs(x)>95||Math.abs(z)>95)continue;const d=H.netDist(x,z);if(d<2.05)P[o+1]=h0(x,z)-(d<1.25?2.5:.05);}};
 /* ---------- the ground itself ---------- */
-H.netGround=(G,height,nrm,mat)=>{const q=H.coarse?.30:.20;for(const net of H.nets){const x0=G6(net.bx0-4),z0=G6(net.bz0-4),cx=Math.ceil((net.bx1-net.bx0+8.4)/q),cz=Math.ceil((net.bz1-net.bz0+8.4)/q),CH=Math.round(15/q);
+H.netGround=(G,height,nrm,mat)=>{if(H.sf&&H.md&&H.md.soil)H.md.soil(mat);const q=H.coarse?.30:.20;for(const net of H.nets){const x0=G6(net.bx0-4),z0=G6(net.bz0-4),cx=Math.ceil((net.bx1-net.bx0+8.4)/q),cz=Math.ceil((net.bz1-net.bz0+8.4)/q),CH=Math.round(15/q);
   for(let a=0;a<cx;a+=CH){const id=new Map(),Q=[],N=[],I=[],v=(i,j)=>{const k=i*8192+j;let o=id.get(k);if(o===undefined){o=Q.length/3;id.set(k,o);const x=x0+i*q,z=z0+j*q,n=nrm(x,z,.07),d=H.netDist(x,z);Q.push(x,height(x,z)+(d>2.0?-.045:.02),z);N.push(n[0],n[1],n[2]);}return o;};
    for(let i=a;i<Math.min(cx,a+CH);i++)for(let j=0;j<cz;j++){if(H.netDist(x0+(i+.5)*q,z0+(j+.5)*q)>2.55)continue;const A=v(i,j),B=v(i+1,j),C=v(i,j+1),D=v(i+1,j+1);I.push(A,C,B,B,C,D);}
    if(!I.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(Q,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);g.computeBoundingSphere();const m=new T.Mesh(g,mat);m.receiveShadow=true;m.renderOrder=20;G.add(m);}}if(H.sf&&H.mdMound)H.mdMound(G,height,nrm,mat);};
