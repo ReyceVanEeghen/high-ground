@@ -456,7 +456,7 @@ const masked=(g0,q)=>{const A=g0.attributes;if(!A.sI||!H.vmKit)return g0;const b
  const I=ix?Array.from(ix):Array.from({length:n},(_,i)=>i);for(let i=0;i<N;i++)I.push(n+i);g.setIndex(I);g.boundingSphere=g0.boundingSphere;return g;};
 const TGUN={rifleP:'carbP',rifleE:'carbE',assaultP:'a12',assaultE:'a12'};const armed=(L,k)=>{const w=TGUN[k];if(!w||!H.fit)return L;try{return L.map((g,q)=>{const o=gunSet(g,w,q);if(o!==g&&g.nb)o.nb=gunSet(g.nb,w,0);return o;});}catch(e){(window.__tidyErr=window.__tidyErr||[]).push(k+' trench gun: '+e.message);return L;}};
 const pool=k=>{const mk=H.masks&&MASKER.test(k);const au=H.auto&&TGUN[k];if(!mk&&!au)return pool1(k);const m=k+(au?'#a':'#m');return pools[m]||((pools[m]=new Pool(au?armed(kitted(k,swapped(k)),k):kitted(k,swapped(k)),bT,H.coarse?300:600,k,mk?1:0)).key=k,pools[m]);};
-const pool1=k=>pools[k]||(horseSet(k),(pools[k]=new Pool(kitted(k,swapped(k)),k.startsWith('horse')?hT:k.startsWith('j_')?jT:k.startsWith('e_')?eT:k==='bard'?hT:bT,k==='bard'||k.startsWith('horse')?260:H.coarse?500:900,k)).key=k,pools[k]);
+const pool1=k=>pools[k]||(horseSet(k),(pools[k]=new Pool(kitted(k,swapped(k)),k.startsWith('horse')?hT:k.startsWith('j_')?jT:k.startsWith('e_')?eT:k==='bard'?hT:bT,k==='bard'||k.startsWith('horse')?260:H.coarse?500:1500,k)).key=k,pools[k]);
 const f16=h=>{const s=h>>15?-1:1,e=h>>10&31,f=h&1023;return e?s*Math.pow(2,e-15)*(1+f/1024):s*Math.pow(2,-14)*f/1024;};
 /** one man frozen in a pose, as plain geometry that the model baker can merge into a gun crew */
 const eHue=h=>{const c=hex(h),l=c.r*.3+c.g*.59+c.b*.11,k=.34;c.r=(c.r+(l-c.r)*k)*1.16;c.g=(c.g+(l-c.g)*k)*1.16;c.b=(c.b+(l-c.b)*k)*1.16;return c;};
