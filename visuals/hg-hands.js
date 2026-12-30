@@ -219,7 +219,7 @@ const track=(L,t,p,q)=>{const n=L.length;if(t>=L[n-1].t){p.set(...L[n-1].p);q.co
 let shown=[];const show=(g,m)=>{g.matrix.copy(m);g.matrixWorldNeedsUpdate=true;g.visible=true;shown.push(g);};
 /** something jars what he is holding: right, up, towards him, then pitch, yaw and roll. Speeds, not places: a spring brings it back */
 H.vmKnock=(x,y,z,p,w,r)=>{const k=S.kv;k[0]+=x;k[1]+=y;k[2]+=z;k[3]+=p;k[4]+=w;k[5]+=r;for(let i=0;i<6;i++)k[i]=cl(k[i],i<3?-2.4:-6,i<3?2.4:6);};
-H.vmOff=()=>{for(const g of shown)g.visible=false;shown.length=0;if(trM)trM.visible=false;};
+/** what is in the picture right now, for the tools that look at it */H.vmShown=()=>shown.slice();H.vmOff=()=>{for(const g of shown)g.visible=false;shown.length=0;if(trM)trM.visible=false;};
 /* forearm from the wrist towards where the elbow must be */
 const forearm=(cam,era,H4,left,bare)=>{/* two real bones: wrist, elbow, shoulder. The elbow hangs down and out, a little where the hand turns it; when he reaches too far the shoulder comes with it */const s=left?-1:1;let L1=.292,L2=.300;{const gx=(LV[left?1:0]?LV[left?1:0].g:.015)+.0165;v0.set(left?-gx:gx,-.088,0).applyMatrix4(H4);}v1.set(0,-1,0).transformDirection(H4);
  const sh=V(s*.225,-.265,.085),d0=v2.copy(v0).sub(sh),mx=L1+L2-.012;let d=d0.length(),sr=1;if(H.vmReach){const k=left?1:0;if(d/mx>H.vmReach[k])H.vmReach[k]=d/mx;}if(d>mx){/* a long reach: an arm is as long as it is. The shoulder comes forward with it */sr=Math.min(1.03,d/mx);L1*=sr;L2*=sr;const m=mx*sr;if(d>m){sh.addScaledVector(d0,(d-m)/d);d=m;}}else if(d<.16){sh.addScaledVector(d0,-(.16-d)/Math.max(d,.01));d=.16;}
