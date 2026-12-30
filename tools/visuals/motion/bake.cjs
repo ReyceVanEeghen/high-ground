@@ -56,13 +56,14 @@ const about=(F,L,R,o={})=>{const n=F.length,mx=F.reduce((t,P)=>t+jt(P,0)[0],0)/n
   setOn(P,L,R,{tall:o.tall,st:o.st,l:w>0?1:.55,r:w<0?1:.55});return P;});};
 const n8=(F,n)=>res(F,n,1);
 {const A=sg('stA'),B=sg('stB'),C8=sg('stC'),D=sg('rdA'),D2=sg('rdB');
- out.idle=about(bl(A,D,.30),[.125,.10,.22],[-.125,-.07,-.32],{k:1.7,on:-.018,ln:.02,hd:.10,lk:.16,tall:1,st:.988});
- out.gidle=about(bl(C8,D,.42),[.135,.13,.18],[-.145,-.10,-.40],{k:1.8,on:.012,sw:.016,ln:.05,hd:.04,lk:.26,ph:1.1});
- out.iordw=about(B,[.105,-.02,.26],[-.135,.05,-.24],{k:1.4,on:.040,ln:.03,hd:.10,lk:.22,tall:1,st:.992,tip:.075,ph:2.0});
- out.ipt=about(bl(A.map((_,i)=>A[(i+17)%40]),C8,.4),[.140,.05,.30],[-.110,-.03,-.20],{k:1.5,on:-.040,ln:.03,hd:.02,lk:.24,tall:1,st:.992,tip:.075,ph:.6});
- out.idle2=n8(about(bl(C8,A.map((_,i)=>A[(i+9)%40]),.5),[.120,-.05,.28],[-.120,.08,-.18],{k:1.6,on:.034,ln:.06,hd:.30,lk:.14,tall:1,st:.99,tip:.07,ph:3.1}),31);
- /* behind the gun: weight forward over the bent front knee, back leg pushing */
- out.aim=about(bl(A,D,.62),[.115,.215,.10],[-.150,-.205,-.62],{k:.5,z:.045,hy:-.30,hk:.2,ln:-.10,hd:-.02,hk2:.1,tip:.01,st:.985});}
+ /* twenty kilos on his back: knees soft, the back a little rounded under it, chin up. bow: how much */const load=(F,b)=>F.map(P=>{const E=feet(P);turn(P,1,X,b*.35,1);turn(P,2,X,b*.35,1);turn(P,3,X,b*.55,1);turn(P,4,X,-b*.85,0);plant(P,E);return P;});
+ /* the weight on his right leg, the left one resting out in front */out.idle=load(about(bl(A,D,.30),[.150,.15,.34],[-.115,-.13,-.26],{k:1.2,on:-.050,ln:.03,hd:.03,lk:.30,st:.962,tip:.085}),.13);
+ /* ready for it: feet wide, both knees bent, leaning on the front foot */out.gidle=load(about(bl(C8,D,.42),[.155,.20,.20],[-.160,-.20,-.46],{k:1.4,on:.022,sw:.014,ln:.08,hd:.0,lk:.42,ph:1.1,st:.945}),.12);
+ /* on his left leg, hip out, the right foot turned away */out.iordw=load(about(B,[.095,-.05,.16],[-.185,.11,-.52],{k:1.2,on:.066,ln:.04,hd:.05,lk:.36,st:.968,tip:.10,ph:2.0}),.15);
+ out.ipt=load(about(bl(A.map((_,i)=>A[(i+17)%40]),C8,.4),[.165,.02,.38],[-.125,-.06,-.22],{k:1.3,on:-.052,ln:.03,hd:.0,lk:.38,st:.965,tip:.085,ph:.6}),.12);
+ out.idle2=load(n8(about(bl(C8,A.map((_,i)=>A[(i+9)%40]),.5),[.130,-.08,.24],[-.150,.09,-.40],{k:1.4,on:.054,ln:.07,hd:.16,lk:.22,st:.965,tip:.085,ph:3.1}),31),.18);
+ /* behind the gun: left foot forward, weight over the bent front knee, back leg pushing, the whole of him leaning into it */
+ out.aim=about(bl(A,D,.62),[.120,.245,.10],[-.165,-.255,-.62],{k:.5,z:.075,hy:-.24,hk:.2,ln:.17,hd:-.03,hk2:.1,tip:.01,st:.962});}
 const m2q=m=>{const t=m[0]+m[5]+m[10];let q;if(t>0){const s=Math.sqrt(t+1)*2;q=[(m[9]-m[6])/s,(m[2]-m[8])/s,(m[4]-m[1])/s,s/4];}else if(m[0]>m[5]&&m[0]>m[10]){const s=Math.sqrt(1+m[0]-m[5]-m[10])*2;q=[s/4,(m[1]+m[4])/s,(m[2]+m[8])/s,(m[9]-m[6])/s];}else if(m[5]>m[10]){const s=Math.sqrt(1+m[5]-m[0]-m[10])*2;q=[(m[1]+m[4])/s,s/4,(m[6]+m[9])/s,(m[2]-m[8])/s];}else{const s=Math.sqrt(1+m[10]-m[0]-m[5])*2;q=[(m[2]+m[8])/s,(m[6]+m[9])/s,s/4,(m[4]-m[1])/s];}const l=Math.hypot(...q);return q.map(v=>v/l);};
 const slerp=(a,b,t)=>{let d=a.reduce((s,v,i)=>s+v*b[i],0);if(d<0)b=b.map(v=>-v);const o=a.map((v,i)=>v+(b[i]-v)*t),l=Math.hypot(...o);return o.map(v=>v/l);},q2m=q=>{const[x,y,z,w]=q;return new Float64Array([1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),0,2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),0,2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y),0]);};
 /** between two poses joint by joint, the short way round each: a man who rolls over rolls, his feet do not flip */
@@ -72,7 +73,8 @@ const blendL=(A,B,k)=>{const o=[],ha=jt(A,0),hb=jt(B,0);for(let b=0;b<22;b++){co
 /* ---------- going down (falls.py threw them about) ---------- */
 const own=new Set(),meta=meta0;/* own: the gun in these is where it really is; the hands are not solved again */const NILM=()=>new Float64Array(12);
 const FJ=JSON.parse(fs.readFileSync(__dirname+'/falls.json')),raw23=f=>Array.from({length:23},(_,b)=>Float64Array.from(f.slice(b*12,b*12+12)));const SWM=[0,1,2,3,4,5,10,11,12,13,6,7,8,9,18,19,20,21,14,15,16,17],SGM=[1,-1,-1,-1,-1,1,1,1,-1,1,1,1],mirr=P=>P.map((_,b)=>Float64Array.from(P[b<22?SWM[b]:b],(v,i)=>v*SGM[i]));
-for(const k in FJ){if(/^h_/.test(k))continue;out[k]=FJ[k].F.map(raw23);own.add(k);meta[k]=[FJ[k].fps,FJ[k].land,...FJ[k].x];}
+/* once he lies still the last picture stays: no rows for nothing */const settle=(F,f)=>{let n=F.length;while(n>8){let v=0;for(let b=0;b<22;b++)v=Math.max(v,Math.hypot(...sub(jt(F[n-1],b),jt(F[n-2],b)))*f);if(v>.34)break;n--;}return F.slice(0,n);};
+for(const k in FJ){if(/^h_/.test(k))continue;out[k]=settle(FJ[k].F.map(raw23),FJ[k].fps);own.add(k);meta[k]=[FJ[k].fps,FJ[k].land,...FJ[k].x];}
 /* struck but not down (physics too): he ends exactly where he began, so that aiming goes on from there */
 const ST0=JSON.parse(fs.readFileSync(__dirname+'/starts.json')),SR=c=>ST0[c].F.map(P=>P.map(m=>Float64Array.from(m)));const HJ=JSON.parse(fs.readFileSync(__dirname+'/hits.json'));
 const m34=(a,b)=>{const o=new Float64Array(12);for(let i=0;i<3;i++)for(let j=0;j<4;j++)o[i*4+j]=a[i*4]*b[j]+a[i*4+1]*b[4+j]+a[i*4+2]*b[8+j]+(j===3?a[i*4+3]:0);return o;},inv34=a=>{const o=new Float64Array(12);for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[i*4+j]=a[j*4+i];for(let i=0;i<3;i++)o[i*4+3]=-(o[i*4]*a[3]+o[i*4+1]*a[7]+o[i*4+2]*a[11]);return o;};
@@ -108,6 +110,28 @@ out.throw=above(sg('throw').map(copy));meta.throw=[20];
 /* ---------- a fresh magazine: he hardly takes his eyes off the front, his weight goes back, and he slaps it home ---------- */
 const mag=(c,n,src,low)=>{const B=res(out[src],n,1),P0=B[0];out[c]=B.map((P,i)=>{const x=i/(n-1),w=ss(0,.12,x)*(1-ss(.84,1,x)),dig=ss(.18,.42,x)*(1-ss(.52,.68,x)),slap=Math.exp(-Math.pow((x-.72)/.030,2));P=copy(mixH(P0,P,w,3));const E=feet(P);move(P,[-.020*w-.02*dig,-(low||.05)*w-.012*slap,-.035*w]);turn(P,0,Z,.02*w+.03*dig,1);turn(P,1,X,.08*w+.05*dig-.03*slap,1);turn(P,2,Z,.06*dig,1);turn(P,3,X,.05*w,1);turn(P,4,X,.10*dig+.06*slap,0);turn(P,4,Y,.10*Math.sin(x*9)*w*(1-dig),0);plant(P,E);return P;});meta[c]=[C[c][2]];};
 mag('reload',44,'aim');mag('load',48,'aim',.12);mag('kload',40,'kaim',.02);
+/* ---------- in a trench ----------
+   the edge comes to his breastbone (LIP above his boots) and is DST in front of him. He leans his chest and his left arm against it and the rifle looks over; he ducks to fill it */
+const LIP=.93,DST=.44;
+const wallBody=(F,o)=>F.map((P,i)=>{const a=i/F.length*TAU,E=feet(P);P=copy(P);move(P,[(o.sw||.012)*sin(a),-o.dn-.003*sin(2*a),o.z]);turn(P,0,X,o.ln*.45,1);turn(P,1,X,o.ln*.35,1);turn(P,2,X,o.ln*.2+.008*sin(2*a),1);turn(P,1,Z,-(o.sw||.012)*1.2*sin(a),1);sole(E,0,.13,o.fl,.12);sole(E,1,-.16,o.fr,-.42,.22);setFeet(P,E);gaze(P,o.hd,.15);if(o.lk)turn(P,4,Y,o.lk*(sin(a)*.75+.35*sin(2*a+.8)),0);return P;});
+{const D=n8(about(bl(sg('stA'),sg('rdA'),.4),[.13,.10,.15],[-.15,-.18,-.4],{k:.8,hy:-.18,hk:.2}),24);
+ /* behind the sights */out.taim=wallBody(D,{dn:.15,z:.10,ln:.34,fl:.20,fr:-.34,hd:-.02}).map((P,i,L)=>{A.aimF(P,i,L.length);return P;});own.add('taim');meta.taim=[5];
+ /* keeping watch: the rifle lies on the edge, his eyes go along his piece of ground and back */const D2=n8(about(bl(sg('stB'),sg('stC'),.5),[.13,.10,.15],[-.15,-.18,-.4],{k:1.1,hy:-.10,hk:.2}),32);
+ out.tidle=wallBody(D2,{dn:.10,z:.12,ln:.27,fl:.17,fr:-.30,hd:.03,lk:.42,sw:.02}).map((P,i)=>gunAt(P,[[0,[-.19,-.20,.08],[.10,.10,1]],[1,[-.19,-.20,.08],[.10,.10,1]]],0));own.add('tidle');meta.tidle=[3.4];
+ /* down below it, his shoulder to the earth, the rifle hugged upright */const YD=-1.15,CW=sg('cower'),spinP=(P,y)=>{const h=jt(P,0),R=rotM(0,1,0,y);return P.map(m=>mulAt(R,m,h,h));};
+ const duck=(P,i)=>{P=copy(P);const E=feet(P);move(P,[0,-.075,-.02]);turn(P,0,X,.04,1);turn(P,1,X,.02,1);turn(P,4,X,.02,0);plant(P,E);return P;};
+ out.tduck=n8(CW,24).map((P,i)=>{P=duck(P,i);const a=i/24*TAU;turn(P,4,Y,.35*sin(a)+.12*sin(3*a),0);gunAt(P,[[0,[-.13,-.40,.20],[.16,.95,.24]],[1,[-.13,-.40,.20],[.16,.95,.24]]],0,[-.3,0,.95]);return spinP(P,YD);});own.add('tduck');meta.tduck=[6];
+ /* down, a fresh magazine, up again */const T0=out.taim[0],n=46;out.tload=Array.from({length:n},(_,i)=>{const x=i/(n-1),q=cl((x-.10)/.78,0,1),j=Math.round(q*(n-1));let P=duck(samp(CW,(i*.4)%25),0);const Z=ap;const h=P[22];P[22]=T0[22].slice();A.refill(P,j,n);const dig=ss(.25,.4,q)*(1-ss(.5,.65,q));turn(P,4,X,.12*dig,0);P=spinP(P,YD);const w=Math.max(1-ss(.02,.20,x),ss(.80,.98,x));if(w>0)P=mixH(P,T0,w,3);return P;});out.tload=above(out.tload);own.add('tload');meta.tload=[17];}
+/* ---------- the last step ----------
+   a man who stops does it with his boot: the heel strikes, the knee takes the weight he brings, the other foot is drawn up or goes past, and he is still. L and R: which heel strikes first. k: he goes down on his knee with it, s: he stays up */
+{const armed=P=>{P=copy(P);A.carry(P,A.READY);return P;},ph=(c,f)=>armed(samp(out[c],f*out[c].length,1));
+ const halt=(A0,B0,n,first,o)=>Array.from({length:n},(_,i)=>{const x=i/(n-1),e=ss(0,.88,x),P=mixH(A0,B0,e,3),EA=feet(A0),EB=feet(B0),E=feet(P);const go=(e1,a,b,h)=>{const w=ss(a,b,x),y=h*sin(Math.PI*cl((x-a)/(b-a),0,1)),p0=ap(EA[e1],PV[e1]),p1=ap(EB[e1],PV[e1]);const g0=Math.min(p0[1],.30);for(const q of[e1,e1+1]){const m=q2m(slerp(m2q(EA[q]),m2q(EB[q]),q===e1?w:w)),a0=ap(EA[q],PV[q]),a1=ap(EB[q],PV[q]),t=[0,1,2].map(j=>a0[j]+(a1[j]-a0[j])*w);t[1]+=y;const c=ap(m,PV[q]);for(let j=0;j<3;j++)m[j*4+3]=t[j]-c[j];E[q]=m;}void p0;void p1;void g0;};
+   if(first){go(16,.0,.30,0);go(20,.12,.72,o.lb);}else{go(20,.0,.55,.02);go(16,.08,.70,o.lf);}
+   /* the weight he brings: down and forward into the knee, and back */const k=Math.sin(Math.PI*cl(x/.62,0,1))*(1-x*.4);move(P,[0,-o.dip*k,o.fw*k]);turn(P,0,X,.05*k,1);turn(P,1,X,.14*k,1);turn(P,4,X,-.12*k,0);setFeet(P,E);return P;});
+ const kn=SR('kaim')[0],up=armed(out.idle[0]);
+ for(const[c,src,f,B0,n,fst,o]of[['kL','crun',0,kn,15,1,{dip:.05,fw:.05,lb:.05}],['kR','crun',.5,kn,18,0,{dip:.03,fw:.04,lf:.10}],['sL','walk',0,up,13,1,{dip:.035,fw:.035,lb:.05}],['sR','walk',.5,up,15,0,{dip:.03,fw:.03,lf:.07}]]){out[c]=above(halt(ph(src,f),B0,n,fst,o));own.add(c);meta[c]=[24];}
+ /* over the edge and down: one knee up as he leaves it, legs reaching for the boards, and all his weight and his pack into the knees */
+ const AI=sg('air').map(armed),LD=sg('land').map(armed),G0=armed(out.gidle[0]),n=30;out.leap=Array.from({length:n},(_,i)=>{const t=i/24;let P;if(t<.12)P=mixH(G0,AI[2],ss(0,.12,t),3);else if(t<.30)P=samp(AI,2+(t-.12)/.18*3);else if(t<.46)P=mixH(AI[5],LD[0],ss(.30,.46,t),3);else P=samp(LD,(t-.46)*24*.86);const e=ss(.95,1.2,t);if(e>0)P=mixH(P,G0,e,3);else P=copy(P);const hit=ss(.46,.58,t)*(1-ss(.62,1.0,t));const E=feet(P);turn(P,1,X,.12*hit,1);turn(P,4,X,-.22*hit,0);turn(P,2,Y,.10*hit,1);plant(P,E);A.carry(P,t<.95?A.HIGH:A.READY);return P;});out.leap=above(out.leap);own.add('leap');meta.leap=[24];}
 /* ---------- turning on the spot ----------
    one foot stands and he goes round over it, the other is picked up and put down the new way round. .9 of a radian to a turn of the clip, so that the boots never slide */
 const TURN=.9,spin=dir=>{const G=out.gidle,n=20;return Array.from({length:n},(_,i)=>{const P=samp(G,i*2,1),u=i/n,E=feet(P),h=jt(P,0);const pl=s=>{const v=(u+(s?.5:0))%1,duty=.62;let a,y=0;if(v<duty)a=.5-v/duty;else{const w=ss(0,1,(v-duty)/(1-duty));a=-.5+w;y=.075*sin(Math.PI*(v-duty)/(1-duty));}return[a*TURN*duty*dir,y];};
@@ -123,7 +147,7 @@ const MO={};{const ST=JSON.parse(fs.readFileSync(__dirname+'/starts.json')),t=fs
 /* first: his weight stays down, on whatever carries him, and an arm or a leg that would swing through the ground bends instead */
 for(const c in out)if(/^b[a-z]_/.test(c)){const F=out[c],n=F.length,y0=jt(F[0],0)[1],y1=jt(F[n-1],0)[1];F.forEach((P,i)=>{if(!i||i===n-1)return;const x=i/(n-1),g=P.slice(22),up=/_st/.test(c)?.05:.035,want=y0+(y1-y0)*ss(0,1,x)+up*sin(Math.PI*x);let d=want-jt(P,0)[1];let t=9;for(const b of[0,3,4,5,7,11])t=Math.min(t,jt(P,b)[1]+d-(b===5?.10:.085));if(t<0)d-=t;for(let b=0;b<22;b++)P[b][7]+=d;
   for(const[u,l,e,h]of[[14,15,16,17],[18,19,20,21],[7,8,9,0],[11,12,13,0]])for(let q=0;q<3;q++){const A=jt(P,e),T=h?jt(P,h):A,lo=Math.min(A[1]-.05,T[1]-.02),k=jt(P,l)[1]-.055;if(lo>=0&&k>=0)break;reach(P,u,l,e,[A[0],A[1]+Math.max(0,-lo)+.002,A[2]],null,[0,k<0?.35+.5*q:.05,0]);}});}
-for(const c in out)if(/^(b[a-z]_|x|wcr|wfa)/.test(c)){const F=out[c],n=F.length,need=F.map(P=>{let y=9;for(let b=0;b<22;b++)y=Math.min(y,jt(P,b)[1]);return Math.max(0,.012-y);});if(Math.max(...need)<=0)continue;const mxf=need.map((_,i)=>Math.max(...need.slice(Math.max(0,i-2),i+3))),sm=mxf.map((_,i)=>{const a=mxf.slice(Math.max(0,i-2),i+3);return a.reduce((t,v)=>t+v,0)/a.length;});F.forEach((P,i)=>{const y=Math.max(sm[i],need[i]);for(let b=0;b<22;b++)P[b][7]+=y;});}
+for(const c in out)if(/^(b[a-z]_|x|wcr|wcu|wfa)/.test(c)){const F=out[c],n=F.length,need=F.map(P=>{let y=9;for(let b=0;b<22;b++)y=Math.min(y,jt(P,b)[1]);return Math.max(0,.012-y);});if(Math.max(...need)<=0)continue;const mxf=need.map((_,i)=>Math.max(...need.slice(Math.max(0,i-2),i+3))),sm=mxf.map((_,i)=>{const a=mxf.slice(Math.max(0,i-2),i+3);return a.reduce((t,v)=>t+v,0)/a.length;});F.forEach((P,i)=>{const y=Math.max(sm[i],need[i]);for(let b=0;b<22;b++)P[b][7]+=y;});}
 /* flat out of sight: squatting as he was recorded when something flew at his head, both arms over the helmet, the gun left on the ground */
 out.fco=sg('cower').map((P,i)=>{const a=i/26*TAU;P=copy(P);const h=ap(P[5],[0,1.74,-.01]),f=[P[5][2],P[5][6],P[5][10]],E=feet(P);turn(P,4,X,.10+.05*sin(a*3),0);for(const s of[0,1]){const q=s?-1:1,to=ap(P[5],[q*.085,1.735+.02*s,-.075+.05*s]);reach(P,s?11:7,s?12:8,s?13:9,to,null,[q*.5,.05,.35]);}plant(P,E);const m=NILM(),c=cos(.2),z=sin(.2);m[1]=c;m[2]=z;m[4]=-1;m[9]=-z;m[10]=c;m[3]=.42;m[7]=.05;m[11]=.10;P[22]=m;return P;});own.add('fco');meta.fco=[6.5];
 /* ---------- write ---------- */
