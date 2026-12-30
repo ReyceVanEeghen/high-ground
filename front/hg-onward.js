@@ -20,7 +20,7 @@ const cry=L=>{const n=performance.now()/1000;if(n-last<11||!L.length)return fals
 {const c0=H.cheerK;H.cheerK=u=>{const a=c0?c0(u):0,h=up.get(u.id);return h?Math.max(a,Math.min(1,h*1.6)):a;};}
 const press=()=>{const L=mine();cry(L);go=.75;};
 /* ---------- is anybody doing anything ---------- */
-const still=()=>{const b=K.battle,L=mine().filter(u=>!GUNS[u.type]&&!u.pc&&!u.follow);if(L.length<2)return 0;let n=0;for(const u of L){if(u.moving||u.dest||u.firing||b.t-(u.hurtT||-99)<4)continue;let d=99;for(const e of b.units)if(e.alive&&e.side==='E'&&!e.rout&&e.type!=='mine'&&!(e.hid&&!e.spot))d=Math.min(d,hy(e.x-u.x,e.z-u.z));if(d>13)n++;}return n/L.length;};
+const still=()=>{const b=K.battle,L=mine().filter(u=>!GUNS[u.type]&&!u.pc&&!u.follow&&!(u.dp&&u.order!=='advance')/* told to stand in a position: that is no idling */);if(L.length<2)return 0;let n=0;for(const u of L){if(u.moving||u.dest||u.firing||b.t-(u.hurtT||-99)<4)continue;let d=99;for(const e of b.units)if(e.alive&&e.side==='E'&&!e.rout&&e.type!=='mine'&&!(e.hid&&!e.spot))d=Math.min(d,hy(e.x-u.x,e.z-u.z));if(d>13)n++;}return n/L.length;};
 let tk=0;const tick=dt=>{const b=K.battle;if(b!==bat){bat=b;idle=0;go=0;q=[];up.clear();if(el)el.hidden=true;}
  if(K.halt)return;for(const[k,t]of up){if(t-dt<=0)up.delete(k);else up.set(k,t-dt);}for(let i=q.length-1;i>=0;i--){if((q[i][0]-=dt)<=0){const f=q[i][1];q.splice(i,1);f();}}
  if(go>0&&(go-=dt)<=0&&b&&b.phase==='battle')K.advanceAll();

@@ -53,7 +53,7 @@ function title(s){if(!s.length)return'';const k=wing.get(s[0].id);if(!k||s.some(
 /* ---------- drag a wing, or one squad's button, off the bar and on to the field ---------- */
 let noClick=0;
 function pull(el,find){el.addEventListener('pointerdown',e=>{if(e.button||!on())return;const b=e.target.closest('button');if(!b)return;const x0=e.clientX,y0=e.clientY;let go=null;
-  const over=q=>{const r=document.querySelector('.cmdrow').getBoundingClientRect();return q.clientY<r.top-6;},
+  const over=q=>{const r=(b.closest('.selrow')||document.querySelector('.cmdrow')).getBoundingClientRect();return q.clientY<r.top-6;},
    mv=q=>{if(q.pointerId!==e.pointerId)return;if(!go){if(!over(q)||hy(q.clientX-x0,q.clientY-y0)<12)return;const L=find(b).filter(u=>u.alive&&mobile(u));if(!L.length){end(q);K.toast('Those are fixed in place',1);return;}go=L;noClick=performance.now()+500;document.body.classList.add('pulling');}if(over(q))K.drag(go,q.clientX,q.clientY);else K.dragOff();},
    end=q=>{if(q.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);document.body.classList.remove('pulling');if(!go)return;noClick=performance.now()+120;const L=go.filter(u=>u.alive);
     if(q.type==='pointerup'&&over(q)&&on()&&L.length){K.unpick();for(const u of L)selU.add(u.id);if(L.length>1)byBar();K.drop(L,q.clientX,q.clientY);K.refresh();}else K.dragOff();};
