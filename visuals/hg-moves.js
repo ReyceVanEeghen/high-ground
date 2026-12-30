@@ -264,6 +264,8 @@ const swords=(S0,R,two,hi)=>{const o={},g=(x,p)=>({...R,...p,x}),pole=[-.38,-.30
  o.gh=[pl(17,[g(0),g(.24,{C:C(-.05,.26,.04),N:[0,.34],hy:R.hy-.07,ln:.10,nod:.16}),g(.38,{C:C(-.05,.28,.07),N:[0,.40],hy:R.hy-.08,hz:.03,ln:.13,nod:.20}),g(.48,{C:C(-.05,.18,-.08),N:[0,.56],hy:R.hy-.14,hz:-.08,ln:-.04,nod:.24}),g(.68,{C:C(-.03,.16,0),N:[0,.32],hy:R.hy-.08,hz:-.04,nod:.12}),g(1)]),24];
  o.gs=[pl(17,[g(0),g(.24,{C:C(.12,.07,.06),N:[.40,.06],hy:R.hy-.04,tw:R.tw+.22}),g(.38,{C:C(.15,.08,.09),N:[.48,.06],hy:R.hy-.06,tw:R.tw+.28,ln:.10}),g(.48,{C:C(.04,.04,-.08),N:[.20,.14],hy:R.hy-.10,hz:-.08,tw:R.tw-.02,ln:-.03}),g(.68,{C:C(.05,.03,0),N:[.18,.08],hy:R.hy-.06,hz:-.04}),g(1)]),24];
  return o;};
+/** and on the move with the sword out, when the spear is his first weapon and that arm is in no other walk */
+const swordGo=(step,R)=>{const o={};for(const[nm,c,k]of[['adv','swalk',1],['run','srun',1.6]])o[nm]=[step(c).map((P,i,F)=>{const a=i/F.length*TAU*2;board(P,{N:[.10,.06,1],d:[-1,0,.10],C:[R.C[0]+.02,R.C[1]+.010*k*sin(a),R.C[2]-.02],st:1.62,cl:.06});spearTo(P,[R.to[0]+.01,R.to[1]-.04*(k-1)+.012*k*sin(a+.5),R.to[2]],nrm(R.dir),[-.38,-.30,-.22]);return second(P);}),24];return o;};
 /** the long spear runs along his right side, close under the arm, and the shield covers him to the left of it, so that wood and shield never cross */
 const cover=(P,z,y)=>board(P,{N:[.10,.09,1],d:[-1,0,.10],C:[.185,-.21+(y||0),.35+(z||0)],st:1.6,cl:.05});
 const phalanx=(get,step)=>{const o={},G0=get('sguard'),S0=blend(get('sidle')[0],G0[Math.round((G0.length-1)*.9)],.40),Q=47;
@@ -294,7 +296,7 @@ const pila=(get,step,S0,R)=>{const o={};
  return o;};
 /** everything above, for one table. Names: x the phalanx, r the legionary's sword, z the Greek's, l the javelin */
 const lines=(get,step,put)=>{const G0=get('sguard'),S0=blend(get('sidle')[0],G0[Math.round((G0.length-1)*.9)],.40),RR={to:[-.27,-.20,.05],dir:[.05,.10,1],C:[.03,-.20,.36],N:[.03,.05],tw:-.18,ln:.07,hz:.02,hy:-.06},RG={to:[-.30,.02,.04],dir:[.06,.55,.83],C:[.03,-.20,.37],N:[.02,.08],tw:-.16,ln:.06,hz:.02,hy:-.06};
- const X1=phalanx(get,step),X2=swords(S0,RR,0),X3=swords(S0,RG,1,1),X4=pila(get,step,S0,RR);
+ const X1=phalanx(get,step),X2=swords(S0,RR,0),X3=Object.assign(swords(S0,RG,1,1),swordGo(step,RG)),X4=pila(get,step,S0,RR);
  for(const c in X1)put(c,above(X1[c][0]),X1[c][1]);for(const c in X2)put('r'+c,above(X2[c][0]),X2[c][1]);for(const c in X3)put('z'+c,above(X3[c][0]),X3[c][1]);for(const c in X4)put(c,above(X4[c][0]),X4[c][1]);
  /* struck: with the long spear still in both hands, and with the sword out */const g1=X1.xgrd1[0][0],g3=X3.grd[0][0],g2=X2.grd[0][0];
  for(const[nm,g,k,o]of[['xhit',g1,17,{fw:-1,sd:.30,tw:.34,nod:-.28,two:1,dip:.07}],['xhit2',g1,17,{fw:-.7,sd:-.45,tw:-.34,nod:.10,fold:.20,two:1,dip:.09}],['xblk',g1,12,{fw:-.55,sd:.05,tw:.12,nod:.05,two:1,dip:.07,st:.10}],['zhit',g3,17,{fw:-1,sd:.30,tw:.40,nod:-.28,two:1,dip:.07}],['zhit2',g3,17,{fw:-.7,sd:-.45,tw:-.38,nod:.10,fold:.22,two:1,dip:.09}],['rhit',g2,17,{fw:-1,sd:.30,tw:.40,nod:-.28,two:1,dip:.07}],['rhit2',g2,17,{fw:-.7,sd:-.45,tw:-.38,nod:.10,fold:.22,two:1,dip:.09}]])put(nm,above(reel(g,k,24,o)),24);};

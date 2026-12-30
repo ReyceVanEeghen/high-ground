@@ -1,5 +1,5 @@
 // contact sheet: men of one kind, each at another moment of a clip. node sheet.cjs out "kind:clip:hue,..." [dist] [w h] [dir]
-const D=process.argv[7]||'/home/claude/high-ground';const{start}=require('/home/claude/high-ground/tools/visuals/harness.cjs');const fs=require('fs');
+const D=process.argv[7]||require('path').join(__dirname,'../..');const{start}=require('./harness.cjs');const fs=require('fs');
 (async()=>{const[,,out,spec,di='6',wh='1500x420']=process.argv,[W,Hh]=wh.split('x').map(Number),N=+(process.env.N||9),SP=+(process.env.SP||1.7);fs.mkdirSync(out,{recursive:true});const H=await start({dir:D,w:W,h:Hh});const{page,errors}=H;page.setDefaultTimeout(400000);
 await page.evaluate(()=>{window.__noDraw=true;});await page.waitForFunction(()=>HGV.ready,null,{polling:300});
 const era=process.env.ERA||'rome';await page.evaluate(e=>{document.getElementById('btnPlay').click();document.getElementById('title').hidden=true;HGV.lockQ=1;if(e!=='ww'){__T.setEra(e);HGV.needEras();}},era);if(era!=='ww')await page.waitForFunction(()=>HGV.eras,null,{polling:300});
