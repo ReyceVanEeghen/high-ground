@@ -92,7 +92,10 @@ RGB=lambda x:np.array(((x>>16)&255,(x>>8)&255,x&255),np.float32)
 # lowland colour, upland tint, woods (0..1), fields (0..1), snow line, tree colour
 BIO=dict(meadow=(0x9cb06a,0xb8b27c,.34,.9,1.3,0x3f5e34),ford=(0x93ab68,0xb0ae7a,.36,.8,1.3,0x3f5f36),vale=(0x8aa663,0xaaa871,.44,.5,1.05,0x395a34),wood=(0x7f9b5c,0x9a9c68,.86,.12,1.2,0x2c4c2c),bamboo=(0x8caa5c,0xa8aa68,.80,.2,1.2,0x4a7236),
  autumn=(0xb0a45e,0xb89a60,.62,.5,1.2,0x9a5c28),momiji=(0xaca25e,0xb8965e,.66,.35,1.1,0xa8482a),sakura=(0xa0b46e,0xb8b480,.46,.8,1.05,0x6e8a4e),marsh=(0x86986a,0x98a074,.18,.15,1.3,0x4a6238),paddy=(0x90ae74,0xa8b07c,.16,1.0,1.3,0x44683a),dusk=(0xb0a468,0xb49a68,.34,.5,1.15,0x55602e),
- beach=(0xc0b684,0xb8ae7c,.22,.3,1.3,0x55703e),dunes=(0xdcc48c,0xcdb078,.05,.05,1.5,0x7a7c48),canyon=(0xcc9a68,0xb87a50,.06,.05,1.35,0x7a7440),salt=(0xcfc890,0xc8b884,.08,.5,1.4,0x6e7c42),ash=(0x9e9684,0x8c8478,.12,.1,1.25,0x52543c),frost=(0xb4b8a2,0xa8a89c,.40,.05,.36,0x3a5240))
+ beach=(0xc0b684,0xb8ae7c,.22,.3,1.3,0x55703e),dunes=(0xdcc48c,0xcdb078,.05,.05,1.5,0x7a7c48),canyon=(0xcc9a68,0xb87a50,.06,.05,1.35,0x7a7440),salt=(0xcfc890,0xc8b884,.08,.5,1.4,0x6e7c42),ash=(0x9e9684,0x8c8478,.12,.1,1.25,0x52543c),frost=(0xb4b8a2,0xa8a89c,.40,.05,.36,0x3a5240),
+ # the worlds of 2380: teal grass, magenta and glowing woods, red deserts, crystal flats, ice
+ sfmeadow=(0x6fa08c,0x9a8fa0,.40,.45,1.3,0x2f7a72),sfford=(0x68987f,0x8f8a9c,.40,.35,1.3,0x2f7068),sfwood=(0x4f7f8a,0x7a7898,.90,.0,1.2,0x3f8fb0),sfcity=(0x7a8a94,0x8c8496,.20,.20,1.2,0x8a3a66),sfdusk=(0x8a7f92,0xa08a94,.42,.20,1.1,0xa83a68),
+ sfdunes=(0xc07a4c,0xa8603c,.03,.0,1.5,0x6a4a34),sfvale=(0xa87858,0x94684c,.30,.0,1.4,0x4a6a5c),sfash=(0x6e605c,0x584c4a,.08,.0,1.5,0x3a3432),sfmarsh=(0x7a7a58,0x8a6c50,.24,.0,1.4,0x3f6458),sfautumn=(0xa8483c,0x90443a,.52,.0,1.4,0x8a2430),sfsalt=(0xd0b8b8,0xb8a0a8,.05,.0,1.6,0x7a5a6a),sfcanyon=(0xb4603c,0x924630,.04,.0,1.4,0x5a3a2c),sfbeach=(0xc09070,0xa87458,.10,.0,1.4,0x4a5f54),sffrost=(0xb0c0cc,0xa0b0c0,.10,.0,.10,0x5a7a8c))
 def draw(e):
     d=LANDS[e]; g=land(e); sd=g['sd']; nd=d['nodes']; up=lambda a,i=cv2.INTER_CUBIC:cv2.resize(a.astype(np.float32),(W,H),interpolation=i)
     sm=pblur(g['m'].astype(np.float32),.8); M=up(sm)+(noise(7,3,sd+20,W,H)-.5)*.22; Lm=(M>.5).astype(np.uint8); di=cv2.distanceTransform(Lm,cv2.DIST_L2,5)/K; do=cv2.distanceTransform(1-Lm,cv2.DIST_L2,5)/K; edge=ss(.40,.60,M)[...,None]
@@ -103,11 +106,11 @@ def draw(e):
     pts=[(x,y,b,1.) for x,y,b in nd]+[(x,y,b,s) for x,y,b,s in d.get('climate',[])]
     for x,y,b,s in pts:
         B=BIO[b]; r=np.hypot(U-x,(V-y)*1.08)+wn; q=s*np.exp(-np.maximum(r,0)/27)+1e-5; q*=q; tot+=q; acc+=RGB(B[0])*q[...,None]; acu+=RGB(B[1])*q[...,None]; act+=RGB(B[5])*q[...,None]; wd+=B[2]*q; fd+=B[3]*q; sn+=B[4]*q
-        if b in('dunes','canyon','salt'): dry+=q
-        if b in('marsh','paddy'): wet+=q
+        if b in('dunes','canyon','salt','sfdunes','sfcanyon','sfsalt'): dry+=q
+        if b in('marsh','paddy','sfmarsh'): wet+=q
     lo,hi,tc=acc/tot[...,None],acu/tot[...,None],act/tot[...,None]; wd/=tot; fd/=tot; sn/=tot; dry/=tot; wet/=tot
     gx,gy=cv2.Sobel(Z,cv2.CV_32F,1,0,ksize=3)/8*K,cv2.Sobel(Z,cv2.CV_32F,0,1,ksize=3)/8*K; slope=np.hypot(gx,gy)
-    v=ss(.05,.50,Z)[...,None]; im=lo*(1-v)+hi*v; mo=ss(.42,.85,Z+(n1-.4)*.18)[...,None]; im=im*(1-mo)+np.array((158,138,112),np.float32)*mo
+    v=ss(.05,.50,Z)[...,None]; im=lo*(1-v)+hi*v; mo=ss(.42,.85,Z+(n1-.4)*.18)[...,None]; im=im*(1-mo)+RGB(d.get('rock',0x9e8a70))*mo
     t2=noise(18,5,sd+24,W,H); im*=(1+(t2-.5)*.20)[...,None]; im*=(1+(n2-.5)*.10)[...,None]
     rk=ss(.045,.11,slope)[...,None]*ss(.16,.40,Z)[...,None]; im=im*(1-rk*.62)+(np.array((140,122,102),np.float32)*(1-dry[...,None])+np.array((170,106,70),np.float32)*dry[...,None])*rk*.62
     # dunes, reeds
@@ -133,7 +136,7 @@ def draw(e):
     # contour lines, as faint as on a printed sheet
     zc=pblur(Z,1.6); lv=zc*22; fr=np.abs(lv-np.round(lv)); gl=np.maximum(np.hypot(cv2.Sobel(lv,cv2.CV_32F,1,0,ksize=3),cv2.Sobel(lv,cv2.CV_32F,0,1,ksize=3))/8,1e-4); idx=(np.round(lv)%5==0); c_=np.clip(1.1-fr/gl,0,1)*(.16+.12*idx)*(1-s_*.5)*(zc>.03)*(gl<.42); im=im*(1-c_[...,None])+np.array((92,62,38),np.float32)*c_[...,None]
     # beach
-    sand=ss(1.9,.7,di+(n2-.5)*1.4)*(1-ss(.03,.09,slope)); im=im*(1-sand[...,None]*.8)+np.array((226,206,158),np.float32)*sand[...,None]*.8
+    sand=ss(1.9,.7,di+(n2-.5)*1.4)*(1-ss(.03,.09,slope)); im=im*(1-sand[...,None]*.8)+RGB(d.get('sand',0xe2ce9e))*sand[...,None]*.8
     # sea: shelves and deeps, the engraver's lines along the shore
     dp=do+(pblur(noise(110,3,sd+29,W,H,.45),9)-.5)*46*ss(4,40,do); c0,c1,c2,c3=[RGB(c) for c in d.get('seac',(0x8fbfc4,0x5f9db4,0x3a7599,0x24557c))]; q1,q2,q3=ss(0,9,dp)[...,None],ss(9,34,dp)[...,None],ss(34,95,dp)[...,None]; se=c0*(1-q1)+c1*q1; se=se*(1-q2)+c2*q2; se=se*(1-q3)+c3*q3
     bl=pblur(cv2.resize(noise(26,6,sd+30,W,H,.6,True),(W//2,H//2)),1.5); bl=cv2.resize(bl,(W,H)); bx=cv2.Sobel(bl,cv2.CV_32F,1,1,ksize=5); se*=np.clip(1+(cv2.Sobel(bl,cv2.CV_32F,1,0,ksize=5)+cv2.Sobel(bl,cv2.CV_32F,0,1,ksize=5))*.028,.97,1.04)[...,None]; se*=(1+(n2-.5)*.04)[...,None]
@@ -259,6 +262,11 @@ def site(D,pt,q,a,b,kind,d):
     elif kind=='stones': [ (R(x,-3+abs(x)*.2,x+1.2,1.4,(150,146,138,255)),R(x+.7,-3+abs(x)*.2,x+1.2,1.4,(104,100,94,255))) for x in(-4.4,-1.8,.8,3.2)]; R(-1.9,-3.4,2.1,-2.4,(150,146,138,255))
     elif kind=='tower': R(-1.6,-6,1.6,2,st); R(.4,-6,1.6,2,sk); R(-2.2,-7.4,2.2,-6,st); T([(-.9,-7.4),(0,-10),(.9,-7.4)],(230,140,50,255))
     elif kind=='star': T([(math.sin(i*math.pi/8)*(5 if i%2==0 else 3.1),-1-math.cos(i*math.pi/8)*(5 if i%2==0 else 3.1)*.8) for i in range(16)],(120,104,80,255)); T([(math.sin(i*math.pi/8)*(3.8 if i%2==0 else 2.4),-1.4-math.cos(i*math.pi/8)*(3.8 if i%2==0 else 2.4)*.8) for i in range(16)],(196,178,136,255)); R(-1.2,-2.6,1.2,-.8,rf)
+    elif kind=='dome':  # a town under glass
+        D.pieslice([X-4.4*q,Y-4.6*q,X+4.4*q,Y+4.2*q],180,360,fill=(120,214,226,150)); D.arc([X-4.4*q,Y-4.6*q,X+4.4*q,Y+4.2*q],180,360,fill=(226,250,252,255),width=max(1,int(.35*q))); R(-4.6,-.5,4.6,.5,(66,76,88,255)); [R(x,y,x+1,-.5,(230,236,238,255)) for x,y in((-2.6,-2.0),(-1.2,-3.2),(.2,-2.6),(1.6,-1.8))]
+    elif kind=='spire': T([(-1.7,2),(1.7,2),(.35,-9),(-.35,-9)],(74,80,92,255)); T([(0,2),(1.7,2),(.35,-9),(0,-9)],(46,50,60,255)); [R(-w_,y,w_,y+.6,(120,232,244,255)) for w_,y in((1.6,-1),(1.3,-3.6),(1.0,-6))]; D.ellipse([X-.9*q,Y-10.4*q,X+.9*q,Y-8.6*q],fill=(255,120,90,255))
+    elif kind=='works': R(-4,-2.4,4,2,(70,66,68,255)); R(1,-2.4,4,2,(48,44,48,255)); [R(x,-6.4,x+1.3,-2.4,(92,84,82,255)) for x in(-3.2,-1.2,.8)]; [R(x,-.8,x+.9,.2,(255,140,60,255)) for x in(-3,-1,1,2.6)]
+    elif kind=='gun': T([(-4,2),(4,2),(2.4,-1),(-2.4,-1)],(82,92,106,255)); D.line([X-1*q,Y-1*q,X+6*q,Y-8*q],fill=(52,58,70,255),width=int(1.5*q)); D.line([X+4.8*q,Y-6.8*q,X+6*q,Y-8*q],fill=(255,130,90,255),width=int(1.6*q))
     elif kind=='lighthouse': T([(-1.2,2),(1.2,2),(.8,-6),(-.8,-6)],(236,230,216,255)); R(-1,-3.2,1,-1.6,(180,60,44,255)); R(-1,-7.6,1,-6,(240,200,90,255)); T([(-1.3,-7.6),(1.3,-7.6),(0,-9)],dk)
 def rose(D,pt,q,x,y,r,F,TF,ink):
     X,Y=pt(x,y); c=(232,240,238,225); 

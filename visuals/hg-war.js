@@ -1,7 +1,7 @@
 /* High Ground: what a modern battlefield does around the men you command. Guns that never quite stop, bursts walked along a parapet, rounds going long and whining off,
    the odd shell that lands on nobody, gun flashes behind the hills and the thump that follows, wrecks that go on burning, embers on the wind, men shouting.
    It swells when the lines meet and it falls away again, so there are lulls to dread. Looks and sound only: nothing in here changes who wins. */
-(()=>{'use strict';window.HG_WAR=K=>{const{THREE:T,HGV:H,cs,vis}=K,R=Math.random,hy=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ON=()=>K.battle&&K.screen==='game'&&K.ERA==='ww'&&K.battle.phase==='battle'&&!K.battle.L.base;
+(()=>{'use strict';window.HG_WAR=K=>{const{THREE:T,HGV:H,cs,vis}=K,R=Math.random,hy=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,ON=()=>K.battle&&K.screen==='game'&&K.ERA==='ww'&&K.battle.phase==='battle'&&!K.battle.L.base;
 let heat=0,mood=0,tS=6,tC=3,tF=2,tW=0,gun=new Map(),fires=[],emb=null,lvl=null,glow=[],t=0,near=0;const v3=new T.Vector3();
 const FOOT={rifle:1,assault:1,para:1,sniper:1,gunner:1,flame:1,rocket:1};
 const eye=()=>K.camera.position;
@@ -12,14 +12,14 @@ function embers(){if(emb)return;const g=new T.BufferGeometry(),p=new Float32Arra
   fragmentShader:`uniform float hot;varying float a,c;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.||a<.01)discard;vec3 e=mix(vec3(3.6,1.05,.18),vec3(5.2,2.1,.5),c);gl_FragColor=vec4(mix(vec3(.05),e,hot)*(1.-r),a*(1.-r));}`});
  emb=new T.Points(g,m);emb.frustumCulled=false;emb.renderOrder=60;emb.visible=false;K.scene.add(emb);}
 /* ---------- things on fire ---------- */
-const flick=(f,dt)=>{if(f.d0){f.d-=dt;const k=f.d/f.d0;f.k=k>.8?1.25:k>.25?1:Math.max(0,k/.25);}else f.k=1;f.a-=dt;f.b-=dt;const d=hy(f.x-eye().x,f.z-eye().z);if(f.a<=0){f.a=(.07+R()*.07)*(d>60?2.2:1);if(f.k>.15)for(let i=0;i<(d<45?2:1);i++)K.fire(f.x+(R()-.5)*1.5*f.r,f.y+R()*.7*f.r,f.z+(R()-.5)*1.5*f.r,(.45+R()*.6)*f.r*(.4+.6*f.k),.38+R()*.4);if(R()<.10)K.sparks(f.x+(R()-.5)*f.r,f.y+1.1*f.r,f.z+(R()-.5)*f.r,3,2.4,0xffa040);}
+const flick=(f,dt)=>{if(f.d0){f.d-=dt;const k=f.d/f.d0;f.k=k>.8?1.25:k>.25?1:Math.max(0,k/.25);}else f.k=1;f.a-=dt;f.b-=dt;const d=hy(f.x-eye().x,f.z-eye().z),own=H.BL&&H.BL.flame&&d<110&&H.BL.flame(f,dt,d);if(own){if(f.a<=0){f.a=.5+R();if(R()<.5)K.sparks(f.x+(R()-.5)*f.r,f.y+1.1*f.r,f.z+(R()-.5)*f.r,2,2.4,0xffa040);}f.b=1;}else if(f.a<=0){f.a=(.07+R()*.07)*(d>60?2.2:1);if(f.k>.15)for(let i=0;i<(d<45?2:1);i++)K.fire(f.x+(R()-.5)*1.5*f.r,f.y+R()*.7*f.r,f.z+(R()-.5)*1.5*f.r,(.45+R()*.6)*f.r*(.4+.6*f.k),.38+R()*.4);if(R()<.10)K.sparks(f.x+(R()-.5)*f.r,f.y+1.1*f.r,f.z+(R()-.5)*f.r,3,2.4,0xffa040);}
  if(f.b<=0){f.b=.17+R()*.12;const o=R();K.smoke(f.x+(R()-.5)*f.r,f.y+1.6*f.r,f.z+(R()-.5)*f.r,(1.15+R()*.6)*f.r,6+R()*3.5,o<.6?0x1b1816:0x2d2824,.7+R()*.3,1.9+R()*.4,(R()-.5)*.3,.86,3.2);}
  f.l-=dt;if(f.l<=0&&d<90){f.l=.12+R()*.10;K.light(f.x,f.y+1.4*f.r,f.z,0xff7a2a,(.75+R()*.55)*f.r*f.k,.24);}};
 /** a machine that has just been hit and is burning: fierce at first, then a long sulky smoke */
 function burn(x,y,z,r,dur){fires.push({x,y,z,r,a:0,b:0,l:0,d:dur,d0:dur});}
 function clear(){fires=[];gun.clear();heat=0;mood=0;tS=7;lvl=null;if(emb)emb.visible=false;}
 /** a new battlefield: light what this one has burning */
-function open(L){clear();lvl=L;if(K.ERA!=='ww'||L.base)return;for(const f of(H.waste?H.waste.lit(L):L.fires)||[]){if(f[4])K.hulk(f[4],f[0],f[1],f[5]||0);fires.push({x:f[0],z:f[1],r:f[2]||1,y:K.curH(f[0],f[1])+(f[3]||.2),a:R(),b:R(),l:R()});}}
+function open(L){clear();lvl=L;if(K.ERA!=='ww'||L.base)return;for(const f of(H.waste?H.waste.lit(L):L.fires)||[]){if(f[4])K.hulk(f[4],f[0],f[1],f[5]||0);fires.push({w:!f[4],/* no machine in it: timber and straw, pale smoke */x:f[0],z:f[1],r:f[2]||1,y:K.curH(f[0],f[1])+(f[3]||.2),a:R(),b:R(),l:R()});}}
 /* ---------- one gun's burst ---------- */
 function burst(u,e,q){const v=vis.get(u.id),dx=e.x-u.x,dz=e.z-u.z,L=hy(dx,dz)||1,ux=dx/L,uz=dz/L,hi=u.type==='bunker'?1.9:u.type==='tank'||u.type==='mammoth'?2.0:1.25,X=u.x+ux*1.5,Z=u.z+uz*1.5,Y=K.gy(X,Z)+hi,n=q.n,ye=K.curH(e.x,e.z),far=eye(),P=K.front&&K.front.state,pl=P&&e.id===(K.front.unit||{}).id;
  /* it walks across them: from one side of the target to the other */const w0=(R()-.5)*6,w1=w0+(R()<.5?-1:1)*(2+R()*3.5);if(v)v.kick=1;
