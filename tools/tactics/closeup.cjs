@@ -1,0 +1,9 @@
+// Close stills of the marching line. node tools/tactics/closeup.cjs <outdir> [era,era] [level] [game folder]
+const{start}=require('../visuals/harness.cjs'),path=require('path'),fs=require('fs');
+(async()=>{const out=process.argv[2],eras=(process.argv[3]||'rome').split(','),lv=+(process.argv[4]||10),dir=process.argv[5]||path.join(__dirname,'..','..');fs.mkdirSync(out,{recursive:true});const H=await start({dir,w:1280,h:720}),{page}=H;
+try{page.setDefaultTimeout(400000);await page.evaluate(()=>{window.__noDraw=true;});await page.waitForFunction(()=>HGV.ready,null,{timeout:300000,polling:300});
+ for(const era of eras){await page.evaluate(e=>{__T.setEra(e);HGV.needEras&&HGV.needEras();},era);if(era!=='ww')await page.waitForFunction(()=>HGV.eras,null,{timeout:300000,polling:300});
+  await page.evaluate(lv=>{const t=document.getElementById('title');if(t)t.hidden=true;__step(2);__T.startLevel(lv);__step(2);__T.applyPlan(0);__step(3);document.getElementById('btnStart').click();__T.endIntro();__step(6);document.querySelector('#orders [data-c="adv"]').click();__step(190);},lv);
+  for(const[n,yaw,pitch,dist]of[['side',.75,.30,24],['front',2.75,.26,26],['wide',-.09,.5,48]]){await page.evaluate(([yaw,pitch,dist])=>{const P=__T.battle.units.filter(u=>u.side==='P'&&u.alive&&u.order==='advance'&&['assault','rifle','para'].includes(u.type));let x=0,z=0;for(const u of P){x+=u.x;z+=u.z;}const c=__T.cs,q=__T.cam;for(const o of[c,q])if(o)Object.assign(o,{tx:x/P.length,tz:z/P.length,yaw,pitch,dist});window.__noDraw=false;__step(2,16);window.__noDraw=true;},[yaw,pitch,dist]);await page.screenshot({path:path.join(out,era+'-'+n+'.jpg'),type:'jpeg',quality:88});}}
+ console.log('errors',H.errors.filter(e=>!/GL Driver|GPU stall|404/.test(e)).slice(0,2));}
+catch(e){console.log('FAIL',e.message);}await H.close();})();
