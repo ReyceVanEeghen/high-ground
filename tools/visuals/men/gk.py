@@ -165,7 +165,7 @@ def hoplite(q=0,v=0,cap=False):
     elif cap: cuirass(m); pteryges(m,c,LIN,c['a']); cloak(m,c['a'],0,y1=.50,trim=0xc79a4c,off=.034)
     else: linothorax(m,c); pteryges(m,c,LIN,c['a'])
     greaves(m,0xc79a55 if not v else BZ); loop_strap(m,(.030,1.245,-.045),(-.115,.27,0),.022,.036,col=LEATH); xiphos(m); hilt(m)
-    corinth(m,crest=dict(col=c['cr2'] if cap else c['cr'],col2=c['cr'] if cap else c['cr2'],across=cap)); aspis(m,0xb03a28 if v else c['t'],0xe8dcbc if v else 0x23557f,(lambda *k:0) if q<3 else (lam if v else sun))   # each man's own device is painted on by the card (ASPIS in visuals/hg-units.js); spear(m); return m
+    corinth(m,crest=dict(col=c['cr2'] if cap else c['cr'],col2=c['cr'] if cap else c['cr2'],across=cap)); aspis(m,0xb03a28 if v else c['t'],0xe8dcbc if v else 0x23557f,(lambda *k:0) if q<3 else (lam if v else sun)); spear(m); return m   # each man's own device is painted on by the card: ASPIS in visuals/hg-units.js
 def spartan(q=0): return hoplite(q,1)
 def rope_belt(m,col,y=1.015,w=.034,lay='leather',off=.019,buckle=BRASS,tail=0):
     n=m.n(36,10); a=np.linspace(0,TAU,n,endpoint=False); L=torso(a,y,off); N=np.stack([np.sin(a),a*0,np.cos(a)],1); wt={'pelvis':.55,'spine_01':.45}; m.add(strap(L,N,w,.0032,closed=True),lay,col,wt,0,ang=50,wear=.2)
