@@ -71,7 +71,7 @@ put('fup',loop(22,a=>{const P=bare(copy(I0)),E=feet(P);move(P,[.015*sin(a),-.075
 {const W=stride(get('walk'),1.5),n=W.length/2;put('fwk',W.filter((_,i)=>i%2===0).map((P0,i)=>{const P=bare(copy(P0));turn(P,1,X,.09);turn(P,4,Y,.20*sin(i/n*TAU));return arms(P,i/n*TAU,.96);}),12);}
 /* on both knees, hands behind his head */put('fkn',loop(20,a=>{const P=bare(copy(I0)),j=sin(a*8)*.004;hips(P,.52+.004*sin(a*3),0);turn(P,0,X,.05);turn(P,1,X,.12+.012*sin(a*3));turn(P,3,X,.08);turn(P,4,X,.14);turn(P,4,Y,.10*sin(a));leg(P,G,[.13,.075,-.40],[.05,-.2,1],1.15);leg(P,D,[-.13,.075,-.38],[-.05,-.2,1],1.15);const h=add(jt(P,5),[0,.05,-.075]);hand(P,L,add(h,[.045+j,0,0]),[.6,.12,.05]);hand(P,R,add(h,[-.045+j,.02,-.02]),[-.6,.12,.05]);return P;}),5.4);
 return SET;};
-(()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const R=Math.random,PI=Math.PI,HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),S0=1.14,MAX=H.coarse?6:14,one=L=>L[R()*L.length|0];
+(()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;const R=Math.random,PI=Math.PI,HY=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),S0=1.14,MAX=H.coarse?6:14,one=L=>L[R()*L.length|0];
 const W=H.wounded=[];/* who is still alive down there: the sound of it reads this list */const st=H.woundStat={made:0,still:0,sur:0,cow:0};let gy=null,clock=0,cam=null;
 /* ---------- 2. the wounded ----------
    way: the fall, the change, what he does then, how he ends, how fast he drags himself */

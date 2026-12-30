@@ -2,7 +2,7 @@
    what a shell leaves of a man, rain, rats, gas, and flares that light all of it for a few seconds at a time.
    Looks only: who is hurt is decided elsewhere. The Blood switch in Settings takes the blood, the wounds and the pieces away; the dark stays. Original work, no outside source. */
 (()=>{'use strict';const H=window.HGV,T=window.THREE;if(!H||!H.on)return;
-const R=Math.random,PI=Math.PI,HY=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k;
+const R=Math.random,PI=Math.PI,HY=(a,b,c)=>c===undefined?Math.sqrt(a*a+b*b):Math.sqrt(a*a+b*b+c*c)/* Math.hypot makes a throwaway number at every call */,cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k;
 const HO=H.hor={on:0,rooms:[],gas:[],lit:0,room:null,gore:()=>(HO.on||HO.wet)&&H.blood};let G=null,hf=null,LV=null,t=0;const O=new T.Object3D(),v=new T.Vector3(),q=new T.Quaternion(),UP=new T.Vector3(0,1,0),FW=new T.Vector3(0,0,1),c0=new T.Color();O.rotation.order='YXZ';
 const add=o=>{o.userData.hor=1;H.x.scene.add(o);return o;};
 
