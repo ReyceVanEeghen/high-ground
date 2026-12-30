@@ -76,7 +76,7 @@ const cross=(q,s,lift0,xs=.100,yh=.990,xh=.134)=>{const lift=lift0+FAR[q],P=[],N
  for(const a of q>1?[1.55]:q?[1.30,1.62,1.95]:[1.18,1.38,1.58,1.78,1.95]){const y=mix(yh+.078,yh-.006,(a-1.18)/.77),A=-s*a;let p;if(y>1.018){const R=hull(a,y)+JI+lift;p=[Math.sin(A)*R,y,-.035+Math.cos(A)*R];}else p=skP(A,y,JI+.004+lift);add(p,nA(A));}
  for(let i=0;i<=st;i++)F(1-i/st,-1);const m=Bq(q,9,4,2,1);for(let i=0;i<=m;i++){const a=mix(2.72,.40,i/m);add(ovr(s*xs,a,lift*.85),[0,Math.sin(a),Math.cos(a)]);}add(P[0].slice(),N[0]);return{P,N};};
 /* on the skirt of the coat, weights for what hangs behind him: the hips carry it, the thighs push it a little *//* a spot on his own hip, facing outward; a back for what stands on it, seen when he turns */const onS=(b,a,y,o)=>{const p=skP(a,y,JI+o);return b.at(p[0],p[1],p[2],0,a,0);},back=(b,l,c,w,h)=>{const g=[[[w/2,-h/2,0],[-w/2,-h/2,0]],[[w/2,h/2,0],[-w/2,h/2,0]]];b.grid(g,l,c,8);return b;};
-const tailW=p=>{const k=.34*ss(.95,.72,p[1]),l=ss(-.05,.05,p[0]);return{0:1-k,14:k*l,18:k*(1-l)};},hipW=s=>()=>({0:.86,[s>0?14:18]:.14});
+const tailW=p=>{const k=.15*ss(.95,.72,p[1]),l=ss(-.05,.05,p[0]);return{0:1-k,14:k*l,18:k*(1-l)};},hipW=s=>()=>({0:.86,[s>0?14:18]:.14});
 const shin=s=>p=>{const j=s>0?15:19,u=ss(.115,.070,p[1]);return{[j]:1-u,[j+1]:u};};
 const dress=(id,B)=>{const g=LOOK[id],q=B.q,near=q===0,A=art(),col=k=>_(g[k]),al=.20,cam={cam:1},put=(w,fn,a=0,o)=>B.put(w,b=>fn(kit(b,q)),a,o),E=/_E$/.test(id),ride=g.ride,coat=col('coat'),trou=col('trou'),gun=!g.crew&&!ride,Jz=(x,y,o)=>[x,y,hz(x,y,1)+o];
  H.people.head(B,q,g.who,{top:1.785,neck:(y,z)=>1-.16*ss(1.520,1.495,y)});H.people.hands(B,q,g.who,{shape:s=>s>0&&gun?held(.0205,.002,.041):A.hand,wrist:(s,h)=>h()});
