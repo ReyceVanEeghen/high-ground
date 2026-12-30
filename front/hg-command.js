@@ -77,6 +77,8 @@ let keep=0;function ghost(list){keep=0;for(let i=0;i<Math.max(ghosts.length,list
 const clear=()=>{if(performance.now()<keep)return;for(const g of ghosts)g.visible=false;};
 /** after a tap: the places they are heading for, for a moment */
 function flash(f){if(!on())return;ghost([...f.out.values()].map(q=>[q[0],q[1],f.face]));keep=performance.now()+1100;}
+/** any set of places, for as long as you like */
+function show(L,ms){if(!on())return;ghost(L);keep=ms?performance.now()+ms:0;}
 /** while you drag troops: where every squad will stand */
 function preview(us,p){const m=us.filter(mobile);if(!on()||!m.length){clear();return;}const f=K.formDests(m,p);ghost([...f.out.values()].map(q=>[q[0],q[1],f.face]));}
 const flags=[],pole=new X.CylinderGeometry(.07,.07,4.6,6),cloth=new X.PlaneGeometry(1.9,1.15,6,1),pm=new X.MeshBasicMaterial({color:0x4a3522}),cms={};pole.translate(0,2.3,0);cloth.translate(.98,3.95,0);
@@ -111,4 +113,4 @@ function strike(){const b=K.battle;if(!on()){runs=[];return;}runs=runs.filter(m=
 function reset(){bySet=null;keep=0;unhov();wing=new Map();tot={};st={};saidT={};sayT=-99;sig='';runs=[];clear();for(const f of flags)f.g.visible=false;forB=null;}
 let tk=0;function tick(){wave();const n=performance.now();if(keep&&n>keep){keep=0;clear();}if(tip&&!tip.hidden&&!on())unhov();if(n-tk<150&&n>=tk)return;tk=n;if(runs.length)strike();}
 function key(e){if(!on())return false;const m=e.shiftKey&&/^Digit([1-8])$/.exec(e.code||'');if(m){const q=document.querySelectorAll('#divs [data-d]')[+m[1]-1];if(q)pick(q.dataset.d);return true;}const k=e.key.toLowerCase();if(k==='k'){const s=K.selList();if(s.length)flank(s);else K.toast('Pick a wing or a squad first, then Flank',1);return true;}return false;}
-return{on,bar,shown,title,whole,flash,hover,unhov,preview,clear,plant,stop,flank,swings,reset,tick,key,split,all,pick,get wings(){return wing;},get runs(){return runs;}};};})();
+return{on,bar,shown,title,whole,flash,show,hover,unhov,preview,clear,plant,stop,flank,swings,reset,tick,key,split,all,pick,get wings(){return wing;},get runs(){return runs;}};};})();

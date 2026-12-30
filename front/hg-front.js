@@ -432,6 +432,7 @@ function give(c,h,L0,hush,of){const b=K.battle,L=L0||inScope();if(GN&&B.gen&&hus
  else if(c==='attack'){const e=h.e||nearestFoe(h.x,h.z,sq(14))||nearestFoe(F.x,F.z,sq(60));if(!e){K.toast('No enemy in sight to attack',1);return;}for(const u of L){u.hf=0;b.attack(u,e.id);}say=n+' attacking '+e.name+'.';v='engage';}
  else if(c==='move'){const m=Math.sqrt(L.length)|0||1,a=Math.atan2(h.x-F.x,h.z-F.z);L.forEach((u,i)=>{const cx=(i%(m+1)-m/2)*sq(6),rw=(i/(m+1)|0)*sq(5.5);b.command(u,h.x-Math.cos(a)*cx-Math.sin(a)*rw,h.z+Math.sin(a)*cx-Math.cos(a)*rw,a,true);});say=n+' moving up to that spot.';}
  else if(c==='reform'){K.reform(L);say='';v='hold';}
+ else if(c==='def'){K.defend(L);say='';v='hold';}
  else if(c==='back'){K.retreat(L);say='';v='back';}
  else if(c==='orders'){for(const u of L){const w=u.fo;u.follow=0;u.fo=null;if(!w)continue;b.stance(u,w.order);u.hf=w.hf||0;if(w.dest)b.command(u,w.dest.x,w.dest.z,undefined,w.order!=='advance');}say=n+' back to their orders.';}
  if(say&&!hush)K.log(say);let k=0;for(const u of L.slice().sort((p,q)=>hy(p.x-F.x,p.z-F.z)-hy(q.x-F.x,q.z-F.z)).slice(0,5)){setTimeout(()=>{if(u.alive&&K.battle){K.tag(u,{follow:'WITH YOU',attack:'ATTACKING',adv:'ADVANCING',move:'MOVING',hold:'HOLDING',orders:'CARRYING ON',reform:'FORMING UP',back:'FALLING BACK'}[c]);if(H.cheerFor&&k===1)H.cheerFor(u);}},120+k++*140);}
