@@ -4,7 +4,7 @@
 (()=>{'use strict';const H=window.HGV;if(!H||!H.on||!H.tailor||!H.people||!H.tailor.hz)return;const TL=H.tailor,{mix,cl,ss,hs,kit,cloth,art,sole,hz,FN,BN,held,hitC,RG,rw,belt,onRing,strapW,armW,chest,lay3,skP,skW}=TL;
 if(H.napOn===undefined)H.napOn=true;
 /* ---------- colours, picked from photographs of the real cloth ---------- */
-/* the sun of the game is softer than a photographer's: measured on a battle picture, a colour from a photograph needs this much more light than H.tailor.srgb gives */const _=h=>[16,8,0].reduce((o,b)=>o|Math.round(Math.pow((h>>b&255)/255,1.35)*255)<<b,0),INK=_(0x17171a),BLK=_(0x1d1b1a),BRASS=_(0xb08a30),IRON=_(0x8c9196),WHT=_(0xaea795),LINEN=_(0x9c9178),WOOD=_(0x5f3a22),TAN=_(0x7a5a3a);
+/* the sun of the game is softer than a photographer's: measured on a battle picture, a colour from a photograph needs this much more light than H.tailor.srgb gives */const _=h=>[16,8,0].reduce((o,b)=>o|Math.round(Math.pow((h>>b&255)/255,1.48)*255)<<b,0),INK=_(0x17171a),BLK=_(0x1d1b1a),BRASS=_(0xb08a30),IRON=_(0x8c9196),WHT=_(0xaea795),LINEN=_(0x9c9178),WOOD=_(0x5f3a22),TAN=_(0x7a5a3a);
 const LOOK={
  line_P:{who:'ac',coat:0x25365c,col:0x76281f,cuff:0x76281f,turn:0x76281f,lapel:0xada593,pipe:0x76281f,trou:0xa8a190,gait:1,belt:0xaea795,plate:0,hat:'shakoP',plume:0x86221c,strap:0x25365c,tail:.665,pack:'hide',roll:0x5f6880},
  line_E:{who:'bf',coat:0x7c251e,col:0xa89258,cuff:0xa89258,turn:0xb3aa96,lace:0xada593,trou:0x605f5a,belt:0xaea795,plate:1,hat:'shakoE',plume:0xada593,plume2:0x86221c,strap:0xa89258,tail:.735,pack:'canvas',roll:0x6a6a66,flask:1},
