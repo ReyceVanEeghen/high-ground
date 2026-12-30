@@ -380,7 +380,8 @@ function mate(u,v,i){const h=U.role==='horse',m=v.men&&v.men[i],k=i-1,sd=k%2?1:-
  q.still=!q.go;const tg=u.firing&&u.tgt&&K.battle.by.get(u.tgt);/* what the leader fires at they all fire at, each from where he is */q.face=tg?Math.atan2(tg.x-m.x,tg.z-m.z):u.firing?null:q.go?q.hd:q.f;q.v=q.go?Math.max(h?7:4.6,run*1.35+1):h?5:2.9;return[x,z];}
 /** the machine that is led turns exactly as it is steered */
 function hullOf(u,v){if(u!==B||!F||v.form)return false;v.rot=U.role==='tank'||U.role==='beast'?F.hull:F.yaw;v.rw=0;v.rx=F.x;v.rz=F.z;v.g.visible=!(U.role==='tank'&&F.view===0&&F.seat===2||U.role==='post'&&F.view===0&&K.ERA==='ww'&&!(H.sf&&U.t==='gunner'));return true;}
-function turretOf(u,v){if(u!==B||!F||U.role!=='tank'&&U.role!=='post')return false;const a=U.role==='tank'?F.tur:F.yaw;v.rf=a;if(U.t!=='stug')v.turret.rotation.y=wrap(a-v.rot);if(H.sf&&U.t==='gunner'){v.turret.rotation.order='YXZ';v.turret.rotation.x=F.view===0?-cl(F.pitch,-.3,.35):0;if(v.crew)v.crew.visible=F.view!==0;}return true;}
+const lvE=new T3.Euler(),lvQ=new T3.Quaternion();
+function turretOf(u,v){if(u!==B||!F||U.role!=='tank'&&U.role!=='post')return false;const a=U.role==='tank'?F.tur:F.yaw;v.rf=a;if(U.t!=='stug')v.turret.rotation.y=wrap(a-v.rot);if(H.sf&&U.t==='gunner'){v.turret.rotation.order='YXZ';v.turret.rotation.z=0;v.turret.rotation.x=F.view===0?-cl(F.pitch,-.3,.35):0;/* the mound lies as the ground lies, but whoever sets up a gun sets it up level: or it leans away from his eye and the grips from his hands */if(F.view===0)v.turret.quaternion.setFromEuler(lvE.set(-cl(F.pitch,-.3,.35),a,0,'YXZ')).premultiply(lvQ.copy(v.g.quaternion).invert());if(v.crew)v.crew.visible=F.view!==0;}return true;}
 
 /* ---------- the camera ---------- */
 const mixN=(a,b,k)=>a+(b-a)*k;const clE=new T3.Euler(),clQ=new T3.Quaternion();const pose={p:new T3.Vector3(),q:new T3.Quaternion(),f:60},mt=new T3.Matrix4(),up=new T3.Vector3(0,1,0),tv=new T3.Vector3();let near0=0;
