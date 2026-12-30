@@ -256,6 +256,7 @@ return mix(t,vec3(${foe?'.76,.72,.56':'.88,.82,.66'}),smoothstep(.030,.075,fw));
 const MDM=foe=>{const L=H.kitL,S={OUTF:L.outfit,CLOTH:L.cloth,LEATH:L.leather,PAINT:L.paint,PLATE:L.plate,PLANK:L.planks,HESS:L.hessian};return`#include <emissivemap_fragment>
 {vec3 o=vKO,k=diffuseColor.rgb;float fr=vL-lay,id=vMd.x,fw=max(length(dFdx(o)),length(dFdy(o))),fk=(1.-smoothstep(.0035,.0110,fw)),s1=fract(id*.61803),s2=fract(id*.75488),s3=fract(id*.56984),dead=step(.5,mod(vMd.w+.01,2.)),gun=step(1.5,vMd.w),snow=hgLk>.5&&hgLk<1.5?1.:0.,wet=hgLk>1.5?1.:0.,cam=step(.03,fr)*step(fr,.09)*step(abs(lay-OUTF.),.5),sew=step(.10,fr)*step(fr,.15),EDGE=step(-.12,fr)*step(fr,-.04);
 vec3 sd=vec3(s1,s2,s3)*9.;float A=kn3(o*8.+sd),B=kn3(o*29.+sd),h=0.,rg=.92,hs=0.;
+/* the shared cloth picture has a small print of its own and is dark: his cloth is taken straight from the paint */if(abs(lay-OUTF.)<.5||abs(lay-CLOTH.)<.5)k=vT.rgb*mix(vec3(1.),vTi,vT.a)*.90;
 bool skin=lay<-.5,hand=skin&&(vK.x>6.5||abs(o.x)>.35&&vK.x<3.5),eye=skin&&!hand&&vK.x>3.5,face=skin&&!hand&&!eye,glove=false,wool=false;
 /* hands: bare if his sleeves are up, else in gloves, worn pale at the knuckles */
 if(hand&&vMd.z>.5){glove=true;float g=fract(s2*7.);k=(g<.34?vec3(.036,.037,.033):g<.68?vec3(.095,.074,.048):vec3(.050,.049,.036))*(.30+2.2*k.r);}
@@ -293,7 +294,7 @@ if(!eye&&gun<.5){float hit=dead>.5?1.:step(.90,fract(s1*13.7)),rr=dead>.5?.11+.1
 if(snow>.5&&!skin){/* rime and blown snow in whatever looks up */float u=smoothstep(.35,.9,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz)),f=u*smoothstep(.40,.82,A*.35+kn3(o*61.+sd)*.35+kn3(o*173.+sd)*.30)*mix(.62,.20,cam)*mix(1.,.35,gun)*(1.-dead*.5);k=mix(k,vec3(.56,.59,.63),f);rg=mix(rg,.80,f);}
 if(wet>.5&&!eye){/* a night of rain: everything is darker, and runs with light when a flare goes up */float w=skin&&!hand?.5:.55+.45*smoothstep(.35,.65,A*.6+B*.4);k*=1.-(skin?.08:.34)*w;rg=mix(rg,rg*.26+.05,w*(skin?.60:.92));}
 diffuseColor.rgb=k;roughnessFactor=clamp(rg,.12,1.);
-if(fw<.02){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),J=cross(Y,normal),K=cross(normal,X);float de=dot(X,J),gz=smoothstep(.03,.22,abs(de)/max(length(X)*length(Y),1e-12));h*=1.;normal=normalize(abs(de)*normal-sign(de)*(dFdx(h)*J+dFdy(h)*K)*1.25*gz);}}`.replace(/\b(OUTF|CLOTH|LEATH|PAINT|PLATE|PLANK|HESS)\b/g,m=>S[m]).replace('FOE',foe?'16.':'12.');};
+if(fw<.02){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),J=cross(Y,normal),K=cross(normal,X);float de=dot(X,J),gz=smoothstep(.03,.22,abs(de)/max(length(X)*length(Y),1e-12));h*=1.;normal=normalize(abs(de)*normal-sign(de)*(dFdx(h)*J+dFdy(h)*K)*1.25*gz);}}`.replace(/\b(OUTF|CLOTH|LEATH|PAINT|PLATE|PLANK|HESS)\b/g,m=>S[m]).replace('FOE',foe?'12.5':'9.');};
 /** hung on the ordinary shader of a man (hg-units.js, Pool) */
 H.mdSkin=(s,q,key)=>{const foe=key[2]!=='P';s.uniforms.hgLk=H.mdLk;s.vertexShader=s.vertexShader.replace('void main() {',()=>MDV(q,foe?'.34':'.20')+'void main() {');s.fragmentShader=s.fragmentShader.replace('void main() {',()=>MDF(foe)+'void main() {').replace('#include <emissivemap_fragment>',()=>MDM(foe));};
 H.mdDepth=(s,q)=>{s.uniforms.hgLk=H.mdLk;s.vertexShader=s.vertexShader.replace('void main() {',()=>MDV(q,'.2')+'void main() {');};
