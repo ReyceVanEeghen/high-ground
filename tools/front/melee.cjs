@@ -1,5 +1,5 @@
 // Hand to hand in first person: guard, parry, riposte, heavy blows, dodge, for every kind of fighter. node tools/front/melee.cjs [eras] [units]
-const {start}=require('../visuals/harness.cjs'),path=require('path');(async()=>{const eras=(process.argv[2]||'gk,rome,med,jp,nap,ww').split(','),H=await start({dir:path.join(__dirname,'../..'),w:900,h:560}),{page,errors}=H;page.setDefaultTimeout(200000);let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  '+JSON.stringify(x)));};
+const {start}=require('../visuals/harness.cjs'),path=require('path');(async()=>{const eras=(process.argv[2]||'gk,rome,med,jp,nap,ww').split(','),H=await start({dir:process.env.DIR||path.join(__dirname,'../..'),w:900,h:560}),{page,errors}=H;page.setDefaultTimeout(200000);let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log((c?'  ok   ':'  FAIL ')+n+(c?'':'  '+JSON.stringify(x)));};
 await page.evaluate(()=>{window.__noDraw=true;});await page.waitForFunction(()=>HGV.ready,null,{polling:300});
 await page.evaluate(()=>{document.getElementById('btnPlay').click();document.getElementById('title').hidden=true;HGV.lockQ=1;
  const SC=HGV.SC||1.3;
