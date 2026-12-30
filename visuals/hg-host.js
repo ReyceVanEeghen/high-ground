@@ -134,7 +134,7 @@ const wreck=s=>geo('hWr'+s,b=>{for(const k of['gearM','tankH','tankT','tankG'])f
    Outside the modern war a great battle has no army that is only there to be looked at. Every man on the field belongs to a group somebody commands: two hundred to a group, forty-eight to a troop of horse.
    The front ranks of those near by are worked out one by one (company, in visuals/hg-units.js); this draws the rest of them, and the whole of those further off. */
 const MINI=.36,FN=18,RKS=11,HN8=8,HM=6,BF=170,BC=44,BS=26;
-function drawUp(L,X){HO.on=0;W=null;const C=L.big,era=H.campNow&&H.campNow()==='gk'?'gk':X.era,G=H.D.G();if(!K||!K.massKinds)return;
+function drawUp(L,X){HO.on=0;W=null;/* whose war it is has to be known before their pictures are taken, or the crowd is drawn as the men of old */if(X.era)H.era=X.era;const C=L.big,era=H.campNow&&H.campNow()==='gk'?'gk':X.era,G=H.D.G();if(!K||!K.massKinds)return;
  const kinds=[],kiT={};for(const s of['P','E'])for(const o of K.massKinds(s)){const id=o.k+s;let i=kinds.findIndex(q=>q.id===id);if(i<0){i=kinds.length;kinds.push({id,s,i,q:M(o.k,o.c,1,1,o.j,FN,RKS,o.h?{h:o.h}:{})});}kiT[s+o.t]=i;}
  if(!kinds.length||kinds.length>16)return;if(!bake(kinds)){HO.miss=(HO.miss||0)+1;if(!HO.retry||HO.retry.L!==L)HO.retry={L,X,n:0};return;}HO.retry=null;mats();
  W={L,C,era,X,kinds,kiT,g:new T.Group(),B:[],lanes:[],men:0,t:0,hd:heights(G),bias:0,near:new Map(),r:rng(L.id*131+7),drill:1,of:new Map(),free:{f:[],c:[],s:[],m:[],t:[],n:[]},dead:[]};W.g.userData.own=[];G.add(W.g);const r=W.r;
@@ -180,7 +180,7 @@ H.hostDead=(u,v,n)=>{if(!W||!W.drill)return;const k=W.kiT[u.side+u.type],b=W.of.
 const BD=new Float32Array(NB*16);let bT=null;
 const V4=a=>new T.InstancedBufferAttribute(a instanceof Float32Array?a:new Float32Array(a),4),quad=(x0,x1,y0,y1,nx,ny)=>{const g=new T.InstancedBufferGeometry(),p=[],I=[];nx=nx||1;ny=ny||1;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)p.push(mix(x0,x1,i/nx),mix(y0,y1,j/ny),0);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=i+j*(nx+1);I.push(a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1);}g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setIndex(I);return g;};
 const mesh=(g,m,n,ro,att)=>{for(const k in att)g.setAttribute(k,att[k]);g.instanceCount=n;const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=ro||0;o.userData.host=1;W.g.add(o);return o;};
-function build(L,X){HO.on=0;W=null;const C=L.big,era=H.campNow&&H.campNow()==='gk'?'gk':X.era,AR=A[era],G=H.D.G();if(!AR)return;if(L.civ&&era==='gk'){HO.civ=1;}
+function build(L,X){HO.on=0;W=null;if(X.era)H.era=X.era;const C=L.big,era=H.campNow&&H.campNow()==='gk'?'gk':X.era,AR=A[era],G=H.D.G();if(!AR)return;if(L.civ&&era==='gk'){HO.civ=1;}
  const swap=(q,s)=>L.civ&&s==='E'&&era==='gk'?{...q,k:q.k.replace('_gimm_E','_gchop_P').replace('_gparch_E','_gcarch_P').replace('_gpeq_E','_gceq_P'),c:q.c==='shield'?'hop':q.c,sx:q.c==='shield'?.86:q.sx,j:q.c==='shield'?.12:q.j}:q;
  const kinds=[];for(const s of['P','E'])AR[s].forEach((q,i)=>{q=swap(q,s);kinds.push({q,s,i});});
  if(!bake(kinds)){HO.miss=(HO.miss||0)+1;if(!HO.retry||HO.retry.L!==L)HO.retry={L,X,n:0};return;}HO.retry=null;mats();
