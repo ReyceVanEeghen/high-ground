@@ -15,7 +15,7 @@ const loop=(n,f)=>Array.from({length:n},(_,i)=>f(i/n*TAU,i/n));
 const PULL=.40,crawl=(u,still)=>{const P=bare(copy(I0)),a=u*TAU,ro=sin(a)*.13;hips(P,.165+.012*cos(2*a),0);turn(P,0,X,1.43);turn(P,0,Z,ro);turn(P,0,Y,-.09*cos(a));turn(P,1,X,-.16-.04*sin(2*a));turn(P,2,Z,-ro*.7);turn(P,3,X,-.17);turn(P,4,X,-.52-.10*sin(2*a+.6));turn(P,4,Y,.16*sin(a+.8));
  const arm=(q,s)=>{q=((q%1)+1)%1;let z,y;if(q<.56){z=.50-(q/.56-.5)*PULL;y=.045;}else{const w=(q-.56)/.44,e=w*w*(3-2*w);z=.50-PULL*.5+PULL*e;y=.045+.085*sin(PI*w);}return[s*(.23-.05*cos(q*TAU)),y,z+.22];};
  hand(P,L,arm(u,1),[.42,.02,-.10]);hand(P,R,arm(u+.5,-1),[-.42,.02,-.10]);
- const w=.5-.5*cos(a+.5),dr=ss(0,1,w);leg(P,G,[.15+.17*dr,.075,-.84+.34*dr],[.7,.42*dr,0],1.05);leg(P,D,[-.13-.02*sin(a),.055,-.865],[-.08,-.2,0],1.30);return P;};
+ const w=.5-.5*cos(a+.5),dr=ss(0,1,w);leg(P,G,[.15+.17*dr,.075,-.84+.34*dr],[.7,.42*dr,0],1.05);leg(P,D,[-.13-.02*sin(a),.065,-.855],[-.5,.22,0],1.30);return P;};
 /** on his back. a: phase of the loop; w: how much life there is in it; hold: where his hands are, 1 belly, 2 chest */
 const supine=(a,w,hold)=>{const P=bare(copy(I0)),br=sin(a*3)*w,st=Math.pow(Math.max(0,sin(a+.6)),3)*w;hips(P,.135+.02*st,0);turn(P,0,X,-1.50);turn(P,0,Z,.05*sin(a)*w);turn(P,1,X,(.05+.10*st)*w);turn(P,2,Z,.06*sin(a+1)*w);turn(P,3,X,.06*w+.035*br+.14*st);turn(P,4,X,-.36+.12*w+.52*st);turn(P,4,Y,.42*sin(a)*w+.38*(1-w));
  /* one heel digs and slips, the other knee stays up */const h=.5-.5*cos(a*2),q=w*(.35+.65*h);leg(P,G,[.13+.02*sin(a),.07,.86-.36*q],[.10,.9,0],-.20);const g=w*(.80+.20*sin(a+2));leg(P,D,[-.17,.07,.84-.40*g],[-.18-.35*(1-w),.9,0],-.15);
@@ -30,11 +30,11 @@ const strap=(a,w)=>{const P=bare(copy(I0)),pull=Math.pow(Math.max(0,sin(a*2-.5))
  hand(P,L,add(m,[.085+.10*pull,.055+.06*pull,-.02]),[.30,.10,-.30]);hand(P,R,add(m,[-.075-.02*cos(t)-.05*pull,.075+.035*sin(t)+.05*pull,.02]),[-.35,.05,-.20]);return P;};
 /** the knee he kneels on rests on the ground, not in it: the foot goes back until it does */const rest=P=>{const h=jt(P,18);let b=-.3,bd=9;for(let z=-.05;z>-.66;z-=.05){const Q=P.map(m=>m.slice());leg(Q,D,[h[0]-.01,.125,h[2]+z],[0,-.1,1]);const d=Math.abs(jt(Q,19)[1]-.07);if(d<bd){bd=d;b=z;}}leg(P,D,[h[0]-.01,.125,h[2]+b],[0,-.1,1],.85);return P;};
 /** on one knee, sunk down on it, holding the arm that hangs */
-const clutch=(a,w=1)=>{const P=bare(copy(K0)),E=feet(P),br=sin(a*3),r=sin(a);move(P,[.02*r,-.075-.012*r,-.05]);turn(P,0,X,.16+.03*r);turn(P,0,Z,.10);turn(P,1,X,.24+.05*r);turn(P,2,Y,.20);turn(P,3,X,.22+.025*br);turn(P,4,X,.10-.38*Math.pow(Math.max(0,sin(a+2)),2));turn(P,4,Y,-.22+.12*sin(a+.7));plant(P,E);rest(P);
+const clutch=(a,w=1)=>{const P=bare(copy(K0)),E=feet(P),br=sin(a*3),r=sin(a);move(P,[.02*r,-.075-.012*r,-.05]);turn(P,0,X,.16+.03*r);turn(P,0,Z,.10);turn(P,1,X,.24+.05*r);turn(P,2,Y,.20);turn(P,3,X,.14+.025*br);turn(P,4,X,-.16-.34*Math.pow(Math.max(0,sin(a+2)),2));turn(P,4,Y,-.22+.12*sin(a+.7));plant(P,E);rest(P);
  const S=jt(P,11);hand(P,R,add(S,[-.03+.012*r,-.44,.13]),[-.05,-.1,-.35]);const u=add(S,sub(jt(P,12),S),.62);hand(P,L,add(u,[.045,.02,.055]),[.30,-.25,.10]);return P;};
 /** half way between two poses, the hips on the straight line between where they are in each */const mixP=(A,B,e)=>{const P=blend(A,B,e),h=jt(P,0),a=jt(A,0),b=jt(B,0);move(P,[a[0]+(b[0]-a[0])*e-h[0],a[1]+(b[1]-a[1])*e-h[1],a[2]+(b[2]-a[2])*e-h[2]]);let lo=9;for(const j of[8,9,12,13,15,16,17,19,20,21])lo=Math.min(lo,jt(P,j)[1]);if(lo<.045)move(P,[0,(.045-lo)*sin(PI*e),0]);return P;};
 /* the still ones they end as */
-const flat=(()=>{const P=bare(copy(I0));hips(P,.13,0);turn(P,0,X,1.545);turn(P,0,Z,.05);turn(P,1,X,-.02);turn(P,4,X,.02);turn(P,4,Y,.95);leg(P,G,[.24,.06,-.78],[.5,0,0],1.25);leg(P,D,[-.12,.055,-.87],[-.1,-.1,0],1.35);hand(P,L,[.30,.045,.86],[.35,0,-.1]);hand(P,R,[-.42,.045,.34],[-.4,0,0]);return P;})();
+const flat=(()=>{const P=bare(copy(I0));hips(P,.13,0);turn(P,0,X,1.545);turn(P,0,Z,.05);turn(P,1,X,-.02);turn(P,4,X,.02);turn(P,4,Y,.95);leg(P,G,[.24,.06,-.78],[.5,0,0],1.25);leg(P,D,[-.12,.065,-.86],[-.5,.22,0],1.35);hand(P,L,[.30,.045,.86],[.35,0,-.1]);hand(P,R,[-.42,.045,.34],[-.4,0,0]);return P;})();
 const gone=(()=>{const P=supine(1.2,0,1);leg(P,G,[.16,.06,.86],[.4,.12,0],-.45);leg(P,D,[-.26,.06,.72],[-.8,.12,0],-.35);hand(P,L,[.36,.05,-.16],[.3,0,.05]);hand(P,R,add(jt(P,1),[-.09,.115,-.02]),[-.4,.06,0]);return P;})();
 const goneS=curl(.9,.42);
 /* ---------- from one to the other ----------
