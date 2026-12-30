@@ -22,6 +22,7 @@ Files were fetched from GitHub copies, because the build machine cannot reach th
 - Male Peasant (Modular Character Outfits) and Superhero Male (Universal Base Characters): the body, head, hands and clothing under every soldier's kit
 
 ## MakeHuman
+- Ten heads and the skins (`visuals/art-people.js`, `tools/visuals/people`): shapes from the same CC0 base mesh and targets; all colour and relief of skin, hair, hands and nails is painted by our own scripts, no photographs
 - Base body mesh, face and body targets, joints and weights (makehumancommunity/makehuman, assets released CC0 1.0, LICENSE.ASSETS.md): the faces, necks, hands and arms of every soldier (`visuals/art-man.js`), and the body on which our own uniforms were cut and hung (`visuals/art-coat.js`). Built by `tools/visuals/man/*.py`. None of its program code (AGPL) is used
 
 ## Mesh2Motion
