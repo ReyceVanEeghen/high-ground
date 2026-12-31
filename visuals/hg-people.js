@@ -64,5 +64,5 @@ reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irrD * BRDF_Diffuse_Lam
 #if NUM_DIR_LIGHTS>0
 ppS=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz;ppS=normalize(vec3(ppS.x*.55,.62,ppS.z*.55));
 #endif
-float up=.5+.5*dot((vec4(normal,0.)*viewMatrix).xyz,ppS);up*=up;reflectedLight.indirectDiffuse*=mix(1.,mix(.34,2.05,up),ppD);}reflectedLight.indirectDiffuse*=ppO*ppI;if(ppK<1.)reflectedLight.indirectDiffuse*=vec3(1.06,.95,.88);/* what comes out of skin in the shade is redder than what goes in */reflectedLight.indirectSpecular*=ppO*(ppK<1.?.5:1.);/* the chalk on his cheeks was sheen, not colour */if(ppK<1.)reflectedLight.directSpecular*=.45;}`);return s;};
+float up=.5+.5*dot((vec4(normal,0.)*viewMatrix).xyz,ppS);up*=up;reflectedLight.indirectDiffuse*=mix(1.,mix(.50,2.10,up),ppD);}reflectedLight.indirectDiffuse*=ppO*ppI;if(ppK<1.)reflectedLight.indirectDiffuse*=vec3(1.06,.95,.88);/* what comes out of skin in the shade is redder than what goes in */reflectedLight.indirectSpecular*=ppO*(ppK<1.?.5:1.);/* the chalk on his cheeks was sheen, not colour */if(ppK<1.)reflectedLight.directSpecular*=.45;}`);return s;};
 })();
