@@ -117,7 +117,7 @@ void main(){float yaw,row,hide;vec4 t1;vec3 base=hoMan(yaw,row,hide,t1);vec4 S=u
  int a=int(row<3.5?row:4.);bool go=row<3.5;int b=S.y>1.5?a:hoF.w>2.5?15:hoF.z<.5?(go?12:5):hoF.z<1.5?(go?13:8):hoF.z<2.5?(go?14:10):a;if(hoF.w>2.5&&hoF.w<3.5&&fract(r*31.3)<.45)return;
  if(lie>.5){B=uSb[7];d=uSd[7];}else{float k=hoF.w>2.5?1.:hoF.x;B=mix(uSb[a],uSb[b],k);d=mix(uSd[a],uSd[b],k);if(hoF.y>0.){int t=hoF.z>.5?9:fract(r*7.31)<.6?6:11;B=mix(B,uSb[t],hoF.y*k);d=mix(d,uSd[t],hoF.y*k);}}
  #endif
- if(lie<.5){float w=r*40.;d.xy+=vec2(sin(hT*7.3+w)*.62+sin(hT*11.9+w*1.7)*.38,sin(hT*8.1+w*1.3)*.62+sin(hT*12.7+w*.6)*.38)*.009;}
+ if(lie<.5){float w=r*40.;d.xy+=vec2(sin(hT*2.3+w),sin(hT*2.9+w*1.3))*.0016;}
  d=normalize(d);vec3 p0=base+hoTurn(B,yaw)*sc,p1=base+hoTurn(B+d*uSl,yaw)*sc;if(lie>.5){p0.y=hoH(p0.xz)+.05;p1.y=hoH(p1.xz)+.05;}
  vec3 ax=normalize(p1-p0),p=mix(p0,p1,position.y),D=cameraPosition-p;float dl=length(D);if(dl>420.)return;D/=dl;vec3 s=cross(ax,D);float sl=length(s);if(sl<.02)return;s/=sl;
  float W=max(.036*sc,dl*.0012);p+=s*position.x*W+D*min(dl*.04,lie>.5?.10:.8);vPk=vec3(position.x*W/sc,position.y*uSl,dl*.0006/sc);vSk=vec3(pow(max(0.,1.-abs(dot(normalize(D+hgSunD),ax))),24.),clamp(1.25-dl/330.,.35,1.),.8+.4*fract(r*91.7));vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
