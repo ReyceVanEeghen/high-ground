@@ -59,5 +59,10 @@ irrD*=PI;
 #endif
 irrD+=ppT*directLight.color*vec3(1.5,.24,.10)*(max(0.,-nl0)*.55+pow(max(0.,dot(geometry.viewDir,-normalize(directLight.direction+geometry.normal*.35))),3.)*.8);}
 reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irrD * BRDF_Diffuse_Lambert( material.diffuseColor );`);
- s.fragmentShader='vec3 ppW=vec3(0.);float ppT=0.,ppO=1.,ppI=1.,ppB=9.,ppC=1.,ppR0=.034,ppK=1.;\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>',()=>c).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{reflectedLight.indirectDiffuse*=ppO*ppI;if(ppK<1.)reflectedLight.indirectDiffuse*=vec3(1.06,.95,.88);/* what comes out of skin in the shade is redder than what goes in */reflectedLight.indirectSpecular*=ppO*(ppK<1.?.5:1.);/* the chalk on his cheeks was sheen, not colour */if(ppK<1.)reflectedLight.directSpecular*=.45;}');return s;};
+ s.fragmentShader='vec3 ppW=vec3(0.);float ppT=0.,ppO=1.,ppI=1.,ppB=9.,ppC=1.,ppD=0.,ppR0=.034,ppK=1.;\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>',()=>c).replace('#include <lights_fragment_end>',()=>`#include <lights_fragment_end>
+{if(ppD>0.){/* the light of the sky comes from somewhere: from above, and from the half of it where the sun stands. The game's own fill is the same from all sides, and a man in the shade was a flat shape without a fold or a cheekbone */vec3 ppS=vec3(0.,1.,0.);
+#if NUM_DIR_LIGHTS>0
+ppS=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz;ppS=normalize(vec3(ppS.x*.55,.62,ppS.z*.55));
+#endif
+float up=.5+.5*dot((vec4(normal,0.)*viewMatrix).xyz,ppS);up*=up;reflectedLight.indirectDiffuse*=mix(1.,mix(.34,2.05,up),ppD);}reflectedLight.indirectDiffuse*=ppO*ppI;if(ppK<1.)reflectedLight.indirectDiffuse*=vec3(1.06,.95,.88);/* what comes out of skin in the shade is redder than what goes in */reflectedLight.indirectSpecular*=ppO*(ppK<1.?.5:1.);/* the chalk on his cheeks was sheen, not colour */if(ppK<1.)reflectedLight.directSpecular*=.45;}`);return s;};
 })();
