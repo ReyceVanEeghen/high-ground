@@ -565,7 +565,7 @@ const avoid=(m,w,dt)=>{if(NS!==1)return;/* boxed in for good: he is let through 
    Every horse is two circles, chest and quarters. Horses shoulder each other aside, and men on foot are moved out of the way, so nobody stands inside anybody. Looks only. */
 /* who is standing near whom, looked up by squares of ground. The lists are used again every frame: made new each time, they were most of what the browser had to stop and clear away */
 const HOPF=['hidle','hwalk','hrun'],ADV=['hadv1','hadv2','hadv3'],led0=(u,i)=>u.pc&&i===0;
-/** is there anybody within reach soon? asked a few times a second */const level=(u,v,dt,A)=>{if((v.lvT=(v.lvT||0)-dt)>0)return;v.lvT=.35+Math.random()*.2;v.lv=0;if(u.spr>A.now){v.lv=1;return;}for(const e of A.by.values())if(e.alive&&e.side!==u.side&&e.type!=='mine'&&(e.x-u.x)**2+(e.z-u.z)**2<24*24){v.lv=1;break;}};
+/** is there anybody within reach soon? asked a few times a second */const level=(u,v,dt,A)=>{if((v.lvT=(v.lvT||0)-dt)>0)return;v.lvT=.35+Math.random()*.2;v.lv=0;if(u.spr>A.now||u.dp==='hedge'&&!u.rout&&(u.order==='hold'&&!u.dest||(u.nf||99)<30)){v.lv=1;return;}for(const e of A.by.values())if(e.alive&&e.side!==u.side&&e.type!=='mine'&&(e.x-u.x)**2+(e.z-u.z)**2<24*24){v.lv=1;break;}};
 class Near{constructor(s){this.s=s;this.m=new Map();this.t=0;this.L=[];this.n=0;this.k=0;}
  add(o){this.L[this.n++]=o;}
  sort(){this.t++;if(this.m.size>3000)this.m.clear();const s=this.s,L=this.L;for(let i=0;i<this.n;i++){const o=L[i],k=Math.floor(o.x/s)*4096+Math.floor(o.z/s);let l=this.m.get(k);if(!l)this.m.set(k,l={t:0,n:0,a:[]});if(l.t!==this.t){l.t=this.t;l.n=0;}l.a[l.n++]=o;}this.k=this.n;this.n=0;}
