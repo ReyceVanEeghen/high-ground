@@ -109,7 +109,7 @@ const SEEN=new Map();H.pcSeen=u=>{if(!F||!U||U.role!=='foot'||!H.walkOn||!H.walk
 /* 0: down in the trench, 1: up on the ground, or on the logs over a covered way */const lvl=()=>H.netAt(F.x,F.z)<.45?1:F.top?1:0;
 function stride(dx,dz){/* where he may be is known beforehand, square by square (hg-touch.js): he slides along what stands there and never catches on it */const l=hy(dx,dz);if(l<1e-6)return 1;
  {/* walking into a ladder takes him up it */const q=H.netLadder(F.x,F.z,1.05);if(q&&!F.ads&&dz*q[2]/l>.45&&Math.abs(q[0]-F.x)<.55&&(F.z-q[1])*q[2]<.1&&curH(F.x,F.z)<Math.max(curH(q[0],q[1]+q[2]*.4),curH(q[0],q[1]+q[2]*.7))-.7&&climb(0,q[2],q))return 1;}
- const x0=F.x,z0=F.z,lv=lvl();let q=H.walkMove(x0,z0,dx,dz,lv,.25),x=q[0],z=q[1],hit=q[2];
+ const x0=F.x,z0=F.z;let lv=lvl();/* he has just stepped off the edge and is still between the posts: he goes on down and out into the trench, the wall does not hold him fast */if(!lv&&H.sf&&H.walkAt(x0,z0,0)<.10&&H.walkAt(x0,z0,1)>.10)lv=1;let q=H.walkMove(x0,z0,dx,dz,lv,.25),x=q[0],z=q[1],hit=q[2];
  if(H.pushOut&&lv){/* walls of houses, wrecks and the like have boxes of their own */let p;for(let i=0;i<3&&(p=H.pushOut(x,z,.30));i++){x+=p[0];z+=p[1];hit=1;}}
  if(H.touchV){const t=H.touchV(x0,z0,x,z,F.gy===undefined?curH(x0,z0):F.gy,.24,1.6*SC);if(t[2]){x=t[0];z=t[1];hit=1;}}
  x=cl(x,-FX+1.1,FX-1.1);z=cl(z,-K.FZ+1.1,K.FZ-1.1);const L=K.battle.L;if(L.water!==undefined&&curH(x,z)<L.water-1.15&&curH(x,z)<curH(x0,z0))return 0;const up=curH(x,z)-curH(x0,z0);if(up>.75)return 0;F.x=x;F.z=z;const g=hy(x-x0,z-z0)/l;return g<.02?0:hit?Math.max(.5,Math.min(1,g)):1;}
