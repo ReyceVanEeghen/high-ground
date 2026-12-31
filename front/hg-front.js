@@ -316,7 +316,7 @@ const TS=[0,0,0,0];function throwSway(){const n=F.nd,S1=H.ss,cb=F.clb;if(cb&&cb.
 /* ---------- moving ---------- */
 const slopeK=(dx,dz)=>{const l=hy(dx,dz);if(l<.01)return 1;const s=(curH(F.x+dx/l*.8,F.z+dz/l*.8)-curH(F.x,F.z))/.8;return cl(1-s*.9,.45,1.12);};
 /** wire takes hold of whoever walks into it: he tears loose a step at a time */
-function snag(dt){const w=H.wireAt?Z.wireAt(K.battle,F.x,F.z):0;if(w<=0){F.wr=0;return 1;}if(!F.wr){F.wr=.01;F.wrD=F.dist;if((F.wrL||-99)<F.t-20){F.wrL=F.t;K.log('Caught in the wire. Keep pushing through.');}}
+function snag(dt){const w=H.wireAt&&!(H.sf&&U.role==='foot'&&H.netAt&&H.netAt(F.x,F.z)>.5)/* the belts run on over the crawling trenches; down in one he goes under them. They used to hold him fast there, by nothing he could see */?Z.wireAt(K.battle,F.x,F.z):0;if(w<=0){F.wr=0;return 1;}if(!F.wr){F.wr=.01;F.wrD=F.dist;if((F.wrL||-99)<F.t-20){F.wrL=F.t;K.log('Caught in the wire. Keep pushing through.');}}
  if(F.dist-F.wrD>.42&&w>.3){F.wrD=F.dist;F.vx*=.35;F.vz*=.35;F.v*=U.role==='horse'?.9:.6;F.kw+=(R()-.5)*1.1;F.kv+=.12+R()*.2;K.play('place',.16+R()*.08,.55+R()*.25,F.x,F.z);if(R()<.25)hear('breath',.6);}F.st=Math.max(0,F.st-dt*6*w);return 1-.68*w;}
 const wet=()=>{const w=K.battle.L.water;return w!==undefined&&curH(F.x,F.z)<w-.15?.6:1;};
 /** in the saddle. The horse has eyes of its own: it sees the post, the trunk, the cart ahead and goes round it by itself, brushes past what it touches, jumps what is low when it has the speed, and works its way along a wall instead of standing with its nose to it */
