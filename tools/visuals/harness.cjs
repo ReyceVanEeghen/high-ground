@@ -13,6 +13,7 @@ async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1,touch=false}){
       if(!/function drawScene\((\w*)\)\{/.test(s))throw Error('drawScene hook missing');s=s.replace(/function drawScene\((\w*)\)\{/,(m)=>m+'if(window.__noDraw)return;');
       b=Buffer.from(s);}
     if(process.env.DBG&&p.endsWith('hg-visuals.js'))b=Buffer.from(b.toString('utf8').replace(' return col;}`;',process.env.DBG+' return col;}`;'));
+    /* for a film: the men keep one copy of themselves right across the shot */if(process.env.FILM&&p.endsWith('hg-units.js')){const q=b.toString('utf8'),k='t=w<150?0:w<1600?1:w<4600?2:4';if(!q.includes(k))throw Error('film: distance check missing');b=Buffer.from(q.replace(k,'t=w<2200?0:w<9000?1:2'));}
     r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});r.end(b);});
   await new Promise(r=>srv.listen(port,'127.0.0.1',r));const P=srv.address().port;
   const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--js-flags=--expose-gc']});
