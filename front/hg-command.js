@@ -8,17 +8,17 @@ const mobile=u=>T[u.type].speed>0,own=()=>K.battle.units.filter(u=>u.side==='P'&
 const seen=e=>e.alive&&e.side==='E'&&e.type!=='mine'&&!e.inc&&!(e.hid&&!e.spot);
 
 /* ---------- wings ---------- */
-const VEH={tank:1,stug:1,acar:1,htrack:1,mammoth:1,jagd:1},GUN={arty:1,mortar:1,aa:1},ORDER=['left','center','right','foot','horse','heavy','guns'];/* forts take no orders, so they get no button; tap one on the field to see it */
-const NAME={left:'Left',center:'Center',right:'Right',foot:'Foot',horse:'Cavalry',guns:'Guns',posts:'Forts'},LONG={left:'Left wing',center:'Center',right:'Right wing',foot:'Foot',horse:'Cavalry',guns:'Guns',posts:'Forts'};
+const VEH={tank:1,stug:1,acar:1,htrack:1,mammoth:1,jagd:1},GUN={arty:1,mortar:1,aa:1},ORDER=['left','center','right','foot','bows','horse','heavy','guns'];/* forts take no orders, so they get no button; tap one on the field to see it */
+const NAME={left:'Left',center:'Center',right:'Right',foot:'Soldiers',bows:'Archers',horse:'Horses',guns:'Cannons',posts:'Forts'},LONG={left:'Left wing',center:'Center',right:'Right wing',foot:'Soldiers',bows:'Archers',horse:'Horses',guns:'Cannons',posts:'Forts'};
 const nm=k=>k==='heavy'?(K.ERA==='ww'?'Armor':'Heavy'):NAME[k],full=k=>k==='heavy'?nm(k):LONG[k];
 let runs=[],wing=new Map(),tot={},st={},forB=null,saidT={},sayT=-99;
-const kind=u=>!mobile(u)?'posts':u.type==='cav'?'horse':VEH[u.type]?'heavy':GUN[u.type]?'guns':'foot',px=u=>u.dest?u.dest.x:u.inc?u.inc.x:u.x;
+const kind=u=>!mobile(u)?'posts':u.type==='cav'?'horse':VEH[u.type]?'heavy':GUN[u.type]?'guns':/* what they are, not where they stand: that is what anybody understands at once */OLD()&&!T[u.type].melee?'bows':'foot',OLD=()=>K.ERA==='rome'||K.ERA==='med'||K.ERA==='jp',px=u=>u.dest?u.dest.x:u.inc?u.inc.x:u.x;
 /** foot soldiers are cut into wings by where they stand, left to right as you look at the enemy */
 function split(){wing=new Map();tot={};const us=own(),ft=us.filter(u=>kind(u)==='foot').sort((a,b)=>px(a)-px(b)),n=ft.length;
- const W=n<3?['foot']:n<5?['left','right']:['left','center','right'];ft.forEach((u,i)=>put(u,W[Math.min(W.length-1,Math.floor(i*W.length/n))]));for(const u of us)if(!wing.has(u.id))put(u,kind(u));}
+ void ft;void n;for(const u of us)if(!wing.has(u.id))put(u,kind(u));}
 function put(u,k){wing.set(u.id,k);tot[k]=(tot[k]||0)+u.max;}
 /** men who arrive later join the wing nearest to them */
-function join(u){let k=kind(u);if(k==='foot'){let bd=1e9;for(const q of own()){const w=wing.get(q.id);if(!w||q===u||kind(q)!=='foot')continue;const d=Math.abs(px(q)-px(u));if(d<bd){bd=d;k=w;}}}put(u,k);}
+function join(u){let k=kind(u);put(u,k);}
 const men=k=>own().filter(u=>wing.get(u.id)===k);
 const worth=u=>(T[u.type].cost||20)*(.25+.75*cl(u.hp/u.max,0,1));
 const flk=id=>runs.some(m=>m.us.has(id));
@@ -31,13 +31,13 @@ let sig='',t0=0;
 function bar(force){const el=$('divs');if(!el)return;if(!on()){if(!el.hidden){el.hidden=true;sig='';}return;}const b=K.battle;if(b!==forB){reset();forB=b;split();}
  const now=performance.now();if(!force&&now-t0<220)return;t0=now;const us=own();for(const u of us)if(!wing.has(u.id))join(u);
  const G=ORDER.filter(k=>us.some(u=>wing.get(u.id)===k)),s=G.join();el.hidden=!us.length;
- if(s!==sig){sig=s;const n=us.length;el.innerHTML='<button class="dv" data-g="all" title="The whole army (Tab)"><b>Army</b><small></small><i><u></u></i></button>'+G.map((k,i)=>'<button class="dv" data-d="'+k+'" title="'+full(k)+': press to command it, press again to go there (Shift+'+(i+1)+')"><b>'+nm(k)+'</b><small></small><i><u></u></i></button>').join('');
+ if(s!==sig){sig=s;const n=us.length;el.innerHTML='<button class="dv" data-g="all" title="The whole army (Tab)"><b>All</b><small></small><i><u></u></i></button>'+G.map((k,i)=>'<button class="dv" data-d="'+k+'" title="'+full(k)+': press to command it, press again to go there (Shift+'+(i+1)+')"><b>'+nm(k)+'</b><small></small><i><u></u></i></button>').join('');
   el.querySelectorAll('.dv').forEach(q=>q.onclick=e=>q.dataset.g?all():pick(q.dataset.d,e.shiftKey||e.metaKey||e.ctrlKey));}
  let sum=0;for(const k in tot)sum+=tot[k];
  for(const q of el.children){const k=q.dataset.d,L=k?us.filter(u=>wing.get(u.id)===k):us,mob=L.filter(mobile);let w,bad;if(k){[w,bad]=st[k]=state(L);}else[w,bad]=state(mob.length?mob:L);
   let hp=0,picked=0;for(const u of L){hp+=Math.max(0,u.hp);if(selU.has(u.id))picked++;}const need=k&&k!=='posts'?mob.length:us.filter(mobile).length,f=Math.round(100*cl(hp/Math.max(1,k?tot[k]:sum),0,1));
   const isAll=!k&&(!selU.size||picked>=need&&selU.size>=need),c='dv'+(isAll?selU.size?' sel':' cur':k&&picked&&picked>=(k==='posts'?L.length:need)?' sel':k&&picked?' part':'')+(bad===2?' bad':bad===1?' good':'')+(f<30?' vlo':f<60?' lo':'')+(q.classList.contains('pulse')?' pulse':'');if(q.className!==c)q.className=c;
-  const n=q.querySelector('b'),sm=q.querySelector('small'),lab=(k?nm(k):'Army')+' '+L.length;if(n.textContent!==lab)n.textContent=lab;if(sm.textContent!==w)sm.textContent=w;const wd=f+'%';if(q._w!==wd){q._w=wd;q.querySelector('u').style.width=wd;}q.setAttribute('aria-pressed',/ sel/.test(c)?'true':'false');
+  const n=q.querySelector('b'),sm=q.querySelector('small'),lab=(k?nm(k):'All')+' '+L.length;if(n.textContent!==lab)n.textContent=lab;if(sm.textContent!==w)sm.textContent=w;const wd=f+'%';if(q._w!==wd){q._w=wd;q.querySelector('u').style.width=wd;}q.setAttribute('aria-pressed',/ sel/.test(c)?'true':'false');
   /* a wing that is in trouble says so once, not every second */
   if(k&&bad===2&&w==='Losing'&&b.t-(saidT[k]||-99)>40&&b.t-sayT>12){saidT[k]=sayT=b.t;K.log(full(k)+(k==='guns'||k==='posts'?' are':' is')+' losing the fight. Send help, or pull back.',1);}}}
 let bySet=null;const byBar=()=>{bySet=new Set(selU);};
