@@ -17,7 +17,7 @@ async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1,touch=false}){
     if(process.env.DBG&&p.endsWith('hg-visuals.js'))b=Buffer.from(b.toString('utf8').replace(' return col;}`;',process.env.DBG+' return col;}`;'));
     r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});r.end(b);});
   await new Promise(r=>srv.listen(port,'127.0.0.1',r));const P=srv.address().port;
-  const browser=await chromium.launch({executablePath:CHROME,headless:true,args:['--no-sandbox','--use-gl=angle',...(process.env.HG_GPU?['--use-angle='+(process.platform==='darwin'?'metal':'default')]:['--use-angle=swiftshader','--enable-unsafe-swiftshader']),'--ignore-gpu-blocklist','--disable-dev-shm-usage','--js-flags=--expose-gc']});
+  const browser=await chromium.launch({executablePath:CHROME,headless:true,args:['--no-sandbox','--use-gl=angle',...(process.env.HG_GPU?['--use-angle='+(process.platform==='darwin'?'metal':'default')]:['--use-angle=swiftshader','--enable-unsafe-swiftshader']),'--ignore-gpu-blocklist','--disable-dev-shm-usage',...(process.env.HG_FREE?['--disable-gpu-vsync','--disable-frame-rate-limit']:[]),'--js-flags=--expose-gc']});
   const ctx=await browser.newContext({...(touch?{hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}:{}),viewport:{width:w,height:h},deviceScaleFactor:dpr});const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push('PAGEERROR '+e.message+'\n'+(e.stack||'').split('\n').slice(0,4).join('\n')));
   page.on('console',m=>{const t=m.text();if(m.type()==='error'||/THREE|WebGL|shader|program/i.test(t))errors.push(m.type()+': '+t.slice(0,1500));});
@@ -27,12 +27,12 @@ async function start({dir,w=1600,h=900,port=0,inject=true,dpr=1,touch=false}){
     if(/fonts\.googleapis/.test(u)){const F=(fam,pkg,ws)=>ws.map(wt=>`@font-face{font-family:'${fam}';font-weight:${wt};src:url(data:font/woff2;base64,${fs.readFileSync(`${DEPS}/@fontsource/${pkg}/files/${pkg}-latin-${wt}-normal.woff2`).toString('base64')}) format('woff2');}`).join('');
       return rt.fulfill({contentType:'text/css',body:F('Saira Condensed','saira-condensed',[500,700])+F('Inter','inter',[500,600,700])});}
     return rt.abort();});
-  await page.addInitScript(()=>{window.__glCheck=1;const q=[];window.__raf=q;window.__t=1000;window.__auto=false;const real=window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame=f=>{if(window.__auto)return real(f);q.push(f);return q.length;};
+  await page.addInitScript(real=>{window.__glCheck=real?0:1;const q=[];window.__raf=q;window.__t=1000;window.__auto=false;const rafR=window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame=f=>{if(window.__auto)return rafR(f);q.push(f);return q.length;};
     performance.now=()=>window.__t;
-    window.__step=(n,ms)=>{for(let i=0;i<n;i++){window.__t+=ms||33.34;const a=q.splice(0);for(const f of a)f(window.__t);}};});
+    window.__step=(n,ms)=>{for(let i=0;i<n;i++){window.__t+=ms||33.34;const a=q.splice(0);for(const f of a)f(window.__t);}};},!!process.env.HG_REAL);
   await page.goto('http://127.0.0.1:'+P+'/index.html',{waitUntil:'load',timeout:120000});
-  if(!process.env.WARM)await page.evaluate(()=>{if(window.HGV)HGV.noWarm=1;}); // tests draw at once and compile as they go; WARM=1 keeps the loading screen
+  if(!process.env.WARM&&!process.env.HG_REAL)await page.evaluate(()=>{if(window.HGV)HGV.noWarm=1;}); // tests draw at once and compile as they go; WARM=1 keeps the loading screen
   return{page,browser,srv,errors,port:P,async close(){await browser.close();srv.close();}};
 }
 module.exports={start};
