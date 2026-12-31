@@ -253,8 +253,8 @@ const magHand=(zw,L,bend,d=.085,sh=-.006,wd=0)=>{const R=L/Math.max(.02,bend),t=
 /** a magazine that hooks in at the front and swings up behind. pz: where its front lip bites. a: how far the back of it hangs open */
 const rock=(pz,x,y,z,a,q=0,ry=0)=>TR(x,y,z+pz,-a,ry,q).multiply(TR(0,0,-pz));
 /** strip, stow, fetch, hook, swing home, tug: one drill for every gun with a box magazine. k: {part,pz,hand,zw..}. Returns what the left hand and the magazine do at u (0 to 1 of the changing itself). drop: the empty one is let go, not kept */
-const change=(P,name,pz,hand,u,drop)=>{const g=seg(u,.0,.125),op=seg(u,.165,.245),dn=seg(u,.23,.42),up=seg(u,.52,.74),sw=seg(u,.755,.85),tg=hump(u,.89,.92,.93,.97);let M,on=1,l,lg=0;
- const OUT=k=>[.11*k,-.36*k-.02*Math.sin(k*3.1),-.16*k],A=.40;
+const change=(P,name,pz,hand,u,drop)=>{const g=seg(u,.0,.125),op=seg(u,.165,.245),dn=seg(u,.23,.42),up=seg(u,.47,.74),sw=seg(u,.755,.85),tg=hump(u,.89,.92,.93,.97);let M,on=1,l,lg=0;
+ /* down to the pouch on his chest: near enough that his arm never leaves the picture for long */const OUT=k=>[.085*k+.03*Math.sin(k*3.1),-.265*k-.02*Math.sin(k*3.1),-.13*k],A=.40;
  if(u<.47){if(drop&&MAKE[name+'0'])name+='0';const f=drop&&u>.27?(u-.27)/.20:0;const k=dn,o=OUT(k);M=rock(pz,o[0],o[1]-.012*op,o[2],A*op+.35*k,-.45*k);if(f>0){/* let go: it turns over once on its way down, and the hand is already off it to the side */lg=seg(f,0,.30);const o1=OUT(seg(.27,.23,.42));P.push([name,rock(pz,o1[0]-.12*f,o1[1]-.012-.15*f-1.05*f*f,o1[2]+.05*f,A+.06+2.9*f,-.1-1.1*f)]);}else P.push([name,M]);}
  else{const o=OUT(1-up);M=rock(pz,o[0],o[1]-.014*(1-sw),o[2],A*(1-sw)+.30*(1-up),-.40*(1-up));P.push([name,M]);}
  const h=M.clone().multiply(hand);if(tg)h.premultiply(TR(0,-.005*tg,0));if(lg)h.premultiply(TR(.085*lg,.012*lg,.02*lg));l=[h,g,'m_'+name.slice(4,7),1,lg>0];return{l,tg,sw,op,home:hump(u,.835,.855,.865,.93)};};
@@ -265,7 +265,7 @@ const HAND_DM=HOLD.m_dmx?HOLD.m_dmx.M:magHand(.102,.1,.02,.058,.002),HAND_AR=HOL
 H.vmMoves.arx=o=>{const P=[];let l=null,r=null,dp=null,bo=0;const t=clock(o),emp=!!o.emp;/* it cycles with every shot */if(t<.085)bo=-.072*Math.sin(cl(t/.085,0,1)*PI);
  if(o.rel>0){const u=1-o.rel/o.relMax,e=emp?.66:.90,q=change(P,'mag_arx',.136,HAND_AR,cl((u-.02)/(e-.02),0,1),emp);l=q.l;if(u>e)l[1]=1-seg(u,e,e+(emp?.10:.08));
   /* the gun comes up into the space in front of his face, tipped so that he sees the well, and never close enough to look inside anything */const k=seg(u,.0,.11)*(1-seg(u,emp?.88:.86,.995)),rk=emp?seg(u,.66,.74)*(1-seg(u,.86,.95)):0;
-  dp=[-.030*k-.110*rk,.092*k+.012*q.home-.005*q.tg-.020*rk,-.085*k,.05*k-.06*q.home+.03*q.tg+.06*rk,.10*k+.16*rk,.50*k-1.02*rk-.05*q.op+.05*q.home];
+  /* while the hand is away the gun does not hang there as if nailed up: it sinks and rolls with his shoulder, and comes to meet the magazine */const aw=hump(u,.20*e,.40*e,.50*e,.74*e);dp=[-.030*k-.110*rk+.010*aw,.092*k-.022*aw+.012*q.home-.005*q.tg-.020*rk,-.085*k,.05*k-.06*q.home+.03*q.tg+.06*rk,.10*k+.16*rk,.50*k-1.02*rk-.05*q.op+.05*q.home-.13*aw+.05*q.tg];
   if(emp){const w=seg(u,.68,.755)*(1-seg(u,.825,.915)),pl=seg(u,.755,.80),go=u>.807?1-Math.pow(1-cl((u-.807)/.014,0,1),2):0;bo=-.078*pl*(1-go);if(w>0)r=[TR(-.05*Math.sin(w*PI)*(w<1?1:0),0,-.078*pl).multiply(HOLD.r_arx.M),w,'r_arx',1];const kk=hump(u,.807,.818,.822,.86);dp[3]+=.030*kk;dp[2]+=.010*pl*(1-go)-.008*kk;}}
  else P.push(['mag_arx',TR(0,0,0)]);P.push(['bolt_arx',TR(0,0,bo)]);return{P,l,r,dp};};
 /* a direction as the eye sees it, in the axes of the gun; c: turned back about the hinge of an open lid */const eq=new T.Matrix4(),eye=(x,y,z,c)=>{const v=new T.Vector3(x,y,z);if(H.vmW)v.transformDirection(eq.copy(H.vmW).invert());if(c){const q=Math.cos(c),k=Math.sin(c),a=v.y,b=v.z;v.y=a*q+b*k;v.z=b*q-a*k;}return[v.x,v.y,v.z];};
