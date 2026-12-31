@@ -1798,7 +1798,7 @@ this.smokes.push({x,z,r:7,until:this.t+15});this.ev.push({k:'smoke',x,z,r:7,t0:t
     if(tp.shell||tp.gun){this.withMe(u,pt0&&pt0.alive?pt0:null,null);u.firing=this.t<(u.pf||0);return;}
     const rg=(tp.range||0)+(tp.melee?5.4:ERA_ID==='ww'&&FAR[u.type]?26:0),pt=u.pt&&this.t-u.ptT<6?this.by.get(u.pt):null;let b=null,bd=rg;if(pt&&pt.alive){const d=HY(pt.x-u.x,pt.z-u.z);if(d<rg+(tp.melee?0:8)&&this.eff(u,pt)>.2&&this.sees(u,pt,d)){b=pt;bd=d;}}if(!b)for(const e of this.units){if(!e.alive||e.side===u.side||e.type==='mine'||e.type==='pit'||e.inc||e.hid&&!e.spot)continue;const d=HY(e.x-u.x,e.z-u.z);if(d<bd&&!((e.smk||u.smk)&&d>5)&&this.eff(u,e)>.3&&this.sees(u,e,d)){bd=d;b=e;}}
     this.withMe(u,pt,b);
-    if(b){const c=u.cnT,cn=CAN[u.type]&&ERA_ID==='ww';if(cn)u.cnT=1e9;this.fire(u,tp,b,bd,dt*(u.moving?tp.melee?.8:.45:.8)*(!tp.melee&&bd>(tp.range||0)+3?.6:1));if(cn)u.cnT=c;}
+    if(b&&!(u.type==='gunner'&&ERA_ID==='ww'&&!u.auto)/* he is the gunner: it does not go off by itself under his hands */){const c=u.cnT,cn=CAN[u.type]&&ERA_ID==='ww';if(cn)u.cnT=1e9;this.fire(u,tp,b,bd,dt*(u.moving?tp.melee?.8:.45:.8)*(!tp.melee&&bd>(tp.range||0)+3?.6:1));if(cn)u.cnT=c;}
     if(!INF[u.type]&&u.type!=='escort')u.face=keep;}
   /** a blow or a bullet of the player's own. hp: what it would do in the open */
   strike(u,e,hp,melee){if(!e||!e.alive||e.side===u.side||this.phase!=='battle')return 0;const h=e.hp,m=clamp(((M[u.type]&&M[u.type][AK(e.type)])||1),.08,1.5)*Math.max(.45,this.cover(e,u.x,u.z,false,!!melee));this.hurt(e,hp*m/(T[e.type].boss?1:LETH));return h-e.hp;}
@@ -4319,7 +4319,7 @@ function syncUnits(dt){
       if(u.type==='fort'&&!v.rig){v.rec=Math.max(0,(v.rec||0)-dt*1.4);v.barrel.position.z=-v.rec*v.rec*1.2;}
       if(u.type==='tank'||u.type==='mammoth'||u.type==='jagd'||u.type==='stug'){v.rec=Math.max(0,(v.rec||0)-dt*(u.type==='jagd'?1.3:2));const r2=v.rec*v.rec;const sg=u.type==='stug';if(v.rec>(v.rc0||0))v.rkT=0;v.rc0=v.rec;v.rkT=(v.rkT===undefined?9:v.rkT)+dt;/* the hull is thrown back, comes forward past level, and settles */const rs=v.rkT<3?Math.exp(-v.rkT*3.1)*Math.cos(v.rkT*9.2)*Math.min(1,v.rkT*22):0;(v.barrel||v.turret).position.z=-r2*(u.type==='jagd'?1.3:sg?1.25:.95);const rk=u.type==='tank'&&v.rf!==undefined?v.rf:v.rot,kb=sg?1.1:u.type==='tank'&&v.rf!==undefined?.75:.4;v.g.position.x-=Math.sin(rk)*(r2*.45+rs*.55)*kb;v.g.position.z-=Math.cos(rk)*(r2*.45+rs*.55)*kb;v.g.position.y+=r2*(sg?.2:.12);if(sg)v.g.rotation.x=(v.tx||0)-rs*.125;else if(HGV.on){v.g.rotation.x=(v.tx||0)-rs*(kb>.5?.12*Math.cos(rk-v.rot):.055);if(kb>.5&&rs)v.g.rotation.z=(v.g.rotation.z||0)+rs*.05*Math.sin(rk-v.rot);}}
       if(u.type==='acar')v.barrel.position.z=-v.kick*.14;
-      if(u.type==='gunner')v.turret.position.z=u.firing?-Math.random()*.08:0;
+      if(u.type==='gunner')v.turret.position.z=(u.pc&&FR&&FR.on?FR.shooting:u.firing)?-Math.random()*(u.pc?.03:.08):0;/* under your own hands it moves when you fire it, and only then */
       if(ERA==='ww'&&(u.type==='tank'||u.type==='acar'||u.type==='htrack'||u.type==='stug')){v.ex=(v.ex||0)-dt;if(v.ex<=0&&fx.length<400){v.ex=u.moving?.11:.4;const tk=u.type==='tank',bk=(tk?-1.55:-1.65)*US,sd=(tk?-.7:.6)*US,fs=Math.sin(v.rot),fc=Math.cos(v.rot);
         exhaust(u.x+fs*bk+fc*sd,gy(u.x,u.z)+(tk?1.62:.85)*US,u.z+fc*bk-fs*sd,u.moving);}}
       if(HGV.mini&&ERA==='ww'&&TROOP[u.type])troop(u,v,dt);
